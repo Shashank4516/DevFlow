@@ -962,6 +962,9 @@ body[data-bs-theme="dark"] {
         }
 
         .ctext-wrap-content {
+            // Size to the text, not to the taller "⋯" menu button beside it,
+            // so the text stays vertically centred in the bubble.
+            align-self: center;
             padding: 7px 13px;
             border-radius: 18px;
             box-shadow: none;
