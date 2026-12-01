@@ -182,10 +182,96 @@ describe("live presence", () => {
 
   it("does not report someone as away while another tab is still pinging", async () => {
     const benStream = await openStream(ben);
-    await ann.c.post("/api/presence/ping.php");
-    scheduleOfflineCheck(ann.id, 10);
-    await wait(100);
+    scheduleOfflineCheck(ann.id, 200); // One tab closes...
+    await wait(20);
+    await ann.c.post("/api/presence/ping.php"); // ...another tab pings within the grace period.
+    await wait(400);
     assert.equal(benStream.events.some(e => e.type === "presence" && e.status === "Away"), false);
     benStream.close();
+  });
+
+  const annStatusFor = async user => {
+    const list = await user.c.get("/api/friends/accepted.php");
+    return list.data.find(f => Number(f.id) === ann.id)?.status;
+  };
+
+  it("shows someone as away in the friends list as soon as they leave", async () => {
+    await ann.c.post("/api/presence/ping.php");
+    assert.equal(await annStatusFor(ben), "Active");
+    const benStream = await openStream(ben);
+    // Ann pinged a moment ago (inside the online window), then her last tab closed.
+    scheduleOfflineCheck(ann.id, 10);
+    await benStream.next(e => e.type === "presence" && e.userId === ann.id && e.status === "Away");
+    assert.equal(await annStatusFor(ben), "Away");
+    benStream.close();
+  });
+
+  it("shows them online again on their next ping", async () => {
+    const benStream = await openStream(ben);
+    await ann.c.post("/api/presence/ping.php");
+    await benStream.next(e => e.type === "presence" && e.userId === ann.id && e.status === "Active");
+    assert.equal(await annStatusFor(ben), "Active");
+    benStream.close();
+  });
+});
+
+describe("typing indicators", () => {
+  let tia;
+  let tom;
+  let tess;
+  let outsider;
+  let channelId;
+
+  before(async () => {
+    tia = await signUp(base, "Tia Typing", "tia-typing@example.com");
+    tom = await signUp(base, "Tom Typing", "tom-typing@example.com");
+    tess = await signUp(base, "Tess Typing", "tess-typing@example.com");
+    outsider = await signUp(base, "Otto Typing", "otto-typing@example.com");
+    await befriend(tia, tom);
+    await befriend(tia, tess);
+    await tia.c.post("/api/channels/create.php", { name: "typing-room", members: [tom.id, tess.id] });
+    const list = await tom.c.get("/api/channels/list.php");
+    channelId = list.data.find(c => c.name === "typing-room").id;
+  });
+
+  it("tells a friend you are typing to them, and when you stop", async () => {
+    const tomStream = await openStream(tom);
+    const res = await tia.c.post("/api/typing.php", { to_user_id: tom.id });
+    assert.equal(res.status, 200);
+    const started = await tomStream.next(e => e.type === "typing" && e.typing);
+    assert.equal(started.chat, "dm");
+    assert.equal(started.chatId, String(tia.id)); // Tom's chat with Tia
+    assert.equal(started.user.firstName, "Tia");
+    await tia.c.post("/api/typing.php", { to_user_id: tom.id, typing: false });
+    await tomStream.next(e => e.type === "typing" && e.typing === false);
+    tomStream.close();
+  });
+
+  it("refuses typing to someone who is not a friend", async () => {
+    const res = await outsider.c.post("/api/typing.php", { to_user_id: tom.id });
+    assert.equal(res.status, 403);
+  });
+
+  it("tells the other channel members, not the typer", async () => {
+    const tomStream = await openStream(tom);
+    const tessStream = await openStream(tess);
+    const tiaStream = await openStream(tia);
+    await tia.c.post("/api/typing.php", { channel_id: channelId });
+    for (const s of [tomStream, tessStream]) {
+      const e = await s.next(ev => ev.type === "typing" && ev.chat === "channel");
+      assert.equal(e.chatId, String(channelId));
+    }
+    await assert.rejects(tiaStream.next(e => e.type === "typing", 300));
+    [tomStream, tessStream, tiaStream].forEach(s => s.close());
+  });
+
+  it("refuses typing in a channel you are not in", async () => {
+    const res = await outsider.c.post("/api/typing.php", { channel_id: channelId });
+    assert.equal(res.status, 403);
+  });
+
+  it("needs a chat to type in", async () => {
+    const res = await tia.c.post("/api/typing.php", {});
+    assert.equal(res.status, 400);
   });
 });

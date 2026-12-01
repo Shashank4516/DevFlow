@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../../hooks";
+import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
 // components
 import StartButtons from "./StartButtons";
@@ -37,6 +38,8 @@ interface IndexProps {
   chatUserDetails: any;
   disabled?: boolean;
   disabledReason?: string;
+  /** Who sees "typing…" while you type here. */
+  typingTarget?: TypingTarget;
 }
 const Index = ({
   onSend,
@@ -45,7 +48,9 @@ const Index = ({
   chatUserDetails,
   disabled: transportDisabled,
   disabledReason,
+  typingTarget = null,
 }: IndexProps) => {
+  const typingSender = useTypingSender(typingTarget);
   const { useAppSelector } = useRedux();
   const { userProfile } = useProfile();
   const friendData = createSelector(
@@ -75,6 +80,7 @@ const Index = ({
   const [text, setText] = useState<null | string>("");
   const onChangeText = (value: string) => {
     setText(value);
+    typingSender.onText(value);
   };
 
   /*
@@ -239,6 +245,7 @@ const Index = ({
       setIsSending(false);
     }
     // Emptied here, as the bubble lifts out of the box.
+    typingSender.stop();
     setText("");
     setCaret(0);
     setImages(null);

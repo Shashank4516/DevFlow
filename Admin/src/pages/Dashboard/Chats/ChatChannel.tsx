@@ -5,6 +5,7 @@ import classnames from "classnames";
 // interface
 import { ChannelTypes } from "../../../data/chat";
 import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
+import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChannelProps {
   channel: ChannelTypes;
@@ -15,8 +16,9 @@ const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => {
   const unRead = Number(channel.meta?.unRead || 0);
   const isSelectedChat = !!selectedChat && selectedChat === channel.id;
   const lastMessage: ChatLastMessage | undefined = (channel as any).lastMessage;
+  const typing = typingLabel(useTyping(typingKey(true, channel.id)), true);
   const subtitle =
-    chatPreviewText(lastMessage) || (channel as any).description || "Group chat";
+    typing || chatPreviewText(lastMessage) || (channel as any).description || "Group chat";
 
   return (
     <li
@@ -33,7 +35,7 @@ const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => {
             <span className="chat-row__time">{shortChatTime(lastMessage?.time)}</span>
           </span>
           <span className="chat-row__bottom">
-            <span className="chat-row__preview">{subtitle}</span>
+            <span className={classnames("chat-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
             {unRead > 0 && <span className="chat-row__unread">{unRead}</span>}
           </span>
         </span>

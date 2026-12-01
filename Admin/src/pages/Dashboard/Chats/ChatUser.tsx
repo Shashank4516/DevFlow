@@ -12,6 +12,7 @@ import {
 import { UserTypes } from "../../../data/chat";
 import { STATUS_TYPES } from "../../../constants";
 import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
+import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChatUserProps {
   user: UserTypes;
@@ -36,7 +37,8 @@ const ChatUser = ({
   const isSelectedChat = !!selectedChat && selectedChat === user.id;
 
   const lastMessage: ChatLastMessage | undefined = (user as any).lastMessage;
-  const subtitle = chatPreviewText(lastMessage) || user.status || "Offline";
+  const typing = typingLabel(useTyping(typingKey(false, user.id)), false);
+  const subtitle = typing || chatPreviewText(lastMessage) || user.status || "Offline";
 
   return (
     <li
@@ -60,7 +62,7 @@ const ChatUser = ({
             <span className="chat-row__time">{shortChatTime(lastMessage?.time)}</span>
           </span>
           <span className="chat-row__bottom">
-            <span className="chat-row__preview">{subtitle}</span>
+            <span className={classnames("chat-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
             {unRead > 0 && <span className="chat-row__unread">{unRead}</span>}
           </span>
         </span>
