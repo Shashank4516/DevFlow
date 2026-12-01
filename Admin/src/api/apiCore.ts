@@ -16,6 +16,12 @@ axios.interceptors.response.use(
   },
   function (error: any) {
     // Any status codes that falls outside the range of 2xx cause this function to trigger
+    // The API answers `{ error }`: a readable sentence is shown as is; short codes such as
+    // "not_friends" fall through to the generic messages below.
+    const serverMessage = error?.response?.data?.error;
+    if (typeof serverMessage === "string" && serverMessage.includes(" ")) {
+      return Promise.reject(serverMessage);
+    }
     let message;
     switch (error.status) {
       case 500:

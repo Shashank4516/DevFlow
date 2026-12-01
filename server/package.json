@@ -1,0 +1,33 @@
+{
+  "name": "devflow-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DevFlow API: Express + PostgreSQL. Serves the React app in ../Admin.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "start": "UV_THREADPOOL_SIZE=${UV_THREADPOOL_SIZE:-8} node src/index.js",
+    "dev": "UV_THREADPOOL_SIZE=${UV_THREADPOOL_SIZE:-8} node --watch src/index.js",
+    "migrate": "node src/migrate.js",
+    "db:seed-demo": "node scripts/seed-demo.js",
+    "showcase": "node scripts/showcase.js",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 test/*.test.js",
+    "db:import-mysql": "node scripts/import-mysql.js"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
+    "multer": "^2.0.2",
+    "nodemailer": "^10.5.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "mysql2": "^3.24.6"
+  }
+}

@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: {
       alias:
-        mode === "demo"
+        mode === "demo" || mode === "showcase"
           ? []
           : [
               {

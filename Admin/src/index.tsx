@@ -5,7 +5,7 @@ import { Provider } from "react-redux";
 import reportWebVitals from "./reportWebVitals";
 import { configureStore } from "./redux/store";
 import { BrowserRouter } from "react-router-dom";
-import { isDemoMode } from "./demo";
+import { isDemoMode, usesShowcaseBackend } from "./demo";
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 const renderApp = () => {
@@ -18,7 +18,7 @@ const renderApp = () => {
   );
 };
 
-if (isDemoMode) {
+if (isDemoMode && !usesShowcaseBackend) {
   import("./demo/install").then(({ installDemoMode }) => {
     installDemoMode();
     renderApp();

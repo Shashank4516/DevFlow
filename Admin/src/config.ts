@@ -16,7 +16,6 @@ const config = {
   GOOGLE: {
     API_KEY: import.meta.env.VITE_GOOGLE_API_KEY,
     CLIENT_ID: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-    SECRET: import.meta.env.VITE_GOOGLE_SECRET_KEY,
   },
   FACEBOOK: {
     APP_ID: import.meta.env.VITE_FACEBOOK_APP_ID,

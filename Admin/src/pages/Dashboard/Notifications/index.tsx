@@ -39,6 +39,7 @@ const TYPE_ICONS: Record<NotificationType, string> = {
   missed_call: "mdi mdi-phone-missed",
   github_push: "bx bxl-github",
   channel_added: "bx bx-hash",
+  project_added: "bx bx-briefcase",
 };
 
 type Filter = "all" | "unread" | "requests";
@@ -112,6 +113,7 @@ const Notifications = () => {
         break;
       case "task_assigned":
       case "review_requested":
+      case "project_added":
         if (item.projectId != null) dispatch(setStackProjectId(item.projectId));
         dispatch(changeTab(TABS.STACK));
         break;

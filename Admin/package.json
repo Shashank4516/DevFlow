@@ -48,6 +48,7 @@
     "start": "serve -s build -l tcp://0.0.0.0:$PORT",
     "dev": "vite",
     "demo": "vite --mode demo",
+    "showcase": "vite --mode showcase",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "echo \"No CRA tests configured\" && exit 0",
