@@ -341,13 +341,26 @@ export const DEMO_AUTO_REPLIES = [
 
 /** The feed that the real backend has no endpoint for yet. Actors are looked up by id. */
 export const demoNotifications = () => [
-  { id: "feed-mention-1", type: "mention", actorId: 9003, text: "mentioned you in #frontend-team", quote: "@Shashank can you check the new sidebar tokens before Thursday?", channelId: "501", time: ago(9 * MINUTE) },
+  // New: still unread.
+  { id: "feed-mention-1", type: "mention", actorId: 9003, text: "mentioned you in #frontend-team", quote: "@Shashank Malik can you check the new sidebar tokens before Thursday?", channelId: "501", time: ago(9 * MINUTE) },
+  { id: "feed-push-2", type: "github_push", actorId: 9002, text: "pushed to devflow-web", commit: { sha: "e81b4d2", message: "DF-106: add composite index for the conversation lookup" }, task: { code: "DF-106", title: "Optimise the messages query", status: "In Progress" }, projectId: 101, time: ago(18 * MINUTE) },
   { id: "feed-task-1", type: "task_assigned", actorId: 9007, text: "assigned you a task", task: { code: "DF-107", title: "Sidebar category counts", status: "In Progress" }, projectId: 101, time: ago(35 * MINUTE) },
+  { id: "feed-review-2", type: "review_requested", actorId: 9003, text: "asked you to review a task", task: { code: "DF-204", title: "Compact Kanban for phones", status: "Review" }, projectId: 102, time: ago(52 * MINUTE) },
   { id: "feed-call-1", type: "missed_call", actorId: 9006, text: "tried to video call you", time: ago(70 * MINUTE) },
+  { id: "feed-mention-2", type: "mention", actorId: 9002, text: "mentioned you in #backend-api", quote: "@Shashank Malik the migration runner is ready, can you approve the schema change?", channelId: "502", time: ago(95 * MINUTE) },
   { id: "feed-review-1", type: "review_requested", actorId: 9002, text: "asked you to review a task", task: { code: "DF-104", title: "Fix session handling across subdomains", status: "Review" }, projectId: 101, time: ago(3 * HOUR) },
-  { id: "feed-push-1", type: "github_push", actorId: 9004, text: "pushed to devflow-web", commit: { sha: "9f3c2ab", message: "DF-105: confirm before completing a task" }, time: ago(5 * HOUR), readByDefault: true },
+  // Earlier: already read.
+  { id: "feed-push-1", type: "github_push", actorId: 9004, text: "pushed to devflow-web", commit: { sha: "9f3c2ab", message: "DF-105: confirm before completing a task" }, task: { code: "DF-105", title: "Kanban drag and drop", status: "In Progress" }, projectId: 101, time: ago(5 * HOUR), readByDefault: true },
+  { id: "feed-task-3", type: "task_assigned", actorId: 9005, text: "assigned you a task", task: { code: "DF-108", title: "Chat regression test pass", status: "Review" }, projectId: 101, time: ago(7 * HOUR), readByDefault: true },
+  { id: "feed-mention-3", type: "mention", actorId: 9007, text: "mentioned you in #announcements", quote: "@Shashank Malik please walk everyone through the GitHub automation at the sprint review.", channelId: "503", time: ago(9 * HOUR), readByDefault: true },
+  { id: "feed-call-2", type: "missed_call", actorId: 9008, text: "tried to video call you", time: ago(20 * HOUR), readByDefault: true },
+  { id: "feed-push-3", type: "github_push", actorId: 9006, text: "pushed to devflow-web", commit: { sha: "3be8d12", message: "DF-111: enable mysqli and pdo_mysql in the Docker image" }, task: { code: "DF-111", title: "Dockerise the backend", status: "Complete" }, projectId: 101, time: ago(DAY - HOUR), readByDefault: true },
   { id: "feed-channel-1", type: "channel_added", actorId: 9007, text: "added you to #announcements", channelId: "503", time: ago(DAY), readByDefault: true },
+  { id: "feed-project-1", type: "project_added", actorId: 9007, text: "added you to the project Mobile App Redesign", projectId: 102, time: ago(DAY + 4 * HOUR), readByDefault: true },
+  { id: "feed-channel-2", type: "channel_added", actorId: 9002, text: "added you to #backend-api", channelId: "502", time: ago(2 * DAY - 3 * HOUR), readByDefault: true },
   { id: "feed-task-2", type: "task_assigned", actorId: 9007, text: "assigned you a task", task: { code: "DF-301", title: "Prepare presentation slides", status: "In Progress" }, projectId: 103, time: ago(2 * DAY), readByDefault: true },
+  { id: "feed-review-3", type: "review_requested", actorId: 9004, text: "asked you to review a task", task: { code: "DF-110", title: "Direct messages and channels", status: "Complete" }, projectId: 101, time: ago(3 * DAY), readByDefault: true },
+  { id: "feed-push-4", type: "github_push", actorId: 9002, text: "pushed to devflow-web", commit: { sha: "c41d7e0", message: "DF-104: store PHP sessions in MySQL" }, task: { code: "DF-104", title: "Fix session handling across subdomains", status: "Review" }, projectId: 101, time: ago(4 * DAY), readByDefault: true },
 ];
 
 /* ─── Stack / Kanban ───────────────────────────────────────── */

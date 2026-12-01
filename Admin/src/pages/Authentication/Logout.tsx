@@ -12,7 +12,7 @@ import withRouter from "../../components/withRouter";
 // actions
 import { logoutUser } from "../../redux/actions";
 
-import { isDemoMode } from "../../demo";
+import { isDemoMode, usesShowcaseBackend } from "../../demo";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
@@ -22,6 +22,14 @@ const Logout = (props: any) => {
 
   useEffect(() => {
     dispatch(logoutUser());
+    if (usesShowcaseBackend) {
+      // End the Express session without leaving the page.
+      fetch(`${BACKEND_URL.replace(/\/$/, "")}/auth/logout.php`, {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {});
+      return;
+    }
     if (BACKEND_URL && !isDemoMode) {
       window.location.href = `${BACKEND_URL.replace(/\/$/, "")}/auth/logout.php`;
       return;

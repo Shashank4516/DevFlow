@@ -8,6 +8,7 @@ import LoginCallback from "../pages/Authentication/LoginCallback";
 import Logout from "../pages/Authentication/Logout";
 import Register from "../pages/Authentication/Register";
 import RecoverPassword from "../pages/Authentication/RecoverPassword";
+import ResetPassword from "../pages/Authentication/ResetPassword";
 import ChangePassword from "../pages/Authentication/ChangePassword";
 import LockScreen from "../pages/Authentication/LockScreen";
 
@@ -26,6 +27,7 @@ const publicRoutes: Array<RouteProps> = [
   { path: "/login/callback", component: <LoginCallback /> },
   { path: "/auth-register", component: <Register /> },
   { path: "/auth-recoverpw", component: <RecoverPassword /> },
+  { path: "/auth-reset-password", component: <ResetPassword /> },
   { path: "/auth-changepassword", component: <ChangePassword /> },
   { path: "/auth-lock-screen", component: <LockScreen /> },
   { path: "/logout", component: <Logout /> },

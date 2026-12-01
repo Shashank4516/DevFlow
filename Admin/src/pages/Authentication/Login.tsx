@@ -170,7 +170,15 @@ const Login = (props: LoginProps) => {
             {error && <Alert color="danger">{error}</Alert>}
             {googleError && <Alert color="danger">{googleError}</Alert>}
             {githubError && <Alert color="danger">{githubError}</Alert>}
-            {urlError && !googleError && !githubError && (
+            {searchParams.get("verified") === "1" && (
+              <Alert color="success">Your email is confirmed. You can sign in now.</Alert>
+            )}
+            {urlError === "verify_link_invalid" && (
+              <Alert color="danger">
+                This confirmation link is invalid or has expired. Sign in and ask for a new one.
+              </Alert>
+            )}
+            {urlError && urlError !== "verify_link_invalid" && !googleError && !githubError && (
               <Alert color="danger">
                 {urlError.startsWith("github_") ? "GitHub" : "Google"} sign-in
                 failed: {urlError}

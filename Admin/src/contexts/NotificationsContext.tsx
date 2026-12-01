@@ -8,19 +8,33 @@ import React, {
 } from "react";
 import { createSelector } from "reselect";
 
-import { isDemoMode } from "../demo";
+import { isDemoMode, usesShowcaseBackend } from "../demo";
 import { useProfile, useRedux } from "../hooks";
 import { useFriendRequests } from "./FriendRequestsContext";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
 /**
- * Friend requests and unread messages come from the real backend. Everything else
- * needs a notifications endpoint that the backend does not have yet, so until then
- * that feed exists only in demo mode. To go live: add the endpoint, enable this.
+ * Friend requests and unread messages are built from their own endpoints. Everything else
+ * (mentions, task assignments, reviews, invites, GitHub pushes) comes from the API's
+ * notification feed, /api/notifications/list.php.
  */
-const HAS_NOTIFICATION_FEED = isDemoMode;
-const FEED_POLL_MS = 4000;
+const HAS_NOTIFICATION_FEED = !!BACKEND;
+const FEED_POLL_MS = isDemoMode ? 4000 : 15000;
+/** The in-browser demo (`npm run demo`) keeps read state in memory; a real API stores it. */
+const SAVES_READ_STATE = !!BACKEND && (!isDemoMode || usesShowcaseBackend);
+
+const saveFeedRead = (body: { ids?: string[]; all?: boolean }) => {
+  if (!SAVES_READ_STATE) return;
+  fetch(`${BACKEND}/api/notifications/read.php`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => {
+    // The read state stays local until the next time it is marked.
+  });
+};
 
 export type NotificationType =
   | "friend_request"
@@ -30,7 +44,8 @@ export type NotificationType =
   | "review_requested"
   | "missed_call"
   | "github_push"
-  | "channel_added";
+  | "channel_added"
+  | "project_added";
 
 export type NotificationActor = { id: number; name: string; image?: string | null };
 
@@ -164,12 +179,14 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const markRead = useCallback(
     (id: string) => {
       if (!readIds.includes(id)) saveReadIds([...readIds, id]);
+      if (id.startsWith("feed-")) saveFeedRead({ ids: [id] });
     },
     [readIds, saveReadIds],
   );
 
   const markAllRead = useCallback(() => {
     saveReadIds(Array.from(new Set([...readIds, ...items.map(item => item.id)])));
+    saveFeedRead({ all: true });
   }, [items, readIds, saveReadIds]);
 
   const value = useMemo(
