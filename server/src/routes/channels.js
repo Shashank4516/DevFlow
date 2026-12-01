@@ -7,6 +7,7 @@ import { FRIEND_IDS_SQL, lastSeenText, presenceStatus, readAttachments, toLastMe
 import { fullName } from "../lib/users.js";
 import { onChannelMessage, typingIn } from "../lib/demoTeam.js";
 import { notify } from "../lib/notifications.js";
+import { publish } from "../lib/events.js";
 
 const router = Router();
 
@@ -110,6 +111,8 @@ router.post("/api/channels/create.php", async (req, res) => {
     );
     return channel.id;
   });
+  // Every member's channel list (including the creator's other tabs) shows it straight away.
+  await publish([req.userId, ...wanted], { type: "channels_changed", channelId: String(channelId) });
   await notify({
     userIds: wanted,
     actorId: req.userId,

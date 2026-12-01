@@ -4,7 +4,7 @@ import { cssTransition, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 // actions
-import { changelayoutMode, setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages } from "../../redux/actions";
+import { changelayoutMode, setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages, getChannels } from "../../redux/actions";
 import { pingPresence } from "../../api/presence";
 
 // components
@@ -16,6 +16,7 @@ import { TABS } from "../../constants";
 import { createSelector } from "reselect";
 import { getLoggedinUser } from "../../api/apiCore";
 import { useIsMobile } from "../../hooks";
+import { useLiveEvents } from "../../hooks/useLiveEvents";
 
 const toastTransition = cssTransition({
   enter: "app-toast-in",
@@ -105,12 +106,23 @@ const Index = (props: IndexProps) => {
     dispatch(changelayoutMode(layoutMode));
   }, [dispatch, layoutMode]);
 
-  // Refresh friends list periodically so updated avatars reflect "in real time".
+  // Live updates from the server (new channels, notifications) without a refresh.
+  useLiveEvents();
+
+  // Safety net for anything the live stream missed: refresh friends and channels every 15s
+  // and whenever the tab comes back into view.
   useEffect(() => {
-    const id = window.setInterval(() => {
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
       dispatch(getDirectMessages());
-    }, 15000);
-    return () => window.clearInterval(id);
+      dispatch(getChannels());
+    };
+    const id = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [dispatch]);
 
   // Presence heartbeat for "online" green dot.
