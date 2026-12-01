@@ -1,0 +1,122 @@
+import { after, before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { ORIGIN, befriend, pool, resetDatabase, signUp, startServer } from "./helpers.js";
+import { endStreams, openStreamCount, startEventSync, stopEventSync } from "../src/lib/events.js";
+
+let server;
+let base;
+
+before(async () => {
+  await resetDatabase();
+  ({ server, base } = await startServer());
+});
+
+after(async () => {
+  await stopEventSync();
+  await new Promise(resolve => server.close(resolve));
+  await pool.end();
+});
+
+/** Opens a user's live stream and collects its events. */
+const openStream = async user => {
+  const controller = new AbortController();
+  const res = await fetch(`${base}/api/events/stream`, {
+    headers: { Origin: ORIGIN, Cookie: user.c.cookie },
+    signal: controller.signal,
+  });
+  const events = [];
+  const waiters = [];
+  (async () => {
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      for await (const chunk of res.body) {
+        buffer += decoder.decode(chunk, { stream: true });
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+          const block = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          const data = block.split("\n").find(line => line.startsWith("data: "));
+          if (!data) continue;
+          events.push(JSON.parse(data.slice(6)));
+          waiters.splice(0).forEach(fn => fn());
+        }
+      }
+    } catch {
+      // Aborted.
+    }
+  })();
+  /** Resolves with the first event matching `test`, or rejects after a timeout. */
+  const next = (test, ms = 2000) =>
+    new Promise((resolve, reject) => {
+      const check = () => {
+        const found = events.find(test);
+        if (found) {
+          clearTimeout(timer);
+          resolve(found);
+          return true;
+        }
+        return false;
+      };
+      const timer = setTimeout(() => reject(new Error(`no matching event; got ${JSON.stringify(events)}`)), ms);
+      if (!check()) waiters.push(function retry() { if (!check()) waiters.push(retry); });
+    });
+  await next(e => e.type === "ready");
+  return { res, events, next, close: () => controller.abort() };
+};
+
+describe("live events", () => {
+  let alice;
+  let bob;
+
+  before(async () => {
+    alice = await signUp(base, "Alice Live", "alice-live@example.com");
+    bob = await signUp(base, "Bob Live", "bob-live@example.com");
+    await befriend(alice, bob);
+  });
+
+  it("needs a session", async () => {
+    const res = await fetch(`${base}/api/events/stream`, { headers: { Origin: ORIGIN } });
+    assert.equal(res.status, 401);
+  });
+
+  it("streams as text/event-stream", async () => {
+    const stream = await openStream(bob);
+    assert.match(stream.res.headers.get("content-type"), /^text\/event-stream/);
+    stream.close();
+  });
+
+  it("tells a member straight away when a friend adds them to a channel", async () => {
+    const stream = await openStream(bob);
+    await alice.c.post("/api/channels/create.php", { name: "live-team", members: [bob.id] });
+    const changed = await stream.next(e => e.type === "channels_changed");
+    assert.ok(changed.channelId);
+    await stream.next(e => e.type === "notification" && e.kind === "channel_added");
+    stream.close();
+  });
+
+  it("does not send other people's events", async () => {
+    const carol = await signUp(base, "Carol Live", "carol-live@example.com");
+    const stream = await openStream(carol);
+    await alice.c.post("/api/channels/create.php", { name: "not-for-carol", members: [bob.id] });
+    await assert.rejects(stream.next(e => e.type === "channels_changed", 300));
+    stream.close();
+  });
+
+  it("delivers through Postgres NOTIFY when the listener is running", async () => {
+    await startEventSync();
+    const stream = await openStream(bob);
+    await alice.c.post("/api/channels/create.php", { name: "via-notify", members: [bob.id] });
+    await stream.next(e => e.type === "channels_changed");
+    stream.close();
+    await stopEventSync();
+  });
+
+  it("ends open streams on shutdown", async () => {
+    const stream = await openStream(bob);
+    assert.ok(openStreamCount() > 0);
+    endStreams();
+    assert.equal(openStreamCount(), 0);
+    stream.close();
+  });
+});

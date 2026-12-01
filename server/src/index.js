@@ -11,12 +11,14 @@ import { pool } from "./db.js";
 import { createApp } from "./app.js";
 import { migrate } from "./migrate.js";
 import { startCleanup, startSessionSync, stopSessionSync } from "./lib/sessions.js";
+import { endStreams, startEventSync, stopEventSync } from "./lib/events.js";
 
 if (process.env.MIGRATE_ON_START === "true") {
   await migrate();
 }
 
 await startSessionSync(); // Instant sign-out across server instances.
+await startEventSync(); // Live updates to browsers, across server instances.
 startCleanup(); // Expired sessions and email links, hourly.
 
 const app = createApp();
@@ -40,8 +42,9 @@ const shutdown = signal => {
   if (stopping) return;
   stopping = true;
   console.log(`${signal}: shutting down`);
+  endStreams(); // Open live streams would otherwise keep server.close() waiting.
   server.close(() =>
-    stopSessionSync()
+    Promise.all([stopSessionSync(), stopEventSync()])
       .then(() => pool.end())
       .finally(() => process.exit(0)),
   );

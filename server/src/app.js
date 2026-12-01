@@ -24,6 +24,7 @@ import channelRoutes from "./routes/channels.js";
 import projectRoutes from "./routes/projects.js";
 import githubRoutes, { webhookRouter } from "./routes/github.js";
 import accountRoutes from "./routes/account.js";
+import { streamHandler } from "./lib/events.js";
 
 export const createApp = () => {
   const app = express();
@@ -77,6 +78,7 @@ export const createApp = () => {
   /* ─── Signed in ──────────────────────────────────────────── */
 
   app.use(requireUser);
+  app.get("/api/events/stream", streamHandler); // Live updates (Server-Sent Events).
   app.use(friendRoutes);
   app.use(messageRoutes);
   app.use(channelRoutes);

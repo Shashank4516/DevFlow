@@ -2,6 +2,7 @@
 import { query } from "../db.js";
 import { fileUrl } from "./files.js";
 import { fullName } from "./users.js";
+import { publish } from "./events.js";
 
 export const COLUMN_LABELS = { todo: "To Do", inprogress: "In Progress", review: "Review", complete: "Complete" };
 
@@ -24,6 +25,7 @@ export const notify = async ({ userIds, actorId = null, type, text, quote = null
        SELECT unnest($1::bigint[]), $2, $3, $4, $5, $6::jsonb`,
       [recipients, actorId, type, text, quote ? String(quote).slice(0, 300) : null, JSON.stringify(data)],
     );
+    await publish(recipients, { type: "notification", kind: type });
   } catch (err) {
     console.error(`Could not create ${type} notification:`, err.message);
   }

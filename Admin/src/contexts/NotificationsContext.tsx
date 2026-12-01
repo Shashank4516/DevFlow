@@ -11,6 +11,7 @@ import { createSelector } from "reselect";
 import { isDemoMode, usesShowcaseBackend } from "../demo";
 import { useProfile, useRedux } from "../hooks";
 import { useFriendRequests } from "./FriendRequestsContext";
+import { NOTIFICATIONS_CHANGED } from "../hooks/useLiveEvents";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -117,7 +118,12 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     };
     load();
     const id = window.setInterval(load, FEED_POLL_MS);
-    return () => window.clearInterval(id);
+    // The live event stream says when there is something new.
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, load);
+    };
   }, []);
 
   const items = useMemo(() => {
