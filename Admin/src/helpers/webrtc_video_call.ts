@@ -42,11 +42,22 @@ export type IncomingGroupVideoCall = {
 };
 
 type SessionRole = "caller" | "receiver";
+
+/** How long the caller rings before giving up. */
+const RING_TIMEOUT_MS = 45_000;
+/** How long the receiver waits for the caller's offer after tapping Accept. */
+const OFFER_WAIT_MS = 30_000;
+/** How long a dropped or stuck connection may try to recover before the call fails. */
+const RECOVER_GIVE_UP_MS = 45_000;
+const MAX_ICE_RESTARTS = 3;
 type Unsubscribe = () => void;
 
 /** Fallback when Twilio ICE API is unavailable (no session / no backend / misconfigured). */
 function buildFallbackIceServers(): RTCIceServer[] {
-  const iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+  const iceServers: RTCIceServer[] = [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+    { urls: "stun:stun.cloudflare.com:3478" },
+  ];
   const turnUrl = (import.meta.env.VITE_TURN_URL || "").trim();
   const turnUsername = (import.meta.env.VITE_TURN_USERNAME || "").trim();
   const turnCredential = (import.meta.env.VITE_TURN_CREDENTIAL || "").trim();
@@ -57,6 +68,12 @@ function buildFallbackIceServers(): RTCIceServer[] {
       username: turnUsername,
       credential: turnCredential,
     });
+  } else {
+    // STUN alone can't relay: calls between some networks (mobile data, office Wi-Fi) fail.
+    // eslint-disable-next-line no-console
+    console.warn(
+      "[VideoCall] No TURN relay server: set TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN on the API, or VITE_TURN_* for the app.",
+    );
   }
 
   return iceServers;
@@ -75,10 +92,8 @@ async function fetchTwilioIceFromBackend(): Promise<RTCIceServer[]> {
       error?: string;
     } | null;
     if (!res.ok) {
-      if (import.meta.env.DEV) {
-        // eslint-disable-next-line no-console
-        console.warn("[VideoCall] twilio-ice.php", res.status, data?.error ?? data);
-      }
+      // eslint-disable-next-line no-console
+      console.warn("[VideoCall] TURN servers unavailable:", res.status, data?.error ?? data);
       return [];
     }
     if (!data?.ice_servers || !Array.isArray(data.ice_servers) || data.ice_servers.length === 0) {
@@ -118,19 +133,72 @@ function ensureFirebaseApp() {
   }
 }
 
-export async function ensureVideoCallAuth() {
+let authReady: Promise<void> | null = null;
+
+/**
+ * Signs in to Firebase (anonymously) once, and resolves when Firestore can be used. Waits for
+ * Firebase to restore a saved session first: `currentUser` is null until then, even when the
+ * user signed in on an earlier visit. Every caller shares the same sign-in.
+ */
+export function ensureVideoCallAuth(): Promise<void> {
   ensureFirebaseApp();
-  try {
-    const auth = firebase.auth();
-    if (!auth.currentUser) {
-      await auth.signInAnonymously();
-    }
-  } catch (error) {
-    // Firestore test rules may allow access without auth. Let Firestore surface
-    // the final permission error if this project has anonymous auth disabled.
-    // eslint-disable-next-line no-console
-    console.warn("[VideoCall] Firebase anonymous auth failed", error);
+  if (!authReady) {
+    authReady = (async () => {
+      const auth = firebase.auth();
+      await new Promise<void>(resolve => {
+        const unsubscribe = auth.onAuthStateChanged(() => {
+          unsubscribe();
+          resolve();
+        });
+      });
+      if (!auth.currentUser) await auth.signInAnonymously();
+    })().catch(error => {
+      authReady = null; // Try again next time (a slow network may have timed out).
+      // eslint-disable-next-line no-console
+      console.warn("[VideoCall] Firebase anonymous auth failed", error);
+    });
   }
+  return authReady;
+}
+
+/**
+ * Starts a Firestore listener after sign-in and starts it again if it fails. A failed
+ * onSnapshot never recovers by itself, so without this one early permission error (such as
+ * listening before sign-in finished on a slow network) meant no incoming calls until a refresh.
+ */
+function listenWithRetry(
+  start: (onOk: () => void, onFail: (error: any) => void) => Unsubscribe,
+  onError?: (message: string) => void,
+): Unsubscribe {
+  let unsubscribe: Unsubscribe | null = null;
+  let stopped = false;
+  let timer: number | undefined;
+  let delay = 2000;
+
+  const run = async () => {
+    await ensureVideoCallAuth();
+    if (stopped) return;
+    unsubscribe = start(
+      () => {
+        delay = 2000;
+      },
+      error => {
+        unsubscribe = null;
+        onError?.(error?.message || "Listener failed");
+        if (stopped) return;
+        if (error?.code === "permission-denied") authReady = null; // Sign in again.
+        timer = window.setTimeout(run, delay);
+        delay = Math.min(delay * 2, 30_000);
+      },
+    );
+  };
+  void run();
+
+  return () => {
+    stopped = true;
+    window.clearTimeout(timer);
+    unsubscribe?.();
+  };
 }
 
 function callsCollection() {
@@ -251,17 +319,18 @@ export function subscribeToIncomingVideoCalls(
   const userId = normalizeId(myId);
   if (!userId) return () => {};
 
-  ensureVideoCallAuth();
-
-  return callsCollection()
+  return listenWithRetry((onOk, onFail) =>
+    callsCollection()
     .where("receiverId", "==", userId)
     .where("status", "==", "ringing")
     .onSnapshot(
       snapshot => {
+        onOk();
         snapshot.docChanges().forEach(change => {
           if (change.type === "removed") return;
           const data: any = change.doc.data();
           if (!data || data.type !== "video") return;
+          if (isAbandonedRing(data)) return;
           onIncoming({
             id: change.doc.id,
             callerId: data.callerId,
@@ -274,10 +343,10 @@ export function subscribeToIncomingVideoCalls(
       },
       error => {
         // eslint-disable-next-line no-console
-        console.error("[VideoCall] incoming listener failed", error);
-        onError?.(error.message || "Unable to listen for incoming calls");
+        console.error("[VideoCall] incoming listener failed; retrying", error);
+        onFail(error);
       },
-    );
+    ), onError);
 }
 
 export function subscribeToIncomingGroupVideoCalls(
@@ -289,17 +358,18 @@ export function subscribeToIncomingGroupVideoCalls(
   const userId = normalizeId(myId);
   if (!userId) return () => {};
 
-  ensureVideoCallAuth();
-
-  return groupCallsCollection()
+  return listenWithRetry((onOk, onFail) =>
+    groupCallsCollection()
     .where("participants", "array-contains", userId)
     .where("status", "==", "ringing")
     .onSnapshot(
       snapshot => {
+        onOk();
         snapshot.docChanges().forEach(change => {
           if (change.type === "removed") return;
           const data: any = change.doc.data();
           if (!data || data.type !== "video") return;
+          if (isAbandonedRing(data)) return;
           if (normalizeId(data.callerId) === userId) return; // don't ring caller
           onIncoming({
             id: change.doc.id,
@@ -314,10 +384,10 @@ export function subscribeToIncomingGroupVideoCalls(
       },
       error => {
         // eslint-disable-next-line no-console
-        console.error("[GroupVideoCall] incoming listener failed", error);
-        onError?.(error.message || "Unable to listen for incoming group calls");
+        console.error("[GroupVideoCall] incoming listener failed; retrying", error);
+        onFail(error);
       },
-    );
+    ), onError);
 }
 
 function formatCallDuration(seconds: number | null | undefined): string {
@@ -338,6 +408,13 @@ function splitDisplayName(displayName: string): { firstName: string; lastName: s
 
 /** A call that has said "ringing" for longer than this was abandoned, such as by a closed tab. */
 const UNANSWERED_AFTER_MS = 2 * 60 * 1000;
+
+/** A "ringing" call whose caller gave up long ago (closed tab): don't pop it up. */
+function isAbandonedRing(data: any) {
+  const created = data?.createdAt;
+  if (!created || typeof created.toDate !== "function") return false;
+  return Date.now() - created.toDate().getTime() > UNANSWERED_AFTER_MS;
+}
 
 export function firestoreDocToCallItem(docId: string, data: any, myUserId: string): CallItem | null {
   if (!data) return null;
@@ -422,14 +499,14 @@ export function subscribeVideoCallHistory(
   const userId = normalizeId(myId);
   if (!userId) return () => {};
 
-  ensureVideoCallAuth();
-
-  return callsCollection()
+  return listenWithRetry((onOk, onFail) =>
+    callsCollection()
     .where("participants", "array-contains", userId)
     .orderBy("updatedAt", "desc")
     .limit(50)
     .onSnapshot(
       snapshot => {
+        onOk();
         const items: CallItem[] = [];
         snapshot.forEach(doc => {
           const row = firestoreDocToCallItem(doc.id, doc.data(), userId);
@@ -439,10 +516,10 @@ export function subscribeVideoCallHistory(
       },
       error => {
         // eslint-disable-next-line no-console
-        console.error("[VideoCall] history listener failed", error);
-        onError?.(error.message || "Unable to load call history");
+        console.error("[VideoCall] history listener failed; retrying", error);
+        onFail(error);
       },
-    );
+    ), onError);
 }
 
 export async function declineVideoCall(callId: string, userId?: string | number) {
@@ -852,6 +929,13 @@ export class WebRtcVideoCallSession {
   private closed = false;
   /** Wall-clock ms when WebRTC reached "connected" (for duration on hangup). */
   private connectedAtMs: number | null = null;
+  /** ICE restarts the caller has sent; each offer and answer carries its number. */
+  private restartCount = 0;
+  private handledOfferRestart = 0;
+  private restarting = false;
+  private disconnectTimer: number | undefined;
+  private giveUpTimer: number | undefined;
+  private ringTimer: number | undefined;
 
   onStatusChange?: (status: VideoCallStatus) => void;
   onError?: (message: string) => void;
@@ -942,6 +1026,7 @@ export class WebRtcVideoCallSession {
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "connected") {
+        this.clearRecoveryTimers();
         this.setStatus("connected");
         if (this.connectedAtMs === null) {
           this.connectedAtMs = Date.now();
@@ -954,17 +1039,20 @@ export class WebRtcVideoCallSession {
           );
         }
       }
-      if (pc.connectionState === "failed") {
-        this.setError("WebRTC connection failed. A TURN server may be required for this network.");
-      }
+      if (pc.connectionState === "failed") this.recover();
       if (pc.connectionState === "closed" && !this.closed) this.setStatus("ended");
     };
 
     pc.oniceconnectionstatechange = () => {
-      if (pc.iceConnectionState === "disconnected") this.setStatus("connecting");
-      if (pc.iceConnectionState === "failed") {
-        this.setError("Could not establish media path between devices.");
+      const state = pc.iceConnectionState;
+      if (state === "connected" || state === "completed") this.clearRecoveryTimers();
+      if (state === "disconnected") {
+        // Often a short network blip that heals by itself; restart ICE if it doesn't.
+        this.setStatus("connecting");
+        window.clearTimeout(this.disconnectTimer);
+        this.disconnectTimer = window.setTimeout(() => this.recover(), 5000);
       }
+      if (state === "failed") this.recover();
     };
 
     this.pc = pc;
@@ -1012,9 +1100,10 @@ export class WebRtcVideoCallSession {
 
           try {
             await this.pc.addIceCandidate(new RTCIceCandidate(data.candidate));
-          } catch (error) {
-            // eslint-disable-next-line no-console
-            console.warn("[VideoCall] failed to add ICE candidate", error);
+          } catch {
+            // After an ICE restart, a new candidate can arrive before the new description.
+            // Keep it and add it once that description is set.
+            this.pendingCandidates.push(data.candidate);
           }
         });
       });
@@ -1050,11 +1139,30 @@ export class WebRtcVideoCallSession {
         { merge: true },
       );
 
+      this.setStatus("ringing");
+
+      // Nobody answered: stop ringing instead of waiting forever.
+      this.ringTimer = window.setTimeout(() => {
+        if (this.closed || this.pc?.remoteDescription) return;
+        this.setError("No answer. They may be offline or on a slow connection.");
+        void this.end();
+      }, RING_TIMEOUT_MS);
+
       const unsubscribe = this.callRef.onSnapshot(async snapshot => {
         const data: any = snapshot.data();
-        if (!data?.answer || pc.currentRemoteDescription) return;
-        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-        await this.flushPendingCandidates();
+        if (!data?.answer) return;
+        // Only the answer to the newest offer (first offer, or the latest ICE restart).
+        if (Number(data.answerRestart || 0) !== this.restartCount) return;
+        if (pc.signalingState !== "have-local-offer") return;
+        window.clearTimeout(this.ringTimer);
+        if (pc.connectionState !== "connected") this.setStatus("connecting");
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          await this.flushPendingCandidates();
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.warn("[VideoCall] could not apply answer", error);
+        }
       });
       this.unsubscribers.push(unsubscribe);
     } catch (error: any) {
@@ -1066,11 +1174,10 @@ export class WebRtcVideoCallSession {
   async acceptIncoming() {
     try {
       const pc = await this.setupPeerConnection();
-      const snapshot = await this.callRef.get();
-      const data: any = snapshot.data();
-      if (!data?.offer) {
-        throw new Error("Incoming call offer is missing");
-      }
+      // The popup can show before the caller's offer is written (their camera is still
+      // starting, or their network is slow), so wait for it rather than failing.
+      const data = await this.waitForOffer();
+      this.handledOfferRestart = Number(data.offerRestart || 0);
 
       await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
       await this.flushPendingCandidates();
@@ -1082,15 +1189,127 @@ export class WebRtcVideoCallSession {
             type: answer.type,
             sdp: answer.sdp,
           },
+          answerRestart: this.handledOfferRestart,
           status: "accepted",
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
+      this.listenForRestartOffers();
     } catch (error: any) {
       this.setError(error?.message || "Unable to accept video call");
       await this.end();
     }
+  }
+
+  /** Resolves with the call document once it has an offer; rejects if the call ends first. */
+  private waitForOffer(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      let unsubscribe: Unsubscribe = () => {};
+      const timer = window.setTimeout(() => {
+        unsubscribe();
+        reject(new Error("The caller's connection is too slow. Please try again."));
+      }, OFFER_WAIT_MS);
+      unsubscribe = this.callRef.onSnapshot(
+        snapshot => {
+          const data: any = snapshot.data();
+          if (data?.offer) {
+            window.clearTimeout(timer);
+            unsubscribe();
+            resolve(data);
+          } else if (!data || ["ended", "declined"].includes(data.status)) {
+            window.clearTimeout(timer);
+            unsubscribe();
+            reject(new Error("The call has ended."));
+          }
+        },
+        error => {
+          window.clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
+  }
+
+  /** Receiver: answers each new offer the caller sends when it restarts ICE. */
+  private listenForRestartOffers() {
+    const unsubscribe = this.callRef.onSnapshot(async snapshot => {
+      const data: any = snapshot.data();
+      const pc = this.pc;
+      const restart = Number(data?.offerRestart || 0);
+      if (!pc || !data?.offer || restart <= this.handledOfferRestart) return;
+      this.handledOfferRestart = restart;
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        await this.flushPendingCandidates();
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await this.callRef.set(
+          {
+            answer: { type: answer.type, sdp: answer.sdp },
+            answerRestart: restart,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.warn("[VideoCall] could not answer ICE restart", error);
+      }
+    });
+    this.unsubscribers.push(unsubscribe);
+  }
+
+  /**
+   * The connection dropped or never got through. The caller restarts ICE (new network
+   * paths, e.g. after switching Wi-Fi to mobile data) a few times; the receiver waits for
+   * that. The call only fails if nothing works.
+   */
+  private recover() {
+    if (this.closed || !this.pc) return;
+    this.setStatus("connecting");
+    if (!this.giveUpTimer) {
+      this.giveUpTimer = window.setTimeout(() => {
+        if (this.closed || this.pc?.connectionState === "connected") return;
+        this.setError(
+          "Could not connect. The network may be too slow, or block direct calls (a TURN relay server is needed).",
+        );
+        void this.end();
+      }, RECOVER_GIVE_UP_MS);
+    }
+    if (this.role === "caller" && this.restartCount < MAX_ICE_RESTARTS) void this.restartIce();
+  }
+
+  private async restartIce() {
+    const pc = this.pc;
+    if (!pc || this.closed || this.restarting) return;
+    if (pc.signalingState !== "stable") return; // Still waiting for an answer.
+    this.restarting = true;
+    try {
+      this.restartCount += 1;
+      const offer = await pc.createOffer({ iceRestart: true });
+      await pc.setLocalDescription(offer);
+      await this.callRef.set(
+        {
+          offer: { type: offer.type, sdp: offer.sdp },
+          offerRestart: this.restartCount,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn("[VideoCall] ICE restart failed", error);
+    } finally {
+      this.restarting = false;
+    }
+  }
+
+  private clearRecoveryTimers() {
+    window.clearTimeout(this.disconnectTimer);
+    window.clearTimeout(this.giveUpTimer);
+    this.disconnectTimer = undefined;
+    this.giveUpTimer = undefined;
   }
 
   setMicrophoneEnabled(enabled: boolean) {
@@ -1139,6 +1358,8 @@ export class WebRtcVideoCallSession {
     });
     this.unsubscribers = [];
     this.pendingCandidates = [];
+    this.clearRecoveryTimers();
+    window.clearTimeout(this.ringTimer);
     this.localStream?.getTracks().forEach(track => track.stop());
     this.remoteStream?.getTracks().forEach(track => track.stop());
     this.localVideo.srcObject = null;
