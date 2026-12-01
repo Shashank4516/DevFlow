@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/backend/:path*",
-      "destination": "https://YOUR-API.up.railway.app/:path*"
+      "destination": "https://api-production-6ef11ad4.up.railway.app/:path*"
     },
     {
       "source": "/(.*)",
