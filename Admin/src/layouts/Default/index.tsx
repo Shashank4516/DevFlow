@@ -133,7 +133,12 @@ const Index = (props: IndexProps) => {
     };
     tick();
     const id = window.setInterval(tick, 10000);
-    return () => window.clearInterval(id);
+    // Coming back to the tab: tell friends straight away instead of at the next tick.
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, []);
 
   useEffect(() => {

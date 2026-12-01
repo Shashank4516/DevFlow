@@ -2,6 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { ORIGIN, befriend, pool, resetDatabase, signUp, startServer } from "./helpers.js";
 import { endStreams, openStreamCount, startEventSync, stopEventSync } from "../src/lib/events.js";
+import { scheduleOfflineCheck } from "../src/lib/presence.js";
 
 let server;
 let base;
@@ -118,5 +119,73 @@ describe("live events", () => {
     endStreams();
     assert.equal(openStreamCount(), 0);
     stream.close();
+  });
+});
+
+describe("live presence", () => {
+  let ann;
+  let ben;
+  let stranger;
+
+  const setAway = user => pool.query("UPDATE users SET last_seen_at = now() - interval '10 minutes' WHERE id = $1", [user.id]);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  before(async () => {
+    ann = await signUp(base, "Ann Presence", "ann-presence@example.com");
+    ben = await signUp(base, "Ben Presence", "ben-presence@example.com");
+    stranger = await signUp(base, "Stan Presence", "stan-presence@example.com");
+    await befriend(ann, ben);
+  });
+
+  it("tells friends straight away when someone comes online", async () => {
+    const benStream = await openStream(ben);
+    await setAway(ann);
+    await ann.c.post("/api/presence/ping.php");
+    const event = await benStream.next(e => e.type === "presence" && e.userId === ann.id);
+    assert.equal(event.status, "Active");
+    benStream.close();
+  });
+
+  it("counts opening the app as coming online", async () => {
+    const benStream = await openStream(ben);
+    await setAway(ann);
+    const annStream = await openStream(ann);
+    await benStream.next(e => e.type === "presence" && e.userId === ann.id && e.status === "Active");
+    annStream.close();
+    benStream.close();
+  });
+
+  it("does not repeat the event for every ping while online", async () => {
+    await ann.c.post("/api/presence/ping.php");
+    const benStream = await openStream(ben);
+    await ann.c.post("/api/presence/ping.php");
+    await assert.rejects(benStream.next(e => e.type === "presence" && e.userId === ann.id, 300));
+    benStream.close();
+  });
+
+  it("does not tell people who are not friends", async () => {
+    const strangerStream = await openStream(stranger);
+    await setAway(ann);
+    await ann.c.post("/api/presence/ping.php");
+    await assert.rejects(strangerStream.next(e => e.type === "presence", 300));
+    strangerStream.close();
+  });
+
+  it("tells friends when someone has gone away", async () => {
+    const benStream = await openStream(ben);
+    await setAway(ann);
+    scheduleOfflineCheck(ann.id, 10);
+    const event = await benStream.next(e => e.type === "presence" && e.userId === ann.id);
+    assert.equal(event.status, "Away");
+    benStream.close();
+  });
+
+  it("does not report someone as away while another tab is still pinging", async () => {
+    const benStream = await openStream(ben);
+    await ann.c.post("/api/presence/ping.php");
+    scheduleOfflineCheck(ann.id, 10);
+    await wait(100);
+    assert.equal(benStream.events.some(e => e.type === "presence" && e.status === "Away"), false);
+    benStream.close();
   });
 });

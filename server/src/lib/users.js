@@ -234,4 +234,3 @@ export const getSettings = async userId => {
 export const githubIdentity = userId =>
   one("SELECT username, access_token_enc FROM user_identities WHERE user_id = $1 AND provider = 'github'", [userId]);
 
-export const touchLastSeen = userId => query("UPDATE users SET last_seen_at = now() WHERE id = $1", [userId]);
