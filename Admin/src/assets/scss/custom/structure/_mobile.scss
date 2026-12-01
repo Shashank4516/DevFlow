@@ -1,0 +1,113 @@
+//
+// Mobile & touch fixes
+// Loaded last so it can adjust the desktop-first rules above.
+//
+
+$mobile-max: 991.98px;
+
+@media (max-width: $mobile-max) {
+    // Bottom nav: keep clear of the iPhone home indicator.
+    .side-menu {
+        height: calc(60px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 98;
+    }
+
+    // SVG nav icons (the bell): match the 20px icon-font size and centre vertically.
+    .side-menu-nav .nav-item .nav-link {
+        > span,
+        > .side-menu-icon-img {
+            vertical-align: middle;
+        }
+
+        .side-menu-icon-img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .notification-sidebar-badge {
+            top: -6px;
+            left: 10px;
+        }
+    }
+
+    .chat-leftsidebar {
+        height: calc(100vh - 60px - env(safe-area-inset-bottom));
+        height: calc(100dvh - 60px - env(safe-area-inset-bottom));
+    }
+
+    // Stop horizontal wobble from wide content.
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    // Fit modals to the screen.
+    .modal-dialog {
+        margin: 0.75rem;
+    }
+
+    // Images in messages shouldn't overflow the bubble.
+    .chat-conversation .message-img img {
+        max-width: min(240px, 60vw);
+    }
+
+    // Toasts sit inside the screen edges.
+    .Toastify__toast-container {
+        width: calc(100% - 24px);
+        left: 12px;
+        right: 12px;
+        transform: none;
+        padding-top: env(safe-area-inset-top);
+    }
+}
+
+// iOS Safari zooms into inputs under 16px; keep them at 16px on phones.
+@media (max-width: 575.98px) {
+    input.form-control,
+    textarea.form-control,
+    select.form-select,
+    .chat-input {
+        font-size: 16px;
+    }
+}
+
+// Touch screens have no hover: show the controls that normally appear on hover.
+@media (hover: none) {
+    // Chat rows: keep the time visible and give the menu its own space on the right.
+    .chat-list li.chat-user-item {
+        .chat-user-menu {
+            opacity: 1;
+            top: 50%;
+            right: 4px;
+            transform: translateY(-50%);
+        }
+
+        a.chat-row__link {
+            padding-right: 36px;
+        }
+
+        &:hover .chat-row__time,
+        &.active .chat-row__time {
+            visibility: visible;
+        }
+    }
+
+    .user-chat .chat-list .message-box-drop {
+        visibility: visible;
+    }
+
+    .chat-conversation .message-img .message-img-link {
+        opacity: 1;
+    }
+
+    button.my-profile__tag i {
+        opacity: 1;
+    }
+
+    // Comfortable tap targets.
+    .user-chat-nav .nav-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

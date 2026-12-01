@@ -5,6 +5,7 @@
 
 .chat-leftsidebar {
     height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
     position: relative;
     background-color: var(--#{$prefix}sidebar-sub-bg);
     box-shadow: $box-shadow;
@@ -16,6 +17,7 @@
         min-width: 300px;
         max-width: 300px;
         height: 100vh;
+        height: 100dvh;
     }
 
     // Allow TabContent and TabPane to fill remaining height after ProfileSearch
@@ -61,16 +63,20 @@
 
 .chat-room-list {
     max-height: calc(100vh - 130px);
+    max-height: calc(100dvh - 130px);
 
     @media (max-width: 991.98px) {
         height: calc(100vh - 190px);
+        height: calc(100dvh - 190px);
     }
 }
 
 .chat-group-list {
     height: calc(100vh - 140px);
+    height: calc(100dvh - 140px);
     @media (max-width: 991.98px) {
         height: calc(100vh - 198px);
+        height: calc(100dvh - 198px);
     }
 }
 
@@ -228,9 +234,11 @@
 
 .chat-call-list, .chat-bookmark-list{
     max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px);
 
     @media (max-width: 991.98px) {
         height: calc(100vh - 125px);
+        height: calc(100dvh - 125px);
     }
     li{
         position: relative;
@@ -408,9 +416,11 @@
     // Everything above this list is 106px tall, plus the same offsets as the other tabs.
     &__list {
         height: calc(100vh - 170px);
+        height: calc(100dvh - 170px);
 
         @media (max-width: 991.98px) {
             height: calc(100vh - 242px);
+            height: calc(100dvh - 242px);
         }
     }
 
@@ -1315,9 +1325,11 @@ button.chat-archive-link {
     // Everything scrolls as one page, below the search box.
     &__scroll {
         height: calc(100vh - 68px);
+        height: calc(100dvh - 68px);
 
         @media (max-width: 991.98px) {
             height: calc(100vh - 136px);
+            height: calc(100dvh - 136px);
         }
     }
 
@@ -1729,9 +1741,11 @@ button.chat-archive-link {
 
     &__list {
         height: calc(100vh - 170px);
+        height: calc(100dvh - 170px);
 
         @media (max-width: 991.98px) {
             height: calc(100vh - 238px);
+            height: calc(100dvh - 238px);
         }
     }
 

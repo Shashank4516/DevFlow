@@ -15,6 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { TABS } from "../../constants";
 import { createSelector } from "reselect";
 import { getLoggedinUser } from "../../api/apiCore";
+import { useIsMobile } from "../../hooks";
 
 const toastTransition = cssTransition({
   enter: "app-toast-in",
@@ -48,6 +49,20 @@ const Index = (props: IndexProps) => {
     (state: any) => ({ settings: state.settings })
   );
   const { layoutMode } = useSelector(layoutData);
+  const { activeTab } = useSelector(
+    createSelector(
+      (state: any) => state.Layout,
+      (state: any) => ({ activeTab: state.activeTab })
+    )
+  );
+  const isMobile = useIsMobile();
+
+  // The Kanban board (Stack) and GitHub are desktop-only; fall back to Chats on small screens.
+  useEffect(() => {
+    if (isMobile && (activeTab === TABS.STACK || activeTab === TABS.GITHUB)) {
+      dispatch(changeTab(TABS.CHAT));
+    }
+  }, [isMobile, activeTab, dispatch]);
   const { settings } = useSelector(settingsData);
 
   /* Hydrate profile from localStorage on dashboard load (so saved edits survive refresh) */

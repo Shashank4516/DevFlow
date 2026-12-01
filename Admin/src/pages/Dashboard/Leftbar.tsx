@@ -202,7 +202,7 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             tabId={TABS.STACK}
             role="tabpanel"
           >
-            <Stack />
+            {isDesktop && <Stack />}
           </TabPane>
 
           <TabPane
