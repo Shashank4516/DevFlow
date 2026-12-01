@@ -64,6 +64,7 @@ const MENU_ITEMS: MenuItemType[] = [
     key: "pills-github-tab",
     icon: "bx bxl-github",
     tooltipTitle: "GitHub",
+    className: "d-none d-lg-block",
     tabId: TABS.GITHUB,
   },
   {
@@ -71,6 +72,7 @@ const MENU_ITEMS: MenuItemType[] = [
     key: "pills-stack-tab",
     icon: "bx bx-layer",
     tooltipTitle: "Stack",
+    className: "d-none d-lg-block",
     tabId: TABS.STACK,
   },
   {

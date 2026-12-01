@@ -19,7 +19,7 @@ import VideoCallModal from "../../components/VideoCallModal";
 import GroupVideoCallModal from "../../components/GroupVideoCallModal";
 import FriendSearchPanel from "../../components/FriendSearchPanel";
 import { toggleUserDetailsTab } from "../../redux/actions";
-import { useProfile } from "../../hooks";
+import { useProfile, useIsMobile } from "../../hooks";
 import {
   IncomingVideoCall,
   IncomingGroupVideoCall,
@@ -54,7 +54,11 @@ const Index = (props: IndexProps) => {
   );
   // Inside your component
   const { selectedChat, isOpenUserDetails } = useAppSelector(errorData);
-  const { activeTab } = useAppSelector(layoutData);
+  const { activeTab: storeTab } = useAppSelector(layoutData);
+  const isMobile = useIsMobile();
+  // Stack (Kanban) and GitHub are desktop-only.
+  const activeTab =
+    isMobile && (storeTab === TABS.STACK || storeTab === TABS.GITHUB) ? TABS.CHAT : storeTab;
 
 
   const { isChannel } = useConversationUserType();

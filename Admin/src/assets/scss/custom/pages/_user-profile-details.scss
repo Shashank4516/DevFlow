@@ -6,6 +6,7 @@
 
 .user-profile-sidebar {
     height: 100vh;
+    height: 100dvh;
     background-color: var(--#{$prefix}modal-content-bg);
     display: none;
     min-width: 380px;
@@ -74,17 +75,21 @@
 
 .user-profile-desc {
     height: calc(100vh - 285px);
+    height: calc(100dvh - 285px);
 
     @media (max-width: 991.98px) {
         height: calc(100vh - 194px);
+        height: calc(100dvh - 194px);
     }
 }
 
 .profile-desc{
     height: calc(100vh - 285px);
+    height: calc(100dvh - 285px);
 
     @media (max-width: 991.98px) {
         height: calc(100vh - 330px);
+        height: calc(100dvh - 330px);
     }
 }
 
@@ -157,9 +162,11 @@
 
 .user-setting{
     height: calc(100vh - 288px);
+    height: calc(100dvh - 288px);
 
     @media (max-width: 991.98px) {
         height: calc(100vh - 320px);
+        height: calc(100dvh - 320px);
     }
 }
 
@@ -192,6 +199,7 @@
 
 .group-info {
     height: 100vh;
+    height: 100dvh;
     font-family: "Plus Jakarta Sans", "Poppins", sans-serif;
     color: var(--gi-text);
 

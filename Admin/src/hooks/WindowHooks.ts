@@ -17,3 +17,21 @@ const useViewport = () => {
 };
 
 export { useViewport };
+
+/** Phones and small tablets: matches the layout's lg breakpoint (bottom nav, slide-in chat). */
+const MOBILE_QUERY = "(max-width: 991.98px)";
+
+const useIsMobile = () => {
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY);
+    const onChange = () => setIsMobile(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  return isMobile;
+};
+
+export { useIsMobile, MOBILE_QUERY };
