@@ -36,6 +36,25 @@ $mobile-max: 991.98px;
         height: calc(100dvh - 60px - env(safe-area-inset-bottom));
     }
 
+    // Chat header: follow the theme (it was hard-coded light grey) and stay compact.
+    .user-chat-topbar {
+        background-color: color-mix(in srgb, var(--#{$prefix}body-bg) 85%, transparent);
+        padding-top: calc(0.75rem + env(safe-area-inset-top)) !important;
+
+        .avatar-sm {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        h6.font-size-18 {
+            font-size: 16px !important;
+        }
+
+        .user-chat-nav .nav-btn {
+            color: var(--imsg-blue);
+        }
+    }
+
     // Stop horizontal wobble from wide content.
     html,
     body {
@@ -109,5 +128,22 @@ $mobile-max: 991.98px;
     .user-chat-nav .nav-btn {
         min-width: 44px;
         min-height: 44px;
+    }
+}
+
+// Back chevron in the chat header (mobile only): a plain iOS-style arrow.
+.user-chat-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 40px;
+    margin-left: -8px;
+    font-size: 30px;
+    color: var(--imsg-blue);
+
+    &:hover,
+    &:focus {
+        color: var(--imsg-blue);
     }
 }

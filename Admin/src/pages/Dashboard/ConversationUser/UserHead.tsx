@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import {
-  Row,
-  Col,
   Dropdown,
   DropdownToggle,
   DropdownMenu,
@@ -76,11 +74,12 @@ const ProfileImage = ({
   const members = (chatUserDetails.members || []).length;
   return (
     <div className="d-flex align-items-center">
-      <div className="flex-shrink-0 d-block d-lg-none me-2">
+      <div className="flex-shrink-0 d-block d-lg-none me-1">
         <Link
           to="#"
           onClick={onCloseConversation}
-          className="user-chat-remove text-muted font-size-24 p-2"
+          className="user-chat-back"
+          aria-label="Back to chats"
         >
           <i className="bx bx-chevron-left align-middle"></i>
         </Link>
@@ -185,8 +184,8 @@ const Search = () => {
   );
 };
 interface MoreProps {
-  onOpenAudio: () => void;
-  onOpenVideo: () => void;
+  onOpenUserDetails: () => void;
+  onOpenPinnedTab: () => void;
   onDelete: () => void;
   isArchive: boolean;
   onToggleArchive: () => void;
@@ -194,8 +193,8 @@ interface MoreProps {
   onToggleMute: () => void;
 }
 const More = ({
-  onOpenAudio,
-  onOpenVideo,
+  onOpenUserDetails,
+  onOpenPinnedTab,
   onDelete,
   isArchive,
   onToggleArchive,
@@ -215,22 +214,16 @@ const More = ({
         <DropdownItem
           className="d-flex justify-content-between align-items-center d-lg-none user-profile-show"
           to="#"
+          onClick={onOpenUserDetails}
         >
           View Profile <i className="bx bx-user text-muted"></i>
         </DropdownItem>
         <DropdownItem
           className="d-flex justify-content-between align-items-center d-lg-none"
           to="#"
-          onClick={onOpenAudio}
+          onClick={onOpenPinnedTab}
         >
-          Audio <i className="bx bxs-phone-call text-muted"></i>
-        </DropdownItem>
-        <DropdownItem
-          className="d-flex justify-content-between align-items-center d-lg-none"
-          to="#"
-          onClick={onOpenVideo}
-        >
-          Video <i className="bx bx-video text-muted"></i>
+          Pinned Messages <i className="ri-pushpin-line text-muted"></i>
         </DropdownItem>
         <DropdownItem
           className="d-flex justify-content-between align-items-center"
@@ -356,40 +349,42 @@ const UserHead = ({
 
   return (
     <div className="p-3 p-lg-4 user-chat-topbar">
-      <Row className="align-items-center">
-        <Col sm={4} className="col-8">
+      <div className="d-flex align-items-center gap-2">
+        <div className="flex-grow-1 overflow-hidden">
           <ProfileImage
             chatUserDetails={chatUserDetails}
             onCloseConversation={onCloseConversation}
             onOpenUserDetails={onOpenUserDetails}
             isChannel={isChannel}
           />
-        </Col>
-        <Col sm={8} className="col-4">
+        </div>
+        <div className="flex-shrink-0">
           <ul className="list-inline user-chat-nav text-end mb-0">
-            <li className="list-inline-item  ">
+            <li className="list-inline-item d-none d-lg-inline-block">
               <Search />
             </li>
 
             {!isChannel && (
               <>
-                <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+                <li className="list-inline-item me-0 me-lg-2 ms-0">
                   <Button
                     type="button"
                     color="none"
                     className="btn nav-btn"
                     onClick={onOpenAudio}
+                    aria-label="Audio call"
                   >
                     <i className="bx bxs-phone-call"></i>
                   </Button>
                 </li>
 
-                <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+                <li className="list-inline-item me-0 me-lg-2 ms-0">
                   <Button
                     type="button"
                     color="none"
                     className="btn nav-btn"
                     onClick={onOpenVideo}
+                    aria-label="Video call"
                   >
                     <i className="bx bx-video"></i>
                   </Button>
@@ -398,12 +393,13 @@ const UserHead = ({
             )}
 
             {isChannel && (
-              <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+              <li className="list-inline-item me-0 me-lg-2 ms-0">
                 <Button
                   type="button"
                   color="none"
                   className="btn nav-btn"
                   onClick={onOpenGroupVideo}
+                  aria-label="Group video call"
                   title="Group video call"
                 >
                   <i className="bx bx-video"></i>
@@ -437,10 +433,10 @@ const UserHead = ({
               </Button>
             </li>
 
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+            <li className="list-inline-item me-0 ms-0">
               <More
-                onOpenAudio={onOpenAudio}
-                onOpenVideo={onOpenVideo}
+                onOpenUserDetails={onOpenUserDetails}
+                onOpenPinnedTab={onOpenPinnedTab}
                 onDelete={onDelete}
                 isArchive={chatUserDetails.isArchived}
                 onToggleArchive={onToggleArchive}
@@ -449,8 +445,8 @@ const UserHead = ({
               />
             </li>
           </ul>
-        </Col>
-      </Row>
+        </div>
+      </div>
       {isOpenAudioModal && (
         <AudioCallModal
           isOpen={isOpenAudioModal}
