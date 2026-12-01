@@ -148,8 +148,12 @@ export const streamHandler = (req, res) => {
   req.on("close", () => {
     clearInterval(heartbeat);
     set.delete(res);
-    if (!set.size) streams.delete(userId);
+    // Only remove this set: after endStreams() a newer one may already be in the map.
+    if (!set.size && streams.get(userId) === set) streams.delete(userId);
   });
 };
+
+/** Whether this server has an open stream for the user. */
+export const hasStream = userId => (streams.get(userId)?.size ?? 0) > 0;
 
 export const openStreamCount = () => [...streams.values()].reduce((n, s) => n + s.size, 0);

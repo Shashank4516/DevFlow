@@ -13,8 +13,30 @@ export const INIT_STATE: ChatsState = {
   archiveContacts: [],
 };
 
+/** Sets one user's status wherever they appear, keeping everything else as it is. */
+const withPresence = (state: any, userId: number | string, status: string) => {
+  const id = String(userId);
+  const lastSeenText = status === "Active" ? "Online" : undefined;
+  const patch = (person: any) =>
+    person && String(person.id) === id
+      ? { ...person, status, ...(lastSeenText && { lastSeenText }) }
+      : person;
+  const patchList = (list: any) => (Array.isArray(list) ? list.map(patch) : list);
+  const details = state.chatUserDetails || {};
+  return {
+    ...state,
+    favourites: patchList(state.favourites),
+    directMessages: patchList(state.directMessages),
+    chatUserDetails: Array.isArray(details.members)
+      ? { ...details, members: patchList(details.members) }
+      : patch(details),
+  };
+};
+
 const Chats = (state = INIT_STATE, action: any) => {
   switch (action.type) {
+    case ChatsActionTypes.SET_USER_PRESENCE:
+      return withPresence(state, action.payload.userId, action.payload.status);
     case ChatsActionTypes.API_RESPONSE_SUCCESS:
       switch (action.payload.actionType) {
         case ChatsActionTypes.GET_FAVOURITES:

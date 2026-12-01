@@ -24,7 +24,7 @@ export const FRIEND_IDS_SQL = `
 
 /* ─── Presence ─────────────────────────────────────────────── */
 
-const ONLINE_WINDOW_MS = 35 * 1000; // The app pings every ~20 s.
+export const ONLINE_WINDOW_MS = 35 * 1000; // The app pings every ~10 s while visible.
 
 export const presenceStatus = lastSeenAt =>
   lastSeenAt && Date.now() - new Date(lastSeenAt).getTime() <= ONLINE_WINDOW_MS ? "Active" : "Away";

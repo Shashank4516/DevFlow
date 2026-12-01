@@ -142,3 +142,9 @@ export const deleteImage = (
   payload: { userId, messageId, imageId },
 });
 
+
+/** A friend came online or went away (from the live event stream). */
+export const setUserPresence = (userId: number | string, status: string) => ({
+  type: ChatsActionTypes.SET_USER_PRESENCE,
+  payload: { userId, status },
+});

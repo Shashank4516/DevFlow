@@ -3,7 +3,8 @@ import { Router } from "express";
 import { config } from "../config.js";
 import { one, query } from "../db.js";
 import { HttpError, badRequest, idParam, notFound, text } from "../lib/http.js";
-import { DEFAULT_SETTINGS, findUserById, getSettings, toBasicDetails, touchLastSeen } from "../lib/users.js";
+import { DEFAULT_SETTINGS, findUserById, getSettings, toBasicDetails } from "../lib/users.js";
+import { markOnline } from "../lib/presence.js";
 import { detectMime, imageUpload, storeUpload } from "./uploads.js";
 import { toNotification } from "../lib/notifications.js";
 
@@ -168,7 +169,7 @@ router.delete(["/api/bookmarks/delete.php/:id", "/api/bookmarks/delete.php"], as
 /* ─── Presence, calls ──────────────────────────────────────── */
 
 router.post("/api/presence/ping.php", async (req, res) => {
-  await touchLastSeen(req.userId);
+  await markOnline(req.userId); // Tells friends straight away if this user was away.
   res.json({ ok: true });
 });
 
