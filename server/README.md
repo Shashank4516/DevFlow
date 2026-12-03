@@ -65,6 +65,7 @@ on a database whose name does not end in `_test`. CI runs them on every push
 | `npm run showcase`        | Local demo: API + React app with sample data                   |
 | `npm run db:seed-demo`    | Load or reload the sample data (not in production)             |
 | `npm run db:import-mysql` | One-off: copy the old PHP backend's MySQL data into Postgres   |
+| `npm run mongo:sync`      | Copy projects and bookmarks into MongoDB (`-- --demo`: and demo data) |
 
 ## Deploy: frontend on Vercel, API on Railway
 
@@ -156,6 +157,22 @@ same proxy, but sign-in redirects always return to `FRONTEND_URL`.
 
 Everyone signs in again once, because PHP sessions are not carried over. GitHub needs
 reconnecting, because the PHP backend kept the token in the session.
+
+### MongoDB showcase (optional)
+
+Postgres stays the database the app runs on. MongoDB holds a read-only document copy, for show:
+
+- `projects`: one document per project, with its members, repos and tasks inside it and each
+  task's todos inside the task (five Postgres tables, one collection).
+- `user_bookmarks`: a straight copy.
+- Demo-only collections with fixed sample data: `activity_feed`, `notifications`,
+  `project_templates`, `analytics_daily`, `feature_flags` (all tagged `demo: true`).
+
+On Railway, add the MongoDB template to the project, then on the api service set
+`MONGO_URL=${{MongoDB.MONGO_URL}}`, `MONGO_SYNC_ON_BOOT=true` and `MONGO_SEED_DEMO=true`.
+Each deploy then refreshes the copy in the background. Signed-in endpoints under
+`/api/showcase/mongo`: `status`, `sync` (POST), `projects`, `task-summary`, `bookmarks`, `demo`,
+`demo/insights`, `demo/<collection>`, `demo/seed` (POST) and `demo` (DELETE).
 
 ## Auth and traffic
 
