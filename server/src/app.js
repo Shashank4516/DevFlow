@@ -24,7 +24,6 @@ import channelRoutes from "./routes/channels.js";
 import projectRoutes from "./routes/projects.js";
 import githubRoutes, { webhookRouter } from "./routes/github.js";
 import accountRoutes from "./routes/account.js";
-import mongoShowcaseRoutes from "./routes/mongoShowcase.js";
 import { presenceStreamHandler } from "./lib/presence.js";
 
 export const createApp = () => {
@@ -86,7 +85,6 @@ export const createApp = () => {
   app.use(projectRoutes);
   app.use(githubRoutes);
   app.use(accountRoutes);
-  app.use(mongoShowcaseRoutes);
 
   app.use((_req, _res, next) => next(new HttpError(404, "not_found")));
 
