@@ -115,20 +115,6 @@ export const config = {
   smtpUrl: env("SMTP_URL"),
   mailFrom: env("MAIL_FROM", "DevFlow <no-reply@devflow.local>"),
 
-  /**
-   * Optional MongoDB for the showcase: a document copy of projects and bookmarks, plus
-   * demo-only collections. On Railway: MONGO_URL=${{MongoDB.MONGO_URL}}.
-   */
-  mongo: {
-    url: env("MONGO_URL"),
-    /** Empty: the database in MONGO_URL, else "test" (the one Railway's Data tab shows). */
-    dbName: env("MONGO_DB_NAME"),
-    /** Copy projects and bookmarks from Postgres into MongoDB each time the server starts. */
-    syncOnBoot: bool("MONGO_SYNC_ON_BOOT", false),
-    /** Write the demo-only collections each time the server starts. */
-    seedDemo: bool("MONGO_SEED_DEMO", false),
-  },
-
   uploadMaxBytes: Number(env("UPLOAD_MAX_MB", "25")) * 1024 * 1024,
 
   /** Showcase only: "any email and password" signs you in as the seeded demo user. Never in production. */

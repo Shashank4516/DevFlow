@@ -12,9 +12,6 @@ import { createApp } from "./app.js";
 import { migrate } from "./migrate.js";
 import { startCleanup, startSessionSync, stopSessionSync } from "./lib/sessions.js";
 import { endStreams, startEventSync, stopEventSync } from "./lib/events.js";
-import { closeMongo, mongoEnabled } from "./lib/mongo.js";
-import { syncToMongo } from "./lib/mongoSync.js";
-import { seedDemo } from "./lib/mongoDemo.js";
 
 if (process.env.MIGRATE_ON_START === "true") {
   await migrate();
@@ -30,18 +27,6 @@ const server = app.listen(config.port, () => {
   console.log(`Frontend: ${config.frontendUrl}`);
   if (config.demoLogin) console.log("Demo sign-in is ON: any email and password sign in as the demo user.");
 });
-
-// MongoDB showcase: runs in the background so a slow or missing MongoDB never blocks startup.
-if (mongoEnabled() && (config.mongo.syncOnBoot || config.mongo.seedDemo)) {
-  (async () => {
-    if (config.mongo.syncOnBoot) {
-      const result = await syncToMongo();
-      if (result.ok) console.log(`MongoDB sync: ${JSON.stringify(result.collections)}`);
-      else console.error(`MongoDB sync failed: ${result.error}`);
-    }
-    if (config.mongo.seedDemo) console.log(`MongoDB demo seed: ${JSON.stringify(await seedDemo())}`);
-  })().catch(err => console.error("MongoDB showcase failed:", err.message));
-}
 
 server.on("error", err => {
   if (err.code === "EADDRINUSE") {
@@ -59,7 +44,7 @@ const shutdown = signal => {
   console.log(`${signal}: shutting down`);
   endStreams(); // Open live streams would otherwise keep server.close() waiting.
   server.close(() =>
-    Promise.all([stopSessionSync(), stopEventSync(), closeMongo()])
+    Promise.all([stopSessionSync(), stopEventSync()])
       .then(() => pool.end())
       .finally(() => process.exit(0)),
   );
