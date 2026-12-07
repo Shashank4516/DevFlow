@@ -70,6 +70,11 @@ $mobile-max: 991.98px;
         padding-bottom: 8px !important;
     }
 
+    // Newest message sits close to the message box, like other chat apps.
+    .user-chat .chat-conversation .simplebar-content {
+        padding-bottom: 8px !important;
+    }
+
     // Reply preview, attachments and the "more" menu sit right on top of the smaller box.
     .chat-input-section .chat-input-collapse {
         bottom: 100%;
