@@ -55,6 +55,36 @@ $mobile-max: 991.98px;
         }
     }
 
+    // Open chat: fill only the area above the keyboard, so the message box sits right on it.
+    .user-chat {
+        top: var(--vv-top, 0px);
+        height: var(--vv-height, 100%);
+    }
+
+    // Message box: compact, clear of the iPhone home indicator when the keyboard is closed.
+    .chat-input-section {
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    }
+
+    html[data-keyboard="open"] .chat-input-section {
+        padding-bottom: 8px !important;
+    }
+
+    // Reply preview, attachments and the "more" menu sit right on top of the smaller box.
+    .chat-input-section .chat-input-collapse {
+        bottom: 100%;
+    }
+
+    .replyCard,
+    .file_Upload {
+        bottom: 100%;
+        transform: translateY(16px);
+
+        &.show {
+            transform: translateY(0);
+        }
+    }
+
     // Stop horizontal wobble from wide content.
     html,
     body {
