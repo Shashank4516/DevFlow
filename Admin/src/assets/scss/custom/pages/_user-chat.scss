@@ -178,8 +178,9 @@
         height: calc(100vh - 80px);
         height: calc(100dvh - 80px);
         // Shrinks with the on-screen keyboard (set by useKeyboardViewport).
-        height: calc(var(--vv-height, 100dvh) - 80px);
-        margin-bottom: 78px;
+        // Ends right where the message box starts (both set from JS; 80px until measured).
+        height: calc(var(--vv-height, 100dvh) - var(--chat-input-h, 80px));
+        margin-bottom: 0;
         .pinned-messages-wrap{
             margin-top: 80px;
         }

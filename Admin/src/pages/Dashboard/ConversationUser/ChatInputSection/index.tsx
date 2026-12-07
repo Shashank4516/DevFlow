@@ -266,6 +266,23 @@ const Index = ({
   mentioning a group member
   */
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Publishes the box's real height so the message list ends exactly where it begins
+  // (it grows while recording or with attachments, and differs on phones).
+  const sectionRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--chat-input-h", `${el.offsetHeight}px`);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--chat-input-h");
+    };
+  }, []);
   const [caret, setCaret] = useState(0);
   const [activeMember, setActiveMember] = useState(0);
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
@@ -367,7 +384,7 @@ const Index = ({
   };
 
   return (
-    <div className="chat-input-section p-3 p-lg-4">
+    <div className="chat-input-section p-3 p-lg-4" ref={sectionRef}>
       {disabledReason ? (
         <Alert color="warning" className="py-2 px-3 mb-2">
           {disabledReason}
