@@ -177,6 +177,8 @@
     @media (max-width: 991.98px) {
         height: calc(100vh - 80px);
         height: calc(100dvh - 80px);
+        // Shrinks with the on-screen keyboard (set by useKeyboardViewport).
+        height: calc(var(--vv-height, 100dvh) - 80px);
         margin-bottom: 78px;
         .pinned-messages-wrap{
             margin-top: 80px;

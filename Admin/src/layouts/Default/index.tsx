@@ -17,6 +17,7 @@ import { createSelector } from "reselect";
 import { getLoggedinUser } from "../../api/apiCore";
 import { useIsMobile } from "../../hooks";
 import { useLiveEvents } from "../../hooks/useLiveEvents";
+import { useKeyboardViewport } from "../../hooks/useKeyboardViewport";
 
 const toastTransition = cssTransition({
   enter: "app-toast-in",
@@ -108,6 +109,7 @@ const Index = (props: IndexProps) => {
 
   // Live updates from the server (new channels, notifications) without a refresh.
   useLiveEvents();
+  useKeyboardViewport();
 
   // Safety net for anything the live stream missed: refresh friends and channels every 15s
   // and whenever the tab comes back into view.
