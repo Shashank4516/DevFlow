@@ -244,6 +244,34 @@ const Conversation = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
+  // A different chat opens at its newest message, even if it has fewer messages than the last one.
+  useLayoutEffect(() => {
+    previousMessageCountRef.current = 0;
+    shouldStickToBottomRef.current = true;
+  }, [chatId]);
+
+  // Stays at the newest message when the chat changes size while you're at the bottom:
+  // images loading, the keyboard opening, or the message box growing.
+  useEffect(() => {
+    const host = getScrollHost();
+    const list = listRef.current;
+    if (!host || !list || typeof ResizeObserver === "undefined") return undefined;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (!shouldStickToBottomRef.current) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        host.scrollTop = host.scrollHeight;
+      });
+    });
+    observer.observe(host);
+    observer.observe(list);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [getScrollHost]);
+
   // Keeps the typing bubble in view, unless someone has scrolled up to read.
   const isSomeoneTyping = typingUsers.length > 0;
   useEffect(() => {
