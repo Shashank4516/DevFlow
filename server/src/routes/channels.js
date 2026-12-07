@@ -62,7 +62,7 @@ router.get("/api/channels/details.php", async (req, res) => {
   const channel = await one("SELECT id, name, description FROM chat_channels WHERE id = $1", [channelId]);
   if (!channel) throw notFound("channel_not_found");
   const members = await query(
-    `SELECT u.id, u.first_name, u.last_name, u.profile_image, u.last_seen_at
+    `SELECT u.id, u.first_name, u.last_name, u.profile_image, u.last_seen_at, u.last_offline_at
        FROM chat_channel_members cm JOIN users u ON u.id = cm.user_id
       WHERE cm.channel_id = $1
       ORDER BY u.first_name, u.last_name`,
@@ -78,8 +78,8 @@ router.get("/api/channels/details.php", async (req, res) => {
       firstName: u.first_name,
       lastName: u.last_name,
       profileImage: fileUrl(u.profile_image) || null,
-      status: presenceStatus(u.last_seen_at),
-      lastSeenText: lastSeenText(u.last_seen_at),
+      status: presenceStatus(u.last_seen_at, u.last_offline_at),
+      lastSeenText: lastSeenText(u.last_seen_at, u.last_offline_at),
     })),
   });
 });

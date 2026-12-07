@@ -27,6 +27,7 @@ import { changeSelectedChat } from "../../../redux/actions";
 
 // constants
 import { STATUS_TYPES } from "../../../constants";
+import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
@@ -72,6 +73,10 @@ const ProfileImage = ({
     chatUserDetails.status && chatUserDetails.status === STATUS_TYPES.ACTIVE;
 
   const members = (chatUserDetails.members || []).length;
+  const typing = typingLabel(
+    useTyping(chatUserDetails.id != null ? typingKey(isChannel, chatUserDetails.id) : null),
+    isChannel,
+  );
   return (
     <div className="d-flex align-items-center">
       <div className="flex-shrink-0 d-block d-lg-none me-1">
@@ -149,7 +154,9 @@ const ProfileImage = ({
               </Link>
             </h6>
             <p className="text-truncate text-muted mb-0">
-              {isChannel ? (
+              {typing ? (
+                <small className="user-chat-typing">{typing}</small>
+              ) : isChannel ? (
                 <small>{members} Members</small>
               ) : (
                 <small>{chatUserDetails.status}</small>

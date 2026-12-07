@@ -19,6 +19,7 @@ import { isDemoMode } from "../../../demo";
 
 import UserHead from "./UserHead";
 import Conversation, { TypingUser } from "./Conversation";
+import { typingKey, useTyping } from "../../../helpers/typingStore";
 import ChatInputSection from "./ChatInputSection/index";
 
 import { MessagesTypes } from "../../../data/messages";
@@ -85,6 +86,17 @@ const Index = ({ isChannel }: IndexProps) => {
   const peerIdStr = useMemo(
     () => String(chatUserDetails?.id || chatUserDetails?.uid || ""),
     [chatUserDetails?.id, chatUserDetails?.uid],
+  );
+
+  // People typing here, from the live stream (the poll's `typing` covers the demo team).
+  const liveTypers = useTyping(peerIdStr ? typingKey(isChannel, peerIdStr) : null);
+  const allTypers = useMemo(() => {
+    const seen = new Set(typingUsers.map(u => String(u.id)));
+    return [...typingUsers, ...liveTypers.filter(u => !seen.has(String(u.id)))];
+  }, [typingUsers, liveTypers]);
+  const typingTarget = useMemo(
+    () => (peerIdStr ? { isChannel, id: peerIdStr } : null),
+    [isChannel, peerIdStr],
   );
 
   const pinnedMessages = useMemo(() => {
@@ -350,7 +362,7 @@ const Index = ({ isChannel }: IndexProps) => {
         onToggleMute={onToggleMute}
       />
       <Conversation
-        typingUsers={typingUsers}
+        typingUsers={allTypers}
         chatUserConversations={chatUserConversations}
         chatUserDetails={chatUserDetails}
         onDelete={onDeleteMessage}
@@ -366,6 +378,7 @@ const Index = ({ isChannel }: IndexProps) => {
         chatUserDetails={chatUserDetails}
         disabled={!!chatError}
         disabledReason={chatError || undefined}
+        typingTarget={typingTarget}
       />
     </>
   );

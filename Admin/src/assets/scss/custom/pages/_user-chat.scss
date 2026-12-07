@@ -1628,3 +1628,9 @@ button.profile-search-trigger {
         text-underline-offset: 2px;
     }
 }
+
+// "typing…" under the name in the chat header.
+.user-chat-topbar .user-chat-typing {
+    color: var(--imsg-blue);
+    font-weight: 500;
+}

@@ -26,13 +26,21 @@ export const FRIEND_IDS_SQL = `
 
 export const ONLINE_WINDOW_MS = 35 * 1000; // The app pings every ~10 s while visible.
 
-export const presenceStatus = lastSeenAt =>
-  lastSeenAt && Date.now() - new Date(lastSeenAt).getTime() <= ONLINE_WINDOW_MS ? "Active" : "Away";
+/** Whether the server confirmed the user left after their last ping. */
+const leftSinceLastPing = (lastSeenAt, lastOfflineAt) =>
+  !!lastOfflineAt && new Date(lastOfflineAt).getTime() >= new Date(lastSeenAt).getTime();
 
-export const lastSeenText = lastSeenAt => {
+export const presenceStatus = (lastSeenAt, lastOfflineAt = null) =>
+  lastSeenAt &&
+  Date.now() - new Date(lastSeenAt).getTime() <= ONLINE_WINDOW_MS &&
+  !leftSinceLastPing(lastSeenAt, lastOfflineAt)
+    ? "Active"
+    : "Away";
+
+export const lastSeenText = (lastSeenAt, lastOfflineAt = null) => {
   if (!lastSeenAt) return "Offline";
   const minutes = Math.round((Date.now() - new Date(lastSeenAt).getTime()) / 60000);
-  if (minutes < 1) return "Online";
+  if (minutes < 1) return leftSinceLastPing(lastSeenAt, lastOfflineAt) ? "Last seen just now" : "Online";
   if (minutes < 60) return `Last seen ${minutes} min ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `Last seen ${hours} h ago`;

@@ -1274,6 +1274,16 @@ button.chat-section-add {
         background-color: #fff;
         color: var(--imsg-blue);
     }
+
+    // "typing…" in place of the last message, like WhatsApp.
+    &__preview.is-typing {
+        color: var(--imsg-blue);
+        font-weight: 500;
+    }
+
+    &.active &__preview.is-typing {
+        color: #fff;
+    }
 }
 
 button.chat-archive-link {
