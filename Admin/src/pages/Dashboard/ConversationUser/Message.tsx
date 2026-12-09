@@ -517,14 +517,16 @@ const renderMessageText = (text: string, memberNames: string[], myName: string) 
   });
 };
 
-const MessageStatus = ({ label }: { label: string }) => {
+/** WhatsApp-style receipt: a grey tick when sent, two blue ticks once seen. */
+const MessageStatus = ({ seen }: { seen: boolean }) => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (ref.current) fadeInStatus(ref.current);
-  }, [label]);
+  }, [seen]);
+  const label = seen ? "Seen" : "Sent";
   return (
-    <div className="imsg-status" ref={ref}>
-      {label}
+    <div className="imsg-status" ref={ref} title={label} aria-label={label}>
+      <i className={classnames("bx", seen ? "bx-check-double imsg-tick--seen" : "bx-check")} />
     </div>
   );
 };
@@ -544,7 +546,7 @@ interface MessageProps {
   isGroupStart: boolean;
   /** Last bubble in a run from the same sender. It gets the tail. */
   isGroupEnd: boolean;
-  /** My newest message. It shows Delivered or Read underneath. */
+  /** My newest message. It always shows its tick underneath. */
   isLatestFromMe: boolean;
   // onSetReplyImageData: () => void;
 }
@@ -767,8 +769,9 @@ const Message = ({
 
             {/* image message end */}
           </div>
-          {isFromMe && isLatestFromMe && (
-            <MessageStatus label={isRead && !isChannel ? "Read" : "Delivered"} />
+          {/* Under the last bubble of each run: if that one is seen, the ones above it are too. */}
+          {isFromMe && (isGroupEnd || isLatestFromMe) && (
+            <MessageStatus seen={!!isRead && !isChannel} />
           )}
         </div>
       </div>

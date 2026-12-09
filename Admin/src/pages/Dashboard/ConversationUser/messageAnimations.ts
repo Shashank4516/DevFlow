@@ -71,7 +71,7 @@ export const settleList = (list: HTMLElement) => {
   return currentY;
 };
 
-/** Fades the Delivered or Read label in. */
+/** Fades the sent / seen ticks in. */
 export const fadeInStatus = (label: HTMLElement) => {
   if (prefersReducedMotion()) return;
   gsap.fromTo(
