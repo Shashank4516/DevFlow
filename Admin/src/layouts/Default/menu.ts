@@ -27,8 +27,7 @@ const MENU_ITEMS: MenuItemType[] = [
     id: 1,
     key: "pills-user-tab",
     icon: "bx bx-user-circle",
-    tooltipTitle: "Profile",
-    className: "d-none d-lg-block",
+    tooltipTitle: "Profile & Settings",
     tabId: TABS.USERS,
   },
   {
@@ -74,13 +73,6 @@ const MENU_ITEMS: MenuItemType[] = [
     tooltipTitle: "Stack",
     className: "d-none d-lg-block",
     tabId: TABS.STACK,
-  },
-  {
-    id: 8,
-    key: "pills-setting-tab",
-    icon: "bx bx-cog",
-    tooltipTitle: "Settings",
-    tabId: TABS.SETTINGS,
   },
 ];
 

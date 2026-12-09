@@ -15,7 +15,6 @@ import Chats from "./Chats/index";
 import Calls from "./Calls/index";
 import Bookmark from "./Bookmark/index";
 import Notifications from "./Notifications/index";
-import Settings from "./Settings/index";
 import Stack from "./Stack/index";
 
 const DEFAULT_WIDTH = 300;
@@ -203,13 +202,6 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             role="tabpanel"
           >
             {isDesktop && <Stack />}
-          </TabPane>
-
-          <TabPane
-            tabId={TABS.SETTINGS}
-            role="tabpanel"
-          >
-            <Settings />
           </TabPane>
         </TabContent>
       </div>

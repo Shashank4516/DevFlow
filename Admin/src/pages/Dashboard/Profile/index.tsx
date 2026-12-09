@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 // hooks
 import { useRedux } from "../../../hooks/index";
@@ -9,10 +9,17 @@ import AppSimpleBar from "../../../components/AppSimpleBar";
 import MyProfile from "./MyProfile";
 import UserDescription from "./UserDescription";
 import { ProfileFiles, ProfileMedia } from "./ProfileLibrary";
-import { TABS } from "../../../constants";
+import ProfileSettings from "./ProfileSettings";
+import { SETTINGS_COLLAPSES } from "../../../constants";
+import { SettingsTypes } from "../../../data/settings";
 
 // actions
-import { changeTab, getProfileDetails } from "../../../redux/actions";
+import {
+  getProfileDetails,
+  getSettings,
+  updateSettings,
+  setSettingsFromAuthUser,
+} from "../../../redux/actions";
 
 import { getLoggedinUser } from "../../../api/apiCore";
 
@@ -51,6 +58,8 @@ const Index = (props: IndexProps) => {
     (state: any) => state.Settings,
     (state: any) => state.Chats,
     (profile, settings, chats) => ({
+      settingsData: settings?.settings as SettingsTypes | undefined,
+      getSettingsLoading: settings?.getSettingsLoading as boolean,
       status: settings?.settings?.status as string | undefined,
       directMessages: chats.directMessages,
       favourites: chats.favourites,
@@ -64,6 +73,8 @@ const Index = (props: IndexProps) => {
     })
   );
   const {
+    settingsData,
+    getSettingsLoading,
     status,
     directMessages,
     favourites,
@@ -75,19 +86,40 @@ const Index = (props: IndexProps) => {
     profileTagFromSession,
   } = useAppSelector(errorData);
 
+  // Settings hold what the user edits (name, photos, location), so they win over the
+  // profile endpoint, which adds the description, media and files.
   const basicDetails = useMemo(() => {
-    const merged = getBasicDetailsWithSaved(profileDetails?.basicDetails);
-    if (profileTagFromSession) {
-      return { ...merged, profileTag: profileTagFromSession };
-    }
+    const merged = {
+      ...getBasicDetailsWithSaved(profileDetails?.basicDetails),
+      ...(settingsData?.basicDetails || {}),
+    };
+    if (merged.profile) merged.avatar = merged.profile;
+    if (profileTagFromSession) merged.profileTag = profileTagFromSession;
     return merged;
-  }, [profileDetails?.basicDetails, profileTagFromSession]);
+  }, [profileDetails?.basicDetails, settingsData?.basicDetails, profileTagFromSession]);
 
   useEffect(() => {
     dispatch(getProfileDetails());
+    dispatch(getSettings());
   }, [dispatch]);
 
-  const onEdit = () => dispatch(changeTab(TABS.SETTINGS));
+  const onChangeData = (field: string, value: any) => {
+    // basicDetails also go to localStorage right away, so a refresh keeps them.
+    if (field === "basicDetails" && value && typeof value === "object") {
+      dispatch(setSettingsFromAuthUser(value));
+    }
+    dispatch(updateSettings(field, value));
+  };
+
+  const [openSection, setOpenSection] = useState<SETTINGS_COLLAPSES | null>(null);
+  const onEdit = () => {
+    setOpenSection(SETTINGS_COLLAPSES.PROFILE);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`my-profile-${SETTINGS_COLLAPSES.PROFILE}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   const friendIds = new Set(
     [...(directMessages || []), ...(favourites || []), ...(archiveContacts || [])].map(
@@ -97,7 +129,7 @@ const Index = (props: IndexProps) => {
 
   return (
     <div className="my-profile position-relative">
-      {getProfileLoading && !isProfileFetched && <Loader />}
+      {((getProfileLoading && !isProfileFetched) || (getSettingsLoading && !settingsData)) && <Loader />}
       <AppSimpleBar className="my-profile__scroll">
         <MyProfile
           basicDetails={basicDetails}
@@ -105,8 +137,17 @@ const Index = (props: IndexProps) => {
           friendCount={friendIds.size}
           groupCount={(channels || []).length}
           onEdit={onEdit}
+          onChangeData={onChangeData}
         />
         <UserDescription basicDetails={basicDetails} onEdit={onEdit} />
+        {settingsData && (
+          <ProfileSettings
+            settings={{ ...settingsData, basicDetails: { ...settingsData.basicDetails, ...basicDetails } }}
+            onChangeData={onChangeData}
+            open={openSection}
+            onToggle={setOpenSection}
+          />
+        )}
         <ProfileMedia media={profileDetails?.media} />
         <ProfileFiles attachedFiles={profileDetails?.attachedFiles} />
       </AppSimpleBar>

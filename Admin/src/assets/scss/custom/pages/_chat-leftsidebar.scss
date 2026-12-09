@@ -1216,6 +1216,49 @@ button.chat-section-add {
         white-space: nowrap;
     }
 
+    // The photo is a <label>, so clicking it opens the file picker.
+    &__photo-wrap {
+        position: relative;
+        margin: 0;
+        border-radius: 50%;
+        cursor: pointer;
+
+        .my-profile__photo {
+            transition: filter 160ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        &:hover .my-profile__photo {
+            filter: brightness(0.85);
+            transform: scale(1.03);
+        }
+
+        &:focus-within {
+            outline: 2px solid var(--imsg-blue);
+            outline-offset: 2px;
+        }
+    }
+
+    &__photo-edit {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: 3px solid var(--#{$prefix}sidebar-sub-bg);
+        border-radius: 50%;
+        background-color: var(--imsg-blue);
+        font-size: 13px;
+        color: #fff;
+        transition: transform 160ms ease;
+    }
+
+    &__photo-wrap:hover &__photo-edit {
+        transform: scale(1.1);
+    }
+
     &__name {
         font-size: 14px;
         font-weight: 600;
@@ -1374,24 +1417,48 @@ button.chat-archive-link {
             color: #fff;
         }
 
-        button {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            height: 28px;
-            padding: 0 10px;
-            border-radius: 14px;
-            background-color: rgba(0, 0, 0, 0.35);
-            backdrop-filter: blur(6px);
-            font-size: 12px;
-            font-weight: 600;
-            color: #fff;
-            transition: background-color 120ms ease;
+    }
 
-            &:hover {
-                background-color: rgba(0, 0, 0, 0.55);
-            }
+    &__cover-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    // Glass pill on the cover; also used as a <label> around a file input.
+    &__chip,
+    button.my-profile__chip {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        min-width: 28px;
+        margin: 0;
+        padding: 0 10px;
+        justify-content: center;
+        border-radius: 14px;
+        background-color: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 120ms ease, transform 120ms ease;
+
+        i {
+            font-size: 14px;
         }
+
+        &:hover {
+            background-color: rgba(0, 0, 0, 0.55);
+        }
+
+        &:active {
+            transform: scale(0.95);
+        }
+    }
+
+    label.my-profile__chip {
+        padding: 0 7px;
     }
 
     &__identity {
@@ -1455,30 +1522,79 @@ button.chat-archive-link {
         }
     }
 
-    &__status {
+    &__status,
+    button.my-profile__status {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        height: 24px;
+        height: 26px;
         margin-top: 8px;
-        padding: 0 10px;
-        border-radius: 12px;
+        padding: 0 8px 0 10px;
+        border-radius: 13px;
         background-color: var(--mp-surface);
         font-size: 12px;
         font-weight: 500;
+        transition: background-color 120ms ease;
 
-        i {
+        &:hover {
+            background-color: color-mix(in srgb, var(--imsg-blue) 14%, var(--mp-surface));
+        }
+
+        > i {
             width: 8px;
             height: 8px;
             border-radius: 50%;
             background-color: #34c759;
+            box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5);
+            animation: my-profile-pulse 2.4s ease-out infinite;
         }
 
-        &.is-away i {
+        &.is-away > i {
+            background-color: #ff9500;
+            animation: none;
+        }
+
+        &.is-busy > i {
+            background-color: #ff3b30;
+            animation: none;
+        }
+    }
+
+    &__status-caret {
+        font-size: 14px;
+        color: var(--mp-muted);
+        transition: transform 160ms ease;
+    }
+
+    .show > .my-profile__status .my-profile__status-caret {
+        transform: rotate(180deg);
+    }
+
+    &__status-menu {
+        min-width: 170px;
+        padding: 4px;
+        border-radius: 12px;
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+    }
+
+    &__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #34c759;
+
+        &.is-away {
             background-color: #ff9500;
         }
 
-        &.is-busy i {
+        &.is-busy {
             background-color: #ff3b30;
         }
     }
@@ -1596,6 +1712,70 @@ button.chat-archive-link {
         color: var(--imsg-blue);
     }
 
+    &__row-icon--purple { background-color: color-mix(in srgb, #af52de 16%, transparent); color: #af52de; }
+    &__row-icon--teal   { background-color: color-mix(in srgb, #30b0c7 16%, transparent); color: #30b0c7; }
+    &__row-icon--green  { background-color: color-mix(in srgb, #34c759 16%, transparent); color: #34c759; }
+    &__row-icon--pink   { background-color: color-mix(in srgb, #ff2d55 16%, transparent); color: #ff2d55; }
+    &__row-icon--orange { background-color: color-mix(in srgb, #ff9500 16%, transparent); color: #ff9500; }
+
+    // A settings row that opens in place.
+    &__setting {
+        position: relative;
+
+        &:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            left: 52px;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background-color: var(--#{$prefix}border-color);
+        }
+
+        > button.my-profile__row::after {
+            display: none;
+        }
+
+        &.is-open > button.my-profile__row {
+            background-color: color-mix(in srgb, var(--imsg-blue) 8%, transparent);
+        }
+    }
+
+    &__chevron {
+        transition: transform 200ms ease;
+
+        .is-open & {
+            transform: rotate(180deg);
+            color: var(--imsg-blue);
+        }
+    }
+
+    // The old settings panels, restyled to sit inside the card.
+    &__setting-body {
+        padding: 4px 12px 12px;
+        font-size: 13px;
+
+        .accordion-body {
+            padding: 0;
+        }
+
+        .list-group-item {
+            background: transparent;
+            border-color: var(--#{$prefix}border-color);
+        }
+
+        .list-group-item:last-child {
+            border-bottom: 0;
+        }
+
+        // Inputs follow the card instead of the page background.
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            background-color: var(--#{$prefix}sidebar-sub-bg);
+        }
+    }
+
     &__row-text {
         display: flex;
         flex: 1 1 auto;
@@ -1677,6 +1857,20 @@ button.chat-archive-link {
     }
 }
 
+
+@keyframes my-profile-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5); }
+    70%, 100% { box-shadow: 0 0 0 6px rgba(52, 199, 89, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .my-profile *,
+    .my-profile *::before,
+    .my-profile *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
 
 // Calls, in the style of the Recents list on iOS
 
