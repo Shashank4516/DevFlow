@@ -192,13 +192,7 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           className="d-flex align-items-center justify-content-between"
           onClick={() => onChangeTab(TABS.USERS)}
         >
-          Profile <i className="bx bx-user-circle text-muted ms-1"></i>
-        </DropdownItem>
-        <DropdownItem
-          className="d-flex align-items-center justify-content-between"
-          onClick={() => onChangeTab(TABS.SETTINGS)}
-        >
-          Setting <i className="bx bx-cog text-muted ms-1"></i>
+          Profile &amp; Settings <i className="bx bx-user-circle text-muted ms-1"></i>
         </DropdownItem>
         <DropdownItem
           className="d-flex align-items-center justify-content-between"

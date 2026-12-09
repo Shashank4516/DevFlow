@@ -25,7 +25,8 @@ const Layout = (state = INIT_STATE, action: any) => {
     case LayoutActionTypes.CHANGE_TAB:
       return {
         ...state,
-        activeTab: action.payload,
+        // Settings now live inside the profile page.
+        activeTab: action.payload === TABS.SETTINGS ? TABS.USERS : action.payload,
       };
 
     case LayoutActionTypes.CHANGE_LAYOUT_MODE:
