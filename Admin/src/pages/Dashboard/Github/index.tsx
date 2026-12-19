@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { createSelector } from "reselect";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import AppSimpleBar from "../../../components/AppSimpleBar";
 import Loader from "../../../components/Loader";
 import { setGithubStatus } from "../../../redux/actions";
@@ -89,22 +89,24 @@ const initials = (name: string): string =>
     .map((p) => p[0]!.toUpperCase())
     .join("");
 
-/** iOS-style tinted icon tile per file type. */
-const fileGlyph = (item: ContentItem): { icon: string; tone: string } => {
-  if (item.type === "dir") return { icon: "bx bxs-folder", tone: "blue" };
-  const name = item.name.toLowerCase();
-  const ext = name.includes(".") ? name.split(".").pop()! : "";
-  if (name === "dockerfile") return { icon: "bx bxl-docker", tone: "teal" };
-  if (["ts", "tsx", "js", "jsx"].includes(ext)) return { icon: "bx bx-code-alt", tone: "yellow" };
-  if (["php", "py", "go", "rb", "java", "kt", "swift", "c", "cpp", "rs"].includes(ext))
-    return { icon: "bx bx-code-curly", tone: "indigo" };
-  if (["md", "txt", "rst"].includes(ext)) return { icon: "bx bx-text", tone: "gray" };
-  if (["json", "yml", "yaml", "toml", "xml", "ini", "env", "lock"].includes(ext) || name.startsWith("."))
-    return { icon: "bx bx-cog", tone: "gray" };
-  if (["png", "jpg", "jpeg", "gif", "svg", "webp", "ico"].includes(ext)) return { icon: "bx bx-image", tone: "pink" };
-  if (["css", "scss", "sass", "less"].includes(ext)) return { icon: "bx bx-palette", tone: "purple" };
-  return { icon: "bx bx-file-blank", tone: "gray" };
+const commitDay = (iso: string): string => {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return "Earlier";
+  return format(d, "MMM d, yyyy");
 };
+
+const Avatar = ({ name, size = 20 }: { name: string; size?: number }) => (
+  <span
+    className="gh-avatar"
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
+    aria-hidden="true"
+  >
+    {initials(name)}
+  </span>
+);
+
+/** Folders get the filled folder icon, everything else a plain file icon. */
+const fileIcon = (item: ContentItem): string => (item.type === "dir" ? "bx bxs-folder" : "bx bx-file-blank");
 
 const STATUS_LABEL: Record<string, { letter: string; tone: string }> = {
   added: { letter: "A", tone: "green" },
@@ -119,7 +121,7 @@ const STATUS_LABEL: Record<string, { letter: string; tone: string }> = {
 const StatusTile = ({ status }: { status: string }) => {
   const s = STATUS_LABEL[status] || { letter: "•", tone: "gray" };
   return (
-    <span className={`gh-tile gh-tile--${s.tone} gh-tile--sm`} title={status}>
+    <span className={`gh-status gh-status--${s.tone}`} title={status}>
       {s.letter}
     </span>
   );
@@ -157,7 +159,7 @@ const DiffPreview = ({ file }: { file: CompareFile }) => {
   };
 
   return (
-    <div className="gh-card gh-diff">
+    <div className="gh-panel gh-diff">
       <div className="gh-diff__head">
         <StatusTile status={file.status} />
         <div className="gh-diff__title min-w-0">
@@ -413,32 +415,37 @@ const Github = () => {
   const repoUrl = (repo: Repo) =>
     repo.html_url && repo.html_url !== "#" ? repo.html_url : `https://github.com/${repo.full_name}`;
 
-  /* ─── Sidebar (mirrors the Chats sidebar) ─── */
+  const ownerOf = (repo: Repo) => repo.full_name.split("/")[0] || githubUsername || "";
+
+  /* ─── Sidebar ─── */
 
   const renderSidebar = () => (
     <aside className={`gh-sidebar ${selectedRepo ? "has-selection" : ""}`}>
-      <div className="gh-sidebar__search">
+      <div className="gh-sidebar__head">
+        <h4 className="gh-sidebar__title">
+          <i className="bx bxl-github" />
+          GitHub
+        </h4>
+        {githubUsername && <span className="gh-sidebar__user">{githubUsername}</span>}
+      </div>
+
+      <label className="gh-search">
+        <i className="bx bx-search" />
         <input
           type="search"
-          placeholder="Search repositories…"
+          placeholder="Find a repository…"
           value={repoQuery}
           onChange={(e) => setRepoQuery(e.target.value)}
           aria-label="Search repositories"
         />
-        <i className="bx bx-search" />
-      </div>
+      </label>
 
-      <div className="gh-sidebar__title">
-        <h4>GitHub</h4>
-        {githubUsername && <span className="gh-sidebar__user">@{githubUsername}</span>}
+      <div className="gh-sidebar__label">
+        Repositories
+        {!loading && <span>{filteredRepos.length}</span>}
       </div>
 
       <AppSimpleBar className="gh-sidebar__scroll" style={{ height: "100%", maxHeight: "100%" }}>
-        <div className="gh-section-title">
-          Repositories
-          {!loading && <span className="gh-section-title__count">{filteredRepos.length}</span>}
-        </div>
-
         {loading && <Loader />}
         {!loading && error && <p className="gh-sidebar__note gh-sidebar__note--error">{error}</p>}
         {!loading && !error && filteredRepos.length === 0 && (
@@ -447,28 +454,22 @@ const Github = () => {
           </p>
         )}
 
-        <ul className="gh-repo-list">
+        <ul className="gh-nav">
           {filteredRepos.map((repo) => {
             const active = selectedRepo?.id === repo.id;
             return (
-              <li key={repo.id} className={`gh-repo ${active ? "active" : ""}`}>
-                <button type="button" className="gh-repo__link" onClick={() => loadBranches(repo)}>
-                  <span className="gh-repo__avatar">
-                    {initials(repo.name)}
-                    {repo.private && (
-                      <span className="gh-repo__lock" title="Private">
-                        <i className="bx bxs-lock-alt" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="gh-repo__body">
-                    <span className="gh-repo__top">
-                      <span className="gh-repo__name">{repo.name}</span>
-                      <span className="gh-repo__branch">{repo.default_branch}</span>
-                    </span>
-                    <span className="gh-repo__preview">
-                      {repo.description || (repo.private ? "Private repository" : "Public repository")}
-                    </span>
+              <li key={repo.id}>
+                <button
+                  type="button"
+                  className={`gh-nav__item ${active ? "is-active" : ""}`}
+                  onClick={() => loadBranches(repo)}
+                  aria-current={active ? "true" : undefined}
+                  title={repo.full_name}
+                >
+                  <i className={repo.private ? "bx bx-lock-alt" : "bx bx-book"} />
+                  <span className="gh-nav__label">
+                    <span className="gh-nav__owner">{ownerOf(repo)}/</span>
+                    <span className="gh-nav__name">{repo.name}</span>
                   </span>
                 </button>
               </li>
@@ -479,67 +480,76 @@ const Github = () => {
     </aside>
   );
 
-  /* ─── Topbar (mirrors the chat conversation topbar) ─── */
+  /* ─── Repo header + tabs ─── */
 
-  const renderTopbar = (repo: Repo) => (
-    <header className="gh-topbar">
-      <button type="button" className="gh-topbar__back" onClick={() => setSelectedRepo(null)} aria-label="Back">
-        <i className="bx bx-chevron-left" />
-      </button>
-      <span className="gh-topbar__avatar">{initials(repo.name)}</span>
-      <div className="gh-topbar__info min-w-0">
-        <div className="gh-topbar__name text-truncate">{repo.name}</div>
-        <div className="gh-topbar__sub text-truncate">
-          {repo.private ? "Private" : "Public"} · {branchLoading ? "…" : branches.length} branches ·{" "}
-          {repo.full_name.split("/")[0]}
-        </div>
-      </div>
-
-      <div className="gh-segmented" role="tablist">
-        {(
-          [
-            ["files", "Code"],
-            ["review", "Changes"],
-            ["history", "History"],
-          ] as [Mode, string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={mode === key}
-            className={mode === key ? "is-active" : ""}
-            onClick={() => setMode(key)}
-          >
-            {label}
+  const renderHeader = (repo: Repo) => {
+    const tabs: [Mode, string, string, number | null][] = [
+      ["files", "Code", "bx bx-code-alt", null],
+      ["review", "Changes", "bx bx-git-compare", compareData ? compareData.files.length : null],
+      ["history", "Commits", "bx bx-history", commitsLoading ? null : commits.length],
+    ];
+    return (
+      <header className="gh-header">
+        <div className="gh-header__row">
+          <button type="button" className="gh-header__back" onClick={() => setSelectedRepo(null)} aria-label="Back">
+            <i className="bx bx-chevron-left" />
           </button>
-        ))}
-      </div>
+          <i className={`gh-header__icon ${repo.private ? "bx bx-lock-alt" : "bx bx-book"}`} />
+          <div className="gh-header__title min-w-0">
+            <button type="button" className="gh-header__owner" onClick={() => setSelectedRepo(null)}>
+              {ownerOf(repo)}
+            </button>
+            <span className="gh-header__slash">/</span>
+            <a className="gh-header__name text-truncate" href={repoUrl(repo)} target="_blank" rel="noreferrer">
+              {repo.name}
+            </a>
+            <span className="gh-label">{repo.private ? "Private" : "Public"}</span>
+          </div>
 
-      <div className="gh-topbar__actions">
-        <label className="gh-branch" title="Switch branch">
-          <i className="bx bx-git-branch" />
-          <select
-            value={currentBranch}
-            disabled={branchLoading || branches.length === 0}
-            onChange={(e) => onBranchChange(e.target.value)}
-            aria-label="Branch"
-          >
-            {branches.length === 0 && <option value="">{branchLoading ? "Loading…" : "—"}</option>}
-            {branches.map((b) => (
-              <option key={b.name} value={b.name}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-          <i className="bx bx-chevron-down gh-branch__caret" />
-        </label>
-        <a className="gh-icon-btn" href={repoUrl(repo)} target="_blank" rel="noreferrer" title="Open on GitHub">
-          <i className="bx bxl-github" />
-        </a>
-      </div>
-    </header>
-  );
+          <div className="gh-header__actions">
+            <label className="gh-select" title="Switch branch">
+              <i className="bx bx-git-branch" />
+              <select
+                value={currentBranch}
+                disabled={branchLoading || branches.length === 0}
+                onChange={(e) => onBranchChange(e.target.value)}
+                aria-label="Branch"
+              >
+                {branches.length === 0 && <option value="">{branchLoading ? "Loading…" : "—"}</option>}
+                {branches.map((b) => (
+                  <option key={b.name} value={b.name}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              <i className="bx bx-chevron-down gh-select__caret" />
+            </label>
+            <a className="gh-btn" href={repoUrl(repo)} target="_blank" rel="noreferrer">
+              <i className="bx bx-link-external" />
+              <span>View on GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <nav className="gh-tabs" role="tablist">
+          {tabs.map(([key, label, icon, count]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={mode === key}
+              className={`gh-tabs__tab ${mode === key ? "is-active" : ""}`}
+              onClick={() => setMode(key)}
+            >
+              <i className={icon} />
+              {label}
+              {count !== null && <span className="gh-counter">{count}</span>}
+            </button>
+          ))}
+        </nav>
+      </header>
+    );
+  };
 
   /* ─── Code ─── */
 
@@ -550,26 +560,9 @@ const Github = () => {
 
     return (
       <div className="gh-page">
-        {repo.description && !currentPath && <p className="gh-page__lead">{repo.description}</p>}
-
-        {latest && (
-          <div className="gh-card gh-latest">
-            <span className="gh-avatar">{initials(latest.author_name || latest.github_login)}</span>
-            <div className="min-w-0 flex-grow-1">
-              <div className="gh-latest__title text-truncate" title={latest.title || latest.message}>
-                {latest.title || latest.message}
-              </div>
-              <div className="gh-latest__meta">
-                {latest.github_login || latest.author_name} · {timeAgo(latest.author_date)}
-              </div>
-            </div>
-            <span className="gh-sha">{latest.short_sha}</span>
-          </div>
-        )}
-
-        <div className="gh-group-head">
+        {segments.length > 0 && (
           <nav className="gh-crumbs" aria-label="Path">
-            <button type="button" onClick={() => openFolder("")} className={segments.length ? "" : "is-current"}>
+            <button type="button" onClick={() => openFolder("")}>
               {repo.name}
             </button>
             {segments.map((seg, i) => {
@@ -577,72 +570,80 @@ const Github = () => {
               const last = i === segments.length - 1;
               return (
                 <React.Fragment key={path}>
-                  <i className="bx bx-chevron-right" />
-                  <button
-                    type="button"
-                    onClick={() => !last && openFolder(path)}
-                    className={last ? "is-current" : ""}
-                  >
-                    {seg}
-                  </button>
+                  <span className="gh-crumbs__sep">/</span>
+                  {last ? (
+                    <strong>{seg}</strong>
+                  ) : (
+                    <button type="button" onClick={() => openFolder(path)}>
+                      {seg}
+                    </button>
+                  )}
                 </React.Fragment>
               );
             })}
           </nav>
-          {!contentsLoading && <span>{sortedContents.length} items</span>}
-        </div>
+        )}
 
-        <div className="gh-card">
+        <div className="gh-box">
+          {latest && (
+            <div className="gh-box__header gh-latest">
+              <Avatar name={latest.github_login || latest.author_name} />
+              <strong>{latest.github_login || latest.author_name}</strong>
+              <span className="gh-latest__msg text-truncate" title={latest.title || latest.message}>
+                {latest.title || latest.message}
+              </span>
+              <span className="gh-latest__meta">
+                <code>{latest.short_sha}</code>
+                <span>·</span>
+                <span>{timeAgo(latest.author_date)}</span>
+              </span>
+              <button type="button" className="gh-latest__history" onClick={() => setMode("history")}>
+                <i className="bx bx-history" />
+                <strong>{commits.length}</strong> commits
+              </button>
+            </div>
+          )}
+
           {contentsLoading ? (
             <div className="py-5">
               <Loader />
             </div>
           ) : (
-            <ul className="gh-list">
-              {currentPath && (
-                <li>
-                  <button
-                    type="button"
-                    className="gh-row"
-                    onClick={() => openFolder(currentPath.split("/").slice(0, -1).join("/"))}
-                  >
-                    <span className="gh-tile gh-tile--gray">
-                      <i className="bx bx-arrow-back" />
-                    </span>
-                    <span className="gh-row__label">Back</span>
-                  </button>
-                </li>
-              )}
-              {sortedContents.map((item) => {
-                const isDir = item.type === "dir";
-                const g = fileGlyph(item);
-                return (
-                  <li key={item.path}>
-                    <button
-                      type="button"
-                      className="gh-row"
-                      onClick={() =>
-                        isDir
-                          ? openFolder(item.path)
-                          : window.open(`https://github.com/${repo.full_name}/blob/${branch}/${item.path}`, "_blank")
-                      }
-                    >
-                      <span className={`gh-tile gh-tile--${g.tone}`}>
-                        <i className={g.icon} />
-                      </span>
-                      <span className="gh-row__label">{item.name}</span>
-                      <span className="gh-row__detail">{isDir ? "" : formatSize(item.size)}</span>
-                      <i className={`gh-row__chev bx ${isDir ? "bx-chevron-right" : "bx-link-external"}`} />
-                    </button>
-                  </li>
-                );
-              })}
-              {!currentPath && sortedContents.length === 0 && (
-                <li>
-                  <EmptyState icon="bx bx-folder-open" title="Nothing here yet" />
-                </li>
-              )}
-            </ul>
+            <table className="gh-table">
+              <tbody>
+                {currentPath && (
+                  <tr onClick={() => openFolder(currentPath.split("/").slice(0, -1).join("/"))}>
+                    <td className="gh-table__icon" />
+                    <td colSpan={2}>
+                      <span className="gh-table__link">..</span>
+                    </td>
+                  </tr>
+                )}
+                {sortedContents.map((item) => {
+                  const isDir = item.type === "dir";
+                  const open = () =>
+                    isDir
+                      ? openFolder(item.path)
+                      : window.open(`https://github.com/${repo.full_name}/blob/${branch}/${item.path}`, "_blank");
+                  return (
+                    <tr key={item.path} onClick={open}>
+                      <td className="gh-table__icon">
+                        <i className={`${fileIcon(item)} ${isDir ? "is-dir" : ""}`} />
+                      </td>
+                      <td>
+                        <button type="button" className="gh-table__link" onClick={(e) => (e.stopPropagation(), open())}>
+                          {item.name}
+                        </button>
+                      </td>
+                      <td className="gh-table__right">{isDir ? "" : formatSize(item.size)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          {!contentsLoading && !currentPath && sortedContents.length === 0 && (
+            <EmptyState icon="bx bx-folder-open" title="This repository is empty" />
           )}
         </div>
       </div>
@@ -652,85 +653,69 @@ const Github = () => {
   /* ─── Changes ─── */
 
   const renderChanges = (repo: Repo) => (
-    <div className="gh-split">
-      <div className="gh-split__side">
-        <div className="gh-group-head">
-          <span>Compare</span>
-        </div>
-        <div className="gh-card">
-          {commitsLoading ? (
-            <div className="py-4">
-              <Loader />
-            </div>
-          ) : (
-            <ul className="gh-list">
-              <li>
-                <label className="gh-row gh-row--field">
-                  <span className="gh-row__label">From</span>
-                  <select value={baseSha} onChange={(e) => setBaseSha(e.target.value)}>
-                    <option value="">Choose…</option>
-                    {commits.map((c) => (
-                      <option key={`base-${c.sha}`} value={c.sha}>
-                        {c.short_sha} — {c.title}
-                      </option>
-                    ))}
-                  </select>
-                  <i className="bx bx-chevron-down gh-row__chev" />
-                </label>
-              </li>
-              <li>
-                <label className="gh-row gh-row--field">
-                  <span className="gh-row__label">To</span>
-                  <select value={headSha} onChange={(e) => setHeadSha(e.target.value)}>
-                    <option value="">Choose…</option>
-                    {commits.map((c) => (
-                      <option key={`head-${c.sha}`} value={c.sha}>
-                        {c.short_sha} — {c.title}
-                      </option>
-                    ))}
-                  </select>
-                  <i className="bx bx-chevron-down gh-row__chev" />
-                </label>
-              </li>
-            </ul>
-          )}
-        </div>
+    <div className="gh-page">
+      <div className="gh-compare-bar">
+        {(
+          [
+            ["base", baseSha, setBaseSha],
+            ["compare", headSha, setHeadSha],
+          ] as [string, string, (v: string) => void][]
+        ).map(([label, value, set], i) => (
+          <React.Fragment key={label}>
+            {i === 1 && <i className="bx bx-left-arrow-alt gh-compare-bar__arrow" />}
+            <label className="gh-select gh-select--commit" title={`${label} commit`}>
+              <span className="gh-select__prefix">{label}:</span>
+              <select value={value} onChange={(e) => set(e.target.value)} disabled={commitsLoading}>
+                <option value="">Choose a commit…</option>
+                {commits.map((c) => (
+                  <option key={`${label}-${c.sha}`} value={c.sha}>
+                    {c.short_sha} {c.title}
+                  </option>
+                ))}
+              </select>
+              <i className="bx bx-chevron-down gh-select__caret" />
+            </label>
+          </React.Fragment>
+        ))}
         <button
           type="button"
-          className="gh-btn gh-btn--primary w-100 mt-2"
+          className="gh-btn gh-btn--primary"
           disabled={!baseSha || !headSha || compareLoading}
           onClick={() => loadCompare(repo.full_name, baseSha, headSha, currentBranch || repo.default_branch)}
         >
           {compareLoading ? "Comparing…" : "Compare"}
         </button>
-        {compareError && <p className="gh-note gh-note--error">{compareError}</p>}
+      </div>
+      {compareError && <p className="gh-note gh-note--error">{compareError}</p>}
 
-        {compareData && (
-          <>
-            <div className="gh-summary">
-              <div>
-                <strong>{compareData.total_commits}</strong>
-                <span>{compareData.total_commits === 1 ? "commit" : "commits"}</span>
-              </div>
-              <div>
-                <strong>{compareData.files.length}</strong>
-                <span>{compareData.files.length === 1 ? "file" : "files"}</span>
-              </div>
-              <div className="is-add">
-                <strong>+{compareTotals.additions}</strong>
-                <span>added</span>
-              </div>
-              <div className="is-del">
-                <strong>−{compareTotals.deletions}</strong>
-                <span>removed</span>
-              </div>
-            </div>
+      {compareLoading ? (
+        <div className="py-5">
+          <Loader />
+        </div>
+      ) : !compareData ? (
+        <div className="gh-box">
+          <EmptyState icon="bx bx-git-compare" title="Compare changes">
+            Choose two commits to see what changed between them.
+          </EmptyState>
+        </div>
+      ) : (
+        <>
+          <p className="gh-summary">
+            Showing <strong>{compareData.files.length} changed {compareData.files.length === 1 ? "file" : "files"}</strong>{" "}
+            across {compareData.total_commits} {compareData.total_commits === 1 ? "commit" : "commits"} with{" "}
+            <strong className="is-add">
+              {compareTotals.additions} {compareTotals.additions === 1 ? "addition" : "additions"}
+            </strong>{" "}
+            and{" "}
+            <strong className="is-del">
+              {compareTotals.deletions} {compareTotals.deletions === 1 ? "deletion" : "deletions"}
+            </strong>
+            .
+          </p>
 
-            <div className="gh-group-head">
-              <span>Changed files</span>
-            </div>
-            <div className="gh-card">
-              <ul className="gh-list">
+          <div className="gh-split">
+            <div className="gh-box gh-split__side">
+              <ul className="gh-filelist">
                 {compareData.files.map((f) => {
                   const parts = f.filename.split("/");
                   const base = parts.pop();
@@ -739,16 +724,16 @@ const Github = () => {
                     <li key={f.filename}>
                       <button
                         type="button"
-                        className={`gh-row gh-row--two ${active ? "is-active" : ""}`}
+                        className={active ? "is-active" : ""}
                         onClick={() => setSelectedFile(f)}
                         title={f.filename}
                       >
                         <StatusTile status={f.status} />
-                        <span className="gh-row__stack min-w-0">
-                          <span className="gh-row__label text-truncate">{base}</span>
-                          <span className="gh-row__sub text-truncate">{parts.join("/") || "/"}</span>
+                        <span className="gh-filelist__name min-w-0">
+                          <span className="text-truncate">{base}</span>
+                          <small className="text-truncate">{parts.join("/") || "/"}</small>
                         </span>
-                        <span className="gh-row__nums">
+                        <span className="gh-nums">
                           <span className="is-add">+{f.additions}</span>
                           <span className="is-del">−{f.deletions}</span>
                         </span>
@@ -758,96 +743,159 @@ const Github = () => {
                 })}
               </ul>
             </div>
-          </>
-        )}
-      </div>
-
-      <div className="gh-split__main">
-        {compareLoading ? (
-          <div className="py-5">
-            <Loader />
+            <div className="gh-split__main">
+              {selectedFile ? (
+                <DiffPreview file={selectedFile} />
+              ) : (
+                <div className="gh-box">
+                  <EmptyState icon="bx bx-check" title={compareData.files.length ? "Select a file" : "No changes"}>
+                    {compareData.files.length
+                      ? "Choose a file on the left to see its diff."
+                      : "These two commits are identical."}
+                  </EmptyState>
+                </div>
+              )}
+            </div>
           </div>
-        ) : !compareData ? (
-          <EmptyState icon="bx bx-git-compare" title="Compare two commits">
-            Pick where to start and end, then press Compare to see what changed.
-          </EmptyState>
-        ) : !selectedFile ? (
-          <EmptyState icon="bx bx-check-circle" title={compareData.files.length ? "Select a file" : "No changes"}>
-            {compareData.files.length
-              ? "Choose a changed file to preview its diff."
-              : "These two commits are identical."}
-          </EmptyState>
-        ) : (
-          <DiffPreview file={selectedFile} />
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 
-  /* ─── History ─── */
+  /* ─── Commits ─── */
 
-  const renderHistory = () => (
-    <div className="gh-page">
-      <div className="gh-group-head">
-        <span>Recent commits on {currentBranch}</span>
-        {!commitsLoading && <span>{commits.length}</span>}
-      </div>
-      <div className="gh-card">
-        {commitsLoading ? (
-          <div className="py-5">
-            <Loader />
-          </div>
-        ) : commits.length === 0 ? (
-          <EmptyState icon="bx bx-history" title="No commits yet" />
-        ) : (
-          <ul className="gh-list">
-            {commits.map((c) => (
-              <li key={c.sha}>
-                <button
-                  type="button"
-                  className="gh-row gh-row--two"
-                  onClick={() => c.html_url && c.html_url !== "#" && window.open(c.html_url, "_blank")}
-                >
-                  <span className="gh-avatar">{initials(c.author_name || c.github_login)}</span>
-                  <span className="gh-row__stack min-w-0">
-                    <span className="gh-row__label text-truncate" title={c.title || c.message}>
-                      {c.title || c.message}
-                    </span>
-                    <span className="gh-row__sub text-truncate">
-                      {c.github_login || c.author_name} · {timeAgo(c.author_date)}
-                    </span>
-                  </span>
-                  <span className="gh-sha">{c.short_sha}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
+  const renderHistory = () => {
+    const groups: { label: string; items: CommitItem[] }[] = [];
+    commits.forEach((c) => {
+      const label = commitDay(c.author_date);
+      const last = groups[groups.length - 1];
+      if (last && last.label === label) last.items.push(c);
+      else groups.push({ label, items: [c] });
+    });
 
-  const renderMain = () => {
-    if (!selectedRepo) {
+    if (commitsLoading) {
       return (
-        <main className="gh-main">
-          <EmptyState icon="bx bxl-github" title="Your repositories">
-            Pick a repository to browse its code, review changes and follow its history.
-          </EmptyState>
-        </main>
+        <div className="gh-page py-5">
+          <Loader />
+        </div>
       );
     }
+
     return (
-      <main className="gh-main">
-        {renderTopbar(selectedRepo)}
-        <AppSimpleBar className="gh-main__scroll" style={{ height: "100%", maxHeight: "100%" }}>
-          {mode === "files" && renderCode(selectedRepo)}
-          {mode === "review" && renderChanges(selectedRepo)}
-          {mode === "history" && renderHistory()}
-        </AppSimpleBar>
-      </main>
+      <div className="gh-page">
+        {commits.length === 0 ? (
+          <div className="gh-box">
+            <EmptyState icon="bx bx-history" title="No commits yet" />
+          </div>
+        ) : (
+          groups.map((g) => (
+            <section key={g.label} className="gh-commits">
+              <h6 className="gh-commits__day">
+                <i className="bx bx-git-commit" />
+                Commits on {g.label}
+              </h6>
+              <div className="gh-box">
+                {g.items.map((c) => {
+                  const who = c.github_login || c.author_name;
+                  const link = c.html_url && c.html_url !== "#" ? c.html_url : "";
+                  return (
+                    <div key={c.sha} className="gh-commit">
+                      <div className="gh-commit__body min-w-0">
+                        {link ? (
+                          <a className="gh-commit__title text-truncate" href={link} target="_blank" rel="noreferrer">
+                            {c.title || c.message}
+                          </a>
+                        ) : (
+                          <span className="gh-commit__title text-truncate">{c.title || c.message}</span>
+                        )}
+                        <span className="gh-commit__meta">
+                          <Avatar name={who} size={16} />
+                          <strong>{who}</strong> committed {timeAgo(c.author_date)}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="gh-sha"
+                        title="Copy full SHA"
+                        onClick={() => navigator.clipboard?.writeText(c.sha)}
+                      >
+                        {c.short_sha}
+                        <i className="bx bx-copy" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))
+        )}
+      </div>
     );
   };
+
+  /* ─── Repository list (no repo selected) ─── */
+
+  const renderOverview = () => (
+    <AppSimpleBar className="gh-main__scroll" style={{ height: "100%", maxHeight: "100%" }}>
+      <div className="gh-page">
+        <div className="gh-page__head">
+          <h3>Repositories</h3>
+          {!loading && <span className="gh-counter">{filteredRepos.length}</span>}
+        </div>
+
+        {loading ? (
+          <Loader />
+        ) : (
+          <div className="gh-box">
+            {filteredRepos.length === 0 ? (
+              <EmptyState icon="bx bx-book" title="No repositories found" />
+            ) : (
+              filteredRepos.map((repo) => (
+                <div key={repo.id} className="gh-repo-row">
+                  <div className="min-w-0">
+                    <div className="gh-repo-row__title">
+                      <button type="button" onClick={() => loadBranches(repo)}>
+                        {repo.name}
+                      </button>
+                      <span className="gh-label">{repo.private ? "Private" : "Public"}</span>
+                    </div>
+                    {repo.description && <p className="gh-repo-row__desc">{repo.description}</p>}
+                    <div className="gh-repo-row__meta">
+                      <span>
+                        <i className="bx bx-git-branch" />
+                        {repo.default_branch}
+                      </span>
+                      <span>{repo.full_name}</span>
+                    </div>
+                  </div>
+                  <button type="button" className="gh-btn gh-btn--sm" onClick={() => loadBranches(repo)}>
+                    Open
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </AppSimpleBar>
+  );
+
+  const renderMain = () => (
+    <main className="gh-main">
+      {!selectedRepo ? (
+        renderOverview()
+      ) : (
+        <>
+          {renderHeader(selectedRepo)}
+          <AppSimpleBar className="gh-main__scroll" style={{ height: "100%", maxHeight: "100%" }}>
+            {mode === "files" && renderCode(selectedRepo)}
+            {mode === "review" && renderChanges(selectedRepo)}
+            {mode === "history" && renderHistory()}
+          </AppSimpleBar>
+        </>
+      )}
+    </main>
+  );
 
   /* ─── Not connected ─── */
 
@@ -856,13 +904,11 @@ const Github = () => {
     return (
       <div className="github-main-workspace gh-welcome">
         <div className="gh-welcome__inner">
-          <div className={`gh-welcome__icon ${configured ? "" : "is-warn"}`}>
-            <i className={configured ? "bx bxl-github" : "bx bx-plug"} />
-          </div>
-          <h2 className="gh-welcome__title">{configured ? "Connect GitHub" : "Backend not configured"}</h2>
+          <i className={`gh-welcome__icon ${configured ? "bx bxl-github" : "bx bx-plug"}`} />
+          <h2 className="gh-welcome__title">{configured ? "Connect your GitHub account" : "Backend not configured"}</h2>
           <p className="gh-welcome__text">
             {configured ? (
-              "Browse your repositories, review changes and follow commits — right next to your team chat."
+              "Browse repositories, compare commits and review diffs without leaving your workspace."
             ) : (
               <>
                 Set <code>VITE_BACKEND_URL</code> in your <code>.env</code> file to enable GitHub.
@@ -871,32 +917,11 @@ const Github = () => {
           </p>
           {configured && (
             <>
-              <div className="gh-card gh-welcome__list">
-                <ul className="gh-list">
-                  {[
-                    ["bx bx-book-bookmark", "blue", "Repositories", "Browse branches and files"],
-                    ["bx bx-git-compare", "orange", "Changes", "Compare commits with inline diffs"],
-                    ["bx bx-history", "green", "History", "See who changed what, and when"],
-                  ].map(([icon, tone, title, sub]) => (
-                    <li key={title}>
-                      <div className="gh-row gh-row--two gh-row--static">
-                        <span className={`gh-tile gh-tile--${tone}`}>
-                          <i className={icon} />
-                        </span>
-                        <span className="gh-row__stack">
-                          <span className="gh-row__label">{title}</span>
-                          <span className="gh-row__sub">{sub}</span>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button type="button" className="gh-btn gh-btn--primary gh-btn--lg w-100" onClick={handleConnect}>
+              <button type="button" className="gh-btn gh-btn--primary gh-btn--lg" onClick={handleConnect}>
                 <i className="bx bxl-github" />
-                Continue with GitHub
+                Connect GitHub
               </button>
-              <p className="gh-welcome__fine">You'll be asked to authorize DevFlow on GitHub.</p>
+              <p className="gh-welcome__fine">You'll be redirected to GitHub to authorize DevFlow.</p>
             </>
           )}
         </div>

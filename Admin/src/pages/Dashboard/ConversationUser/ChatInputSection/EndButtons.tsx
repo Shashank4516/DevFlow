@@ -1,4 +1,5 @@
 import React from "react";
+import classnames from "classnames";
 
 import { Button } from "reactstrap";
 interface EndButtonsProps {
@@ -7,6 +8,8 @@ interface EndButtonsProps {
   onToggleRecording: () => void;
   isRecording: boolean;
   recordingDisabled?: boolean;
+  /** Text or attachments are waiting. On phones the mic shows only while the box is empty. */
+  hasContent?: boolean;
 }
 const EndButtons = ({
   onSubmit,
@@ -14,26 +17,25 @@ const EndButtons = ({
   onToggleRecording,
   isRecording,
   recordingDisabled,
+  hasContent,
 }: EndButtonsProps) => {
   return (
     <div className="chat-input-links ms-2 gap-md-1">
-      <div className="links-list-item d-none d-sm-block">
+      {/* Phones have room for one button: the mic when the box is empty, Send otherwise. */}
+      <div className={classnames("links-list-item", { "d-none d-sm-block": hasContent })}>
         <Button
-          color={isRecording ? "danger" : "none"}
+          color="none"
           type="button"
-          className={
-            isRecording
-              ? "btn btn-danger btn-lg waves-effect rounded-circle"
-              : "btn btn-link text-decoration-none btn-lg waves-effect"
-          }
+          className="btn btn-link text-decoration-none btn-lg waves-effect chat-mic"
           onClick={onToggleRecording}
           disabled={!!recordingDisabled}
           title={isRecording ? "Stop voice recording" : "Record voice message"}
+          aria-label={isRecording ? "Stop voice recording" : "Record voice message"}
         >
-          <i className={isRecording ? "bx bx-stop align-middle" : "bx bx-microphone align-middle"}></i>
+          <i className="bx bx-microphone align-middle"></i>
         </Button>
       </div>
-      <div className="links-list-item">
+      <div className={classnames("links-list-item", { "d-none d-sm-block": !hasContent })}>
         <Button
           color="primary"
           type="submit"

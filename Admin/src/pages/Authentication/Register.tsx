@@ -1,233 +1,180 @@
-import React from "react";
-import { Alert, Row, Col, Form, Button, UncontrolledTooltip } from "reactstrap";
-
-// hooks
-import { useRedux } from "../../hooks/index";
-
-// router
+import React, { useState } from "react";
+import classnames from "classnames";
 import { Link, Navigate } from "react-router-dom";
+import { createSelector } from "reselect";
 
-// validations
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useForm } from "react-hook-form";
+// assets
+import logo from "../../assets/login-icons/Devflow-Logo.png";
+import eyeIcon from "../../assets/images/auth-login/eye.svg";
 
 // hooks
-import { useProfile } from "../../hooks";
-import { createSelector } from "reselect";
-//actions
+import { useProfile, useRedux } from "../../hooks/index";
+// actions
 import { registerUser } from "../../redux/actions";
 
-// components
-import NonAuthLayoutWrapper from "../../components/NonAutnLayoutWrapper";
-import AuthHeader from "../../components/AuthHeader";
-import FormInput from "../../components/FormInput";
-import Loader from "../../components/Loader";
+import AuthSplitLayout from "../../components/AuthSplitLayout";
 
-interface RegisterProps {}
-const Register = (props: RegisterProps) => {
-  // global store
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const PASSWORD_RULES = [
+  { label: "8 characters", test: (value: string) => value.length >= 8 },
+  { label: "At least 1 number", test: (value: string) => /\d/.test(value) },
+  {
+    label: "At least 1 lowercase and uppercase",
+    test: (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value),
+  },
+];
+
+const Register = () => {
   const { dispatch, useAppSelector } = useRedux();
-
-  // const { user, registrationError, regLoading } = useAppSelector(state => ({
-  //   user: state.Register.user,
-  //   registrationError: state.Register.registrationError,
-  //   regLoading: state.Register.loading,
-  //   isUserRegistered: state.Register.isUserRegistered,
-  // }));
-
-  const errorData = createSelector(
-    (state : any) => state.Register,
-    (state) => ({
+  const registerState = createSelector(
+    (state: any) => state.Register,
+    state => ({
       user: state.user,
       registrationError: state.registrationError,
       regLoading: state.loading,
-      isUserRegistered: state.isUserRegistered,
-
-    })
+    }),
   );
-  // Inside your component
-  const { user,registrationError ,regLoading} = useAppSelector(errorData);
+  const { user, registrationError, regLoading } = useAppSelector(registerState);
 
-  const resolver = yupResolver(
-    yup.object().shape({
-      email: yup
-        .string()
-        .email("This value should be a valid email.")
-        .required("Please Enter E-mail."),
-      username: yup.string().required("Please Enter E-mail."),
-      password: yup.string().required("Please Enter Password."),
-    })
-  );
-
-  const defaultValues: any = {};
-
-  const methods = useForm({ defaultValues, resolver });
-  const {
-    handleSubmit,
-    register,
-    control,
-    formState: { errors },
-  } = methods;
-
-  const onSubmitForm = (values: object) => {
-    dispatch(registerUser(values));
-  };
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const { userProfile, loading } = useProfile();
-
   if (userProfile && !loading) {
     return <Navigate to={{ pathname: "/dashboard" }} />;
   }
 
+  const passwordChecks = PASSWORD_RULES.map(rule => ({ ...rule, met: rule.test(password) }));
+  const canSubmit =
+    EMAIL_PATTERN.test(email.trim()) &&
+    name.trim().length > 0 &&
+    passwordChecks.every(check => check.met) &&
+    acceptedTerms &&
+    !regLoading;
+
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    dispatch(registerUser({ email: email.trim(), username: name.trim(), password }));
+  };
+
   return (
-    <NonAuthLayoutWrapper>
-      <Row className=" justify-content-center my-auto">
-        <Col sm={8} lg={6} xl={5} className="col-xxl-4">
-          <div className="py-md-5 py-4">
-            <AuthHeader
-              title="Register Account"
-              subtitle="Get your free DevFlow account now."
+    <AuthSplitLayout>
+      <div className="auth-card__header">
+        <img src={logo} alt="DevFlow" className="auth-card__logo" />
+        <h1 className="auth-card__title">Create an account</h1>
+      </div>
+
+      {user ? (
+        <p className="auth-card__notice auth-card__notice--success" role="status">
+          Account created. Check your inbox to confirm your email, then log in.
+        </p>
+      ) : null}
+      {registrationError ? (
+        <p className="auth-card__notice auth-card__notice--error" role="alert">
+          {String(registrationError)}
+        </p>
+      ) : null}
+
+      <form className="auth-card__form" onSubmit={onSubmit} noValidate>
+        <div className="auth-card__fields">
+          <label className="visually-hidden" htmlFor="register-email">
+            Email
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            className="auth-pill auth-pill--input"
+            placeholder="e.g., name@company.com"
+            autoComplete="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+
+          <label className="visually-hidden" htmlFor="register-name">
+            Full name
+          </label>
+          <input
+            id="register-name"
+            type="text"
+            className="auth-pill auth-pill--input"
+            placeholder="e.g., Priya Sharma"
+            autoComplete="name"
+            value={name}
+            onChange={e => setName(e.target.value)}
+          />
+
+          <div className="auth-pill auth-pill--input auth-pill--with-action">
+            <label className="visually-hidden" htmlFor="register-password">
+              Password
+            </label>
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Create a password"
+              autoComplete="new-password"
+              aria-describedby="register-password-rules"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
             />
-
-            {user && user ? (
-              <Alert color="success">Register User Successfully</Alert>
-            ) : null}
-
-            {registrationError && registrationError ? (
-              <Alert color="danger">{registrationError}</Alert>
-            ) : null}
-
-            <Form
-              onSubmit={handleSubmit(onSubmitForm)}
-              className="position-relative"
+            <button
+              type="button"
+              className="auth-pill__action"
+              onClick={() => setShowPassword(shown => !shown)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
-              {regLoading && <Loader />}
-              <div className="mb-3">
-                <FormInput
-                  label="Email"
-                  type="text"
-                  name="email"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter Email"
-                  className="form-control"
-                />
-              </div>
-
-              <div className="mb-3">
-                <FormInput
-                  label="Username"
-                  type="text"
-                  name="username"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter username"
-                  className="form-control"
-                />
-              </div>
-
-              <div className="mb-3">
-                <FormInput
-                  label="Password"
-                  type="password"
-                  name="password"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  className="form-control pe-5"
-                  placeholder="Enter Password"
-                />
-              </div>
-
-              <div className="mb-4">
-                <p className="mb-0">
-                  By registering you agree to the DevFlow{" "}
-                  <Link to="#" className="text-primary">
-                    Terms of Use
-                  </Link>
-                </p>
-              </div>
-
-              <div className="text-center mb-3">
-                <Button
-                  className="w-100 waves-effect waves-light btn-auth-primary"
-                  type="submit"
-                >
-                  Register
-                </Button>
-              </div>
-              <div className="mt-4 text-center">
-                <div className="signin-other-title">
-                  <h5 className="font-size-14 mb-4 title">Sign up using</h5>
-                </div>
-                <Row className="">
-                  <div className="col-4">
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-light w-100"
-                        id="facebook"
-                      >
-                        <i className="mdi mdi-facebook text-indigo"></i>
-                      </button>
-                    </div>
-                    <UncontrolledTooltip placement="top" target="facebook">
-                      Facebook
-                    </UncontrolledTooltip>
-                  </div>
-                  <div className="col-4">
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-light w-100"
-                        id="twitter"
-                      >
-                        <i className="mdi mdi-twitter text-info"></i>
-                      </button>
-                    </div>
-                    <UncontrolledTooltip placement="top" target="twitter">
-                      Twitter
-                    </UncontrolledTooltip>
-                  </div>
-                  <div className="col-4">
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-light w-100"
-                        id="google"
-                      >
-                        <i className="mdi mdi-google text-danger"></i>
-                      </button>
-                    </div>
-                    <UncontrolledTooltip placement="top" target="google">
-                      Google
-                    </UncontrolledTooltip>
-                  </div>
-                </Row>
-              </div>
-            </Form>
-
-            <div className="mt-5 text-center text-muted">
-              <p>
-                Already have an account ?{" "}
-                <Link
-                  to="/auth-login"
-                  className="fw-medium text-decoration-underline auth-link-primary"
-                >
-                  Login
-                </Link>
-              </p>
-            </div>
+              {showPassword ? (
+                <i className="bx bx-hide" />
+              ) : (
+                <img src={eyeIcon} alt="" width="16" height="16" />
+              )}
+            </button>
           </div>
-        </Col>
-      </Row>
-    </NonAuthLayoutWrapper>
+
+          <div className="auth-card__rules" id="register-password-rules">
+            <p>Your password must contain</p>
+            <ul>
+              {passwordChecks.map(check => (
+                <li key={check.label} className={classnames({ "is-met": check.met })}>
+                  <span className="auth-card__rule-dot" aria-hidden="true" />
+                  {check.label}
+                  <span className="visually-hidden">{check.met ? " (done)" : " (not yet)"}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <label className="auth-card__terms">
+          <input
+            type="checkbox"
+            checked={acceptedTerms}
+            onChange={e => setAcceptedTerms(e.target.checked)}
+          />
+          <span className="auth-card__checkbox" aria-hidden="true">
+            <i className="bx bx-check" />
+          </span>
+          <span>
+            I accept the <u>terms of service</u> &amp; <u>privacy policy</u>
+          </span>
+        </label>
+
+        <button type="submit" className="auth-pill auth-pill--primary" disabled={!canSubmit}>
+          {regLoading ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+
+      <p className="auth-card__footer">
+        <Link to="/auth-login" className="auth-card__footer-link">
+          Go back
+        </Link>
+      </p>
+    </AuthSplitLayout>
   );
 };
 

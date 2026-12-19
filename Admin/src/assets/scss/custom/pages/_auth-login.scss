@@ -1,0 +1,479 @@
+// Login page: illustration on the left, sign-in card on the right (Figma "Log into your account").
+// The design uses Matter and Season Mix; Inter stands in until those font files are added.
+
+$auth-ink: #141414;
+// The DevFlow logo blue, for the main button and accents.
+$auth-brand: #2a85ff;
+$auth-brand-hover: #1a72e8;
+$auth-muted: #525252;
+$auth-placeholder: #999;
+$auth-fill: #f0f0f0;
+$auth-border: #e6e6e6;
+$auth-font: "Matter", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+.auth-split {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 8px;
+    background-color: #f5f5f5;
+    font-family: $auth-font;
+    color: $auth-ink;
+
+    &__frame {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: calc(100vh - 16px);
+        min-height: calc(100dvh - 16px);
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #fff;
+    }
+
+    &__art {
+        position: relative;
+        overflow: hidden;
+
+        // Shown until the shader's first frame, and where WebGL is unavailable.
+        background-color: #0a0f1a;
+    }
+
+    &__shader {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    &__main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    @media (max-width: 991.98px) {
+        &__frame {
+            grid-template-columns: 1fr;
+        }
+
+        &__art {
+            display: none;
+        }
+    }
+}
+
+.auth-card {
+    width: 320px;
+    max-width: 100%;
+
+    &__header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 36px;
+    }
+
+    &__logo {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+    }
+
+    &__title {
+        margin: 0;
+        font-family: $auth-display-font;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 28.8px;
+        letter-spacing: 0.0703px;
+        text-align: center;
+        color: $auth-ink;
+    }
+
+    &__notice {
+        margin: 0 0 16px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 19px;
+
+        &--error {
+            background-color: #fdecec;
+            color: #b42318;
+        }
+
+        &--success {
+            background-color: #ecfdf3;
+            color: #067647;
+        }
+    }
+
+    &__providers {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    &__divider {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 61px;
+        padding: 20px 0;
+
+        &::before,
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: $auth-fill;
+        }
+
+        span {
+            font-size: 14px;
+            line-height: 21px;
+            letter-spacing: -0.1504px;
+            color: $auth-muted;
+        }
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    // Sign-up: the stacked fields and the password checklist under them.
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    &__rules {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 21px;
+            letter-spacing: -0.1504px;
+            color: $auth-muted;
+        }
+
+        ul {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 0;
+            padding: 0 0 0 4px;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            line-height: 21px;
+            letter-spacing: -0.1504px;
+            color: $auth-placeholder;
+            transition: color 160ms ease;
+
+            &.is-met {
+                color: $auth-muted;
+            }
+        }
+    }
+
+    &__rule-dot {
+        flex-shrink: 0;
+        width: 6px;
+        height: 6px;
+        margin: 0 5px;
+        border-radius: 50%;
+        background-color: #f5f5f5;
+        transition: background-color 160ms ease, transform 160ms ease;
+
+        .is-met & {
+            background-color: $auth-brand;
+            transform: scale(1.15);
+        }
+    }
+
+    &__terms {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        height: 53px;
+        margin: 0;
+        padding: 16px 0;
+        font-size: 14px;
+        line-height: 21px;
+        letter-spacing: -0.1504px;
+        color: $auth-muted;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+
+        // One line, as in the design; Inter runs a little wider than Matter.
+        > span:last-child {
+            white-space: nowrap;
+            letter-spacing: -0.35px;
+        }
+
+        u {
+            color: inherit;
+            text-decoration-skip-ink: none;
+            text-underline-position: from-font;
+        }
+    }
+
+    &__checkbox {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border: 2px solid $auth-border;
+        border-radius: 4px;
+        background-color: #fff;
+        transition: background-color 120ms ease, border-color 120ms ease;
+
+        i {
+            font-size: 14px;
+            line-height: 1;
+            color: #fff;
+            opacity: 0;
+        }
+    }
+
+    &__terms input:checked + &__checkbox {
+        border-color: $auth-brand;
+        background-color: $auth-brand;
+
+        i {
+            opacity: 1;
+        }
+    }
+
+    &__terms input:focus-visible + &__checkbox {
+        outline: 2px solid rgba($auth-brand, 0.55);
+        outline-offset: 2px;
+    }
+
+    &__password {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 0 16px;
+    }
+
+    &__password-links {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    &__link {
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 19px;
+        color: $auth-muted;
+        text-decoration: underline;
+        text-underline-position: from-font;
+
+        &:hover {
+            color: $auth-brand;
+        }
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 45px;
+        margin: 0;
+        padding-top: 24px;
+        font-size: 14px;
+        line-height: 21px;
+        letter-spacing: -0.1504px;
+        color: $auth-ink;
+    }
+
+    &__footer-link {
+        color: $auth-muted;
+
+        &:hover {
+            color: $auth-brand;
+            text-decoration: underline;
+        }
+    }
+}
+
+.auth-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 3996px;
+    font-family: $auth-font;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 21.75px;
+    letter-spacing: -0.2344px;
+    color: $auth-ink;
+    transition: background-color 120ms ease, opacity 120ms ease, border-color 120ms ease,
+        transform 120ms ease;
+
+    &:focus-visible {
+        outline: 2px solid rgba($auth-brand, 0.55);
+        outline-offset: 2px;
+    }
+
+    &--provider {
+        background-color: $auth-fill;
+
+        &:hover:not(:disabled) {
+            background-color: #e8e8e8;
+        }
+    }
+
+    &__icon {
+        position: relative;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        overflow: hidden;
+
+        i {
+            font-size: 18px;
+            line-height: 1;
+            color: $auth-ink;
+        }
+
+        // Sits in its 18px box where the design places it.
+        &--google img {
+            position: absolute;
+            left: 0.285px;
+            top: 0.105px;
+        }
+    }
+
+    &--input {
+        height: 44px;
+        border: 1px solid $auth-border;
+        background-color: #fff;
+        justify-content: flex-start;
+
+        &::placeholder {
+            color: $auth-placeholder;
+            opacity: 1;
+        }
+
+        &:focus {
+            border-color: $auth-brand;
+            outline: none;
+        }
+
+        &[readonly] {
+            background-color: #fafafa;
+            color: $auth-muted;
+        }
+    }
+
+    // A text box with a button inside it, such as the password field's show/hide eye.
+    &--with-action {
+        gap: 8px;
+
+        &:focus-within {
+            border-color: $auth-brand;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            font: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+
+            &::placeholder {
+                color: $auth-placeholder;
+                opacity: 1;
+            }
+        }
+    }
+
+    &__action {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $auth-ink;
+
+        i {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        &:focus-visible {
+            outline: 2px solid rgba($auth-brand, 0.55);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+    }
+
+    &--primary {
+        height: 44px;
+        background-color: $auth-brand;
+        color: #fff;
+
+        box-shadow: 0 6px 16px -6px rgba($auth-brand, 0.6);
+
+        &:hover:not(:disabled) {
+            background-color: $auth-brand-hover;
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    }
+}
