@@ -1103,6 +1103,10 @@ body[data-bs-theme="dark"] {
 
             .voice-note {
                 background: var(--imsg-blue);
+
+                .voice-note__tick--seen {
+                    color: #a8ecff;
+                }
             }
 
             .ctext-content,
@@ -1133,8 +1137,28 @@ body[data-bs-theme="dark"] {
         }
 
         .imsg-status {
+            display: block;
             margin-right: 0;
             text-align: right;
+        }
+
+        // The tick inside my bubble, after the text. Floating it keeps it on the last line
+        // when there is room, and moves it to a line of its own when there is not.
+        .ctext-content {
+            display: flow-root;
+        }
+
+        .imsg-status.imsg-status--inline {
+            display: inline-block;
+            float: right;
+            margin: 5px -5px -3px 8px;
+            font-size: 15px;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.72);
+
+            .imsg-tick--seen {
+                color: #a8ecff;
+            }
         }
     }
 }
@@ -1175,6 +1199,197 @@ body[data-bs-theme="dark"] {
             opacity: 0.35;
         }
     }
+}
+
+
+// Voice message recorder: takes the text box's place while recording and before sending.
+
+.voice-recorder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 43px;
+    animation: voice-recorder-in 160ms ease-out;
+
+    &__icon-btn {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        font-size: 22px;
+        line-height: 1;
+        transition: background-color 140ms ease, transform 140ms ease;
+
+        &:hover:not(:disabled) {
+            background-color: var(--#{$prefix}tertiary-bg);
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.9);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+    }
+
+    &__discard {
+        color: var(--#{$prefix}secondary-color);
+
+        &:hover:not(:disabled) {
+            color: $danger;
+        }
+    }
+
+    &__stop {
+        color: $danger;
+        border: 2px solid rgba($danger, 0.35);
+    }
+
+    &__track {
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px 0 6px;
+        border: 1px solid var(--imsg-input-border);
+        border-radius: 19px;
+
+        audio {
+            display: none;
+        }
+    }
+
+    &--recording &__track {
+        padding-left: 14px;
+        border-color: rgba($danger, 0.35);
+        background-color: rgba($danger, 0.05);
+    }
+
+    &__dot {
+        width: 10px;
+        height: 10px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background-color: $danger;
+        animation: voice-recorder-pulse 1.2s ease-in-out infinite;
+    }
+
+    &__play {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background-color: var(--imsg-blue);
+        color: #fff;
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    &__clock {
+        flex-shrink: 0;
+        min-width: 34px;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--#{$prefix}body-color);
+    }
+
+    &__wave {
+        flex: 1;
+        min-width: 0;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        overflow: hidden;
+
+        span {
+            width: 3px;
+            min-height: 4px;
+            flex-shrink: 0;
+            border-radius: 999px;
+            background-color: var(--#{$prefix}secondary-color);
+            opacity: 0.45;
+            transition: height 90ms linear, background-color 120ms linear, opacity 120ms linear;
+        }
+
+        span.is-played {
+            background-color: var(--imsg-blue);
+            opacity: 1;
+        }
+
+        // Newest sound at the right edge, older bars sliding off to the left.
+        &.is-live {
+            justify-content: flex-end;
+
+            span {
+                background-color: $danger;
+                opacity: 0.75;
+            }
+        }
+    }
+
+    .chat-input-links .links-list-item > .btn.chat-send {
+        margin: 0 0 0 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        .spinner-border-sm {
+            width: 14px;
+            height: 14px;
+            border-width: 2px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        gap: 4px;
+
+        &__track {
+            gap: 8px;
+            padding-right: 10px;
+        }
+
+        &__wave span {
+            width: 2px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+
+        &__dot {
+            animation: none;
+        }
+
+        &__wave span {
+            transition: none;
+        }
+    }
+}
+
+@keyframes voice-recorder-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@keyframes voice-recorder-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
 }
 
 

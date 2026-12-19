@@ -11,12 +11,27 @@ import StartButtons from "./StartButtons";
 import InputSection from "./InputSection";
 import EndButtons from "./EndButtons";
 import MoreMenu from "./MoreMenu";
+import VoiceRecorderBar from "./VoiceRecorderBar";
 import Reply from "./Reply";
 
 // interface
 import { MessagesTypes } from "../../../../data/messages";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
+
+/** Bars in the moving waveform while recording, and in the preview afterwards. */
+const LIVE_BARS = 48;
+const PREVIEW_BARS = 48;
+
+/** Shrinks the loudness samples to `count` bars, keeping each group's peak. */
+const summariseLevels = (levels: number[], count: number) => {
+  if (levels.length === 0) return Array.from({ length: count }, () => 0.1);
+  if (levels.length <= count) return levels;
+  const size = levels.length / count;
+  return Array.from({ length: count }, (_, i) =>
+    Math.max(...levels.slice(Math.floor(i * size), Math.max(Math.floor((i + 1) * size), Math.floor(i * size) + 1))),
+  );
+};
 
 interface GithubRepoSuggestion {
   id: number;
@@ -102,13 +117,23 @@ const Index = ({
     blob: Blob;
     duration: number;
     url: string;
+    /** Loudness bars for the preview waveform. */
+    levels: number[];
   } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [liveLevels, setLiveLevels] = useState<number[]>([]);
+  const [sendWhenReady, setSendWhenReady] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordingStartedAtRef = useRef<number>(0);
   const recordingChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const recordingLevelsRef = useRef<number[]>([]);
+  // Set before stopping the recorder when the recording should be thrown away.
+  const discardRecordingRef = useRef(false);
+  // Set when Send is pressed mid-recording: the message goes as soon as the file is ready.
+  const sendAfterStopRef = useRef(false);
   const [githubRepos, setGithubRepos] = useState<GithubRepoSuggestion[]>([]);
 
   useEffect(() => {
@@ -153,6 +178,11 @@ const Index = ({
     }
   };
 
+  const closeAudioContext = () => {
+    audioContextRef.current?.close().catch(() => undefined);
+    audioContextRef.current = null;
+  };
+
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       alert("Voice recording is not supported in this browser.");
@@ -160,11 +190,36 @@ const Index = ({
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+      // Safari records mp4 audio, not webm.
+      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(type =>
+        MediaRecorder.isTypeSupported?.(type),
+      );
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       recordingChunksRef.current = [];
+      recordingLevelsRef.current = [];
+      discardRecordingRef.current = false;
+      sendAfterStopRef.current = false;
       recordingStartedAtRef.current = Date.now();
       setRecordingSeconds(0);
+      setLiveLevels([]);
       recorderRef.current = recorder;
+
+      // Measures how loud the microphone is, for the moving waveform.
+      let analyser: AnalyserNode | null = null;
+      const AudioContextClass =
+        window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioContextClass) {
+        try {
+          const context: AudioContext = new AudioContextClass();
+          analyser = context.createAnalyser();
+          analyser.fftSize = 512;
+          context.createMediaStreamSource(stream).connect(analyser);
+          audioContextRef.current = context;
+        } catch {
+          analyser = null;
+        }
+      }
+      const samples = analyser ? new Uint8Array(analyser.fftSize) : null;
 
       recorder.ondataavailable = event => {
         if (event.data.size > 0) {
@@ -173,28 +228,58 @@ const Index = ({
       };
       recorder.onstop = () => {
         stopRecordingTimer();
+        closeAudioContext();
         stream.getTracks().forEach(track => track.stop());
+        setIsRecording(false);
+        setLiveLevels([]);
+        if (discardRecordingRef.current) {
+          recordingChunksRef.current = [];
+          return;
+        }
         const duration = Math.max(
           1,
           Math.round((Date.now() - recordingStartedAtRef.current) / 1000),
         );
-        const blob = new Blob(recordingChunksRef.current, { type: "audio/webm" });
+        const blob = new Blob(recordingChunksRef.current, {
+          type: recorder.mimeType || mimeType || "audio/webm",
+        });
         setVoiceMessage({
           blob,
           duration,
           url: URL.createObjectURL(blob),
+          levels: summariseLevels(recordingLevelsRef.current, PREVIEW_BARS),
         });
-        setIsRecording(false);
+        if (sendAfterStopRef.current) {
+          sendAfterStopRef.current = false;
+          setSendWhenReady(true);
+        }
       };
 
       recorder.start();
       setIsRecording(true);
       recordingTimerRef.current = window.setInterval(() => {
-        setRecordingSeconds(Math.round((Date.now() - recordingStartedAtRef.current) / 1000));
-      }, 500);
+        setRecordingSeconds(Math.floor((Date.now() - recordingStartedAtRef.current) / 1000));
+        let level = 0.15;
+        if (analyser && samples) {
+          analyser.getByteTimeDomainData(samples);
+          let sum = 0;
+          for (let i = 0; i < samples.length; i += 1) {
+            const value = (samples[i] - 128) / 128;
+            sum += value * value;
+          }
+          level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
+        }
+        recordingLevelsRef.current.push(level);
+        setLiveLevels(recordingLevelsRef.current.slice(-LIVE_BARS));
+      }, 100);
     } catch (e: any) {
+      closeAudioContext();
       setIsRecording(false);
-      alert(e?.message || "Could not start voice recording.");
+      alert(
+        e?.name === "NotAllowedError"
+          ? "Allow microphone access in your browser to record a voice message."
+          : e?.message || "Could not start voice recording.",
+      );
     }
   };
 
@@ -206,19 +291,42 @@ const Index = ({
     }
   };
 
+  const onDiscardVoice = () => {
+    if (isRecording) {
+      discardRecordingRef.current = true;
+      stopRecording();
+      return;
+    }
+    if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
+    setVoiceMessage(null);
+  };
+
+  const onSendVoice = () => {
+    if (isRecording) {
+      sendAfterStopRef.current = true;
+      stopRecording();
+      return;
+    }
+    onSubmit();
+  };
+
   useEffect(() => {
     return () => {
       stopRecordingTimer();
       if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        discardRecordingRef.current = true;
         recorderRef.current.stop();
       }
+      closeAudioContext();
       if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onSubmit = async () => {
-    if (sendDisabled || transportDisabled || isSending) return;
+    // Checks the content itself: `sendDisabled` lags a render behind a new voice message.
+    const hasSomethingToSend = !!(text || images || files || voiceMessage);
+    if (!hasSomethingToSend || transportDisabled || isSending) return;
     let data: any = {};
     if (text) {
       data["text"] = text;
@@ -255,12 +363,21 @@ const Index = ({
     setemojiPicker(false);
   };
 
+  // Send was pressed while recording: send once the recording has been turned into a file.
+  useEffect(() => {
+    if (!sendWhenReady || !voiceMessage) return;
+    setSendWhenReady(false);
+    onSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendWhenReady, voiceMessage]);
+
+  // Clears images and files; the voice message has its own delete button.
   const onClearMedia = () => {
     setImages(null);
     setFiles(null);
-    if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
-    setVoiceMessage(null);
   };
+  const hasMedia = !!((images && images.length) || (files && files.length));
+  const showVoiceBar = isRecording || !!voiceMessage;
 
   /*
   mentioning a group member
@@ -397,7 +514,20 @@ const Index = ({
           onSubmit();
         }}
       >
-        <div className="row g-0 align-items-center">
+        {showVoiceBar ? (
+          <VoiceRecorderBar
+            mode={isRecording ? "recording" : "preview"}
+            seconds={isRecording ? recordingSeconds : voiceMessage?.duration || 0}
+            levels={isRecording ? liveLevels : voiceMessage?.levels || []}
+            previewUrl={voiceMessage?.url}
+            sending={isSending || sendWhenReady}
+            sendDisabled={!!transportDisabled}
+            onCancel={onDiscardVoice}
+            onStop={stopRecording}
+            onSend={onSendVoice}
+          />
+        ) : null}
+        <div className={classnames("row g-0 align-items-center", { "d-none": showVoiceBar })}>
           <div className="col-auto">
             <StartButtons
               onToggle={onToggle}
@@ -471,16 +601,12 @@ const Index = ({
               onToggleRecording={onToggleRecording}
               isRecording={isRecording}
               recordingDisabled={!!transportDisabled || isSending}
+              hasContent={!!(text || hasMedia)}
             />
           </div>
         </div>
       </Form>
-      {isRecording ? (
-        <Alert color="danger" className="py-2 px-3 mb-2">
-          Recording voice message... {recordingSeconds}s. Tap the mic again to stop.
-        </Alert>
-      ) : null}
-      {(images && images.length) || (files && files.length) || voiceMessage ? (
+      {hasMedia ? (
         <Alert
           isOpen={true}
           toggle={onClearMedia}
@@ -492,7 +618,6 @@ const Index = ({
           <p className="me-2 mb-0">
             {images && images.length ? ` ${images.length} image(s)` : ""}
             {files && files.length ? ` ${files.length} file(s)` : ""}
-            {voiceMessage ? ` Voice message (${voiceMessage.duration}s)` : ""}
             {isSending ? " Uploading..." : ""}
           </p>
         </Alert>

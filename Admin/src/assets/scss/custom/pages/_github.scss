@@ -1,26 +1,27 @@
 // ─────────────────────────────────────────────────────────
-//  GitHub tab — follows the iMessage / macOS language used by
-//  Chats: the same sidebar, frosted top bar, Apple system colours
-//  and iOS-style grouped lists.
+//  GitHub tab. Neutral, dense, one border colour, one accent.
+//  Colour is used only for meaning: links, the active tab,
+//  the primary action, additions and deletions.
 // ─────────────────────────────────────────────────────────
 
 .github-main-workspace {
-    // Same values as the --imsg-* tokens in _user-chat.scss
-    --gh-blue: #007aff;
-    --gh-blue-rgb: 0, 122, 255;
-    --gh-green: #34c759;
-    --gh-red: #ff3b30;
-    --gh-orange: #ff9500;
-    --gh-fill: #e9e9eb;              // iMessage received bubble
-    --gh-fill-soft: rgba(118, 118, 128, 0.12); // iOS tertiary fill
-    --gh-label: var(--#{$prefix}emphasis-color);
-    --gh-secondary: #8e8e93;
-    --gh-separator: rgba(60, 60, 67, 0.14);
-    --gh-card: #ffffff;
-    --gh-canvas: var(--#{$prefix}body-bg);
-    --gh-sidebar: var(--#{$prefix}sidebar-sub-bg);
-    --gh-topbar: rgba(255, 255, 255, 0.72);
-    --gh-mono: SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --gh-accent: #2a85ff;
+    --gh-accent-hover: #1a72e8;
+    --gh-accent-rgb: 42, 133, 255;
+    --gh-add: #1a7f37;
+    --gh-del: #cf222e;
+    --gh-mod: #9a6700;
+
+    --gh-bg: #ffffff;
+    --gh-subtle: #f6f8fa;
+    --gh-hover: #f3f4f6;
+    --gh-border: #d8dee4;
+    --gh-border-muted: #e8ebef;
+    --gh-fg: #1f2328;
+    --gh-muted: #59636e;
+    --gh-faint: #8c959f;
+    --gh-folder: #54aeff;
+    --gh-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
     position: absolute;
     inset: 0;
@@ -28,46 +29,83 @@
     min-height: 0;
     display: flex;
     overflow: hidden;
-    background-color: var(--gh-canvas);
-    color: var(--#{$prefix}body-color);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    background: var(--gh-bg);
+    color: var(--gh-fg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 
     .min-w-0 { min-width: 0; }
 
+    button { font: inherit; color: inherit; }
+
     code {
-        padding: 1px 5px;
-        border-radius: 5px;
-        background: var(--gh-fill-soft);
+        padding: 0;
+        background: none;
         color: inherit;
         font-family: var(--gh-mono);
-        font-size: 0.9em;
+        font-size: 12px;
     }
 
-    .is-add { color: var(--gh-green); }
-    .is-del { color: var(--gh-red); }
+    .is-add { color: var(--gh-add); }
+    .is-del { color: var(--gh-del); }
 }
 
 body[data-bs-theme="dark"] .github-main-workspace {
-    --gh-blue: #0a84ff;
-    --gh-blue-rgb: 10, 132, 255;
-    --gh-green: #30d158;
-    --gh-red: #ff453a;
-    --gh-orange: #ff9f0a;
-    --gh-fill: #3a3a3c;
-    --gh-fill-soft: rgba(118, 118, 128, 0.24);
-    --gh-secondary: #98989d;
-    --gh-separator: rgba(84, 84, 88, 0.55);
-    --gh-card: rgba(255, 255, 255, 0.06);
-    --gh-topbar: rgba(30, 30, 30, 0.72);
+    --gh-add: #3fb950;
+    --gh-del: #f85149;
+    --gh-mod: #d29922;
+
+    --gh-bg: #1f1f1f;
+    --gh-subtle: #262626;
+    --gh-hover: #2a2a2a;
+    --gh-border: #383838;
+    --gh-border-muted: #2f2f2f;
+    --gh-fg: #e8e8e8;
+    --gh-muted: #a0a0a0;
+    --gh-faint: #707070;
+    --gh-folder: #6cb6ff;
 }
 
 // ── Primitives ───────────────────────────────────────────
 
-.gh-card {
-    border-radius: 12px;
-    background: var(--gh-card);
+.gh-box {
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background: var(--gh-bg);
     overflow: hidden;
+
+    &__header {
+        border-bottom: 1px solid var(--gh-border);
+        background: var(--gh-subtle);
+    }
+}
+
+.gh-label {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 7px;
+    border: 1px solid var(--gh-border);
+    border-radius: 999px;
+    color: var(--gh-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.gh-counter {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.16);
+    color: var(--gh-fg);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: center;
 }
 
 .gh-avatar {
@@ -75,535 +113,280 @@ body[data-bs-theme="dark"] .github-main-workspace {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
     border-radius: 50%;
-    background: var(--gh-fill);
-    color: var(--gh-label);
-    font-size: 12px;
+    background: rgba(128, 128, 128, 0.2);
+    color: var(--gh-muted);
     font-weight: 600;
-}
-
-// iOS Settings-style icon tile
-.gh-tile {
-    --tile: var(--gh-secondary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: var(--tile);
-    color: #fff;
-    font-size: 17px;
-    font-weight: 700;
-
-    &--sm {
-        width: 22px;
-        height: 22px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-family: var(--gh-mono);
-    }
-
-    &--blue   { --tile: var(--gh-blue); }
-    &--green  { --tile: var(--gh-green); }
-    &--red    { --tile: var(--gh-red); }
-    &--orange { --tile: var(--gh-orange); }
-    &--yellow { --tile: #ffcc00; color: #3a2e00; }
-    &--teal   { --tile: #30b0c7; }
-    &--indigo { --tile: #5856d6; }
-    &--purple { --tile: #af52de; }
-    &--pink   { --tile: #ff2d55; }
-    &--gray   { --tile: #8e8e93; }
-}
-
-.gh-sha {
-    flex-shrink: 0;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--gh-fill-soft);
-    color: var(--gh-secondary);
-    font-family: var(--gh-mono);
-    font-size: 11px;
+    line-height: 1;
 }
 
 .gh-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    transition: opacity 120ms ease, transform 120ms ease;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background: var(--gh-subtle);
+    color: var(--gh-fg);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.1s, border-color 0.1s;
 
-    i { font-size: 18px; }
-
-    &:active:not(:disabled) { transform: scale(0.98); }
-    &:disabled { opacity: 0.4; cursor: default; }
+    i { color: var(--gh-muted); font-size: 16px; }
+    &:hover { background: var(--gh-hover); border-color: var(--gh-faint); color: var(--gh-fg); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
 
     &--primary {
-        background: var(--gh-blue);
+        border-color: rgba(0, 0, 0, 0.08);
+        background: var(--gh-accent);
         color: #fff;
-        &:hover:not(:disabled) { opacity: 0.88; }
+
+        i { color: #fff; }
+        &:hover:not(:disabled) { background: var(--gh-accent-hover); border-color: rgba(0, 0, 0, 0.08); color: #fff; }
+        &:disabled:hover { background: var(--gh-accent); }
     }
 
-    &--lg {
-        height: 48px;
-        border-radius: 12px;
-        font-size: 15px;
-    }
+    &--sm { height: 28px; padding: 0 10px; font-size: 12px; }
+    &--lg { height: 40px; padding: 0 18px; font-size: 14px; }
 }
 
-.gh-icon-btn,
-.gh-round-btn {
+.gh-select {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--#{$prefix}secondary-color);
-    text-decoration: none;
-    transition: background-color 120ms ease, color 120ms ease;
+    height: 32px;
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background: var(--gh-subtle);
+    color: var(--gh-fg);
+    cursor: pointer;
 
-    &:hover {
-        background: var(--gh-fill-soft);
-        color: var(--gh-blue);
+    &:hover { border-color: var(--gh-faint); }
+    &:focus-within { border-color: var(--gh-accent); box-shadow: 0 0 0 2px rgba(var(--gh-accent-rgb), 0.25); }
+
+    > i:first-child {
+        position: absolute;
+        left: 9px;
+        color: var(--gh-muted);
+        font-size: 15px;
+        pointer-events: none;
     }
-}
 
-.gh-icon-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 22px;
-}
+    select {
+        max-width: 200px;
+        height: 100%;
+        padding: 0 28px 0 30px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        appearance: none;
+        cursor: pointer;
+        text-overflow: ellipsis;
 
-.gh-round-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 16px;
+        &:focus { outline: none; }
+        option { background: var(--gh-bg); color: var(--gh-fg); }
+    }
+
+    &__caret {
+        position: absolute;
+        right: 8px;
+        color: var(--gh-muted);
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+    &__prefix {
+        padding-left: 10px;
+        color: var(--gh-muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    &--commit select {
+        width: 260px;
+        max-width: 260px;
+        padding-left: 6px;
+        font-family: var(--gh-mono);
+        font-size: 12px;
+    }
 }
 
 .gh-empty {
     display: flex;
-    flex: 1;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     padding: 48px 24px;
     text-align: center;
 
     &__icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 64px;
-        height: 64px;
-        margin-bottom: 16px;
-        border-radius: 50%;
-        background: var(--gh-fill);
-        color: var(--gh-secondary);
-        font-size: 30px;
+        margin-bottom: 8px;
+        color: var(--gh-faint);
+        font-size: 28px;
     }
 
-    &__title {
-        margin-bottom: 6px;
-        color: var(--gh-label);
-        font-size: 17px;
-        font-weight: 600;
-    }
-
-    &__text {
-        max-width: 320px;
-        margin: 0;
-        color: var(--gh-secondary);
-        font-size: 14px;
-        line-height: 1.45;
-    }
+    &__title { margin: 0 0 4px; color: var(--gh-fg); font-size: 16px; font-weight: 600; }
+    &__text { max-width: 340px; margin: 0; color: var(--gh-muted); font-size: 14px; }
 }
 
 .gh-note {
-    margin: 8px 4px 0;
-    color: var(--gh-secondary);
-    font-size: 12px;
+    margin: 8px 0 0;
+    color: var(--gh-muted);
+    font-size: 13px;
 
-    &--error { color: var(--gh-red); }
+    &--error { color: var(--gh-del); }
 }
 
-// ── Grouped list (iOS inset grouped) ─────────────────────
-
-.gh-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-
-    > li { position: relative; }
-
-    // Inset separator that starts after the leading icon, like iOS.
-    > li + li::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        left: 58px;
-        height: 1px;
-        background: var(--gh-separator);
-        transform: scaleY(0.5);
-        transform-origin: top;
-    }
-}
-
-.gh-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    min-height: 48px;
-    padding: 9px 16px;
-    border: 0;
-    background: transparent;
-    color: var(--gh-label);
-    font-size: 15px;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 120ms ease;
-
-    &:hover { background: var(--gh-fill-soft); }
-    &:active { background: var(--gh-fill); }
-
-    &--static {
-        cursor: default;
-        &:hover { background: transparent; }
-    }
-
-    &--two { min-height: 56px; }
-
-    &.is-active {
-        background: var(--gh-blue);
-        color: #fff;
-
-        .gh-row__sub,
-        .gh-row__nums span { color: rgba(255, 255, 255, 0.85); }
-        .gh-tile { background: rgba(255, 255, 255, 0.25); color: #fff; }
-    }
-
-    &__label {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &__stack {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: 1px;
-
-        .gh-row__label { flex: none; font-weight: 500; }
-    }
-
-    &__sub {
-        color: var(--gh-secondary);
-        font-size: 13px;
-    }
-
-    &__detail {
-        flex-shrink: 0;
-        color: var(--gh-secondary);
-        font-size: 13px;
-    }
-
-    &__chev {
-        flex-shrink: 0;
-        color: #c7c7cc;
-        font-size: 18px;
-    }
-
-    &__nums {
-        display: inline-flex;
-        gap: 6px;
-        flex-shrink: 0;
-        font-family: var(--gh-mono);
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    // Settings-style "label …… value ⌄" row with a native select.
-    &--field {
-        position: relative;
-        margin: 0;
-
-        .gh-row__label {
-            flex: none;
-            width: 48px;
-            color: var(--gh-secondary);
-            font-size: 14px;
-        }
-
-        select {
-            flex: 1;
-            min-width: 0;
-            height: 30px;
-            padding: 0 22px 0 0;
-            border: 0;
-            background: transparent;
-            color: var(--gh-label);
-            font-family: var(--gh-mono);
-            font-size: 12.5px;
-            text-align: right;
-            text-overflow: ellipsis;
-            appearance: none;
-            cursor: pointer;
-
-            &:focus { outline: none; color: var(--gh-blue); }
-        }
-
-        .gh-row__chev {
-            position: absolute;
-            right: 12px;
-            pointer-events: none;
-        }
-    }
-}
-
-body[data-bs-theme="dark"] .github-main-workspace .gh-row__chev { color: #48484a; }
-
-.gh-group-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 22px 16px 6px;
-    color: var(--#{$prefix}secondary-color);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-
-    &:first-child { margin-top: 4px; }
-}
-
-// ── Sidebar (same shape as .chat-leftsidebar) ────────────
+// ── Sidebar ──────────────────────────────────────────────
 
 .gh-sidebar {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    width: 300px;
+    width: 280px;
     min-height: 0;
-    background-color: var(--gh-sidebar);
-    box-shadow: $box-shadow;
+    border-right: 1px solid var(--gh-border);
+    background: var(--gh-subtle);
     z-index: 2;
 
-    &__search {
-        position: relative;
-        padding: 16px 16px 8px;
-
-        input {
-            width: 100%;
-            height: 38px;
-            padding: 0 36px 0 12px;
-            border: 0;
-            border-radius: 4px;
-            background-color: var(--#{$prefix}light);
-            color: var(--#{$prefix}body-color);
-            font-size: 14px;
-
-            &::placeholder { color: var(--#{$prefix}secondary-color); }
-            &:focus { outline: none; box-shadow: 0 0 0 2px rgba(var(--gh-blue-rgb), 0.35); }
-            &::-webkit-search-cancel-button { display: none; }
-        }
-
-        i {
-            position: absolute;
-            top: 50%;
-            right: 29px;
-            margin-top: 4px;
-            transform: translateY(-50%);
-            color: var(--#{$prefix}secondary-color);
-            font-size: 16px;
-            pointer-events: none;
-        }
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 56px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--gh-border-muted);
     }
 
     &__title {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
+        align-items: center;
         gap: 8px;
-        padding: 24px 24px 0;
+        margin: 0;
+        color: var(--gh-fg);
+        font-size: 15px;
+        font-weight: 600;
 
-        h4 { margin: 0; }
+        i { font-size: 22px; }
     }
 
     &__user {
         overflow: hidden;
-        color: var(--#{$prefix}secondary-color);
+        color: var(--gh-muted);
         font-size: 12px;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    &__scroll {
-        flex: 1;
-        min-height: 0;
-    }
-
-    &__note {
-        margin: 4px 24px;
-        color: var(--#{$prefix}secondary-color);
-        font-size: 13px;
-
-        &--error { color: var(--gh-red); }
-    }
-}
-
-.gh-section-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 18px 0 6px;
-    padding: 0 24px;
-    color: var(--#{$prefix}secondary-color);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    line-height: 24px;
-    text-transform: uppercase;
-
-    &__count {
-        min-width: 22px;
-        padding: 0 7px;
-        border-radius: 11px;
-        background: var(--gh-fill);
-        color: var(--gh-label);
-        font-size: 11px;
-        line-height: 20px;
-        letter-spacing: 0;
-        text-align: center;
-    }
-}
-
-// Repo row — identical rhythm to .chat-row
-.gh-repo-list {
-    list-style: none;
-    margin: 0 0 16px;
-    padding: 0;
-}
-
-.gh-repo {
-    margin: 0 8px;
-
-    &__link {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        padding: 8px;
-        border: 0;
-        border-radius: 12px;
-        background: transparent;
-        color: var(--#{$prefix}body-color);
-        font-size: 14px;
-        text-align: left;
-        transition: background-color 120ms ease;
-
-        &:hover { background-color: color-mix(in srgb, var(--gh-blue) 8%, transparent); }
-    }
-
-    &__avatar {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background-color: var(--gh-blue);
-        color: #fff;
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    &__lock {
-        position: absolute;
-        right: -2px;
-        bottom: -2px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 18px;
-        height: 18px;
-        border: 2px solid var(--gh-sidebar);
-        border-radius: 50%;
-        background: var(--gh-fill);
-        color: var(--gh-label);
-        font-size: 9px;
-    }
-
-    &__body {
-        display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-    }
-
-    &__top {
+    &__label {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-    }
-
-    &__name,
-    &__preview {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &__name {
-        color: var(--#{$prefix}emphasis-color);
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 20px;
-    }
-
-    &__branch {
-        flex-shrink: 0;
-        color: var(--#{$prefix}secondary-color);
-        font-size: 11px;
-        line-height: 16px;
-    }
-
-    &__preview {
-        color: var(--#{$prefix}secondary-color);
+        padding: 16px 16px 6px;
+        color: var(--gh-fg);
         font-size: 13px;
-        line-height: 18px;
+        font-weight: 600;
+
+        span { color: var(--gh-muted); font-weight: 400; }
     }
 
-    &.active &__link { background-color: var(--gh-blue); }
-    &.active &__avatar { background-color: rgba(255, 255, 255, 0.25); }
-    &.active &__lock { border-color: var(--gh-blue); }
-    &.active &__name,
-    &.active &__branch,
-    &.active &__preview { color: #fff; }
-    &.active &__branch,
-    &.active &__preview { opacity: 0.85; }
+    &__scroll { flex: 1; min-height: 0; }
+
+    &__note {
+        margin: 4px 16px;
+        color: var(--gh-muted);
+        font-size: 13px;
+
+        &--error { color: var(--gh-del); }
+    }
 }
 
-// ── Main pane ────────────────────────────────────────────
+.gh-search {
+    position: relative;
+    display: block;
+    margin: 12px 16px 0;
+
+    i {
+        position: absolute;
+        top: 50%;
+        left: 9px;
+        transform: translateY(-50%);
+        color: var(--gh-muted);
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+    input {
+        width: 100%;
+        height: 32px;
+        padding: 0 10px 0 30px;
+        border: 1px solid var(--gh-border);
+        border-radius: 6px;
+        background: var(--gh-bg);
+        color: var(--gh-fg);
+        font-size: 13px;
+
+        &::placeholder { color: var(--gh-faint); }
+        &:focus { outline: none; border-color: var(--gh-accent); box-shadow: 0 0 0 2px rgba(var(--gh-accent-rgb), 0.25); }
+        &::-webkit-search-cancel-button { display: none; }
+    }
+}
+
+.gh-nav {
+    margin: 0;
+    padding: 0 8px 16px;
+    list-style: none;
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        font-size: 13px;
+        text-align: left;
+        white-space: nowrap;
+
+        > i { flex-shrink: 0; color: var(--gh-muted); font-size: 15px; }
+        &:hover { background: var(--gh-hover); }
+
+        &.is-active {
+            background: var(--gh-hover);
+            font-weight: 600;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 6px;
+                bottom: 6px;
+                left: -8px;
+                width: 3px;
+                border-radius: 0 3px 3px 0;
+                background: var(--gh-accent);
+            }
+        }
+    }
+
+    &__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    &__owner { color: var(--gh-muted); font-weight: 400; }
+    &__name { color: var(--gh-fg); }
+}
+
+// ── Main ─────────────────────────────────────────────────
 
 .gh-main {
     position: relative;
@@ -613,174 +396,115 @@ body[data-bs-theme="dark"] .github-main-workspace .gh-row__chev { color: #48484a
     min-width: 0;
     min-height: 0;
 
-    &__scroll {
-        flex: 1;
-        min-height: 0;
-    }
+    &__scroll { flex: 1; min-height: 0; }
 }
 
-// Frosted top bar, same as .user-chat-topbar
-.gh-topbar {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.gh-header {
     flex-shrink: 0;
-    min-height: 72px;
-    padding: 12px 24px;
-    border-bottom: 1px solid var(--#{$prefix}border-color);
-    background-color: var(--gh-topbar);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    padding: 0 24px;
+    border-bottom: 1px solid var(--gh-border);
+    background: var(--gh-subtle);
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 56px;
+    }
 
     &__back {
         display: none;
-        margin-left: -8px;
+        margin-left: -6px;
         padding: 0;
         border: 0;
         background: none;
-        color: var(--gh-blue);
-        font-size: 28px;
+        font-size: 24px;
     }
 
-    &__avatar {
+    &__icon { flex-shrink: 0; color: var(--gh-muted); font-size: 16px; }
+
+    &__title {
         display: flex;
         align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--gh-blue);
-        color: #fff;
-        font-size: 14px;
-        font-weight: 700;
+        flex: 1;
+        gap: 4px;
+        font-size: 16px;
     }
 
-    &__info { flex: 1; }
+    &__owner {
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--gh-accent) !important;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__slash { color: var(--gh-muted); }
 
     &__name {
-        color: var(--gh-label);
-        font-size: 17px;
+        margin-right: 6px;
+        color: var(--gh-accent);
         font-weight: 600;
-        line-height: 1.25;
+        text-decoration: none;
+
+        &:hover { color: var(--gh-accent); text-decoration: underline; }
     }
 
-    &__sub {
-        color: var(--#{$prefix}secondary-color);
-        font-size: 13px;
-    }
-
-    &__actions {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
+    &__actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 }
 
-// Apple segmented control
-.gh-segmented {
-    display: inline-flex;
-    flex-shrink: 0;
-    padding: 2px;
-    border-radius: 9px;
-    background: var(--gh-fill-soft);
+.gh-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: -1px;
 
-    button {
-        min-width: 76px;
-        height: 28px;
-        padding: 0 12px;
+    &__tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 10px;
         border: 0;
-        border-radius: 7px;
-        background: transparent;
-        color: var(--gh-label);
-        font-size: 13px;
-        font-weight: 500;
-        transition: background-color 160ms ease, box-shadow 160ms ease;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--gh-fg);
+        font-size: 14px;
+
+        i { color: var(--gh-muted); font-size: 16px; }
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 6px 0;
+            border-radius: 6px;
+            background: transparent;
+            transition: background-color 0.1s;
+            z-index: -1;
+        }
+
+        &:hover::before { background: var(--gh-hover); }
 
         &.is-active {
-            background: #fff;
+            border-bottom-color: var(--gh-accent);
             font-weight: 600;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
         }
     }
 }
 
-body[data-bs-theme="dark"] .github-main-workspace .gh-segmented button.is-active {
-    background: #636366;
-}
-
-// Branch pill
-.gh-branch {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    margin: 0 4px 0 0;
-    cursor: pointer;
-
-    > i:first-child {
-        position: absolute;
-        left: 12px;
-        color: var(--gh-blue);
-        font-size: 15px;
-        pointer-events: none;
-    }
-
-    &__caret {
-        position: absolute;
-        right: 10px;
-        color: var(--gh-secondary);
-        font-size: 15px;
-        pointer-events: none;
-    }
-
-    select {
-        max-width: 190px;
-        height: 32px;
-        padding: 0 30px 0 32px;
-        border: 0;
-        border-radius: 999px;
-        background: var(--gh-fill-soft);
-        color: var(--gh-label);
-        font-size: 13px;
-        font-weight: 500;
-        appearance: none;
-        cursor: pointer;
-
-        &:focus { outline: none; box-shadow: 0 0 0 2px rgba(var(--gh-blue-rgb), 0.35); }
-    }
-}
-
-// Page content
+// Content lines up with the repo header and tabs on the left edge.
 .gh-page {
-    max-width: 880px;
-    margin: 0 auto;
-    padding: 24px 24px 40px;
+    padding: 24px 24px 48px;
 
-    &__lead {
-        margin: 0 16px 16px;
-        color: var(--#{$prefix}secondary-color);
-        font-size: 15px;
-        line-height: 1.5;
-    }
-}
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
 
-.gh-latest {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-
-    &__title {
-        color: var(--gh-label);
-        font-size: 14px;
-        font-weight: 500;
-    }
-
-    &__meta {
-        color: var(--gh-secondary);
-        font-size: 12px;
+        h3 { margin: 0; color: var(--gh-fg); font-size: 20px; font-weight: 600; }
     }
 }
 
@@ -788,122 +512,347 @@ body[data-bs-theme="dark"] .github-main-workspace .gh-segmented button.is-active
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 2px;
-    min-width: 0;
-    letter-spacing: 0;
-    text-transform: none;
+    gap: 4px;
+    margin-bottom: 12px;
+    font-size: 16px;
 
     button {
         padding: 0;
         border: 0;
         background: none;
-        color: var(--gh-blue);
+        color: var(--gh-accent) !important;
+        font-weight: 600;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    strong { color: var(--gh-fg); }
+    &__sep { color: var(--gh-muted); }
+}
+
+// Latest commit strip on top of the file table
+.gh-latest {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 13px;
+
+    > strong { flex-shrink: 0; color: var(--gh-fg); font-weight: 600; }
+    &__msg { flex: 1; min-width: 0; color: var(--gh-muted); }
+
+    &__meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        color: var(--gh-muted);
+    }
+
+    &__history {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: 8px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
         font-size: 13px;
-        font-weight: 500;
 
-        &:hover:not(.is-current) { text-decoration: underline; }
+        i { color: var(--gh-muted); font-size: 16px; }
+        strong { font-weight: 600; }
+        &:hover { background: var(--gh-hover); }
+    }
+}
 
-        &.is-current {
-            color: var(--gh-label);
+.gh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    tr {
+        cursor: pointer;
+
+        + tr td { border-top: 1px solid var(--gh-border-muted); }
+        &:hover td { background: var(--gh-subtle); }
+    }
+
+    td { height: 40px; padding: 0 16px 0 0; vertical-align: middle; }
+
+    &__icon {
+        width: 40px;
+        padding: 0 0 0 16px !important;
+
+        i { display: block; color: var(--gh-muted); font-size: 16px; }
+        i.is-dir { color: var(--gh-folder); }
+    }
+
+    &__link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--gh-fg);
+        text-align: left;
+
+        &:hover { color: var(--gh-accent) !important; text-decoration: underline; }
+    }
+
+    &__right {
+        width: 1%;
+        color: var(--gh-muted);
+        font-size: 13px;
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+// ── Repository list ──────────────────────────────────────
+
+.gh-repo-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+
+    + .gh-repo-row { border-top: 1px solid var(--gh-border-muted); }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        button {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--gh-accent) !important;
+            font-size: 16px;
             font-weight: 600;
-            cursor: default;
+
+            &:hover { text-decoration: underline; }
         }
     }
 
-    i {
-        color: var(--gh-secondary);
-        font-size: 14px;
+    &__desc { margin: 4px 0 0; color: var(--gh-muted); font-size: 14px; }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 8px;
+        color: var(--gh-muted);
+        font-size: 12px;
+
+        span { display: inline-flex; align-items: center; gap: 4px; }
+        i { font-size: 14px; }
     }
 }
 
-// Changes: list on the left, diff on the right
-.gh-split {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-    padding: 24px;
+// ── Commits ──────────────────────────────────────────────
 
-    &__side {
-        flex: 0 0 300px;
-        min-width: 0;
-    }
+.gh-commits {
+    + .gh-commits { margin-top: 24px; }
 
-    &__main {
+    &__day {
         display: flex;
-        flex: 1;
-        flex-direction: column;
-        min-width: 0;
-        min-height: 360px;
-        padding-top: 22px;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 8px;
+        color: var(--gh-muted);
+        font-size: 14px;
+        font-weight: 400;
+
+        i { font-size: 16px; }
     }
+}
+
+.gh-commit {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+
+    + .gh-commit { border-top: 1px solid var(--gh-border-muted); }
+    &:hover { background: var(--gh-subtle); }
+
+    &__body { display: flex; flex-direction: column; flex: 1; gap: 4px; }
+
+    &__title {
+        display: block;
+        color: var(--gh-fg);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover { color: var(--gh-accent); text-decoration: underline; }
+    }
+
+    &__meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--gh-muted);
+        font-size: 12px;
+
+        strong { color: var(--gh-fg); font-weight: 600; }
+    }
+}
+
+.gh-sha {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background: var(--gh-subtle);
+    color: var(--gh-muted);
+    font-family: var(--gh-mono);
+    font-size: 12px;
+
+    i { font-size: 14px; }
+    &:hover { border-color: var(--gh-faint); color: var(--gh-fg); }
+}
+
+// ── Changes ──────────────────────────────────────────────
+
+.gh-compare-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background: var(--gh-subtle);
+
+    &__arrow { color: var(--gh-muted); font-size: 18px; }
+    .gh-btn--primary { margin-left: auto; }
 }
 
 .gh-summary {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: 16px;
-    padding: 12px 0;
-    border-radius: 12px;
-    background: var(--gh-card);
+    margin: 16px 0;
+    color: var(--gh-muted);
+    font-size: 14px;
 
-    > div {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-
-        & + div { border-left: 1px solid var(--gh-separator); }
-    }
-
-    strong {
-        color: var(--gh-label);
-        font-size: 17px;
-        font-weight: 600;
-        line-height: 1.2;
-    }
-
-    span {
-        color: var(--gh-secondary);
-        font-size: 11px;
-    }
-
-    .is-add strong { color: var(--gh-green); }
-    .is-del strong { color: var(--gh-red); }
+    strong { color: var(--gh-fg); font-weight: 600; }
+    strong.is-add { color: var(--gh-add); }
+    strong.is-del { color: var(--gh-del); }
 }
 
-// Diff
-.gh-diff {
+.gh-split {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
 
-    &__head {
+    &__side { flex: 0 0 300px; min-width: 0; position: sticky; top: 0; }
+    &__main { flex: 1; min-width: 0; }
+}
+
+.gh-filelist {
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+
+    button {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px 12px 12px 16px;
-        border-bottom: 1px solid var(--gh-separator);
-    }
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        font-size: 13px;
+        text-align: left;
 
-    &__title { flex: 1; }
+        &:hover { background: var(--gh-hover); }
+        &.is-active { background: rgba(var(--gh-accent-rgb), 0.12); }
+    }
 
     &__name {
-        color: var(--gh-label);
-        font-size: 15px;
-        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        line-height: 1.35;
+
+        > span { color: var(--gh-fg); font-weight: 500; }
+        small { color: var(--gh-muted); font-size: 11.5px; }
+    }
+}
+
+.gh-status {
+    flex-shrink: 0;
+    width: 14px;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+
+    &--green { color: var(--gh-add); }
+    &--red { color: var(--gh-del); }
+    &--orange { color: var(--gh-mod); }
+    &--blue { color: var(--gh-accent); }
+    &--gray { color: var(--gh-muted); }
+}
+
+.gh-nums {
+    display: inline-flex;
+    gap: 6px;
+    flex-shrink: 0;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+}
+
+.gh-panel.gh-diff {
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.gh-round-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--gh-muted);
+    font-size: 15px;
+
+    &:hover { background: var(--gh-hover); color: var(--gh-fg); }
+}
+
+.gh-diff {
+    &__head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 8px 8px 16px;
+        border-bottom: 1px solid var(--gh-border);
+        background: var(--gh-subtle);
+
+        .gh-status { width: auto; }
     }
 
-    &__path {
-        color: var(--gh-secondary);
-        font-size: 12px;
-    }
-
-    &__nums {
-        display: inline-flex;
-        gap: 8px;
-        margin-right: 4px;
-        font-family: var(--gh-mono);
-        font-size: 12px;
-        font-weight: 600;
-    }
+    &__title { display: flex; align-items: baseline; flex: 1; gap: 8px; }
+    &__name { color: var(--gh-fg); font-family: var(--gh-mono); font-size: 12.5px; font-weight: 600; }
+    &__path { color: var(--gh-muted); font-family: var(--gh-mono); font-size: 12px; }
+    &__nums { display: inline-flex; gap: 6px; font-family: var(--gh-mono); font-size: 12px; }
 
     &__body { overflow-x: auto; }
 
@@ -911,123 +860,75 @@ body[data-bs-theme="dark"] .github-main-workspace .gh-segmented button.is-active
         width: 100%;
         border-collapse: collapse;
         font-family: var(--gh-mono);
-
-        td {
-            padding: 0 14px;
-            border: 0;
-            vertical-align: top;
-        }
-
-        tr:first-child td { padding-top: 6px; }
-        tr:last-child td { padding-bottom: 10px; }
+        font-size: 12px;
+        line-height: 20px;
     }
 
     &__ln {
         width: 1%;
-        min-width: 44px;
-        color: var(--gh-secondary);
-        font-size: 11px;
-        line-height: 22px;
+        min-width: 50px;
+        padding: 0 10px;
+        color: var(--gh-faint);
         text-align: right;
         user-select: none;
-        opacity: 0.7;
+        vertical-align: top;
     }
 
-    &__code pre {
-        margin: 0;
-        color: var(--gh-label);
-        font-family: inherit;
-        font-size: 12.5px;
-        line-height: 22px;
-        white-space: pre-wrap;
-        word-break: break-word;
+    &__code {
+        padding: 0 12px;
+
+        pre { margin: 0; overflow: visible; color: var(--gh-fg); font: inherit; white-space: pre; }
     }
 }
 
 .gh-diff-line {
-    &--add td { background: color-mix(in srgb, var(--gh-green) 14%, transparent); }
-    &--del td { background: color-mix(in srgb, var(--gh-red) 12%, transparent); }
-    &--hunk td { background: color-mix(in srgb, var(--gh-blue) 8%, transparent); }
+    &--add {
+        background: rgba(46, 160, 67, 0.12);
+        .gh-diff__ln { background: rgba(46, 160, 67, 0.2); }
+    }
 
-    &--add .gh-diff__ln,
-    &--add pre { color: color-mix(in srgb, var(--gh-green) 70%, var(--gh-label)); }
-    &--del .gh-diff__ln,
-    &--del pre { color: color-mix(in srgb, var(--gh-red) 70%, var(--gh-label)); }
-    &--hunk pre,
-    &--hunk .gh-diff__ln { color: var(--gh-blue); }
+    &--del {
+        background: rgba(248, 81, 73, 0.12);
+        .gh-diff__ln { background: rgba(248, 81, 73, 0.2); }
+    }
+
+    &--hunk {
+        background: rgba(var(--gh-accent-rgb), 0.08);
+        pre { color: var(--gh-muted); }
+        .gh-diff__ln { background: rgba(var(--gh-accent-rgb), 0.12); }
+    }
 }
 
-// ── Welcome / connect ────────────────────────────────────
+// ── Not connected ────────────────────────────────────────
 
 .gh-welcome {
     align-items: center;
     justify-content: center;
     padding: 24px;
-    overflow-y: auto;
 
-    &__inner {
-        width: 100%;
-        max-width: 400px;
-        text-align: center;
-    }
+    &__inner { max-width: 400px; text-align: center; }
 
     &__icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 84px;
-        height: 84px;
-        margin-bottom: 20px;
-        border-radius: 22px;
-        background-image: linear-gradient(135deg, #007aff, #5856d6);
-        box-shadow: 0 12px 28px rgba(0, 122, 255, 0.28);
-        color: #fff;
+        display: block;
+        margin-bottom: 16px;
+        color: var(--gh-fg);
         font-size: 48px;
 
-        &.is-warn {
-            background-image: linear-gradient(135deg, #ff9500, #ff3b30);
-            box-shadow: 0 12px 28px rgba(255, 59, 48, 0.25);
-        }
+        &.bx-plug { color: var(--gh-mod); }
     }
 
-    &__title {
-        margin-bottom: 8px;
-        color: var(--gh-label);
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-    }
-
-    &__text {
-        margin: 0 auto 24px;
-        max-width: 340px;
-        color: var(--gh-secondary);
-        font-size: 15px;
-        line-height: 1.5;
-    }
-
-    &__list {
-        margin-bottom: 20px;
-        text-align: left;
-    }
-
-    &__fine {
-        margin: 12px 0 0;
-        color: var(--gh-secondary);
-        font-size: 12px;
-    }
+    &__title { margin: 0 0 8px; color: var(--gh-fg); font-size: 20px; font-weight: 600; }
+    &__text { margin: 0 0 20px; color: var(--gh-muted); font-size: 14px; }
+    &__fine { margin: 12px 0 0; color: var(--gh-faint); font-size: 12px; }
 }
 
 // ── Responsive ───────────────────────────────────────────
 
 @media (max-width: 1199.98px) {
-    .gh-split {
-        flex-direction: column;
-        align-items: stretch;
-
-        &__side { flex-basis: auto; }
-        &__main { padding-top: 0; }
-    }
+    .gh-split { flex-direction: column; align-items: stretch; }
+    .gh-split__side { position: static; flex-basis: auto; }
+    .gh-header__actions .gh-btn span { display: none; }
+    .gh-compare-bar .gh-btn--primary { margin-left: 0; }
 }
 
 @media (max-width: 991.98px) {
@@ -1037,25 +938,21 @@ body[data-bs-theme="dark"] .github-main-workspace .gh-segmented button.is-active
         bottom: 60px;
     }
 
-    .gh-topbar {
-        flex-wrap: wrap;
-        padding: 10px 16px;
-    }
-
-    .gh-segmented { order: 3; width: 100%; button { flex: 1; } }
+    .gh-header { padding: 0 16px; }
 }
 
 @media (max-width: 767.98px) {
     // Behave like Chats on phones: list first, repo replaces it when opened.
-    .gh-sidebar { width: 100%; }
+    .gh-sidebar { width: 100%; border-right: 0; }
     .gh-shell .gh-main { display: none; }
     .gh-shell:has(.gh-sidebar.has-selection) {
         .gh-sidebar { display: none; }
         .gh-main { display: flex; }
     }
-    .gh-topbar__back { display: inline-flex; }
-    .gh-topbar__avatar { display: none; }
-    .gh-branch select { max-width: 120px; }
-    .gh-page,
-    .gh-split { padding: 16px 12px 32px; }
+    .gh-header__back { display: inline-flex; }
+    .gh-header__icon { display: none; }
+    .gh-select select { max-width: 110px; }
+    .gh-latest__msg,
+    .gh-latest__meta { display: none; }
+    .gh-page { padding: 16px 12px 32px; }
 }

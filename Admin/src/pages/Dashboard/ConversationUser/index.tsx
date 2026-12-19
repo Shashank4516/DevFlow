@@ -149,7 +149,9 @@ const Index = ({ isChannel }: IndexProps) => {
         const uploaded: any = await uploadMessageAttachment({
           file: data.voice.blob,
           kind: "voice",
-          name: `voice-message-${Date.now()}.webm`,
+          name: `voice-message-${Date.now()}.${
+            data.voice.blob.type?.includes("mp4") ? "m4a" : "webm"
+          }`,
           duration: data.voice.duration,
         });
         if (uploaded?.attachment) attachments.push(uploaded.attachment);

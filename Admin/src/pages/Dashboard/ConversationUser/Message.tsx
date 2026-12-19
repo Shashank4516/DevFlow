@@ -356,7 +356,7 @@ const VoiceMessage = ({
           <span className="voice-note__stamp">
             {messageTime}
             {isFromMe && (
-              <i className={classnames("bx", "ms-1", { "bx-check-double": isRead }, { "bx-check": !isRead })}></i>
+              <i className={classnames("bx bx-check-double ms-1", { "voice-note__tick--seen": isRead })}></i>
             )}
           </span>
         </div>
@@ -517,17 +517,23 @@ const renderMessageText = (text: string, memberNames: string[], myName: string) 
   });
 };
 
-/** WhatsApp-style receipt: a grey tick when sent, two blue ticks once seen. */
-const MessageStatus = ({ seen }: { seen: boolean }) => {
-  const ref = useRef<HTMLDivElement>(null);
+/** WhatsApp-style receipt: two ticks, grey when sent and blue once seen. */
+const MessageStatus = ({ seen, inline = false }: { seen: boolean; inline?: boolean }) => {
+  const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (ref.current) fadeInStatus(ref.current);
   }, [seen]);
   const label = seen ? "Seen" : "Sent";
   return (
-    <div className="imsg-status" ref={ref} title={label} aria-label={label}>
-      <i className={classnames("bx", seen ? "bx-check-double imsg-tick--seen" : "bx-check")} />
-    </div>
+    <span
+      className={classnames("imsg-status", { "imsg-status--inline": inline })}
+      ref={ref}
+      title={label}
+      aria-label={label}
+      role="img"
+    >
+      <i className={classnames("bx bx-check-double", { "imsg-tick--seen": seen })} />
+    </span>
   );
 };
 
@@ -546,7 +552,7 @@ interface MessageProps {
   isGroupStart: boolean;
   /** Last bubble in a run from the same sender. It gets the tail. */
   isGroupEnd: boolean;
-  /** My newest message. It always shows its tick underneath. */
+  /** My newest message. Without a text bubble to hold it, its tick shows underneath. */
   isLatestFromMe: boolean;
   // onSetReplyImageData: () => void;
 }
@@ -591,6 +597,10 @@ const Message = ({
   const profile = isChannel ? channeluserProfile : chatUserprofile;
   const date = formateDate(message.time, "hh:mmaaa");
   const isRead = message.meta.read;
+  const seen = !!isRead && !isChannel;
+  // My text messages carry their tick inside the bubble, after the text, as in WhatsApp.
+  const tickInBubble =
+    isFromMe && !!message.text && !isGithubRepoOnlyText(message.text) && !isTyping;
   const memberNames: string[] = isChannel
     ? (chatUserDetails?.members || [])
         .map((member: any) => `${member.firstName || ""} ${member.lastName || ""}`.trim())
@@ -656,6 +666,7 @@ const Message = ({
               >
                 <p className="mb-0 ctext-content">
                   {renderMessageText(message.text || "", memberNames, myName)}
+                  {tickInBubble && <MessageStatus seen={seen} inline />}
                 </p>
               </div>
             </div>
@@ -736,6 +747,7 @@ const Message = ({
                   {hasText && (
                     <p className="mb-0 ctext-content">
                       {renderMessageText(message.text || "", memberNames, myName)}
+                      {tickInBubble && <MessageStatus seen={seen} inline />}
                     </p>
                   )}
 
@@ -769,9 +781,10 @@ const Message = ({
 
             {/* image message end */}
           </div>
-          {/* Under the last bubble of each run: if that one is seen, the ones above it are too. */}
-          {isFromMe && (isGroupEnd || isLatestFromMe) && (
-            <MessageStatus seen={!!isRead && !isChannel} />
+          {/* Messages with no text bubble (photos, files, links) keep the tick underneath,
+              on the last one of each run: if that one is seen, the ones above it are too. */}
+          {isFromMe && !tickInBubble && !hasOnlyVoiceAttachment && (isGroupEnd || isLatestFromMe) && (
+            <MessageStatus seen={seen} />
           )}
         </div>
       </div>
