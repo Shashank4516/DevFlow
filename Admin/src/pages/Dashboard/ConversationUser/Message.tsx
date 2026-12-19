@@ -30,6 +30,26 @@ import RepliedMessage from "./RepliedMessage";
 import { fadeInStatus } from "./messageAnimations";
 import { useSwipeToReply } from "./useSwipeToReply";
 
+/**
+ * Two clearly separate ticks, drawn as SVG. The icon font's double check
+ * shrinks its second tick to a dot at message size, so it read as one tick.
+ */
+const DoubleTick = ({ seen, className }: { seen: boolean; className?: string }) => (
+  <svg
+    className={classnames("imsg-tick", { "imsg-tick--seen": seen }, className)}
+    viewBox="0 0 18 12"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.7}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M1.5 6.4 4.9 9.6 11.3 2.4" />
+    <path d="M8.4 8.9 9.1 9.6 15.6 2.4" />
+  </svg>
+);
+
 interface MenuProps {
   onDelete: () => any;
   onReply: () => any;
@@ -344,7 +364,7 @@ const VoiceMessage = ({
           <span className="voice-note__stamp">
             {messageTime}
             {isFromMe && (
-              <i className={classnames("bx bx-check-double ms-1", { "voice-note__tick--seen": isRead })}></i>
+              <DoubleTick seen={!!isRead} className={classnames("ms-1", { "voice-note__tick--seen": isRead })} />
             )}
           </span>
         </div>
@@ -520,7 +540,7 @@ const MessageStatus = ({ seen, inline = false }: { seen: boolean; inline?: boole
       aria-label={label}
       role="img"
     >
-      <i className={classnames("bx bx-check-double", { "imsg-tick--seen": seen })} />
+      <DoubleTick seen={seen} />
     </span>
   );
 };

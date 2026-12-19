@@ -939,6 +939,14 @@ body[data-bs-theme="dark"] {
             transition: color 200ms ease;
         }
 
+        .imsg-tick {
+            display: inline-block;
+            width: 1.15em;
+            height: 0.8em;
+            vertical-align: baseline;
+            transition: color 200ms ease;
+        }
+
         .imsg-tick--seen {
             color: #34b7f1;
             animation: imsg-tick-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1149,6 +1157,9 @@ body[data-bs-theme="dark"] {
         }
 
         .imsg-status.imsg-status--inline {
+            // Sits above the bubble's tail, which otherwise covers half of the second tick.
+            position: relative;
+            z-index: 1;
             display: inline-block;
             float: right;
             margin: 5px -5px -3px 8px;
@@ -1911,4 +1922,12 @@ button.profile-search-trigger {
 
 @media (hover: hover) and (pointer: fine) {
     .swipe-reply-icon { display: none; }
+}
+
+// Double tick on voice notes (same SVG as text messages).
+.voice-note__stamp .imsg-tick {
+    display: inline-block;
+    width: 1.15em;
+    height: 0.8em;
+    vertical-align: baseline;
 }
