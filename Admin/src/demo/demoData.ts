@@ -461,13 +461,7 @@ export const demoProjects = (): DemoProject[] => [
   },
 ];
 
-/* ─── Bookmarks / calls ────────────────────────────────────── */
-
-export const demoBookmarks = () => [
-  { id: 1, icon: "bx bx-file", title: "api-spec-v2.pdf", desc: "1.8 MB" },
-  { id: 2, icon: "bx bx-pin", title: "Sprint 4 goals", desc: "Kanban automation and GitHub integration" },
-  { id: 3, icon: "bx bx-link", title: "Component library", desc: "Design tokens and UI guidelines" },
-];
+/* ─── Calls ────────────────────────────────────────────────── */
 
 const call = (
   callId: number,

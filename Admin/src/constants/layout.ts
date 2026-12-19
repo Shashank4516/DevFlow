@@ -14,7 +14,6 @@ export enum TABS {
   CONTACTS = "pills-contacts",
   CALLS = "pills-calls",
   NOTIFICATIONS = "pills-notifications",
-  BOOKMARK = "pills-bookmark",
   GITHUB = "pills-github",
   STACK = "pills-stack",
   SETTINGS = "pills-setting",

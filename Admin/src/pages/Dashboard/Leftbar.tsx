@@ -13,7 +13,6 @@ import ProfileSearch from "../../components/ProfileSearch";
 import Profile from "./Profile/index";
 import Chats from "./Chats/index";
 import Calls from "./Calls/index";
-import Bookmark from "./Bookmark/index";
 import Notifications from "./Notifications/index";
 import Stack from "./Stack/index";
 
@@ -186,13 +185,6 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             role="tabpanel"
           >
             <Notifications />
-          </TabPane>
-
-          <TabPane
-            tabId={TABS.BOOKMARK}
-            role="tabpanel"
-          >
-            <Bookmark />
           </TabPane>
 
           <TabPane tabId={TABS.GITHUB} role="tabpanel" />

@@ -53,13 +53,6 @@ const AttachedFiles = ({ chatUserDetails }: AttachedFilesProps) => {
                     >
                       Share <i className="bx bx-share-alt ms-2 text-muted"></i>
                     </Link>
-                    <Link
-                      className="dropdown-item d-flex align-items-center justify-content-between"
-                      to="#"
-                    >
-                      Bookmark{" "}
-                      <i className="bx bx-bookmarks text-muted ms-2"></i>
-                    </Link>
                     <div className="dropdown-divider"></div>
                     <Link
                       className="dropdown-item d-flex align-items-center justify-content-between"
@@ -110,13 +103,6 @@ const AttachedFiles = ({ chatUserDetails }: AttachedFilesProps) => {
                       to="#"
                     >
                       Share <i className="bx bx-share-alt ms-2 text-muted"></i>
-                    </Link>
-                    <Link
-                      className="dropdown-item d-flex align-items-center justify-content-between"
-                      to="#"
-                    >
-                      Bookmark{" "}
-                      <i className="bx bx-bookmarks text-muted ms-2"></i>
                     </Link>
                     <div className="dropdown-divider"></div>
                     <Link
@@ -169,13 +155,6 @@ const AttachedFiles = ({ chatUserDetails }: AttachedFilesProps) => {
                     >
                       Share <i className="bx bx-share-alt ms-2 text-muted"></i>
                     </Link>
-                    <Link
-                      className="dropdown-item d-flex align-items-center justify-content-between"
-                      to="#"
-                    >
-                      Bookmark{" "}
-                      <i className="bx bx-bookmarks text-muted ms-2"></i>
-                    </Link>
                     <div className="dropdown-divider"></div>
                     <Link
                       className="dropdown-item d-flex align-items-center justify-content-between"
@@ -226,13 +205,6 @@ const AttachedFiles = ({ chatUserDetails }: AttachedFilesProps) => {
                       to="#"
                     >
                       Share <i className="bx bx-share-alt ms-2 text-muted"></i>
-                    </Link>
-                    <Link
-                      className="dropdown-item d-flex align-items-center justify-content-between"
-                      to="#"
-                    >
-                      Bookmark{" "}
-                      <i className="bx bx-bookmarks text-muted ms-2"></i>
                     </Link>
                     <div className="dropdown-divider"></div>
                     <Link

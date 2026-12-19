@@ -28,6 +28,7 @@ import { useProfile } from "../../../hooks";
 import { formateDate } from "../../../utils";
 import RepliedMessage from "./RepliedMessage";
 import { fadeInStatus } from "./messageAnimations";
+import { useSwipeToReply } from "./useSwipeToReply";
 
 interface MenuProps {
   onDelete: () => any;
@@ -35,8 +36,6 @@ interface MenuProps {
   onForward: () => void;
   onTogglePin: () => void;
   isPinned: boolean;
-  canAddBookmark?: boolean;
-  onAddBookmark?: () => void;
 }
 
 const Menu = ({
@@ -45,8 +44,6 @@ const Menu = ({
   onForward,
   onTogglePin,
   isPinned,
-  canAddBookmark = false,
-  onAddBookmark,
 }: MenuProps) => {
   return (
     <UncontrolledDropdown className="align-self-start message-box-drop">
@@ -88,15 +85,6 @@ const Menu = ({
         >
           Mark as Unread <i className="bx bx-message-error text-muted ms-2"></i>
         </DropdownItem>
-        {canAddBookmark && onAddBookmark && (
-          <DropdownItem
-            className="d-flex align-items-center justify-content-between"
-            to="#"
-            onClick={onAddBookmark}
-          >
-            Add to Bookmarks <i className="bx bx-bookmarks text-muted ms-2"></i>
-          </DropdownItem>
-        )}
         <DropdownItem
           className="d-flex align-items-center justify-content-between delete-item"
           onClick={onDelete}
@@ -547,7 +535,6 @@ interface MessageProps {
   onOpenForward: (message: MessagesTypes) => void;
   isChannel: boolean;
   onDeleteImage: (messageId: string | number, imageId: string | number) => void;
-  onAddBookmark: (message: MessagesTypes) => void;
   /** First bubble in a run from the same sender. */
   isGroupStart: boolean;
   /** Last bubble in a run from the same sender. It gets the tail. */
@@ -566,7 +553,6 @@ const Message = ({
   onOpenForward,
   isChannel,
   onDeleteImage,
-  onAddBookmark,
   isGroupStart,
   isGroupEnd,
   isLatestFromMe,
@@ -620,6 +606,10 @@ const Message = ({
   const onClickReply = () => {
     onSetReplyData(message);
   };
+  const { rowRef: swipeRowRef, iconRef: swipeIconRef } = useSwipeToReply<
+    HTMLDivElement,
+    HTMLSpanElement
+  >(onClickReply);
   const isRepliedMessage = message.replyOf;
 
   const onForwardMessage = () => {
@@ -632,9 +622,6 @@ const Message = ({
   const onTogglePinMessage = () => {
     onTogglePin(message.mId);
   };
-  const onAddBookmarkFromMessage = () => {
-    onAddBookmark(message);
-  };
   return (
     <li
       className={classnames(
@@ -642,10 +629,14 @@ const Message = ({
         { right: isFromMe },
         { reply: isRepliedMessage },
         { "imsg-group-end": isGroupEnd },
+        "swipe-row",
       )}
       data-mid={message.mId}
     >
-      <div className="conversation-list">
+      <span className="swipe-reply-icon" ref={swipeIconRef} aria-hidden="true">
+        <i className="bx bx-reply" />
+      </span>
+      <div className="conversation-list" ref={swipeRowRef}>
         {/* As in iMessage, only other people in group chats get an avatar. */}
         {isChannel && !isFromMe && (
           <div className={classnames("chat-avatar", { "imsg-avatar-hidden": !isGroupEnd })}>
@@ -773,8 +764,6 @@ const Message = ({
                   onReply={onClickReply}
                   onTogglePin={onTogglePinMessage}
                   isPinned={isPinned}
-                  canAddBookmark={!!hasAttachments}
-                  onAddBookmark={onAddBookmarkFromMessage}
                 />
               </>
             )}

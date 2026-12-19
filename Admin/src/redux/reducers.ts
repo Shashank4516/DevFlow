@@ -7,7 +7,6 @@ import Layout from "./layout/reducer";
 import Profile from "./profile/reducer";
 import Contacts from "./contacts/reducer";
 import Calls from "./calls/reducer";
-import Bookmarks from "./bookmarks/reducer";
 import Settings from "./settings/reducer";
 import Chats from "./chats/reducer";
 import Github from "./github/reducer";
@@ -20,7 +19,6 @@ export default combineReducers({
   Profile,
   Contacts,
   Calls,
-  Bookmarks,
   Settings,
   Chats,
   Github,

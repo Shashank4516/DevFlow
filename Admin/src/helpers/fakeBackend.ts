@@ -19,10 +19,6 @@ import {
   userChannels,
   onChangeUserChannels,
 
-  // bookmarks
-  bookmarks,
-  onChangeBookmark,
-
   // chats
   favourites,
   onChangeFavourite,
@@ -256,75 +252,6 @@ const fakeBackend = () => {
     return new Promise((resolve, reject) => {
       if (calls) {
         resolve([200, calls]);
-      } else {
-        reject(["Some thing went wrong!"]);
-      }
-    });
-  });
-
-  /*
-  bookmarks
-  */
-  mock.onGet(url.GET_BOOKMARKS_LIST).reply(config => {
-    return new Promise((resolve, reject) => {
-      if (bookmarks) {
-        resolve([200, bookmarks]);
-      } else {
-        reject(["Some thing went wrong!"]);
-      }
-    });
-  });
-
-  mock.onPost(url.CREATE_BOOKMARK).reply(config => {
-    const data = JSON.parse(config["data"]);
-    return new Promise((resolve, reject) => {
-      if (data && data.title) {
-        const nextId =
-          (bookmarks || []).reduce((max, b: any) => Math.max(max, Number(b.id) || 0), 0) + 1;
-        const newBookmark = {
-          id: nextId,
-          icon: data.icon || "bx bx-pin",
-          title: data.title,
-          desc: data.desc || "",
-        };
-        onChangeBookmark([newBookmark, ...bookmarks]);
-        resolve([200, { ...newBookmark, message: "Bookmark created" }]);
-      } else {
-        reject(["Bookmark title is required"]);
-      }
-    });
-  });
-
-  mock.onDelete(new RegExp(`${url.DELETE_BOOKMARK}/*`)).reply(config => {
-    const { params } = config;
-
-    return new Promise((resolve, reject) => {
-      if (params.id && bookmarks.length !== 0) {
-        const updatedB = bookmarks.filter(
-          (b: any) => b.id + "" !== params.id + ""
-        );
-        onChangeBookmark(updatedB);
-        resolve([200, "Bookmark is Deleted!"]);
-      } else {
-        reject(["Your id is not found"]);
-      }
-    });
-  });
-
-  mock.onPut(new RegExp(`${url.UPDATE_BOOKMARK}/*`)).reply(config => {
-    const data = JSON.parse(config["data"]);
-    return new Promise((resolve, reject) => {
-      if (data.id && bookmarks.length !== 0) {
-        const bookmIdx = bookmarks.findIndex(
-          (b: any) => b.id + "" === data.id + ""
-        );
-
-        if (bookmIdx > -1) {
-          let updatedB = [...bookmarks];
-          updatedB[bookmIdx] = data;
-          onChangeBookmark(updatedB);
-        }
-        resolve([200, "Bookmark is Updated!"]);
       } else {
         reject(["Some thing went wrong!"]);
       }

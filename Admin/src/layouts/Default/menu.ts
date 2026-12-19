@@ -8,7 +8,6 @@ export interface MenuItemType {
   tooltipTitle: string;
   className?: string;
   tabId?:
-    | TABS.BOOKMARK
     | TABS.CALLS
     | TABS.CHAT
     | TABS.CONTACTS
@@ -50,13 +49,6 @@ const MENU_ITEMS: MenuItemType[] = [
     icon: "bx bx-bell",
     tooltipTitle: "Notifications",
     tabId: TABS.NOTIFICATIONS,
-  },
-  {
-    id: 5,
-    key: "pills-bookmark-tab",
-    icon: "bx bx-bookmarks",
-    tooltipTitle: "Bookmark",
-    tabId: TABS.BOOKMARK,
   },
   {
     id: 6,

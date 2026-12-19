@@ -87,7 +87,6 @@ const Logo = () => {
 };
 
 type SideTabId =
-  | TABS.BOOKMARK
   | TABS.CALLS
   | TABS.CHAT
   | TABS.CONTACTS

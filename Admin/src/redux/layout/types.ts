@@ -11,7 +11,6 @@ export interface LayoutState {
     | LAYOUT_MODES.LIGHT
     | LAYOUT_MODES.DARK,
   activeTab:
-    | TABS.BOOKMARK
     | TABS.CALLS
     | TABS.CHAT
     | TABS.CONTACTS

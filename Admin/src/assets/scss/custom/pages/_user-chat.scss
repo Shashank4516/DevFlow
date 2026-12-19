@@ -1873,3 +1873,42 @@ button.profile-search-trigger {
         animation: none;
     }
 }
+
+// ── Swipe to reply (touch only) ─────────────────────────
+.chat-list.swipe-row {
+    position: relative;
+
+    > .conversation-list {
+        // Vertical scrolling stays native; horizontal drags reach the swipe handler.
+        touch-action: pan-y;
+        will-change: transform;
+    }
+}
+
+.swipe-reply-icon {
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(var(--#{$prefix}body-color-rgb), 0.08);
+    color: var(--#{$prefix}secondary-color);
+    font-size: 18px;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+    pointer-events: none;
+
+    &.is-armed {
+        background: #2a85ff;
+        color: #fff;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .swipe-reply-icon { display: none; }
+}

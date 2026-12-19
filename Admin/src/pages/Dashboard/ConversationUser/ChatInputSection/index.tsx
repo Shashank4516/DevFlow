@@ -384,6 +384,11 @@ const Index = ({
   */
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Starting a reply (swipe or menu) puts the cursor in the message box, as in WhatsApp.
+  useEffect(() => {
+    if (replyData) inputRef.current?.focus();
+  }, [replyData]);
+
   // Publishes the box's real height so the message list ends exactly where it begins
   // (it grows while recording or with attachments, and differs on phones).
   const sectionRef = useRef<HTMLDivElement>(null);

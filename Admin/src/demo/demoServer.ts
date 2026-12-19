@@ -6,7 +6,6 @@ import {
   DEMO_AUTO_REPLIES,
   DEMO_USER_ID,
   demoBasicDetails,
-  demoBookmarks,
   demoBranches,
   demoChannelMessages,
   demoChannels,
@@ -47,7 +46,6 @@ const dms = demoDmMessages();
 const channels = demoChannels();
 const channelMessages = demoChannelMessages();
 const projects = demoProjects();
-let bookmarks = demoBookmarks();
 const pendingRequests = demoPendingRequests();
 const notifications = demoNotifications();
 const strangerStatuses: Record<string, { status: string; request_id: number | null }> = {};
@@ -819,30 +817,6 @@ const handleAccount = (req: DemoRequest): DemoResponse | null => {
   if (path === "/invite-contact") return ok("Invitation sent");
   if (path === "/add-contact") return ok("Contacts added");
   if (path === "/calls-list") return ok([]);
-
-  if (path === "/api/bookmarks/list.php") return ok(bookmarks);
-  if (path === "/api/bookmarks/create.php") {
-    const title = String(body?.title || "").trim();
-    if (!title) return fail(400, "title_required");
-    const bookmark = {
-      id: newId(),
-      icon: body?.icon || "bx bx-pin",
-      title,
-      desc: String(body?.desc || ""),
-    };
-    bookmarks = [bookmark, ...bookmarks];
-    return ok({ ...bookmark, message: "Bookmark created" });
-  }
-  if (path.startsWith("/api/bookmarks/delete.php")) {
-    const id = Number(path.split("/").pop());
-    bookmarks = bookmarks.filter(b => b.id !== id);
-    return ok("Bookmark deleted");
-  }
-  if (path.startsWith("/api/bookmarks/update.php")) {
-    const id = Number(path.split("/").pop());
-    bookmarks = bookmarks.map(b => (b.id === id ? { ...b, ...body } : b));
-    return ok("Bookmark updated");
-  }
 
   if (path === "/api/notifications/list.php") {
     return ok({

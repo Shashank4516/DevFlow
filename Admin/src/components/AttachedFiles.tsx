@@ -59,12 +59,6 @@ const AttachedFileItem = ({ attachedFile }: AttachedFileItemProps) => {
                 >
                   Share <i className="bx bx-share-alt ms-2 text-muted"></i>
                 </DropdownItem>
-                <DropdownItem
-                  className="dropdown-item d-flex align-items-center justify-content-between"
-                  href="#"
-                >
-                  Bookmark <i className="bx bx-bookmarks text-muted ms-2"></i>
-                </DropdownItem>
                 <DropdownItem divider />
                 <DropdownItem
                   className="dropdown-item d-flex align-items-center justify-content-between"

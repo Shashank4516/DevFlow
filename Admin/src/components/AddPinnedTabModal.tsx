@@ -172,8 +172,7 @@ const AddPinnedTabModal = ({
                 {count} pinned {count === 1 ? "item" : "items"}
               </h5>
               <p className="text-muted small mb-0 mt-1">
-                Messages and files you pinned in this conversation. Saved bookmarks stay in the{" "}
-                <strong>Bookmark</strong> tab.
+                Messages and files you pinned in this conversation.
               </p>
             </div>
           </div>
