@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -14,13 +14,12 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   Button,
-  Form,
-  Input,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
 } from "reactstrap";
+import classnames from "classnames";
 import { createSelector } from "reselect";
 
 import { useRedux, useProfile } from "../../../hooks";
@@ -376,30 +375,6 @@ const ProgressBar = ({
   );
 };
 
-const TodoCheckIcon = ({ checked }: { checked: boolean }) => (
-  <span
-    style={{
-      width: 18,
-      height: 18,
-      borderRadius: 5,
-      border: `1px solid ${checked ? "#22BD73" : "#5A5668"}`,
-      background: checked ? "rgba(34,189,115,0.25)" : "transparent",
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      marginRight: 10,
-      flex: "0 0 auto",
-    }}
-    aria-hidden
-  >
-    {checked ? (
-      <span style={{ color: "#22BD73", fontSize: 12, fontWeight: 700 }}>
-        ✓
-      </span>
-    ) : null}
-  </span>
-);
-
 /* ─── Kanban Card ─────────────────────────────────────────── */
 const KanbanCard = ({
   card,
@@ -647,6 +622,10 @@ const KanbanBoard = () => {
   const [checklistLoading, setChecklistLoading] = useState(false);
   const [todos, setTodos] = useState<StackTaskTodo[]>([]);
   const [newTodoText, setNewTodoText] = useState("");
+  const checklistInputRef = useRef<HTMLInputElement>(null);
+  const checklistDone = todos.filter(t => t?.is_done).length;
+  const checklistTotal = todos.filter(Boolean).length;
+  const checklistPct = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0;
   const [completeConfirmOpen, setCompleteConfirmOpen] = useState(false);
   const [completeConfirmPending, setCompleteConfirmPending] = useState<{
     cardId: string;
@@ -1266,68 +1245,102 @@ const KanbanBoard = () => {
         isOpen={checklistOpen}
         toggle={() => setChecklistOpen(false)}
         centered
+        className="tm-modal tm-checklist"
+        contentClassName="tm-modal__card"
+        onOpened={() => checklistInputRef.current?.focus()}
       >
-        <ModalHeader toggle={() => setChecklistOpen(false)}>
-          Subtasks checklist{checklistCard ? ` — ${checklistCard.title}` : ""}
-        </ModalHeader>
-        <ModalBody>
-          {checklistLoading ? (
-            <p className="small text-muted mb-3">Loading…</p>
-          ) : null}
-
-          {todos.length === 0 && !checklistLoading ? (
-            <p className="small text-muted mb-3">
-              No items yet. Add subtasks below; they define checklist progress on
-              the card.
+        <div className="tm-modal__head">
+          <span className="tm-modal__icon" aria-hidden="true">
+            <i className="bx bx-list-check" />
+          </span>
+          <div className="tm-modal__heading">
+            <h2 className="tm-modal__title text-truncate">{checklistCard?.title || "Checklist"}</h2>
+            <p className="tm-modal__subtitle">
+              {checklistCard ? `DF-${checklistCard.id} · ` : ""}
+              {checklistTotal === 0
+                ? "Break this task into small steps"
+                : `${checklistDone} of ${checklistTotal} done`}
             </p>
-          ) : (
-            <div className="mb-3">
-              {todos.filter((t): t is StackTaskTodo => t != null).map(t => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleToggleTodo(t)}
-                  className="w-100 text-start"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    padding: "8px 6px",
-                    display: "flex",
-                    alignItems: "center",
-                    color: "#EDEDED",
-                  }}
-                >
-                  <TodoCheckIcon checked={!!t.is_done} />
-                  <span
-                    style={{
-                      textDecoration: t.is_done ? "line-through" : "none",
-                      opacity: t.is_done ? 0.7 : 1,
-                    }}
-                  >
-                    {t.text}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          </div>
+          <button
+            type="button"
+            className="tm-modal__close"
+            aria-label="Close"
+            onClick={() => setChecklistOpen(false)}
+          >
+            <i className="bx bx-x" />
+          </button>
+        </div>
 
-          <Form onSubmit={handleAddTodo}>
-            <Input
-              className="mb-2"
-              placeholder="Add a checklist item…"
+        {checklistTotal > 0 && (
+          <div className="tm-checklist__progress" aria-hidden="true">
+            <span
+              className={classnames("tm-checklist__bar", { "is-complete": checklistPct === 100 })}
+              style={{ width: `${checklistPct}%` }}
+            />
+          </div>
+        )}
+
+        <div className="tm-checklist__body">
+          {checklistLoading && todos.length === 0 ? (
+            <ul className="tm-checklist__list" aria-busy="true">
+              {[0, 1, 2].map(i => (
+                <li key={i} className="tm-checklist__skeleton" />
+              ))}
+            </ul>
+          ) : todos.length === 0 ? (
+            <div className="tm-checklist__empty">
+              <span className="tm-checklist__empty-icon">
+                <i className="bx bx-task" />
+              </span>
+              <p className="tm-checklist__empty-title">No subtasks yet</p>
+              <p className="tm-checklist__empty-text">
+                Add the steps it takes to finish this task. The card shows how many are done.
+              </p>
+            </div>
+          ) : (
+            <ul className="tm-checklist__list">
+              {todos.filter((t): t is StackTaskTodo => t != null).map(t => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={!!t.is_done}
+                    onClick={() => handleToggleTodo(t)}
+                    className={classnames("tm-checklist__item", { "is-done": !!t.is_done })}
+                  >
+                    <span className="tm-checklist__box" aria-hidden="true">
+                      <i className="bx bx-check" />
+                    </span>
+                    <span className="tm-checklist__text">{t.text}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <form className="tm-checklist__add" onSubmit={handleAddTodo}>
+          <label className="tm-checklist__field">
+            <i className="bx bx-plus" aria-hidden="true" />
+            <input
+              ref={checklistInputRef}
+              type="text"
+              placeholder="Add a subtask…"
               value={newTodoText}
               onChange={e => setNewTodoText(e.target.value)}
               disabled={!checklistCard}
+              aria-label="New subtask"
             />
-            <Button
-              color="primary"
-              type="submit"
-              disabled={!checklistCard || !newTodoText.trim()}
-            >
-              Add item
-            </Button>
-          </Form>
-        </ModalBody>
+          </label>
+          <button
+            type="submit"
+            className="tm-modal__btn is-primary"
+            disabled={!checklistCard || !newTodoText.trim()}
+          >
+            Add
+          </button>
+        </form>
       </Modal>
     </div>
   );
