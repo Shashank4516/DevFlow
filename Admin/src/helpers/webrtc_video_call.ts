@@ -111,6 +111,40 @@ async function resolveRtcConfiguration(): Promise<RTCConfiguration> {
   return { iceServers, iceTransportPolicy: "all" };
 }
 
+/**
+ * 1:1 calls send at most 640x360 at 24 fps, so they stay smooth on slow networks.
+ * `max` lets the browser scale the camera down rather than reject it.
+ */
+const ONE_TO_ONE_VIDEO_CONSTRAINTS: MediaTrackConstraints = {
+  facingMode: "user",
+  width: { ideal: 640, max: 640 },
+  height: { ideal: 360, max: 360 },
+  frameRate: { ideal: 24, max: 24 },
+};
+
+/** Upper limit for outgoing video in 1:1 calls, in bits per second. */
+const MAX_VIDEO_BITRATE = 600_000;
+
+/**
+ * Caps the bitrate of a video sender and asks the browser to lower resolution
+ * rather than frame rate when bandwidth drops. Safe to call more than once.
+ * Call it again after any future `replaceTrack` (for example a camera switch).
+ */
+async function capVideoSender(sender: RTCRtpSender) {
+  if (sender.track?.kind !== "video") return;
+  try {
+    const params = sender.getParameters();
+    if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+    params.encodings[0].maxBitrate = MAX_VIDEO_BITRATE;
+    params.degradationPreference = "maintain-framerate";
+    await sender.setParameters(params);
+  } catch (error) {
+    // Some browsers refuse these parameters; the call still works without the cap.
+    // eslint-disable-next-line no-console
+    console.warn("[VideoCall] Could not cap video bitrate", error);
+  }
+}
+
 function normalizeId(id: string | number) {
   return String(id);
 }
@@ -986,14 +1020,25 @@ export class WebRtcVideoCallSession {
       throw new Error("Camera and microphone are not available in this browser");
     }
 
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: {
-        facingMode: "user",
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
-    });
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: ONE_TO_ONE_VIDEO_CONSTRAINTS,
+      });
+    } catch (error) {
+      if ((error as DOMException)?.name !== "OverconstrainedError") throw error;
+      // A camera that can't meet the limits: ask for the same size without hard caps.
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: {
+          facingMode: "user",
+          width: { ideal: 640 },
+          height: { ideal: 360 },
+          frameRate: { ideal: 24 },
+        },
+      });
+    }
 
     this.localStream = stream;
     this.localVideo.srcObject = stream;
@@ -1028,6 +1073,8 @@ export class WebRtcVideoCallSession {
       if (pc.connectionState === "connected") {
         this.clearRecoveryTimers();
         this.setStatus("connected");
+        // Chrome can ignore sender parameters set before negotiation; apply the cap again.
+        pc.getSenders().forEach(sender => void capVideoSender(sender));
         if (this.connectedAtMs === null) {
           this.connectedAtMs = Date.now();
           void this.callRef.set(
@@ -1064,7 +1111,10 @@ export class WebRtcVideoCallSession {
     this.setStatus("connecting");
     const localStream = await this.createLocalStream();
     const pc = await this.createPeerConnection();
-    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+    for (const track of localStream.getTracks()) {
+      const sender = pc.addTrack(track, localStream);
+      if (track.kind === "video") await capVideoSender(sender);
+    }
     this.listenForPeerCandidates();
     this.listenForCallEnd();
     return pc;
