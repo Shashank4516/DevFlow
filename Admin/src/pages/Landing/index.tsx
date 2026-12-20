@@ -3,12 +3,13 @@ import { Link, Navigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 
-import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/merriweather/400.css";
+import "@fontsource/merriweather/700.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/archivo/500.css";
 import "./landing.scss";
 
 import { useProfile } from "../../hooks";
@@ -18,254 +19,275 @@ import avatar2 from "../../assets/images/users/avatar-2.jpg";
 import avatar3 from "../../assets/images/users/avatar-3.jpg";
 import avatar4 from "../../assets/images/users/avatar-4.jpg";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+import heroBg from "../../assets/images/landing/hero-bg.svg";
+import heroApp from "../../assets/images/landing/hero-app.jpg";
+import chevronDown from "../../assets/images/landing/chevron-down.svg";
+import ruleStats from "../../assets/images/landing/rule-stats.svg";
+import ruleServices from "../../assets/images/landing/rule-services.svg";
+import livePhoto from "../../assets/images/landing/live-photo.svg";
+import featuresLine from "../../assets/images/landing/features-line.svg";
+import fileText from "../../assets/images/landing/file-text.svg";
+import metaDot from "../../assets/images/landing/meta-dot.svg";
+import dotsY from "../../assets/images/landing/dots-y.svg";
+import dotsY2 from "../../assets/images/landing/dots-y-2.svg";
+import dotsY3 from "../../assets/images/landing/dots-y-3.svg";
+import doubleCheck from "../../assets/images/landing/double-check.svg";
+import pause from "../../assets/images/landing/pause.svg";
+import storyAvatar from "../../assets/images/landing/story-avatar.svg";
+import storyBars from "../../assets/images/landing/story-bars.svg";
+import storyContent from "../../assets/images/landing/story-content.svg";
+import iconKey from "../../assets/images/landing/icon-key.svg";
+import iconDevice from "../../assets/images/landing/icon-device.svg";
+import iconChat from "../../assets/images/landing/icon-chat.svg";
+import artLine from "../../assets/images/landing/art-line.svg";
+import arrowRight from "../../assets/images/landing/arrow-right.svg";
+import quoteAvatar1 from "../../assets/images/landing/quote-avatar-1.svg";
+import quoteAvatar2 from "../../assets/images/landing/quote-avatar-2.svg";
+import quoteAvatar3 from "../../assets/images/landing/quote-avatar-3.svg";
+import quoteAvatar4 from "../../assets/images/landing/quote-avatar-4.svg";
+import quoteAvatar5 from "../../assets/images/landing/quote-avatar-5.svg";
+import ctaBg from "../../assets/images/landing/cta-bg.svg";
+import pinned from "../../assets/images/landing/pinned.svg";
+import ctaCheck1 from "../../assets/images/landing/cta-double-check.svg";
+import ctaCheck2 from "../../assets/images/landing/cta-double-check-2.svg";
+import ctaCheck3 from "../../assets/images/landing/cta-double-check-3.svg";
+import ctaCheck4 from "../../assets/images/landing/cta-double-check-4.svg";
+import check1 from "../../assets/images/landing/check.svg";
+import check2 from "../../assets/images/landing/check-2.svg";
+import badge from "../../assets/images/landing/badge.svg";
+import onlineDot from "../../assets/images/landing/online-dot.svg";
+import ctaAvatar1 from "../../assets/images/landing/cta-avatar-1.svg";
+import ctaAvatar2 from "../../assets/images/landing/cta-avatar-2.svg";
+import ctaAvatar3 from "../../assets/images/landing/cta-avatar-3.svg";
+import ctaAvatar4 from "../../assets/images/landing/cta-avatar-4.svg";
+import ctaAvatar5 from "../../assets/images/landing/cta-avatar-5.svg";
 
-const MARQUEE = [
-  "Direct messages",
-  "Group chats",
-  "Voice notes",
-  "@mentions",
-  "Live Kanban",
-  "GitHub sync",
-  "Video calls",
-  "Typing indicators",
-  "Notifications",
-  "Dark mode",
-];
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const BENTO = [
-  { icon: "bx bx-video", title: "Calls in a click", text: "Start a voice or video call from any chat. No links to send around." },
-  { icon: "bx bx-bell", title: "Notifications that matter", text: "Mentions, invites and board changes, in one quiet list." },
-  { icon: "bx bx-radio-circle-marked", title: "Presence and typing", text: "See who is online and who is replying, as it happens." },
-  { icon: "bx bx-mobile-alt", title: "Made for your phone too", text: "The same chats and board, laid out for a small screen." },
-  { icon: "bx bx-moon", title: "Light and dark", text: "Easy on the eyes at 2 pm and at 2 am." },
-  { icon: "bx bx-lock-alt", title: "Sign in your way", text: "Google, GitHub or email and password." },
-];
-
-const STEPS = [
-  { title: "Create a project", text: "Name it, and DevFlow sets up a board with To do, In progress, Review and Done." },
-  { title: "Invite your team", text: "Teammates join the project's chat and board straight away." },
-  { title: "Connect GitHub", text: "Mention a task like DF-104 in a commit or pull request, and the card moves itself." },
-];
-
-const Logo = () => (
-  <span className="lp-logo">
-    <img src={logo} alt="" width={28} height={28} />
+const Logo = ({ small = false }: { small?: boolean }) => (
+  <span className={small ? "lp-logo lp-logo--sm" : "lp-logo"}>
+    <img src={logo} alt="" />
     DevFlow
   </span>
 );
 
-/** Small product pictures built from markup, so they stay sharp and can move. */
-const HeroMock = () => (
-  <div className="lp-mock" aria-hidden="true">
-    <div className="lp-mock__bar">
-      <span />
-      <span />
-      <span />
-      <div className="lp-mock__url">devflow.app/dashboard</div>
+/** The logo pill sitting on a thin rule, used between sections. */
+const LogoRule = ({ rule, variant }: { rule: string; variant: "center" | "start" }) => (
+  <div className={`lp-rule lp-rule--${variant}`} aria-hidden="true">
+    <img className="lp-rule__line" src={rule} alt="" />
+    <span className="lp-rule__pill">
+      <Logo small />
+    </span>
+  </div>
+);
+
+const Tag = () => <span className="lp-tag">Features</span>;
+
+/* ── Content ─────────────────────────────────────────────────────── */
+
+const STATS = [
+  { value: 3, suffix: "", label: "Ways to sign in" },
+  { value: 4, suffix: "", label: "Board stages" },
+  { value: 1, suffix: "-click", label: "Voice & video calls" },
+];
+
+const SERVICES = [
+  {
+    icon: iconKey,
+    art: artLine,
+    title: "Sign in your way 🔐",
+    text: "Use Google, GitHub or your email and password, and pick up right where you left off.",
+  },
+  {
+    icon: iconDevice,
+    art: artLine,
+    title: "Works on every screen ⚙️",
+    text: "The same chats and board on your laptop and your phone, in light or dark mode.",
+  },
+  {
+    icon: iconChat,
+    art: artLine,
+    title: "A simple messaging system ✨",
+    text: "Direct messages, group chats, @mentions and typing indicators, all in real time.",
+  },
+];
+
+/** Who DevFlow is for. These describe use cases; they are not quotes from people. */
+const USE_CASES = [
+  {
+    avatar: quoteAvatar1,
+    text: "Mention a task key like DF-104 in a commit and its card moves to In progress. Open the pull request and it moves to Review.",
+    who: "Developers",
+    what: "GitHub sync",
+  },
+  {
+    avatar: quoteAvatar2,
+    text: "Drop the latest mockups into the project chat and collect feedback in one thread, without another tool ✨.",
+    who: "Designers",
+    what: "Files and media",
+  },
+  {
+    avatar: quoteAvatar3,
+    text: "See what is in review and what is done at a glance, and start a call when something is stuck.",
+    who: "Project leads",
+    what: "Live Kanban board",
+  },
+  {
+    avatar: quoteAvatar4,
+    text: "Ask a question in the group chat and the right person gets an @mention and a notification, even when they are away.",
+    who: "New teammates",
+    what: "Group chats",
+  },
+  {
+    avatar: quoteAvatar5,
+    text: "When a thread gets long, jump on a video call from the same chat, then get straight back to the work ✨.",
+    who: "Remote teams",
+    what: "Voice and video calls",
+  },
+];
+
+type Avatar = { src?: string; color?: string; online?: boolean };
+type ChatCard = {
+  avatar: Avatar;
+  name: string;
+  text: string;
+  time: string;
+  pinned?: boolean;
+  unread?: number;
+  tick?: string;
+  shadow?: "sm" | "lg";
+};
+
+const CTA_ROWS: ChatCard[][] = [
+  [
+    { avatar: { color: "#ffd8b4", online: true }, name: "Aarav Sharma", text: "Pushed the fix for DF-104", time: "09:12 AM", pinned: true, tick: ctaCheck1, shadow: "sm" },
+    { avatar: { src: ctaAvatar1 }, name: "Priya Nair", text: "Mockups are in the chat", time: "10:11 AM", tick: ctaCheck2 },
+    { avatar: { color: "#ffe5bb", online: true }, name: "frontend-team", text: "Sidebar counts are done", time: "10:11 AM", tick: ctaCheck3 },
+  ],
+  [
+    { avatar: { src: ctaAvatar2 }, name: "Rohan Gupta", text: "Review is done, merging!", time: "08:19 AM", tick: check1, shadow: "sm" },
+    { avatar: { src: ctaAvatar4 }, name: "Neha Kapoor", text: "Standup at 10 today?", time: "03:11 AM", pinned: true, unread: 2 },
+    { avatar: { color: "#a5a7ff", online: true }, name: "Vikram Singh", text: "The CI pipeline is green", time: "08:19 AM", tick: check2, shadow: "sm" },
+  ],
+  [
+    { avatar: { src: ctaAvatar5 }, name: "backend-api", text: "Can I take DF-110?", time: "09:12 AM", unread: 1, shadow: "lg" },
+    { avatar: { src: ctaAvatar3 }, name: "Ananya Iyer", text: "Thanks, moving it to Done 😌", time: "11:34 AM", tick: ctaCheck4 },
+    { avatar: { color: "#ffd8b4" }, name: "announcements", text: "Demo is on Thursday", time: "09:12 AM", unread: 1, shadow: "lg" },
+  ],
+];
+
+const FOOTER = [
+  { title: "Product", links: [["Features", "#features"], ["Services", "#services"], ["Use cases", "#use-cases"]] },
+  { title: "Account", links: [["Sign in", "/auth-login"], ["Create account", "/auth-register"], ["Reset password", "/auth-recoverpw"], ["Dashboard", "/dashboard"]] },
+  { title: "Workspace", links: [["Chats", ""], ["Kanban board", ""], ["Calls", ""], ["Notifications", ""]] },
+  { title: "Integrations", links: [["GitHub", ""], ["Google sign-in", ""], ["Email sign-in", ""], ["Webhooks", ""]] },
+  { title: "Platforms", links: [["Web app", ""], ["Desktop browsers", ""], ["Phone browsers", ""], ["Light mode", ""], ["Dark mode", ""]] },
+];
+
+/* Audio waveform from the design: 8 groups of 5 bars, heights in % of a 35.855px box. */
+const WAVE: Array<Array<[number, boolean]>> = [
+  [[18.75, true], [27.53, true], [33.33, true], [18.75, true], [18.75, true]],
+  [[18.75, true], [37.5, true], [18.84, true], [18.84, true], [18.75, true]],
+  [[18.75, true], [18.84, true], [62.5, true], [45.21, true], [42.03, true]],
+  [[42.03, true], [45.21, true], [62.5, true], [47.94, true], [72.6, true]],
+  [[72.6, true], [83.56, true], [72.6, true], [61.64, true], [42.03, true]],
+  [[42.02, true], [61.64, true], [72.6, false], [83.56, false], [72.6, false]],
+  [[18.75, false], [27.53, false], [33.33, false], [18.75, false], [18.75, false]],
+  [[18.75, false], [18.84, false], [62.5, false], [71.02, false], [42.03, false]],
+];
+
+/* ── Small pieces of the product pictures ────────────────────────── */
+
+const Meta = ({ name, time, tick }: { name: string; time: string; tick?: boolean }) => (
+  <div className="lp-msg__meta">
+    <span className="lp-msg__name">{name}</span>
+    <img className="lp-msg__dot" src={metaDot} alt="" />
+    <span className="lp-msg__time">{time}</span>
+    {tick && <img className="lp-msg__tick" src={doubleCheck} alt="" />}
+  </div>
+);
+
+const Bubble = ({ color, name, time, text, dots, cls = "" }: { color: string; name: string; time: string; text: string; dots: string; cls?: string }) => (
+  <div className={`lp-msg ${cls}`}>
+    <span className="lp-msg__avatar" style={{ background: color }} />
+    <div className="lp-msg__body">
+      <Meta name={name} time={time} />
+      <div className="lp-msg__row">
+        <p className="lp-msg__bubble">{text}</p>
+        <img className="lp-msg__dots" src={dots} alt="" />
+      </div>
     </div>
-    <div className="lp-mock__body">
-      <div className="lp-mock__chat">
-        <div className="lp-mock__head">
-          <span className="lp-mock__hash">#</span>
-          <div>
-            <strong>frontend-team</strong>
-            <small>4 members</small>
-          </div>
-        </div>
-        <div className="lp-msgs">
-          <div className="lp-msg">
-            <img src={avatar2} alt="" />
-            <p>Login redirect is broken on Safari again 😅</p>
-          </div>
-          <div className="lp-msg lp-msg--me">
-            <p>On it. Tracking it as DF-104.</p>
-          </div>
-          <div className="lp-msg lp-msg--typing js-typing">
-            <img src={avatar3} alt="" />
-            <p>
-              <i />
-              <i />
-              <i />
-            </p>
-          </div>
-          <div className="lp-msg js-new-msg">
-            <img src={avatar3} alt="" />
-            <p>
-              Opened <b>PR #42</b> for <span className="lp-tag">DF-104</span>
-            </p>
-          </div>
-        </div>
-        <div className="lp-mock__input">
-          Write a message…
-          <span className="lp-mock__send">
-            <i className="bx bxs-send" />
+  </div>
+);
+
+const Pinned = () => (
+  <div className="lp-pinned js-msg">
+    <span className="lp-pinned__left">
+      <span className="lp-pinned__icon">
+        <img src={fileText} alt="" />
+      </span>
+      # Sprint goals for this week 📌
+    </span>
+    <span className="lp-pinned__btn">Jump In</span>
+  </div>
+);
+
+const AudioBubble = () => (
+  <div className="lp-msg js-msg">
+    <span className="lp-msg__avatar" style={{ background: "#d9d9d9" }} />
+    <div className="lp-msg__body">
+      <Meta name="Rohan Gupta" time="08:34 AM" />
+      <div className="lp-msg__row lp-msg__row--fit">
+        <div className="lp-audio">
+          <span className="lp-audio__play">
+            <img src={pause} alt="" />
+          </span>
+          <span className="lp-audio__wave">
+            {WAVE.map((group, gi) => (
+              <span className="lp-audio__group" key={gi}>
+                {group.map(([h, on], bi) => (
+                  <span key={bi} className={on ? "lp-audio__bar is-on" : "lp-audio__bar"} style={{ height: `${h}%` }} />
+                ))}
+              </span>
+            ))}
           </span>
         </div>
-      </div>
-      <div className="lp-mock__board js-board">
-        {[
-          { title: "In progress", n: 2 },
-          { title: "Review", n: 1 },
-          { title: "Done", n: 5 },
-        ].map((col, i) => (
-          <div className="lp-col" key={col.title}>
-            <div className="lp-col__head">
-              {col.title} <span>{col.n}</span>
-            </div>
-            {i === 0 && (
-              <>
-                <div className="lp-card js-move-card">
-                  <span className="lp-tag">DF-104</span>
-                  <p>Fix login redirect on Safari</p>
-                  <div className="lp-card__foot">
-                    <img src={avatar3} alt="" />
-                    <span className="lp-card__pr js-pr-chip">
-                      <i className="bx bx-git-pull-request" /> #42
-                    </span>
-                  </div>
-                </div>
-                <div className="lp-card lp-card--ghost">
-                  <span className="lp-tag lp-tag--grey">DF-98</span>
-                  <p>Voice note waveform</p>
-                </div>
-              </>
-            )}
-            {i === 1 && (
-              <>
-                <div className="lp-card lp-card--slot js-slot" />
-                <div className="lp-card lp-card--ghost">
-                  <span className="lp-tag lp-tag--grey">DF-101</span>
-                  <p>Typing indicator in groups</p>
-                </div>
-              </>
-            )}
-            {i === 2 && (
-              <>
-                <div className="lp-card lp-card--ghost">
-                  <span className="lp-tag lp-tag--grey">DF-97</span>
-                  <p>Dark mode</p>
-                </div>
-                <div className="lp-card lp-card--ghost">
-                  <span className="lp-tag lp-tag--grey">DF-95</span>
-                  <p>Google sign-in</p>
-                </div>
-              </>
-            )}
-          </div>
-        ))}
-        <div className="lp-toast js-toast">
-          <i className="bx bxl-github" /> PR #42 opened, DF-104 moved to Review
-        </div>
+        <img className="lp-msg__dots" src={dotsY3} alt="" />
       </div>
     </div>
   </div>
 );
 
-const TalkMock = () => (
-  <div className="lp-panel js-talk" aria-hidden="true">
-    <div className="lp-msg">
-      <img src={avatar1} alt="" />
-      <p>
-        <span className="lp-mention js-mention">@Priya</span> can you check the new board colours?
-      </p>
-    </div>
-    <div className="lp-msg lp-msg--me">
-      <div className="lp-voice">
-        <span className="lp-voice__play">
-          <i className="bx bx-play" />
-        </span>
-        <span className="lp-voice__bars">
-          {[8, 14, 20, 12, 24, 16, 10, 22, 18, 9, 15, 26, 12, 8, 19, 13, 21, 10, 7, 14].map((h, i) => (
-            <i key={i} style={{ height: h }} />
-          ))}
-        </span>
-        <span className="lp-voice__time">0:14</span>
-      </div>
-    </div>
-    <div className="lp-msg">
-      <img src={avatar2} alt="" />
-      <p>Love it. Shipping today 🚀</p>
-    </div>
-    <div className="lp-panel__typing">
-      <span className="lp-dots">
-        <i />
-        <i />
-        <i />
+const ChatRow = ({ c }: { c: ChatCard }) => (
+  <div className={`lp-chat${c.shadow ? ` lp-chat--${c.shadow}` : ""}`}>
+    <div className="lp-chat__left">
+      <span className="lp-chat__avatar">
+        {c.avatar.src ? <img src={c.avatar.src} alt="" /> : <span className="lp-chat__circle" style={{ background: c.avatar.color }} />}
+        {c.avatar.online && <img className="lp-chat__online" src={onlineDot} alt="" />}
       </span>
-      Rohan is typing
+      <span className="lp-chat__text">
+        <span className="lp-chat__name">{c.name}</span>
+        <span className={c.unread ? "lp-chat__msg is-unread" : "lp-chat__msg"}>{c.text}</span>
+      </span>
+    </div>
+    <div className={c.unread || c.pinned ? "lp-chat__right lp-chat__right--wide" : "lp-chat__right"}>
+      <span className="lp-chat__time">
+        {c.pinned && <img src={pinned} alt="" />}
+        {c.time}
+      </span>
+      {c.unread ? (
+        <span className="lp-chat__badge">
+          <img src={badge} alt="" />
+          <span>{c.unread}</span>
+        </span>
+      ) : (
+        c.tick && <img className="lp-chat__tick" src={c.tick} alt="" />
+      )}
     </div>
   </div>
 );
 
-const PlanMock = () => (
-  <div className="lp-panel lp-panel--board js-plan" aria-hidden="true">
-    <div className="lp-live">
-      <span className="lp-live__dot" />
-      Live
-      <span className="lp-live__faces">
-        <img src={avatar1} alt="" />
-        <img src={avatar2} alt="" />
-        <img src={avatar4} alt="" />
-      </span>
-    </div>
-    <div className="lp-mini-board">
-      <div className="lp-col">
-        <div className="lp-col__head">To do</div>
-        <div className="lp-card js-drag-card">
-          <span className="lp-tag">DF-110</span>
-          <p>Pinned messages</p>
-        </div>
-        <div className="lp-card lp-card--ghost">
-          <p>Search people</p>
-        </div>
-      </div>
-      <div className="lp-col">
-        <div className="lp-col__head">In progress</div>
-        <div className="lp-card lp-card--slot js-drag-slot" />
-        <div className="lp-card lp-card--ghost">
-          <p>Read receipts</p>
-        </div>
-      </div>
-    </div>
-    <svg className="lp-cursor js-cursor" width="22" height="22" viewBox="0 0 24 24">
-      <path d="M4 2l16 9-7 2-3 7z" fill="#0b0d12" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-    <div className="lp-panel__note js-plan-note">Everyone's board updated</div>
-  </div>
-);
-
-const ShipMock = () => (
-  <div className="lp-panel lp-panel--ship js-ship" aria-hidden="true">
-    <div className="lp-pr">
-      <div className="lp-pr__head">
-        <i className="bx bxl-github" />
-        devflow / web
-      </div>
-      <p className="lp-pr__title">Fix login redirect on Safari</p>
-      <span className="lp-pr__branch">fix/DF-104-safari-redirect</span>
-      <span className="lp-pr__state">
-        <span className="lp-pr__open js-pr-open">
-          <i className="bx bx-git-pull-request" /> Open
-        </span>
-        <span className="lp-pr__merged js-pr-merged">
-          <i className="bx bx-git-merge" /> Merged
-        </span>
-      </span>
-    </div>
-    <svg className="lp-ship__line" viewBox="0 0 120 80" preserveAspectRatio="none">
-      <path className="js-ship-path" d="M2 40 C 50 40, 70 40, 118 40" fill="none" stroke="#2a85ff" strokeWidth="2" strokeDasharray="0" />
-    </svg>
-    <div className="lp-ship__card">
-      <span className="lp-tag">DF-104</span>
-      <p>Fix login redirect on Safari</p>
-      <div className="lp-ship__status">
-        <span className="js-status-review">Review</span>
-        <span className="js-status-done">Done</span>
-      </div>
-    </div>
-  </div>
-);
+/* ── Page ─────────────────────────────────────────────────────────── */
 
 const Landing = () => {
   const { userProfile } = useProfile();
@@ -277,7 +299,7 @@ const Landing = () => {
     const mm = gsap.matchMedia(root);
 
     mm.add(
-      { motion: "(prefers-reduced-motion: no-preference)", desktop: "(min-width: 900px)" },
+      { motion: "(prefers-reduced-motion: no-preference)", desktop: "(min-width: 992px)" },
       context => {
         const { motion, desktop } = context.conditions as { motion: boolean; desktop: boolean };
         if (!motion) return;
@@ -285,180 +307,167 @@ const Landing = () => {
 
         // ── Hero entrance ───────────────────────────────────────────
         const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-        intro.from(q(".lp-nav"), { y: -16, autoAlpha: 0, duration: 0.6 });
-        intro.from(q(".lp-hero__pill"), { y: 12, autoAlpha: 0, duration: 0.5 }, "-=0.3");
+        intro
+          .from(q(".lp-hero__bg"), { autoAlpha: 0, y: -24, duration: 1.1 }, 0)
+          .from(q(".lp-nav"), { y: -20, autoAlpha: 0, duration: 0.7 }, 0.1)
+          .from(q(".lp-hero__pill"), { y: 14, autoAlpha: 0, duration: 0.6 }, 0.3);
 
         SplitText.create(q(".lp-hero__title")[0], {
           type: "lines,words",
           mask: "lines",
           autoSplit: true,
-          onSplit: self =>
-            gsap.from(self.words, { yPercent: 110, duration: 0.9, stagger: 0.05, ease: "power4.out", delay: 0.25 }),
+          onSplit: self => gsap.from(self.words, { yPercent: 110, duration: 1, stagger: 0.06, ease: "power4.out", delay: 0.35 }),
         });
 
-        intro.from(q(".lp-hero .lp-hero__sub, .lp-hero .lp-hero__actions, .lp-hero .lp-hero__note"), { y: 16, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.6);
-        intro.from(
-          q(".lp-mock"),
-          { y: 80, rotateX: 12, scale: 0.96, autoAlpha: 0, duration: 1.2, ease: "expo.out", transformPerspective: 1400 },
-          0.75,
-        );
+        intro
+          .from(q(".lp-hero .lp-hero__sub, .lp-hero .lp-hero__actions"), { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.75)
+          .from(q(".lp-shot"), { y: 80, autoAlpha: 0, duration: 1.2, ease: "power4.out" }, 0.9);
 
-        // The hero picture drifts up and flattens as you scroll past it.
-        gsap.to(q(".lp-mock"), {
-          yPercent: -6,
-          ease: "none",
-          scrollTrigger: { trigger: q(".lp-hero")[0], start: "top top", end: "bottom top", scrub: true },
-        });
-
-        // ── Hero loop: a message arrives, the PR moves the card ─────
-        const card = q(".js-move-card")[0] as HTMLElement;
-        const slot = q(".js-slot")[0] as HTMLElement;
-        const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 2 });
-        gsap.set(q(".js-new-msg, .js-typing, .js-toast"), { autoAlpha: 0 });
-        gsap.set(q(".js-typing i"), { y: 0 });
-        loop
-          .to(q(".js-typing"), { autoAlpha: 1, y: 0, duration: 0.3 })
-          .to(q(".js-typing i"), { y: -3, duration: 0.25, stagger: { each: 0.12, repeat: 5, yoyo: true } }, "<")
-          .to(q(".js-typing"), { autoAlpha: 0, duration: 0.2 })
-          .fromTo(q(".js-new-msg"), { autoAlpha: 0, y: 10, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" })
-          .fromTo(q(".js-pr-chip"), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, "+=0.2");
+        // The app picture tilts up into place as you scroll past it.
         if (desktop) {
-          loop
-            .to(card, { scale: 1.04, boxShadow: "0 18px 40px rgba(11,13,18,.14)", duration: 0.25 }, "+=0.3")
-            .to(card, {
-              x: () => slot.offsetLeft - card.offsetLeft,
-              y: () => slot.offsetTop - card.offsetTop,
-              rotate: -2,
-              duration: 0.9,
-              ease: "power3.inOut",
-            })
-            .to(card, { scale: 1, rotate: 0, boxShadow: "0 1px 2px rgba(11,13,18,.06)", duration: 0.3 })
-            .fromTo(q(".js-toast"), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.4 }, "<");
+          gsap.fromTo(
+            q(".lp-shot__win"),
+            { rotateX: 8, transformPerspective: 1400, transformOrigin: "50% 0%" },
+            { rotateX: 0, ease: "none", scrollTrigger: { trigger: q(".lp-hero")[0], start: "top top", end: "40% top", scrub: true } },
+          );
         }
-        loop
-          .to({}, { duration: 2.2 })
-          .to(q(".js-new-msg, .js-toast, .js-pr-chip"), { autoAlpha: 0, duration: 0.4 })
-          .to(card, { autoAlpha: 0, duration: 0.3 }, "<")
-          .set(card, { x: 0, y: 0 })
-          .to(card, { autoAlpha: 1, duration: 0.4 });
 
-        // ── Marquee ─────────────────────────────────────────────────
-        gsap.to(q(".lp-marquee__track"), { xPercent: -50, duration: 40, ease: "none", repeat: -1 });
-
-        // ── Section headings and generic reveals ────────────────────
+        // ── Generic section reveals ─────────────────────────────────
         q(".js-reveal").forEach(el => {
-          gsap.from(el, {
-            y: 40,
-            autoAlpha: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 85%" },
+          gsap.from(el, { y: 36, autoAlpha: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        });
+
+        q(".js-split").forEach(el => {
+          SplitText.create(el, {
+            type: "lines",
+            mask: "lines",
+            autoSplit: true,
+            onSplit: self =>
+              gsap.from(self.lines, { yPercent: 105, duration: 0.95, stagger: 0.1, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 85%" } }),
           });
         });
 
-        // ── Feature pictures ────────────────────────────────────────
-        const talk = gsap.timeline({ scrollTrigger: { trigger: q(".js-talk")[0], start: "top 75%" } });
-        talk
-          .from(q(".js-talk .lp-msg"), { y: 24, autoAlpha: 0, stagger: 0.18, duration: 0.6, ease: "power3.out" })
-          .from(q(".js-talk .lp-voice__bars i"), { scaleY: 0.1, transformOrigin: "50% 50%", stagger: 0.025, duration: 0.4, ease: "power2.out" }, "-=0.5")
-          .fromTo(q(".js-mention"), { backgroundColor: "rgba(42,133,255,0)" }, { backgroundColor: "rgba(42,133,255,0.14)", duration: 0.5 }, "-=0.2")
-          .from(q(".js-talk .lp-panel__typing"), { autoAlpha: 0, y: 8, duration: 0.4 });
-        gsap.to(q(".js-talk .lp-dots i"), { y: -3, duration: 0.35, stagger: { each: 0.12, repeat: -1, yoyo: true }, ease: "sine.inOut" });
-
-        const dragCard = q(".js-drag-card")[0] as HTMLElement;
-        const dragSlot = q(".js-drag-slot")[0] as HTMLElement;
-        const cursor = q(".js-cursor")[0] as HTMLElement;
-        const plan = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 1.4,
-          scrollTrigger: { trigger: q(".js-plan")[0], start: "top 75%", toggleActions: "play pause resume pause" },
+        // ── Stats ───────────────────────────────────────────────────
+        gsap.from(q(".lp-dots__dot"), {
+          scale: 0,
+          duration: 0.8,
+          stagger: 0.12,
+          ease: "back.out(2)",
+          scrollTrigger: { trigger: q(".lp-dots")[0], start: "top 85%" },
         });
-        gsap.set(cursor, { x: () => dragCard.offsetLeft + dragCard.offsetWidth + 40, y: () => dragCard.offsetTop + 120, autoAlpha: 0 });
-        plan
-          .to(cursor, { autoAlpha: 1, duration: 0.3 })
-          .to(cursor, { x: () => dragCard.offsetLeft + dragCard.offsetWidth * 0.6, y: () => dragCard.offsetTop + 22, duration: 0.7, ease: "power2.inOut" })
-          .to(dragCard, { scale: 1.05, rotate: 2, boxShadow: "0 18px 40px rgba(11,13,18,.14)", duration: 0.2 })
-          .to(dragCard, { x: () => dragSlot.offsetLeft - dragCard.offsetLeft, y: () => dragSlot.offsetTop - dragCard.offsetTop, duration: 0.9, ease: "power3.inOut" })
-          .to(cursor, { x: () => dragSlot.offsetLeft + dragCard.offsetWidth * 0.6, y: () => dragSlot.offsetTop + 22, duration: 0.9, ease: "power3.inOut" }, "<")
-          .to(dragCard, { scale: 1, rotate: 0, boxShadow: "0 1px 2px rgba(11,13,18,.06)", duration: 0.25 })
-          .fromTo(q(".js-plan-note"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35 }, "<")
-          .to(cursor, { autoAlpha: 0, duration: 0.3 }, "+=0.6")
-          .to({}, { duration: 1.4 })
-          .to(q(".js-plan-note"), { autoAlpha: 0, duration: 0.3 })
-          .to(dragCard, { autoAlpha: 0, duration: 0.3 }, "<")
-          .set(dragCard, { x: 0, y: 0 })
-          .to(dragCard, { autoAlpha: 1, duration: 0.35 });
-        gsap.to(q(".lp-live__dot"), { scale: 1.6, autoAlpha: 0.3, duration: 0.9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(q(".lp-dots__dot"), { y: -6, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: { each: 0.3, from: "center" } });
 
-        const ship = gsap.timeline({
-          repeat: -1,
-          repeatDelay: 1.6,
-          scrollTrigger: { trigger: q(".js-ship")[0], start: "top 75%", toggleActions: "play pause resume pause" },
+        q(".lp-rule__line").forEach(line => {
+          gsap.from(line, { scaleX: 0, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: line, start: "top 90%" } });
         });
-        gsap.set(q(".js-status-done, .js-pr-merged"), { autoAlpha: 0, yPercent: 100 });
-        ship
-          .fromTo(q(".js-ship-path"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" })
-          .fromTo(q(".lp-ship__card"), { scale: 1 }, { scale: 1.04, duration: 0.2, yoyo: true, repeat: 1 })
-          .to({}, { duration: 0.8 })
-          .to(q(".js-pr-open"), { autoAlpha: 0, yPercent: -100, duration: 0.3 })
-          .to(q(".js-pr-merged"), { autoAlpha: 1, yPercent: 0, duration: 0.3 }, "<")
-          .fromTo(q(".js-ship-path"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "power2.inOut" })
-          .to(q(".js-status-review"), { autoAlpha: 0, yPercent: -100, duration: 0.35 })
-          .to(q(".js-status-done"), { autoAlpha: 1, yPercent: 0, duration: 0.35 }, "<")
-          .to({}, { duration: 1.8 })
-          .set(q(".js-status-review, .js-pr-open"), { autoAlpha: 1, yPercent: 0 })
-          .set(q(".js-status-done, .js-pr-merged"), { autoAlpha: 0, yPercent: 100 });
 
-        // ── Bento cards and steps ───────────────────────────────────
-        ScrollTrigger.batch(q(".lp-bento__item"), {
-          start: "top 88%",
-          onEnter: batch => gsap.fromTo(batch, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.7, ease: "power3.out", overwrite: true }),
-        });
-        gsap.set(q(".lp-bento__item"), { autoAlpha: 0 });
-
-        gsap.fromTo(
-          q(".lp-steps__progress"),
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: { trigger: q(".lp-steps")[0], start: "top 75%", end: "bottom 60%", scrub: 0.6 },
-          },
-        );
-        q(".lp-step").forEach((step, i) => {
-          gsap.from(step, {
-            y: 30,
-            autoAlpha: 0,
-            duration: 0.7,
-            delay: i * 0.12,
-            ease: "power3.out",
-            scrollTrigger: { trigger: q(".lp-steps")[0], start: "top 75%" },
+        q(".js-count").forEach(el => {
+          const end = Number(el.dataset.count || 0);
+          const suffix = el.dataset.suffix || "";
+          const counter = { v: 0 };
+          gsap.to(counter, {
+            v: end,
+            duration: 1.4,
+            ease: "power2.out",
+            scrollTrigger: { trigger: el, start: "top 90%" },
+            onUpdate: () => {
+              el.textContent = `${Math.round(counter.v)}${suffix}`;
+            },
           });
         });
 
-        // ── Closing call to action ──────────────────────────────────
-        SplitText.create(q(".lp-cta__title")[0], {
-          type: "words",
-          autoSplit: true,
-          onSplit: self =>
-            gsap.from(self.words, {
-              y: 30,
-              autoAlpha: 0,
-              stagger: 0.06,
-              duration: 0.7,
-              ease: "power3.out",
-              scrollTrigger: { trigger: q(".lp-cta")[0], start: "top 75%" },
-            }),
+        // ── Features ────────────────────────────────────────────────
+        gsap.from(q(".lp-features__icon"), { rotate: -180, scale: 0.4, autoAlpha: 0, duration: 1, ease: "back.out(1.6)", scrollTrigger: { trigger: q(".lp-features")[0], start: "top 80%" } });
+        gsap.to(q(".lp-features__line img"), { rotate: 3, duration: 14, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        gsap.from(q(".lp-fcard"), {
+          y: 60,
+          autoAlpha: 0,
+          duration: 1,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: { trigger: q(".lp-fgrid")[0], start: "top 85%" },
         });
+
+        gsap.from(q(".lp-fcard--group .js-msg"), {
+          y: 28,
+          autoAlpha: 0,
+          duration: 0.7,
+          stagger: 0.35,
+          ease: "power3.out",
+          scrollTrigger: { trigger: q(".lp-fcard--group")[0], start: "top 55%" },
+        });
+
+        // The group chat slowly scrolls to show the newer messages, then back.
+        const chat = q(".lp-panel--group .lp-panel__scroll")[0];
+        const chatBox = q(".lp-panel--group")[0];
+        if (chat && chatBox) {
+          gsap.timeline({ repeat: -1, repeatDelay: 1.5, delay: 2, scrollTrigger: { trigger: chatBox, start: "top 60%" } })
+            .to(chat, { y: () => -Math.max(0, chat.scrollHeight - chatBox.clientHeight + 32), duration: 3, ease: "power2.inOut" })
+            .to(chat, { y: 0, duration: 3, ease: "power2.inOut" }, "+=3");
+        }
+
+        gsap.to(q(".lp-audio__bar.is-on"), {
+          scaleY: 0.45,
+          duration: 0.45,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+          stagger: { each: 0.04, from: "random" },
+        });
+
+        gsap.from(q(".lp-call__tile"), {
+          scale: 0.85,
+          autoAlpha: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "back.out(1.6)",
+          scrollTrigger: { trigger: q(".lp-call")[0], start: "top 75%" },
+        });
+        gsap.to(q(".lp-call__live"), { scale: 1.6, autoAlpha: 0, duration: 1.2, ease: "power1.out", repeat: -1 });
+
+        gsap.fromTo(q(".lp-story__progress"), { scaleX: 0 }, { scaleX: 1, duration: 5, ease: "none", repeat: -1 });
+        gsap.from(q(".lp-story__card"), { y: 60, autoAlpha: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: q(".lp-story")[0], start: "top 70%" } });
+
+        // ── Services ────────────────────────────────────────────────
+        gsap.from(q(".lp-scard"), {
+          y: 60,
+          autoAlpha: 0,
+          duration: 0.9,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: { trigger: q(".lp-sgrid")[0], start: "top 85%" },
+        });
+        gsap.to(q(".lp-scard__icon"), { y: -10, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.4 });
+        q(".lp-scard__art img").forEach((art, i) => {
+          gsap.to(art, { rotate: i % 2 ? -6 : 6, duration: 10 + i * 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
+
+        // ── Use cases: endless vertical scroll ──────────────────────
+        const track = q(".lp-quotes__track")[0];
+        if (track) {
+          gsap.to(track, { yPercent: -50, duration: 40, ease: "none", repeat: -1 });
+        }
+
+        // ── CTA: chat rows drift sideways with the scroll ───────────
+        q(".lp-cta__row").forEach((row, i) => {
+          gsap.fromTo(
+            row,
+            { x: i % 2 ? -60 : 60 },
+            { x: i % 2 ? 60 : -60, ease: "none", scrollTrigger: { trigger: q(".lp-cta")[0], start: "top bottom", end: "bottom top", scrub: true } },
+          );
+        });
+        gsap.from(q(".lp-chat"), { autoAlpha: 0, y: 24, duration: 0.6, stagger: 0.06, ease: "power2.out", scrollTrigger: { trigger: q(".lp-cta")[0], start: "top 75%" } });
+        gsap.to(q(".lp-cta__bg"), { rotate: 360, duration: 120, ease: "none", repeat: -1 });
       },
     );
 
-    // Nav border once the page scrolls.
+    // Nav gets a firmer background once the page scrolls.
     const navEl = root.current.querySelector(".lp-nav");
     const nav = ScrollTrigger.create({
       start: 0,
       end: "max",
-      onUpdate: self => navEl?.classList.toggle("is-scrolled", self.scroll() > 8),
+      onUpdate: self => navEl?.classList.toggle("is-scrolled", self.scroll() > 24),
     });
 
     // Fonts change line lengths, so measure again once they are in.
@@ -474,203 +483,372 @@ const Landing = () => {
   // Signed in already: go straight to the app, as "/" always has.
   if (userProfile) return <Navigate to="/dashboard" replace />;
 
+  const year = new Date().getFullYear();
+
   return (
     <div className="lp" ref={root}>
       <a className="lp-skip" href="#main">
         Skip to content
       </a>
-      <header className="lp-nav">
-        <div className="lp-wrap lp-nav__inner">
-          <Link to="/" aria-label="DevFlow home">
+
+      {/* ── Hero ─────────────────────────────────────────────────── */}
+      <header className="lp-hero">
+        <img className="lp-hero__bg" src={heroBg} alt="" aria-hidden="true" />
+
+        <nav className="lp-nav" aria-label="Main">
+          <Link to="/" className="lp-nav__brand" aria-label="DevFlow home">
             <Logo />
           </Link>
-          <nav className="lp-nav__links" aria-label="Sections">
-            <a href="#features">Features</a>
-            <a href="#more">Why DevFlow</a>
-            <a href="#how">How it works</a>
-          </nav>
+          <ul className="lp-nav__menu">
+            <li>
+              <a href="#features">
+                Features <img src={chevronDown} alt="" />
+              </a>
+            </li>
+            <li>
+              <a href="#services">
+                Services <img src={chevronDown} alt="" />
+              </a>
+            </li>
+            <li>
+              <a href="#use-cases" className="lp-nav__plain">
+                Use cases
+              </a>
+            </li>
+          </ul>
           <div className="lp-nav__actions">
-            <Link to="/auth-login" className="lp-btn lp-btn--ghost">
-              Sign in
+            <Link to="/auth-login" className="lp-btn lp-btn--ghost-sm">
+              Sign In
             </Link>
             <Link to="/auth-register" className="lp-btn lp-btn--dark">
+              Join Today
+            </Link>
+          </div>
+        </nav>
+
+        <div className="lp-hero__text" id="main">
+          <span className="lp-hero__pill">Chat, plan and ship in one place 🚀</span>
+          <h1 className="lp-hero__title">
+            Discover a new way to ship as a team
+          </h1>
+          <p className="lp-hero__sub">
+            Chats, calls and a live Kanban board for every project, kept in step with GitHub as your team works.
+          </p>
+          <div className="lp-hero__actions">
+            <a href="#features" className="lp-btn lp-btn--light">
+              Learn more
+            </a>
+            <Link to="/auth-register" className="lp-btn lp-btn--blue">
               Get started
             </Link>
           </div>
         </div>
-      </header>
 
-      <main id="main">
-        <section className="lp-hero">
-          <div className="lp-wrap lp-hero__inner">
-            <span className="lp-hero__pill">
-              <span className="lp-hero__pill-dot" />
-              Chat, board and GitHub in one place
-            </span>
-            <h1 className="lp-hero__title">Where your team's work actually flows.</h1>
-            <p className="lp-hero__sub">
-              DevFlow puts your conversations, a live Kanban board and your pull requests side by side, so
-              work moves forward without the copy and paste.
-            </p>
-            <div className="lp-hero__actions">
-              <Link to="/auth-register" className="lp-btn lp-btn--primary lp-btn--lg">
-                Get started <i className="bx bx-right-arrow-alt" />
-              </Link>
-              <Link to="/auth-login" className="lp-btn lp-btn--light lp-btn--lg">
-                Sign in
-              </Link>
-            </div>
-            <p className="lp-hero__note">Sign in with Google, GitHub or email.</p>
-          </div>
-          <div className="lp-wrap lp-hero__visual">
-            <HeroMock />
-          </div>
-        </section>
-
-        <div className="lp-marquee" aria-hidden="true">
-          <div className="lp-marquee__track">
-            {[...MARQUEE, ...MARQUEE].map((item, i) => (
-              <span key={i}>
-                {item}
-                <i className="lp-marquee__sep" />
+        <div className="lp-shot">
+          <div className="lp-shot__win">
+            <div className="lp-shot__bar" aria-hidden="true">
+              <span className="lp-shot__lights">
+                <i />
+                <i />
+                <i />
               </span>
-            ))}
+              <i className="bx bx-sidebar" />
+              <i className="bx bx-chevron-left" />
+              <i className="bx bx-chevron-right lp-shot__dim" />
+              <span className="lp-shot__url">
+                <i className="bx bx-shield-quarter lp-shot__shield" />
+                <span>
+                  <i className="bx bxs-lock-alt" /> devflow-eta-sable.vercel.app
+                </span>
+                <i className="bx bx-revision" />
+              </span>
+              <span className="lp-shot__tools">
+                <i className="bx bx-download" />
+                <i className="bx bx-share" />
+                <i className="bx bx-plus" />
+                <i className="bx bx-copy" />
+              </span>
+            </div>
+            <img className="lp-shot__img" src={heroApp} alt="The DevFlow app: a team chat with the conversation list on the left and group details on the right." />
           </div>
         </div>
+      </header>
 
-        <section className="lp-section" id="features">
-          <div className="lp-wrap">
-            <div className="lp-section__head js-reveal">
-              <span className="lp-eyebrow">Features</span>
-              <h2>Everything your team touches in a day.</h2>
-              <p>Talk it through, plan it, ship it. The three tabs you keep switching between, in one app.</p>
+      <main>
+        {/* ── Stats ────────────────────────────────────────────────── */}
+        <section className="lp-stats">
+          <div className="lp-dots" aria-hidden="true">
+            <span className="lp-dots__dot lp-dots__dot--a" />
+            <span className="lp-dots__dot lp-dots__dot--b" />
+            <span className="lp-dots__dot lp-dots__dot--c" />
+          </div>
+          <div className="lp-stats__text">
+            <h2 className="lp-h2 lp-h2--40 js-split">
+              One Workspace for Your Team's <br />
+              Conversations and Code
+            </h2>
+            <p className="lp-lead js-reveal">
+              DevFlow puts your project's chats, calls and tasks side by side, so everyone knows what is happening.
+            </p>
+          </div>
+          <LogoRule rule={ruleStats} variant="center" />
+          <dl className="lp-stats__row">
+            {STATS.map(s => (
+              <div className="lp-stat js-reveal" key={s.label}>
+                <dt className="lp-stat__num js-count" data-count={s.value} data-suffix={s.suffix}>
+                  {s.value}
+                  {s.suffix}
+                </dt>
+                <dd className="lp-stat__label">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* ── Features ─────────────────────────────────────────────── */}
+        <section className="lp-features" id="features">
+          <div className="lp-features__lineWrap" aria-hidden="true">
+            <div className="lp-features__line">
+              <img src={featuresLine} alt="" />
             </div>
+          </div>
 
-            <div className="lp-feature">
-              <div className="lp-feature__text js-reveal">
-                <span className="lp-feature__num">01 · Talk</span>
-                <h3>Conversations that stay with the work.</h3>
-                <p>
-                  Direct messages and group chats with voice notes, replies and pinned messages. Mention a
-                  teammate or a repository with @, and see who is typing as it happens.
+          <div className="lp-features__head">
+            <img className="lp-features__icon" src={livePhoto} alt="" />
+            <h2 className="lp-h2 js-split">Offering comprehensive features tailored to your team's needs</h2>
+            <p className="lp-lead lp-lead--543 js-reveal">
+              Experience a DevFlow workspace packed with the tools your team needs to talk, plan and ship together
+            </p>
+          </div>
+
+          <div className="lp-fgrid">
+            <article className="lp-fcard lp-fcard--group">
+              <div className="lp-fcard__text">
+                <Tag />
+                <h3 className="lp-h3 lp-h3--441">The ability to collaborate with groups seamlessly</h3>
+                <p className="lp-fcard__body">
+                  Give every project its own group chat, with pinned messages, files and voice notes the whole team can see.
                 </p>
-                <ul className="lp-list">
-                  <li>Voice notes and file sharing</li>
-                  <li>@mentions for people and repos</li>
-                  <li>Read receipts and typing indicators</li>
-                </ul>
               </div>
-              <div className="lp-feature__visual js-reveal">
-                <TalkMock />
+              <div className="lp-panel lp-panel--group" aria-hidden="true">
+                <div className="lp-panel__scroll">
+                <Pinned />
+                <Bubble
+                  cls="js-msg"
+                  color="#ffd8b4"
+                  name="Aarav Sharma"
+                  time="08:34 AM"
+                  text="Pushed the login fix. Can someone review DF-104 before lunch today 🙂?"
+                  dots={dotsY}
+                />
+                <Bubble
+                  cls="js-msg"
+                  color="#d9d9d9"
+                  name="Priya Nair"
+                  time="08:36 AM"
+                  text="On it 👍🏻. I will check the mobile layout too, and leave my notes on the pull request in a bit."
+                  dots={dotsY2}
+                />
+                <div className="lp-sent js-msg">
+                  <div className="lp-sent__meta">
+                    <Meta name="You" time="08:40 AM" tick />
+                  </div>
+                  <div className="lp-sent__row">
+                    <img className="lp-msg__dots" src={dotsY3} alt="" />
+                    <p className="lp-sent__bubble">Thanks! Let's merge it before Thursday's demo.</p>
+                  </div>
+                </div>
+                <AudioBubble />
+                </div>
               </div>
-            </div>
+            </article>
 
-            <div className="lp-feature lp-feature--flip">
-              <div className="lp-feature__text js-reveal">
-                <span className="lp-feature__num">02 · Plan</span>
-                <h3>A board everyone sees move.</h3>
-                <p>
-                  Drag a card and every teammate's board updates at once, without a refresh. Add a checklist,
-                  pick an assignee and keep the whole project on one screen.
+            <article className="lp-fcard lp-fcard--call">
+              <div className="lp-panel lp-panel--call" aria-hidden="true">
+                <div className="lp-call">
+                  <p className="lp-call__title">
+                    <span className="lp-call__dot">
+                      <span className="lp-call__live" />
+                    </span>
+                    Video call · frontend-team
+                  </p>
+                  <div className="lp-call__main lp-call__tile">
+                    <img src={avatar2} alt="" />
+                    <span className="lp-call__name">Priya</span>
+                  </div>
+                  <div className="lp-call__members">
+                    {[avatar1, avatar3, avatar4].map(a => (
+                      <span className="lp-call__small lp-call__tile" key={a}>
+                        <img src={a} alt="" />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="lp-fcard__text lp-fcard__text--call">
+                <Tag />
+                <h3 className="lp-h3 lp-h3--494">Get Face-to-Face with Video Calls &amp; stay connected</h3>
+                <p className="lp-fcard__body">
+                  Start a voice or video call from any chat, <br />
+                  with no meeting links to send around.
                 </p>
-                <ul className="lp-list">
-                  <li>Live updates for the whole team</li>
-                  <li>Checklists and assignees</li>
-                  <li>To do, In progress, Review, Done</li>
-                </ul>
               </div>
-              <div className="lp-feature__visual js-reveal">
-                <PlanMock />
-              </div>
-            </div>
+            </article>
 
-            <div className="lp-feature">
-              <div className="lp-feature__text js-reveal">
-                <span className="lp-feature__num">03 · Ship</span>
-                <h3>Pull requests move the cards.</h3>
-                <p>
-                  Connect a repository and name the task in your branch, commit or pull request. A push moves
-                  it to In progress, an opened pull request to Review, and a merge to Done.
+            <article className="lp-fcard lp-fcard--wide">
+              <div className="lp-fcard__text lp-fcard__text--wide">
+                <Tag />
+                <h3 className="lp-h3 lp-h3--441">Share screenshots, files and voice notes</h3>
+                <p className="lp-fcard__body">
+                  Drop an image or a design file into the chat and everyone sees it at once, with a media tab to find it later.
                 </p>
-                <ul className="lp-list">
-                  <li>Works from branch names and commits</li>
-                  <li>Draft pull requests stay in progress</li>
-                  <li>Your team gets a notification</li>
-                </ul>
               </div>
-              <div className="lp-feature__visual js-reveal">
-                <ShipMock />
+              <div className="lp-panel lp-panel--story lp-story" aria-hidden="true">
+                <div className="lp-story__head">
+                  <div className="lp-story__who">
+                    <img src={storyAvatar} alt="" width={56} height={56} />
+                    <span>
+                      <span className="lp-msg__name">Neha Kapoor</span>
+                      <span className="lp-msg__time">08:34 AM</span>
+                    </span>
+                  </div>
+                  <div className="lp-story__bars">
+                    <img src={storyBars} alt="" />
+                    <span className="lp-story__progress" />
+                  </div>
+                </div>
+                <div className="lp-story__card">
+                  <img src={storyContent} alt="" width={470} height={540} />
+                </div>
               </div>
-            </div>
+            </article>
           </div>
         </section>
 
-        <section className="lp-section lp-section--tint" id="more">
-          <div className="lp-wrap">
-            <div className="lp-section__head js-reveal">
-              <span className="lp-eyebrow">Why DevFlow</span>
-              <h2>The small things, done well.</h2>
-            </div>
-            <div className="lp-bento">
-              {BENTO.map(item => (
-                <article className="lp-bento__item" key={item.title}>
-                  <span className="lp-bento__icon">
-                    <i className={item.icon} />
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
+        {/* ── Services ─────────────────────────────────────────────── */}
+        <section className="lp-services" id="services">
+          <div className="lp-services__head">
+            <h2 className="lp-h2 lp-h2--928 js-split">Providing everything your team needs to work together</h2>
+            <p className="lp-lead lp-lead--568 js-reveal">
+              At DevFlow, our focus is on bringing your conversations, tasks and code activity together in one place
+            </p>
+          </div>
+          <div className="lp-sgrid">
+            {SERVICES.map((s, i) => (
+              <article className={`lp-scard lp-scard--${i + 1}`} key={s.title}>
+                <div className="lp-scard__artWrap" aria-hidden="true">
+                  <div className="lp-scard__art">
+                    <img src={s.art} alt="" />
+                  </div>
+                </div>
+                <img className="lp-scard__icon" src={s.icon} alt="" />
+                <div className="lp-scard__text">
+                  <h3 className="lp-scard__title">{s.title}</h3>
+                  <p className="lp-scard__body">{s.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <LogoRule rule={ruleServices} variant="start" />
+        </section>
+
+        {/* ── Use cases ────────────────────────────────────────────── */}
+        <section className="lp-quotes" id="use-cases">
+          <div className="lp-quotes__col">
+            <div className="lp-quotes__track">
+              {[...USE_CASES, ...USE_CASES].map((u, i) => (
+                <figure className="lp-quote" key={i} aria-hidden={i >= USE_CASES.length}>
+                  <p className={i % 2 ? "lp-quote__text lp-quote__text--alt" : "lp-quote__text"}>{u.text}</p>
+                  <figcaption className="lp-quote__who">
+                    <img src={u.avatar} alt="" width={48} height={48} />
+                    <span>
+                      <span className="lp-quote__name">{u.who}</span>
+                      <span className="lp-quote__role">{u.what}</span>
+                    </span>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>
-        </section>
-
-        <section className="lp-section" id="how">
-          <div className="lp-wrap">
-            <div className="lp-section__head js-reveal">
-              <span className="lp-eyebrow">How it works</span>
-              <h2>Set up in three steps.</h2>
+          <div className="lp-quotes__side">
+            <div className="lp-quotes__text">
+              <h2 className="lp-h2 js-split">Made for everyone who works on the project</h2>
+              <p className="lp-lead js-reveal">
+                A shared hub for your team's messages and tasks, so nobody misses a beat when the work moves.
+              </p>
             </div>
-            <ol className="lp-steps">
-              <span className="lp-steps__line" aria-hidden="true">
-                <span className="lp-steps__progress" />
-              </span>
-              {STEPS.map((step, i) => (
-                <li className="lp-step" key={step.title}>
-                  <span className="lp-step__num">{i + 1}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <a href="#features" className="lp-explore js-reveal">
+              Explore Features
+              <img src={arrowRight} alt="" />
+            </a>
           </div>
         </section>
 
-        <section className="lp-cta">
-          <div className="lp-wrap lp-cta__inner">
-            <h2 className="lp-cta__title">Bring your team into one flow.</h2>
-            <p className="js-reveal">Create a project, invite your team and connect GitHub in a couple of minutes.</p>
-            <div className="lp-hero__actions js-reveal">
-              <Link to="/auth-register" className="lp-btn lp-btn--primary lp-btn--lg">
-                Get started <i className="bx bx-right-arrow-alt" />
-              </Link>
-              <Link to="/auth-login" className="lp-btn lp-btn--onDark lp-btn--lg">
-                Sign in
-              </Link>
+        {/* ── Call to action ───────────────────────────────────────── */}
+        <section className="lp-ctaWrap">
+          <div className="lp-cta">
+            <img className="lp-cta__bg" src={ctaBg} alt="" aria-hidden="true" />
+            <div className="lp-cta__text">
+              <div className="lp-cta__copy">
+                <h2 className="lp-h2 lp-h2--724 js-split">Experience Seamless Teamwork Today!</h2>
+                <p className="lp-lead lp-lead--417 js-reveal">
+                  Create a project, invite your team and connect GitHub in a few minutes.
+                </p>
+              </div>
+              <div className="lp-hero__actions lp-hero__actions--start js-reveal">
+                <a href="#features" className="lp-btn lp-btn--light">
+                  Learn more
+                </a>
+                <Link to="/auth-register" className="lp-btn lp-btn--blue">
+                  Get started
+                </Link>
+              </div>
+            </div>
+            <div className="lp-cta__group" aria-hidden="true">
+              {CTA_ROWS.map((row, i) => (
+                <div className={`lp-cta__row lp-cta__row--${i + 1}`} key={i}>
+                  {row.map(c => (
+                    <ChatRow c={c} key={c.name} />
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
         </section>
       </main>
 
+      {/* ── Footer ─────────────────────────────────────────────────── */}
       <footer className="lp-footer">
-        <div className="lp-wrap lp-footer__inner">
-          <Logo />
-          <span>© {new Date().getFullYear()} DevFlow</span>
-          <nav aria-label="Account">
-            <Link to="/auth-login">Sign in</Link>
-            <Link to="/auth-register">Create account</Link>
-          </nav>
+        <div className="lp-footer__top">
+          <div className="lp-footer__brand">
+            <Logo />
+            <p>Connecting Conversations, Shipping Together</p>
+          </div>
+          <Link to="/auth-register" className="lp-btn lp-btn--blue lp-btn--h46">
+            Create your workspace
+          </Link>
         </div>
+        <div className="lp-footer__cols">
+          {FOOTER.map(col => (
+            <div className="lp-footer__col" key={col.title}>
+              <h3 className={col.title === "Platforms" ? "lp-footer__title lp-footer__title--regular" : "lp-footer__title"}>{col.title}</h3>
+              <ul className={col.title === "Platforms" ? "lp-footer__list lp-footer__list--archivo" : "lp-footer__list"}>
+                {col.links.map(([label, href]) => (
+                  <li key={label}>
+                    {!href ? (
+                      <span>{label}</span>
+                    ) : href.startsWith("#") ? (
+                      <a href={href}>{label}</a>
+                    ) : (
+                      <Link to={href}>{label}</Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="lp-footer__bottom">DevFlow {year}. All rights reserved</div>
       </footer>
     </div>
   );

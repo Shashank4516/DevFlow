@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="41.4263" height="41.4263" viewBox="0 0 41.4263 41.4263" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Profile user">
+<g id="Mask group">
+<mask id="mask0_0_35" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="42" height="42">
+<circle id="Ellipse 3" cx="20.7131" cy="20.7132" r="20.7131" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_35)">
+<rect id="Avatar Image" y="4.57406e-05" width="42.2717" height="42.2717" rx="6.76347" fill="#B1E0F4"/>
+</g>
+</g>
+<g id="fullscreen">
+<g filter="url(#filter0_i_0_35)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M34.663 39.7351C36.5307 39.7351 38.0447 38.2211 38.0447 36.3534C38.0447 34.4857 36.5307 32.9717 34.663 32.9717C32.7953 32.9717 31.2813 34.4857 31.2813 36.3534C31.2813 38.2211 32.7953 39.7351 34.663 39.7351Z" fill="#61C454"/>
+</g>
+<path d="M34.6631 32.126C36.9977 32.126 38.8906 34.019 38.8906 36.3535C38.8906 38.688 36.9976 40.581 34.6631 40.5811C32.3285 40.5811 30.4356 38.6881 30.4356 36.3535C30.4356 34.0189 32.3285 32.126 34.6631 32.126Z" stroke="white" stroke-width="1.69087"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_0_35" x="29.5904" y="31.2808" width="10.1452" height="10.1452" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2.5363"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.407843 0 0 0 0 0.8 0 0 0 0 0.345098 0 0 0 1 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_35"/>
+</filter>
+</defs>
+</svg>

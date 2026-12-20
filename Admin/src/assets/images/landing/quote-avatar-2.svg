@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="49" height="49" viewBox="0 0 49 49" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mask group">
+<mask id="mask0_0_22" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="49" height="49">
+<circle id="Ellipse 3" cx="24.5" cy="24.5" r="24.5" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_22)">
+<rect id="Avatar Image" x="-4" y="-2" width="60" height="60" rx="8" fill="#CEF2E7"/>
+</g>
+</g>
+</svg>
