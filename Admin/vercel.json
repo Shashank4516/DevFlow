@@ -9,7 +9,7 @@
       "destination": "https://api-production-6ef11ad4.up.railway.app/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
   ],
