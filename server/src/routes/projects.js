@@ -7,6 +7,7 @@ import { buildWorkgraph, githubToken, readRepo } from "../lib/github.js";
 import { areFriends } from "../lib/social.js";
 import { fullName, initials } from "../lib/users.js";
 import { notify, taskRef } from "../lib/notifications.js";
+import { publishBoardChange } from "../lib/projectEvents.js";
 
 const router = Router();
 
@@ -177,6 +178,7 @@ router.post("/api/projects/invite.php", async (req, res) => {
     data: { projectId: project.id },
   });
   res.json({ ok: true });
+  void publishBoardChange(project.id, { kind: "members", actorId: req.userId });
 });
 
 router.get("/api/projects/suggest_assignee.php", async (req, res) => {
@@ -217,6 +219,7 @@ router.post("/api/projects/task_create.php", async (req, res) => {
   const task = await loadTask(created.id, project.id);
   await notifyAssignee(task, project.id, req.userId);
   res.json({ task: toTask(task) });
+  void publishBoardChange(project.id, { taskId: task.id, actorId: req.userId });
 });
 
 router.post("/api/projects/task_move.php", async (req, res) => {
@@ -248,6 +251,7 @@ router.post("/api/projects/task_move.php", async (req, res) => {
     });
   }
   res.json({ ok: true });
+  void publishBoardChange(project.id, { taskId, actorId: req.userId });
 });
 
 router.post("/api/projects/task_update.php", async (req, res) => {
@@ -272,6 +276,7 @@ router.post("/api/projects/task_update.php", async (req, res) => {
     await notifyAssignee(task, project.id, req.userId);
   }
   res.json({ ok: true, task: toTask(task) });
+  void publishBoardChange(project.id, { taskId, actorId: req.userId });
 });
 
 /* ─── Checklists ───────────────────────────────────────────── */
@@ -296,6 +301,7 @@ router.post("/api/projects/task_todos_create.php", async (req, res) => {
     [taskId, todoText],
   );
   res.json({ todo: { id: String(todo.id), text: todo.text, is_done: todo.is_done }, progress: await progressOf(taskId) });
+  void publishBoardChange(project.id, { taskId, actorId: req.userId });
 });
 
 router.post("/api/projects/task_todos_toggle.php", async (req, res) => {
@@ -310,6 +316,7 @@ router.post("/api/projects/task_todos_toggle.php", async (req, res) => {
   ]);
   if (!updated) throw notFound("todo_not_found");
   res.json({ ok: true, progress: await progressOf(taskId) });
+  void publishBoardChange(project.id, { taskId, actorId: req.userId });
 });
 
 /* ─── Linked repositories ──────────────────────────────────── */
@@ -346,6 +353,7 @@ router.post("/api/projects/repos_config.php", async (req, res) => {
     }
   });
   res.json({ ok: true, repos: await projectRepos(project.id) });
+  void publishBoardChange(project.id, { kind: "repos", actorId: req.userId });
 });
 
 router.get("/api/projects/workgraph.php", async (req, res) => {

@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 
 import config from "../../../config";
+import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import {
   getProjectReposConfig,
   saveProjectReposConfig,
@@ -72,6 +73,18 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Live: an owner linked or unlinked a repo, or a GitHub push moved a task.
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const c = (e as CustomEvent<BoardChange>).detail || {};
+      if (c.projectId != null && c.projectId !== projectId) return;
+      if (c.kind && c.kind !== "repos") return;
+      void load();
+    };
+    window.addEventListener(BOARD_CHANGED, onChange);
+    return () => window.removeEventListener(BOARD_CHANGED, onChange);
+  }, [projectId, load]);
 
   const canEdit = data?.can_edit;
   const githubOk = data?.github_connected;
