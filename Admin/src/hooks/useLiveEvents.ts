@@ -12,12 +12,26 @@ const HAS_STREAM = !!BACKEND && (!isDemoMode || usesShowcaseBackend);
 /** Fired on `window` when the server says the notification feed changed. */
 export const NOTIFICATIONS_CHANGED = "devflow:notifications-changed";
 
+/**
+ * Fired on `window` when a Kanban board changed on the server (someone else moved or
+ * edited a task, a GitHub push moved a card, members or repos changed). `detail` is a
+ * BoardChange; an empty detail means "reload whatever is open" (after a reconnect).
+ */
+export const BOARD_CHANGED = "devflow:board-changed";
+
+export type BoardChange = {
+  projectId?: number;
+  kind?: "tasks" | "members" | "repos";
+  taskId?: number | null;
+};
+
 type LiveEvent =
   | { type: "ready" }
   | { type: "channels_changed"; channelId?: string }
   | { type: "notification"; kind: string }
   | { type: "presence"; userId: number; status: string }
-  | { type: "typing"; chat: "dm" | "channel"; chatId: string; user: TypingPerson; typing: boolean };
+  | { type: "typing"; chat: "dm" | "channel"; chatId: string; user: TypingPerson; typing: boolean }
+  | ({ type: "board_changed" } & BoardChange);
 
 /**
  * A page that stays hidden this long (phone app in the background, another tab in front)
@@ -55,6 +69,7 @@ export const useLiveEvents = () => {
             dispatch(getChannels());
             dispatch(getDirectMessages());
             window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+            window.dispatchEvent(new CustomEvent<BoardChange>(BOARD_CHANGED, { detail: {} }));
           }
           connectedBefore = true;
           break;
@@ -67,6 +82,13 @@ export const useLiveEvents = () => {
           break;
         case "presence":
           dispatch(setUserPresence(event.userId, event.status));
+          break;
+        case "board_changed":
+          window.dispatchEvent(
+            new CustomEvent<BoardChange>(BOARD_CHANGED, {
+              detail: { projectId: event.projectId, kind: event.kind, taskId: event.taskId },
+            }),
+          );
           break;
         case "typing": {
           const key = `${event.chat}:${event.chatId}`;

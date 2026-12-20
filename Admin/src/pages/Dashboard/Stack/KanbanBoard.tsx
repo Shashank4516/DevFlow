@@ -41,6 +41,7 @@ import {
 import { showErrorNotification } from "../../../helpers/notifications";
 import { BoardModal, PersonPicker } from "./BoardModal";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
+import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
 
 /* ─── Types ───────────────────────────────────────────────── */
@@ -649,13 +650,14 @@ const KanbanBoard = () => {
     [boardTasks, filterMyTasks, myUserId]
   );
 
-  const loadBoard = useCallback(async () => {
+  /** `silent` reloads in place (live updates): no spinner, and a failed reload keeps the board. */
+  const loadBoard = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
     if (stackProjectId == null || !hasBackend) {
       setBoardTasks([]);
       setProjectName("");
       return;
     }
-    setBoardLoading(true);
+    if (!silent) setBoardLoading(true);
     try {
       const [board, mem] = await Promise.all([
         getProjectBoard(stackProjectId),
@@ -665,16 +667,77 @@ const KanbanBoard = () => {
       setBoardTasks(board.tasks || []);
       setMembers(mem.members || []);
     } catch {
-      setBoardTasks([]);
-      setProjectName("");
+      if (!silent) {
+        setBoardTasks([]);
+        setProjectName("");
+      }
     } finally {
-      setBoardLoading(false);
+      if (!silent) setBoardLoading(false);
     }
   }, [stackProjectId, hasBackend]);
 
   useEffect(() => {
     loadBoard();
   }, [loadBoard]);
+
+  /* Live updates: another member (or a GitHub push) changed this board. */
+  const dragActiveRef = useRef(false);
+  const liveReloadPendingRef = useRef(false);
+  const openChecklistRef = useRef<Card | null>(null);
+  openChecklistRef.current = checklistOpen ? checklistCard : null;
+
+  const reloadLive = useCallback(
+    (taskId?: number | null) => {
+      void loadBoard({ silent: true });
+      // The sidebar counts and the team list listen for this too.
+      window.dispatchEvent(new Event(STACK_COUNTS_REFRESH));
+      const open = openChecklistRef.current;
+      if (stackProjectId == null || !open) return;
+      if (taskId != null && String(taskId) !== open.id) return;
+      getTaskTodos({ project_id: stackProjectId, task_id: parseInt(open.id, 10) })
+        .then(res => {
+          if (openChecklistRef.current?.id === open.id) setTodos(res.todos || []);
+        })
+        .catch(() => {});
+    },
+    [loadBoard, stackProjectId]
+  );
+
+  // Never pull the board out from under a card being dragged: reload once it is dropped.
+  useEffect(() => {
+    dragActiveRef.current = activeDragId != null;
+    if (activeDragId == null && liveReloadPendingRef.current) {
+      liveReloadPendingRef.current = false;
+      reloadLive();
+    }
+  }, [activeDragId, reloadLive]);
+
+  useEffect(() => {
+    if (stackProjectId == null) return undefined;
+    let timer: number | undefined;
+    let taskIds = new Set<number | null>();
+    const onBoardChanged = (event: Event) => {
+      const change = (event as CustomEvent<BoardChange>).detail || {};
+      if (change.projectId != null && change.projectId !== stackProjectId) return;
+      taskIds.add(change.taskId ?? null);
+      // Several changes in quick succession (a GitHub push, a burst of ticks) reload once.
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const only = taskIds.size === 1 ? Array.from(taskIds)[0] : null;
+        taskIds = new Set();
+        if (dragActiveRef.current) {
+          liveReloadPendingRef.current = true;
+          return;
+        }
+        reloadLive(only);
+      }, 250);
+    };
+    window.addEventListener(BOARD_CHANGED, onBoardChanged);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(BOARD_CHANGED, onBoardChanged);
+    };
+  }, [stackProjectId, reloadLive]);
 
   useEffect(() => {
     if (stackProjectId == null) return undefined;

@@ -275,3 +275,61 @@ describe("typing indicators", () => {
     assert.equal(res.status, 400);
   });
 });
+
+describe("live Kanban boards", () => {
+  let owner;
+  let mate;
+  let outsider;
+  let projectId;
+  let taskId;
+
+  before(async () => {
+    owner = await signUp(base, "Olive Board", "olive-board@example.com");
+    mate = await signUp(base, "Milo Board", "milo-board@example.com");
+    outsider = await signUp(base, "Otto Board", "otto-board@example.com");
+    await befriend(owner, mate);
+    const created = await owner.c.post("/api/projects/create.php", { name: "Live board" });
+    projectId = created.data.project.id;
+    await owner.c.post("/api/projects/invite.php", { project_id: projectId, friend_user_id: mate.id });
+    const task = await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Ship it" });
+    taskId = Number(task.data.task.id);
+  });
+
+  const isBoard = (kind = "tasks") => e => e.type === "board_changed" && e.projectId === projectId && e.kind === kind;
+
+  it("tells other members straight away when a task moves", async () => {
+    const stream = await openStream(mate);
+    await owner.c.post("/api/projects/task_move.php", { project_id: projectId, task_id: taskId, column_key: "inprogress" });
+    const event = await stream.next(isBoard());
+    assert.equal(event.taskId, taskId);
+    assert.equal(event.actorId, owner.id);
+    stream.close();
+  });
+
+  it("tells members about new tasks and checklist changes", async () => {
+    const stream = await openStream(mate);
+    await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Second" });
+    await stream.next(isBoard());
+    stream.events.length = 0;
+    await owner.c.post("/api/projects/task_todos_create.php", { project_id: projectId, task_id: taskId, text: "Step" });
+    const event = await stream.next(isBoard());
+    assert.equal(event.taskId, taskId);
+    stream.close();
+  });
+
+  it("tells a new member that they were added", async () => {
+    const newbie = await signUp(base, "Nia Board", "nia-board@example.com");
+    await befriend(owner, newbie);
+    const stream = await openStream(newbie);
+    await owner.c.post("/api/projects/invite.php", { project_id: projectId, friend_user_id: newbie.id });
+    await stream.next(isBoard("members"));
+    stream.close();
+  });
+
+  it("does not tell people outside the project", async () => {
+    const stream = await openStream(outsider);
+    await owner.c.post("/api/projects/task_move.php", { project_id: projectId, task_id: taskId, column_key: "todo" });
+    await assert.rejects(stream.next(e => e.type === "board_changed", 300));
+    stream.close();
+  });
+});

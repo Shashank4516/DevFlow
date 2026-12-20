@@ -86,7 +86,7 @@ const person = (seed) => ({
   attachedFiles: { total: sharedFiles.length, list: sharedFiles }
 });
 const demoFriends = () => [
-  person({ id: 9002, firstName: "Aarav", lastName: "Sharma", role: "Backend developer, PHP and MySQL", location: "Bengaluru, India", profileImage: avatar12, status: STATUS_TYPES.ACTIVE, unRead: 2, isFavourite: true }),
+  person({ id: 9002, firstName: "Aarav", lastName: "Sharma", role: "Backend developer, Node.js and Postgres", location: "Bengaluru, India", profileImage: avatar12, status: STATUS_TYPES.ACTIVE, unRead: 2, isFavourite: true }),
   person({ id: 9003, firstName: "Priya", lastName: "Nair", role: "UI/UX designer", location: "Kochi, India", profileImage: avatar7, status: STATUS_TYPES.ACTIVE, isFavourite: true }),
   person({ id: 9004, firstName: "Rohan", lastName: "Gupta", role: "Frontend developer, React", location: "Pune, India", profileImage: avatar4, status: STATUS_TYPES.ACTIVE, unRead: 1 }),
   person({ id: 9005, firstName: "Ananya", lastName: "Iyer", role: "QA engineer", location: "Chennai, India", profileImage: avatar2, status: STATUS_TYPES.AWAY }),
@@ -167,7 +167,7 @@ const DM_SEEDS = {
     { from: ME, text: "Thanks Ananya. Please assign the Safari one to Rohan.", at: 24.5 * HOUR }
   ],
   9006: [
-    { from: 9006, text: "The Docker image for the backend now ships with mysqli and pdo_mysql enabled.", at: 3 * DAY },
+    { from: 9006, text: "The API now runs on Node 20 on Railway, and the health check is green.", at: 3 * DAY },
     { from: ME, text: "So the Railway deploy error is gone?", at: 3 * DAY - 10 * MINUTE },
     { from: 9006, text: "Yes, the Google OAuth callback works on staging now.", at: 3 * DAY - 15 * MINUTE },
     { from: 9006, text: "The CI pipeline is green. Build time is down to about 3 minutes.", at: 6 * HOUR }
@@ -198,7 +198,7 @@ const demoDmMessages = () => {
 };
 const demoChannels = () => [
   { id: "501", name: "frontend-team", description: "React, UI components and design reviews", memberIds: [ME, 9003, 9004, 9005, 9006, 9008] },
-  { id: "502", name: "backend-api", description: "PHP endpoints, MySQL schema and deployments", memberIds: [ME, 9002, 9006, 9005, 9004] },
+  { id: "502", name: "backend-api", description: "Express API, Postgres schema and deployments", memberIds: [ME, 9002, 9006, 9005, 9004] },
   { id: "503", name: "announcements", description: "Sprint updates for the whole team", memberIds: [ME, 9002, 9003, 9004, 9005, 9006, 9007, 9008] }
 ];
 const ZIP = "application/zip";
@@ -259,13 +259,13 @@ const demoNotifications = () => [
   { id: "feed-task-3", type: "task_assigned", actorId: 9005, text: "assigned you a task", task: { code: "DF-108", title: "Chat regression test pass", status: "Review" }, projectId: 101, time: ago(7 * HOUR), readByDefault: true },
   { id: "feed-mention-3", type: "mention", actorId: 9007, text: "mentioned you in #announcements", quote: "@Shashank Malik please walk everyone through the GitHub automation at the sprint review.", channelId: "503", time: ago(9 * HOUR), readByDefault: true },
   { id: "feed-call-2", type: "missed_call", actorId: 9008, text: "tried to video call you", time: ago(20 * HOUR), readByDefault: true },
-  { id: "feed-push-3", type: "github_push", actorId: 9006, text: "pushed to devflow-web", commit: { sha: "3be8d12", message: "DF-111: enable mysqli and pdo_mysql in the Docker image" }, task: { code: "DF-111", title: "Dockerise the backend", status: "Complete" }, projectId: 101, time: ago(DAY - HOUR), readByDefault: true },
+  { id: "feed-push-3", type: "github_push", actorId: 9006, text: "pushed to devflow-web", commit: { sha: "3be8d12", message: "DF-111: run the API on Node 20 with a health check" }, task: { code: "DF-111", title: "Deploy the API to Railway", status: "Complete" }, projectId: 101, time: ago(DAY - HOUR), readByDefault: true },
   { id: "feed-channel-1", type: "channel_added", actorId: 9007, text: "added you to #announcements", channelId: "503", time: ago(DAY), readByDefault: true },
   { id: "feed-project-1", type: "project_added", actorId: 9007, text: "added you to the project Mobile App Redesign", projectId: 102, time: ago(DAY + 4 * HOUR), readByDefault: true },
   { id: "feed-channel-2", type: "channel_added", actorId: 9002, text: "added you to #backend-api", channelId: "502", time: ago(2 * DAY - 3 * HOUR), readByDefault: true },
   { id: "feed-task-2", type: "task_assigned", actorId: 9007, text: "assigned you a task", task: { code: "DF-301", title: "Prepare presentation slides", status: "In Progress" }, projectId: 103, time: ago(2 * DAY), readByDefault: true },
   { id: "feed-review-3", type: "review_requested", actorId: 9004, text: "asked you to review a task", task: { code: "DF-110", title: "Direct messages and channels", status: "Complete" }, projectId: 101, time: ago(3 * DAY), readByDefault: true },
-  { id: "feed-push-4", type: "github_push", actorId: 9002, text: "pushed to devflow-web", commit: { sha: "c41d7e0", message: "DF-104: store PHP sessions in MySQL" }, task: { code: "DF-104", title: "Fix session handling across subdomains", status: "Review" }, projectId: 101, time: ago(4 * DAY), readByDefault: true },
+  { id: "feed-push-4", type: "github_push", actorId: 9002, text: "pushed to devflow-web", commit: { sha: "c41d7e0", message: "DF-104: store sessions in Postgres" }, task: { code: "DF-104", title: "Fix session handling across subdomains", status: "Review" }, projectId: 101, time: ago(4 * DAY), readByDefault: true },
 ];
 let nextTodoId = 3e3;
 const newTodoId = () => String(++nextTodoId);
@@ -295,14 +295,14 @@ const demoProjects = () => [
       task({ id: 101, title: "GitHub webhook automation", description: "Move a card when a commit message or PR title contains its task ID.", column: "todo", assignee: 9002, badges: ["Backend", "Automation"], files: 2, comments: 4, todos: ["Verify the webhook signature", "Parse task IDs from commit messages", "Map PR events to board columns", "Write integration tests"] }),
       task({ id: 102, title: "Group video call UI polish", description: "Improve the participant grid layout and add a clear state for muted users.", column: "todo", assignee: 9003, badges: ["UI/UX"], files: 3, comments: 1, todos: ["Responsive participant grid", "Muted state indicator"] }),
       task({ id: 103, title: "Notification preferences", description: "Let users mute channels and choose which events raise an alert.", column: "todo", assignee: null, badges: ["Feature"], files: 0, comments: 2, todos: [] }),
-      task({ id: 104, title: "Fix session handling across subdomains", description: "Store PHP sessions in MySQL so logins survive a redeploy on Railway.", column: "review", assignee: 9002, badges: ["Backend", "Bug"], files: 1, comments: 6, todos: ["x Add a database session handler", "x Set secure cookie flags", "x Test the OAuth callback on staging", "Get code review approval"] }),
+      task({ id: 104, title: "Fix session handling across subdomains", description: "Store sessions in Postgres so logins survive a redeploy on Railway.", column: "review", assignee: 9002, badges: ["Backend", "Bug"], files: 1, comments: 6, todos: ["x Add a database session handler", "x Set secure cookie flags", "x Test the OAuth callback on staging", "Get code review approval"] }),
       task({ id: 105, title: "Kanban drag and drop", description: "Move cards between columns with an optimistic update and rollback on failure.", column: "inprogress", assignee: 9004, badges: ["Frontend"], files: 4, comments: 8, todos: ["x Integrate dnd-kit", "x Optimistic column updates", "x Confirm before completing with open items", "Keyboard accessibility", "Touch device testing"] }),
       task({ id: 106, title: "Optimise the messages query", description: "Add an index for the conversation lookup and paginate the message history.", column: "inprogress", assignee: 9002, badges: ["Backend", "Performance"], files: 1, comments: 3, todos: ["x Profile the slow query", "Add a composite index", "Paginate the message list"] }),
       task({ id: 107, title: "Sidebar category counts", description: "Show live task counts per column in the Stack sidebar.", column: "inprogress", assignee: DEMO_USER_ID, badges: ["Frontend"], files: 1, comments: 2, todos: ["x Create the counts endpoint", "Refresh after each board change"] }),
       task({ id: 108, title: "Chat regression test pass", description: "Run the full chat test plan across Chrome, Firefox and Safari.", column: "review", assignee: 9005, badges: ["QA"], files: 2, comments: 5, todos: ["x Chrome", "x Firefox", "Safari voice notes"] }),
-      task({ id: 109, title: "Google and GitHub sign-in", description: "OAuth login through the PHP backend with session restore in the React app.", column: "complete", assignee: DEMO_USER_ID, badges: ["Auth"], files: 3, comments: 9, todos: ["x Google OAuth flow", "x GitHub OAuth flow", "x Session restore on refresh"] }),
+      task({ id: 109, title: "Google and GitHub sign-in", description: "OAuth login through the Express API with session restore in the React app.", column: "complete", assignee: DEMO_USER_ID, badges: ["Auth"], files: 3, comments: 9, todos: ["x Google OAuth flow", "x GitHub OAuth flow", "x Session restore on refresh"] }),
       task({ id: 110, title: "Direct messages and channels", description: "One-to-one and group chat with attachments, pinning and read state.", column: "complete", assignee: 9004, badges: ["Feature"], files: 5, comments: 12, todos: ["x Direct messages", "x Channels", "x Attachments", "x Pinned messages"] }),
-      task({ id: 111, title: "Dockerise the backend", description: "FrankenPHP image with mysqli and pdo_mysql for Railway deployments.", column: "complete", assignee: 9006, badges: ["DevOps"], files: 2, comments: 3, todos: ["x Write the Dockerfile", "x Configure the Caddyfile", "x Deploy to staging"] })
+      task({ id: 111, title: "Deploy the API to Railway", description: "Node 20 service with Postgres and a health check on Railway.", column: "complete", assignee: 9006, badges: ["DevOps"], files: 2, comments: 3, todos: ["x Create the Railway service", "x Add the health check endpoint", "x Deploy to staging"] })
     ]
   },
   {
@@ -360,7 +360,7 @@ const demoCalls = () => [
   { ...call(7, 9005, "Ananya", "Iyer", avatar2, "\u2014", true, 5 * DAY), wasConnected: false }
 ];
 const demoRepos = () => [
-  { id: 1, name: "devflow-web", full_name: "devflow-demo/devflow-web", private: true, html_url: "#", description: "React dashboard and PHP backend for DevFlow", default_branch: "main" },
+  { id: 1, name: "devflow-web", full_name: "devflow-demo/devflow-web", private: true, html_url: "#", description: "React dashboard and Express + Postgres API for DevFlow", default_branch: "main" },
   { id: 2, name: "devflow-mobile", full_name: "devflow-demo/devflow-mobile", private: true, html_url: "#", description: "Mobile client for DevFlow", default_branch: "develop" }
 ];
 const demoBranches = () => [
@@ -377,7 +377,7 @@ const entry = (path, type, size = 0) => ({
 const demoContents = {
   "": [
     entry("Admin", "dir"),
-    entry("backend", "dir"),
+    entry("server", "dir"),
     entry("Documentation", "dir"),
     entry(".gitignore", "file", 209),
     entry("README.md", "file", 2140)
@@ -392,11 +392,11 @@ const demoContents = {
     entry("Admin/src/redux", "dir"),
     entry("Admin/src/App.tsx", "file", 1540)
   ],
-  backend: [
-    entry("backend/api", "dir"),
-    entry("backend/auth", "dir"),
-    entry("backend/db.php", "file", 410),
-    entry("backend/Dockerfile", "file", 780)
+  server: [
+    entry("server/src", "dir"),
+    entry("server/db", "dir"),
+    entry("server/package.json", "file", 410),
+    entry("server/railway.json", "file", 780)
   ]
 };
 const commit = (sha, title, author, login, when) => ({
@@ -413,8 +413,8 @@ const commit = (sha, title, author, login, when) => ({
 const demoCommits = () => [
   commit("9f3c2ab", "DF-105: confirm before completing a task with open checklist items", "Rohan Gupta", "rohan-g", 3 * HOUR),
   commit("a7e19b4", "DF-105: add optimistic column updates with rollback", "Rohan Gupta", "rohan-g", 8 * HOUR),
-  commit("c41d7e0", "DF-104: store PHP sessions in MySQL", "Aarav Sharma", "aarav-s", DAY),
-  commit("3be8d12", "DF-111: enable mysqli and pdo_mysql in the Docker image", "Vikram Singh", "vikram-s", 3 * DAY),
+  commit("c41d7e0", "DF-104: store sessions in Postgres", "Aarav Sharma", "aarav-s", DAY),
+  commit("3be8d12", "DF-111: run the API on Node 20 with a health check", "Vikram Singh", "vikram-s", 3 * DAY),
   commit("7a10fe5", "DF-109: restore the session on page refresh", "Shashank Malik", "shashank-m", 4 * DAY)
 ];
 const demoCompare = (base, head) => ({
@@ -447,16 +447,16 @@ const demoCompare = (base, head) => ({
       blob_url: "#"
     },
     {
-      filename: "backend/api/projects/task_move.php",
+      filename: "server/src/routes/projects.js",
       status: "modified",
       additions: 2,
       deletions: 0,
       changes: 2,
-      patch: `@@ -18,6 +18,8 @@
- $columnKey = (string)($input['column_key'] ?? '');
-+$allowed = ['todo', 'inprogress', 'review', 'complete'];
-+if (!in_array($columnKey, $allowed, true)) json_ok(['error' => 'invalid_column']);
- $stmt = mysqli_prepare($conn, "UPDATE project_tasks SET column_key = ? WHERE id = ?");`,
+      patch: `@@ -226,6 +226,8 @@
+   const column = String(req.body?.column_key || "");
++  const allowed = ["todo", "inprogress", "review", "complete"];
++  if (!allowed.includes(column)) throw badRequest("invalid_column");
+   const moved = await one(`,
       previous_filename: "",
       blob_url: "#"
     }

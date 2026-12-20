@@ -15,6 +15,7 @@ import {
 import { showErrorNotification, showSuccessNotification } from "../../../helpers/notifications";
 import { BoardModal, PersonPicker } from "./BoardModal";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
+import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import { setStackProjectId } from "../../../redux/layout/actions";
 
 /* ── Category colour map ─────────────────────────────────── */
@@ -149,6 +150,16 @@ const Stack = () => {
     window.addEventListener(STACK_COUNTS_REFRESH, onBoardChange);
     return () => window.removeEventListener(STACK_COUNTS_REFRESH, onBoardChange);
   }, [refreshCountsAndMembers]);
+
+  // Live: someone added you to a project you don't have in the list yet.
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const c = (e as CustomEvent<BoardChange>).detail || {};
+      if (c.projectId == null || !projects.some(p => p.id === c.projectId)) void refreshProjects();
+    };
+    window.addEventListener(BOARD_CHANGED, onChange);
+    return () => window.removeEventListener(BOARD_CHANGED, onChange);
+  }, [projects, refreshProjects]);
 
   const workspaceTitle = useMemo(() => {
     if (userProfile?.displayName || userProfile?.firstName) {
