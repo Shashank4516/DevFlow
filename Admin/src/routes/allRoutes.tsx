@@ -1,8 +1,7 @@
 /*
 pages
 */
-//root
-import Root from "../pages/Root/index";
+import React, { Suspense, lazy } from "react";
 import Login from "../pages/Authentication/Login";
 import LoginCallback from "../pages/Authentication/LoginCallback";
 import Logout from "../pages/Authentication/Logout";
@@ -16,6 +15,9 @@ import LockScreen from "../pages/Authentication/LockScreen";
 import Dashboard from "../pages/Dashboard/index";
 import StarterPage from "../pages/StarterPage/index";
 
+// The landing page is its own chunk, so the app never downloads it (or its animations).
+const Landing = lazy(() => import("../pages/Landing/index"));
+
 interface RouteProps {
   path: string;
   component: any;
@@ -23,6 +25,14 @@ interface RouteProps {
 }
 
 const publicRoutes: Array<RouteProps> = [
+  {
+    path: "/",
+    component: (
+      <Suspense fallback={null}>
+        <Landing />
+      </Suspense>
+    ),
+  },
   { path: "/auth-login", component: <Login /> },
   { path: "/login/callback", component: <LoginCallback /> },
   { path: "/auth-register", component: <Register /> },
@@ -36,7 +46,6 @@ const publicRoutes: Array<RouteProps> = [
 const privateRoutes: Array<RouteProps> = [
   { path: "/pages-starter", component: <StarterPage /> },
   { path: "/dashboard", component: <Dashboard /> },
-  { path: "/",  component: <Root /> },
 ];
 
 export { publicRoutes, privateRoutes };

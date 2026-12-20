@@ -44,12 +44,12 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [redirectUrl, setRedirectUrl] = useState("/");
+  const [redirectUrl, setRedirectUrl] = useState("/dashboard");
   const urlError = searchParams.get("error");
   const urlErrorDescription = searchParams.get("error_description");
 
   useEffect(() => {
-    setRedirectUrl(location.state?.from ? location.state.from.pathname : "/");
+    setRedirectUrl(location.state?.from ? location.state.from.pathname : "/dashboard");
   }, [location]);
   useEffect(() => {
     if (isUserLogin && !loginLoading && !isUserLogout) navigate(redirectUrl);

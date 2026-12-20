@@ -50,7 +50,7 @@ const LoginCallback = () => {
         }
         setStatus("ok");
         const hasGitHub = data.github_connected === true;
-        navigate(hasGitHub ? "/?github=connected" : "/", { replace: true });
+        navigate(hasGitHub ? "/dashboard?github=connected" : "/dashboard", { replace: true });
       } catch (e) {
         setStatus("error");
         setError(e instanceof Error ? e.message : "Request failed");
