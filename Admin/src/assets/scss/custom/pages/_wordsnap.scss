@@ -1,0 +1,1630 @@
+//
+// Chat screens, to Figma "WordSnap - Message Dashboard" (file oBBAuGayz9GPmtGHXsgyE7, node 22:1055).
+// Imported last, so these rules win over the older iMessage-style ones in _user-chat.scss.
+//
+// Light values are the design's. Dark values keep the same structure on the dark shell cards.
+//
+
+body {
+    --ws-ink: #1d1d21;          // Neutral/90: names, titles
+    --ws-title: #403a3a;        // card headings
+    --ws-body: #404040;         // message text
+    --ws-muted: #878787;        // Neutral/60: secondary text, icons
+    --ws-meta: #606060;         // times, unread previews
+    --ws-line: #ededed;         // Neutral/30: borders, dividers
+    --ws-card: #ffffff;
+    --ws-hover: #fafafa;        // active chat row
+    --ws-field: #f7f7f7;        // tabs and message box fill
+    --ws-field-line: #f2f4f7;   // Gray/100
+    --ws-blue: #3a73fb;         // sent bubbles, links, send button
+    --ws-blue-text: #3b73fb;    // active tab label
+    --ws-voice: #1962f9;        // Primary/Main: played part of a voice note
+    --ws-voice-rest: #d6d6d6;
+    --ws-green: #62c655;        // typing
+    --ws-red: #ff4646;          // unread badge
+    --ws-chip: #dce6ff;
+    --ws-tab-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --ws-fade: #ffffff;
+}
+
+body[data-bs-theme="dark"] {
+    --ws-ink: #f4f4f5;
+    --ws-title: #e4e4e7;
+    --ws-body: #d4d4d8;
+    --ws-muted: #9a9aa2;
+    --ws-meta: #b4b4bb;
+    --ws-line: rgba(255, 255, 255, 0.08);
+    --ws-card: #232325;
+    --ws-hover: rgba(255, 255, 255, 0.05);
+    --ws-field: #2c2c2f;
+    --ws-field-line: rgba(255, 255, 255, 0.06);
+    --ws-voice-rest: #55555c;
+    --ws-chip: rgba(58, 115, 251, 0.25);
+    --ws-tab-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --ws-fade: #232325;
+}
+
+$ws-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+@mixin ws-reset-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+@mixin ws-focus {
+    &:focus-visible {
+        outline: 2px solid var(--ws-blue);
+        outline-offset: 2px;
+    }
+}
+
+// ─── Chat list card ──────────────────────────────────────────────────────────
+
+.chat-leftsidebar {
+    font-family: $ws-font;
+}
+
+// Account header: avatar, name, "Info account", search. Figma 22:1058.
+.ws-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 23px 24px 0;
+
+    &__me {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        border-radius: 12px;
+        text-align: left;
+    }
+
+    &__avatar {
+        position: relative;
+        flex: 0 0 49px;
+        width: 49px;
+        height: 49px;
+
+        > img:first-child {
+            width: 49px;
+            height: 49px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__online {
+        position: absolute;
+        right: 0;
+        bottom: 1px;
+        width: 12px;
+        height: 12px;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-ink);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__sub {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-muted);
+    }
+
+    &__search {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        flex: 0 0 auto;
+        border-radius: 8px;
+    }
+}
+
+// Pill tabs: All / Personal / Groups, and the Media card's Media / Link / Docs.
+.ws-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    height: 50px;
+    padding: 7px;
+    border: 1px solid var(--ws-field-line);
+    border-radius: 100px;
+    background-color: var(--ws-field);
+    font-family: $ws-font;
+
+    &__tab {
+        @include ws-reset-button;
+        @include ws-focus;
+        flex: 1 1 0;
+        height: 34px;
+        padding: 6px 16px 8px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--ws-muted);
+        white-space: nowrap;
+        transition: background-color 150ms ease, color 150ms ease;
+
+        &:hover {
+            color: var(--ws-ink);
+        }
+
+        &.is-active {
+            background-color: var(--ws-card);
+            box-shadow: var(--ws-tab-shadow);
+            color: var(--ws-blue-text);
+        }
+    }
+}
+
+@media (min-width: 992px) {
+    // The list fills its card below the account header; the rows scroll.
+    .chat-leftsidebar {
+        display: flex;
+        flex-direction: column;
+
+        > .tab-content {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+
+            > .tab-pane.active {
+                flex: 1 1 auto;
+                min-height: 0;
+            }
+        }
+    }
+}
+
+.ws-chats {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+
+    > .ws-tabs {
+        flex: 0 0 auto;
+        margin: 24px 24px 0;
+    }
+}
+
+.ws-chat-scroll.chat-room-list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    padding-bottom: 48px;
+
+    @media (max-width: 991.98px) {
+        height: calc(100dvh - 250px);
+    }
+}
+
+// The design fades the bottom of the list into the card (Figma 22:1231, 137px).
+@media (min-width: 992px) {
+    .ws-chats {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 137px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--ws-fade));
+            pointer-events: none;
+        }
+    }
+
+    body[data-bs-theme="dark"] .ws-chats::after {
+        background: linear-gradient(to bottom, rgba(35, 35, 37, 0), var(--ws-fade));
+    }
+}
+
+.ws-section {
+    margin-top: 16px;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        padding: 0 24px;
+        font-family: $ws-font;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-muted);
+    }
+
+    &__add {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        font-size: 18px;
+        color: var(--ws-muted);
+
+        &:hover {
+            color: var(--ws-blue);
+        }
+    }
+
+    // Undo the old list spacing.
+    .chat-list {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.ws-empty-action {
+    @include ws-reset-button;
+    @include ws-focus;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 24px;
+    padding: 12px 16px;
+    border: 1px dashed var(--ws-line);
+    border-radius: 12px;
+    width: calc(100% - 48px);
+    font-family: $ws-font;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ws-blue);
+}
+
+// A chat row. Figma 22:1083: 16px 24px padding, 49px avatar, 12px gap.
+.chat-leftsidebar .chat-list li.ws-row-item {
+    position: relative;
+    margin: 0;
+
+    a.ws-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font-family: $ws-font;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: var(--ws-hover);
+        }
+    }
+
+    &.active a.ws-row {
+        background-color: var(--ws-hover);
+    }
+
+    // Older styles draw an accent bar and a blue fill on the active row; the design has neither.
+    &.active,
+    &.active a.ws-row {
+        color: inherit;
+        box-shadow: none;
+
+        &::before,
+        &::after {
+            display: none;
+        }
+    }
+
+    // The pin/unpin menu: hidden until the row is hovered or focused.
+    .chat-user-menu {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        opacity: 0;
+        transition: opacity 120ms ease;
+
+        .btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 8px;
+            background-color: var(--ws-card);
+            color: var(--ws-muted);
+        }
+    }
+
+    &:hover .chat-user-menu,
+    .chat-user-menu:focus-within,
+    .chat-user-menu .show {
+        opacity: 1;
+    }
+}
+
+.ws-row {
+    &__avatar {
+        position: relative;
+        flex: 0 0 49px;
+        width: 49px;
+        height: 49px;
+
+        > img:first-child {
+            width: 49px;
+            height: 49px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 49px;
+        height: 49px;
+        border-radius: 50%;
+        background-color: var(--ws-chip);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ws-blue);
+
+        &--channel {
+            font-size: 18px;
+        }
+    }
+
+    &__online {
+        position: absolute;
+        right: 0;
+        bottom: 1px;
+        width: 12px;
+        height: 12px;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-ink);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__preview {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-muted);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        &.is-typing {
+            font-weight: 600;
+            color: var(--ws-green);
+        }
+    }
+
+    &__side {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        align-self: stretch;
+        justify-content: center;
+    }
+
+    &__time {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-muted);
+        white-space: nowrap;
+    }
+
+    &__status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        min-height: 22px;
+
+        img {
+            width: 24px;
+            height: 24px;
+            margin: -1px -2px -1px 0;
+        }
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 11px;
+        background-color: var(--ws-red);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        color: #fff;
+    }
+}
+
+// Unread chats: darker, bolder preview.
+.chat-leftsidebar li.ws-row-item.is-unread .ws-row__preview:not(.is-typing) {
+    font-weight: 600;
+    color: var(--ws-meta);
+}
+
+.chat-leftsidebar .chat-archive-link {
+    margin: 16px 24px 0;
+    width: calc(100% - 48px);
+    font-family: $ws-font;
+}
+
+// ─── Conversation card ───────────────────────────────────────────────────────
+
+.user-chat .chat-content > .w-100 {
+    position: relative;
+    isolation: isolate;
+    font-family: $ws-font;
+}
+
+// Wallpaper: the design's 348px doodle tile, on the conversation card only. Faint in dark mode.
+// The older template paints its own pattern on .user-chat, which would show around the cards.
+.user-chat,
+.user-chat.user-chat-show {
+    background-image: none !important;
+}
+
+.user-chat .chat-content > .w-100 {
+    background: var(--ws-card);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url("../../../images/wordsnap/chat-pattern.svg") 0 0 / 348px 348px repeat;
+        pointer-events: none;
+    }
+}
+
+body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
+    opacity: 0.05;
+}
+
+// Header. Figma 22:1233: 83px tall, 16px 24px padding, bottom border.
+.user-chat-topbar.p-3,
+.user-chat-topbar {
+    display: flex;
+    align-items: center;
+    min-height: 83px;
+    padding: 16px 24px !important;
+    border-bottom: 1px solid var(--ws-line);
+    background-color: var(--ws-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-family: $ws-font;
+
+    > .d-flex {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .avatar-sm,
+    .chat-user-img img,
+    .chat-user-img .avatar-sm {
+        width: 49px;
+        height: 49px;
+    }
+
+    .chat-user-img {
+        margin-right: 12px !important;
+
+        img {
+            object-fit: cover;
+        }
+    }
+
+    .chat-user-img .user-status {
+        right: 0;
+        bottom: 1px;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--ws-card);
+        background-color: #61c454;
+    }
+
+    .ws-head-name {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-ink);
+
+        a {
+            color: inherit !important;
+        }
+    }
+
+    .ws-head-status {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-muted);
+
+        small {
+            font-size: inherit;
+        }
+
+        &.is-typing,
+        .user-chat-typing {
+            color: var(--ws-green);
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .user-chat-topbar.p-3,
+    .user-chat-topbar {
+        min-height: 72px;
+        padding: 12px 16px !important;
+        background-color: var(--ws-card);
+    }
+}
+
+.ws-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+
+    > li {
+        display: inline-flex;
+        margin: 0 !important;
+    }
+
+    .dropdown {
+        display: inline-flex;
+    }
+}
+
+.ws-icon-btn {
+    @include ws-reset-button;
+    @include ws-focus;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    transition: opacity 120ms ease;
+
+    &:hover {
+        opacity: 0.7;
+    }
+}
+
+// Messages.
+.chat-conversation {
+    --imsg-blue: var(--ws-blue);
+    --imsg-received-bg: var(--ws-card);
+    --imsg-received-text: var(--ws-body);
+    --imsg-meta: var(--ws-muted);
+    font-family: $ws-font;
+
+    .chat-conversation-list {
+        margin-top: 83px;
+        padding: 8px 0 0;
+    }
+
+    .pinned-messages-wrap {
+        margin-top: 83px;
+    }
+
+    // "Today": the day between messages. Figma 22:3195.
+    .chat-conversation-list > li.imsg-time-label {
+        margin: 24px 0 16px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-meta);
+    }
+
+    .conversation-list {
+        max-width: 80%;
+        margin-bottom: 8px;
+    }
+
+    .chat-list.imsg-group-end .conversation-list {
+        margin-bottom: 16px;
+    }
+
+    .chat-avatar {
+        align-self: flex-start;
+        margin: 0 12px 0 0;
+
+        img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    // "Name • 10:42 AM" (and ticks on mine) above each run of messages.
+    .ws-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 24px;
+        margin-bottom: 8px;
+        line-height: 1.5;
+        white-space: nowrap;
+
+        &__name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ws-ink);
+        }
+
+        &__time {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ws-meta);
+        }
+
+        &__tick {
+            margin-left: -4px;
+        }
+    }
+
+    .right .ws-meta {
+        justify-content: flex-end;
+    }
+
+    .conversation-list .ctext-wrap-content {
+        padding: 16px;
+        border: 1px solid var(--ws-line);
+        border-radius: 16px;
+        background-color: var(--ws-card);
+        font-family: $ws-font;
+        max-width: 462px;
+
+        &.imsg-tail::after {
+            display: none;
+        }
+
+        &.github-repo-msg,
+        &.voice-only {
+            padding: 0;
+            border: 0;
+            background-color: transparent;
+        }
+    }
+
+    .conversation-list .ctext-content {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-body);
+    }
+
+    .right .conversation-list .ctext-wrap .ctext-wrap-content {
+        max-width: 462px;
+        border-color: var(--ws-blue);
+        background-color: var(--ws-blue);
+
+        &.github-repo-msg,
+        &.voice-only {
+            border-color: transparent;
+            background-color: transparent;
+        }
+    }
+
+    .right .conversation-list .ctext-content {
+        color: #fff;
+    }
+
+    // Photos: 8px corners, 12px apart. Figma 22:3303.
+    .conversation-list .message-img {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+
+        .message-img-list {
+            margin: 0 !important;
+        }
+
+        img {
+            max-width: 240px;
+            border-radius: 8px !important;
+        }
+    }
+
+    // The message menu: the design's vertical dots.
+    .message-box-drop .ws-msg-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+    }
+
+    // Voice note. Figma 22:3212: white bubble, 30px blue play button, blue/grey bars.
+    .voice-note,
+    .conversation-list .ctext-wrap-content .voice-note,
+    .right .conversation-list .ctext-wrap .ctext-wrap-content .voice-note {
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--ws-line);
+        border-radius: 16px;
+        background: var(--ws-card);
+        color: var(--ws-body);
+        box-shadow: none;
+    }
+
+    .voice-note__avatar {
+        display: none;
+    }
+
+    .voice-note__play,
+    .right .voice-note__play {
+        display: inline-flex;
+        flex: 0 0 30px;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 50%;
+        background-color: var(--ws-blue);
+        color: #fff;
+        font-size: 18px;
+    }
+
+    .voice-note__wave span,
+    .right .voice-note__wave span {
+        background-color: var(--ws-voice-rest);
+
+        &.is-active {
+            background-color: var(--ws-voice);
+        }
+    }
+
+    .voice-note__duration,
+    .voice-note__stamp,
+    .right .voice-note__duration,
+    .right .voice-note__stamp {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ws-meta);
+    }
+
+    // Names in group chats now sit on the meta line.
+    .imsg-sender {
+        display: none;
+    }
+}
+
+// Message box. Figma 22:3291: 55px pill, + and send circles, 15px 24px padding.
+.chat-input-section.p-3,
+.chat-input-section {
+    padding: 15px 24px !important;
+    border-top: 1px solid var(--ws-line);
+    background-color: var(--ws-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-family: $ws-font;
+
+    @media (max-width: 991.98px) {
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+}
+
+.ws-composer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &__field {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        height: 55px;
+        padding: 0 16px;
+        border: 1px solid var(--ws-field-line);
+        border-radius: 100px;
+        background-color: var(--ws-field);
+
+        > .position-relative {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .chat-input.form-control {
+            height: 53px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ws-ink);
+
+            &::placeholder {
+                color: var(--ws-muted);
+                opacity: 1;
+            }
+
+            &:focus {
+                box-shadow: none;
+            }
+        }
+    }
+
+    &:focus-within &__field {
+        border-color: rgba(58, 115, 251, 0.45);
+    }
+
+    &__emoji {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        flex: 0 0 auto;
+        border-radius: 6px;
+    }
+
+    &__picker {
+        position: absolute;
+        bottom: calc(100% + 12px);
+        left: 0;
+        z-index: 20;
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+    }
+
+    &__plus-wrap {
+        position: relative;
+        flex: 0 0 auto;
+    }
+
+    &__plus,
+    &__send {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        flex: 0 0 55px;
+        align-items: center;
+        justify-content: center;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        transition: background-color 120ms ease, transform 120ms ease, opacity 120ms ease;
+    }
+
+    &__plus {
+        border: 1px solid var(--ws-muted);
+
+        img {
+            transition: transform 150ms ease;
+        }
+
+        &.is-open img {
+            transform: rotate(45deg);
+        }
+
+        &:hover {
+            background-color: var(--ws-field);
+        }
+    }
+
+    &__send {
+        background-color: var(--ws-blue);
+
+        &:hover:not(:disabled) {
+            background-color: #2f63e0;
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        // Stays solid as in the design; it just does nothing until there is something to send.
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    // Mention menus sit above the pill.
+    .member-mention-menu,
+    .repo-mention-menu {
+        bottom: calc(100% + 12px);
+    }
+}
+
+// The "+" menu: Photo, File, Voice message.
+.ws-attach-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    z-index: 20;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--ws-line);
+    border-radius: 14px;
+    background-color: var(--ws-card);
+    box-shadow: 0 16px 40px rgba(16, 24, 40, 0.14);
+    font-family: $ws-font;
+    animation: ws-pop 140ms ease-out;
+
+    &__item {
+        @include ws-reset-button;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ws-ink);
+        text-align: left;
+
+        &:hover,
+        &:focus-within,
+        &:focus-visible {
+            background-color: var(--ws-field);
+            outline: none;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 18px;
+
+        &.is-photo {
+            background-color: rgba(58, 115, 251, 0.12);
+            color: var(--ws-blue);
+        }
+
+        &.is-file {
+            background-color: rgba(135, 135, 135, 0.14);
+            color: var(--ws-meta);
+        }
+
+        &.is-voice {
+            background-color: rgba(98, 198, 85, 0.16);
+            color: #3f9c33;
+        }
+    }
+}
+
+@keyframes ws-pop {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ws-attach-menu {
+        animation: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .chat-conversation {
+        height: calc(100dvh - 32px - 87px);
+    }
+}
+
+// ─── Detail and Media cards ──────────────────────────────────────────────────
+
+@media (min-width: 992px) {
+    // The panel is a transparent column holding two cards, 16px apart.
+    .user-profile-sidebar.ws-detail-sidebar,
+    .user-profile-sidebar.ws-detail-sidebar.group-info-sidebar,
+    .user-profile-sidebar.ws-detail-sidebar.contact-info-sidebar {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        overflow: visible;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .user-profile-sidebar.ws-detail-sidebar,
+    .user-profile-sidebar.ws-detail-sidebar.group-info-sidebar,
+    .user-profile-sidebar.ws-detail-sidebar.contact-info-sidebar {
+        box-shadow: none;
+
+        .ws-card {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+    }
+}
+
+.ws-detail-panel {
+    height: 100%;
+    font-family: $ws-font;
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 100%;
+    }
+}
+
+.ws-card {
+    flex: 0 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--ws-line);
+    border-radius: 16px;
+    background-color: var(--ws-card);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--ws-line);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-title);
+    }
+
+    &__close {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        border-radius: 6px;
+
+        &:hover {
+            opacity: 0.7;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ws-card {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+    }
+
+    .ws-detail-panel__inner {
+        gap: 8px;
+        background-color: var(--shell-page, #f8f8fc);
+    }
+}
+
+.ws-detail-card {
+    &__identity {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 24px 23px;
+        border-bottom: 1px solid var(--ws-line);
+        text-align: center;
+    }
+
+    &__avatar {
+        position: relative;
+        width: 80px;
+        height: 80px;
+
+        > img:first-child {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-color: var(--ws-chip);
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--ws-blue);
+    }
+
+    &__online {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 14px !important;
+        height: 14px !important;
+    }
+
+    &__name {
+        max-width: 100%;
+        margin: 16px 0 0;
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--ws-ink);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__subtitle {
+        margin: 2px 0 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ws-muted);
+    }
+}
+
+.ws-presence.is-online {
+    color: var(--ws-green);
+    font-weight: 600;
+}
+
+// Divided rows: "Descriptions", "Link group", "Member". Figma 22:3342 to 22:3348.
+.ws-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 53px;
+    padding: 15px 24px 16px;
+    border-bottom: 1px solid var(--ws-line);
+    font-size: 14px;
+    line-height: 1.5;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &.is-stacked {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    &__label {
+        flex: 0 0 auto;
+        font-weight: 600;
+        color: var(--ws-ink);
+        white-space: nowrap;
+    }
+
+    &__value {
+        display: flex;
+        justify-content: flex-end;
+        min-width: 0;
+
+        .is-stacked > & {
+            justify-content: flex-start;
+            width: 100%;
+        }
+    }
+
+    &__text {
+        margin: 0;
+        font-weight: 500;
+        color: var(--ws-body);
+        overflow-wrap: anywhere;
+    }
+
+    &__link {
+        overflow: hidden;
+        font-weight: 600;
+        color: var(--ws-blue);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        &:hover {
+            color: var(--ws-blue);
+            text-decoration: underline;
+        }
+    }
+
+    &__plain {
+        font-weight: 500;
+        color: var(--ws-body);
+        text-align: right;
+    }
+
+    &__muted {
+        font-weight: 500;
+        color: var(--ws-muted);
+    }
+
+    &__action {
+        @include ws-reset-button;
+        @include ws-focus;
+        border-radius: 6px;
+        font-weight: 600;
+        color: var(--ws-blue);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+// Member row: the faces overlap by 14px, then a "+N" circle. Figma 22:3350.
+.ws-avatar-stack {
+    @include ws-reset-button;
+    @include ws-focus;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+
+    &__face,
+    &__more {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+
+        & + & {
+            margin-left: -14px;
+        }
+    }
+
+    &__face {
+        overflow: hidden;
+        background-color: #d9d9d9;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 0 0 2px var(--ws-card);
+
+        &:nth-child(2) {
+            background-color: #ffd8b4;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__more {
+        img {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: 40px;
+            height: 40px;
+        }
+
+        span {
+            position: relative;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ws-blue);
+        }
+    }
+}
+
+.ws-member-list {
+    margin: 0;
+    padding: 4px 12px 12px;
+    list-style: none;
+    border-top: 1px solid var(--ws-line);
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: 12px;
+
+        &:hover {
+            background-color: var(--ws-hover);
+        }
+    }
+
+    &__avatar {
+        position: relative;
+        display: inline-flex;
+        flex: 0 0 36px;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: var(--ws-chip);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ws-blue);
+
+        img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__dot {
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: 10px;
+        height: 10px;
+        border: 2px solid var(--ws-card);
+        border-radius: 50%;
+        background-color: #c4c4c4;
+
+        &.is-online {
+            background-color: #61c454;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ws-ink);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__presence {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ws-muted);
+    }
+
+    &__actions {
+        display: inline-flex;
+        gap: 4px;
+    }
+
+    &__btn {
+        @include ws-reset-button;
+        @include ws-focus;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 17px;
+        color: var(--ws-muted);
+
+        &:hover {
+            background-color: var(--ws-field);
+            color: var(--ws-blue);
+        }
+    }
+}
+
+.ws-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ws-chip {
+    @include ws-reset-button;
+    @include ws-focus;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background-color: var(--ws-field);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ws-blue);
+
+    &:hover {
+        background-color: var(--ws-chip);
+    }
+}
+
+// Media card. Figma 22:3364: tabs 24px under the header, then 84px tiles, 16px apart.
+.ws-media-card {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-height: 240px;
+
+    &__tabs {
+        flex: 0 0 auto;
+        margin: 23px 24px 0;
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        padding: 24px 24px 24px;
+    }
+
+    &__empty {
+        margin: 8px 0 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ws-muted);
+        text-align: center;
+    }
+}
+
+.ws-media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    &__tile {
+        display: block;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: var(--ws-line);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 200ms ease;
+        }
+
+        &:hover img {
+            transform: scale(1.04);
+        }
+    }
+}
+
+.ws-shared-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        margin: 0 -8px;
+        border-radius: 12px;
+        color: inherit;
+
+        &:hover {
+            background-color: var(--ws-hover);
+            color: inherit;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 40px;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background-color: var(--ws-chip);
+        font-size: 20px;
+        color: var(--ws-blue);
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name,
+    &__detail {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ws-ink);
+    }
+
+    &__detail {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ws-muted);
+    }
+}
+
+// The design shows each message's menu dots beside the bubble at all times. Phones keep
+// their long-press menu instead (see _mobile.scss).
+@media (min-width: 992px) {
+    .chat-conversation .chat-list .message-box-drop {
+        visibility: visible;
+    }
+}
+
+// The Media card stretches to the bottom of the column, as in the design.
+.ws-detail-panel .simplebar-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.ws-detail-panel__inner {
+    flex: 1 0 auto;
+}

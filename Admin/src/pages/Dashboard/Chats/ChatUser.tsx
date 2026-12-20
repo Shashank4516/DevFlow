@@ -11,7 +11,9 @@ import {
 // interface
 import { UserTypes } from "../../../data/chat";
 import { STATUS_TYPES } from "../../../constants";
-import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
+import { ChatLastMessage, chatPreviewText } from "./chatRow";
+import RowSide from "./RowSide";
+import onlineDot from "../../../assets/images/wordsnap/online.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChatUserProps {
@@ -42,30 +44,25 @@ const ChatUser = ({
 
   return (
     <li
-      className={classnames("chat-user-item chat-row", {
+      className={classnames("chat-user-item chat-row ws-row-item", {
         active: isSelectedChat,
         "is-unread": unRead > 0,
       })}
     >
-      <Link to="#" className="chat-row__link" onClick={() => onSelectChat(user.id)}>
-        <span className="chat-row__avatar">
+      <Link to="#" className="chat-row__link ws-row" onClick={() => onSelectChat(user.id)}>
+        <span className="ws-row__avatar">
           {user.profileImage ? (
             <img src={user.profileImage} alt="" />
           ) : (
-            <span className="chat-row__initials">{shortName.toUpperCase()}</span>
+            <span className="ws-row__initials">{shortName.toUpperCase()}</span>
           )}
-          {isOnline && <span className="chat-row__online" aria-label="Online" />}
+          {isOnline && <img src={onlineDot} alt="Online" className="ws-row__online" />}
         </span>
-        <span className="chat-row__body">
-          <span className="chat-row__top">
-            <span className="chat-row__name">{fullName}</span>
-            <span className="chat-row__time">{shortChatTime(lastMessage?.time)}</span>
-          </span>
-          <span className="chat-row__bottom">
-            <span className={classnames("chat-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
-            {unRead > 0 && <span className="chat-row__unread">{unRead}</span>}
-          </span>
+        <span className="ws-row__body">
+          <span className="ws-row__name">{fullName}</span>
+          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
         </span>
+        <RowSide lastMessage={lastMessage} unRead={unRead} pinned={isFavourite} />
       </Link>
 
       {/* 3-dot context menu — only rendered when a favourite handler is provided */}
@@ -88,10 +85,10 @@ const ChatUser = ({
               <i
                 className={classnames(
                   "me-2",
-                  isFavourite ? "bx bxs-star text-warning" : "bx bx-star"
+                  isFavourite ? "bx bxs-pin" : "bx bx-pin"
                 )}
               />
-              {isFavourite ? "Remove from Favourites" : "Add to Favourites"}
+              {isFavourite ? "Unpin chat" : "Pin chat"}
             </DropdownItem>
           </DropdownMenu>
         </UncontrolledDropdown>

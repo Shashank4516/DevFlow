@@ -7,9 +7,13 @@ import { useProfile, useRedux } from "../../../../hooks";
 import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
 // components
-import StartButtons from "./StartButtons";
 import InputSection from "./InputSection";
-import EndButtons from "./EndButtons";
+import Picker from "emoji-picker-react";
+
+// Figma: WordSnap - Message Dashboard, message box (node 22:3291).
+import moodSmileIcon from "../../../../assets/images/wordsnap/mood-smile.svg";
+import plusIcon from "../../../../assets/images/wordsnap/plus.svg";
+import sendIcon from "../../../../assets/images/wordsnap/send.svg";
 import MoreMenu from "./MoreMenu";
 import VoiceRecorderBar from "./VoiceRecorderBar";
 import Reply from "./Reply";
@@ -532,21 +536,27 @@ const Index = ({
             onSend={onSendVoice}
           />
         ) : null}
-        <div className={classnames("row g-0 align-items-center", { "d-none": showVoiceBar })}>
-          <div className="col-auto">
-            <StartButtons
-              onToggle={onToggle}
-              onEmojiClick={onEmojiClick}
-              setemojiPicker={setemojiPicker}
-              emojiPicker={emojiPicker}
-            />
-          </div>
-          <div className="col position-relative">
+        <div className={classnames("ws-composer", { "d-none": showVoiceBar })}>
+          <div className="ws-composer__field">
+            <button
+              type="button"
+              className="ws-composer__emoji"
+              onClick={() => setemojiPicker(!emojiPicker)}
+              aria-label="Emoji"
+              aria-expanded={emojiPicker}
+            >
+              <img src={moodSmileIcon} alt="" width={24} height={24} />
+            </button>
+            {emojiPicker && (
+              <div className="ws-composer__picker">
+                <Picker onEmojiClick={onEmojiClick} width={350} height={382} />
+              </div>
+            )}
             <InputSection
               value={text}
               onChange={onChangeText}
               disabled={!!transportDisabled}
-              placeholder="Type your message..."
+              placeholder="Write a message..."
               inputRef={inputRef}
               onKeyDown={onInputKeyDown}
               onCaretChange={setCaret}
@@ -599,16 +609,33 @@ const Index = ({
               </div>
             ) : null}
           </div>
-          <div className="col-auto">
-            <EndButtons
-              onSubmit={onSubmit}
-              disabled={sendDisabled || !!transportDisabled || isSending}
-              onToggleRecording={onToggleRecording}
-              isRecording={isRecording}
+          <div className="ws-composer__plus-wrap">
+            <button
+              type="button"
+              className={classnames("ws-composer__plus", { "is-open": isOpen })}
+              onClick={onToggle}
+              aria-label="Add a photo, file or voice message"
+              aria-expanded={isOpen}
+            >
+              <img src={plusIcon} alt="" width={24} height={24} />
+            </button>
+            <MoreMenu
+              isOpen={isOpen}
+              onSelectImages={onSelectImages}
+              onSelectFiles={onSelectFiles}
+              onToggle={onToggle}
+              onRecordVoice={onToggleRecording}
               recordingDisabled={!!transportDisabled || isSending}
-              hasContent={!!(text || hasMedia)}
             />
           </div>
+          <button
+            type="submit"
+            className="ws-composer__send"
+            disabled={sendDisabled || !!transportDisabled || isSending}
+            aria-label="Send message"
+          >
+            <img src={sendIcon} alt="" width={24} height={24} />
+          </button>
         </div>
       </Form>
       {hasMedia ? (
@@ -628,12 +655,6 @@ const Index = ({
         </Alert>
       ) : null}
 
-      <MoreMenu
-        isOpen={isOpen}
-        onSelectImages={onSelectImages}
-        onSelectFiles={onSelectFiles}
-        onToggle={onToggle}
-      />
 
       <Reply
         reply={replyData}

@@ -4,7 +4,8 @@ import classnames from "classnames";
 
 // interface
 import { ChannelTypes } from "../../../data/chat";
-import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
+import { ChatLastMessage, chatPreviewText } from "./chatRow";
+import RowSide from "./RowSide";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChannelProps {
@@ -22,23 +23,18 @@ const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => {
 
   return (
     <li
-      className={classnames("chat-row", { active: isSelectedChat, "is-unread": unRead > 0 })}
+      className={classnames("chat-row ws-row-item", { active: isSelectedChat, "is-unread": unRead > 0 })}
       onClick={() => onSelectChat(channel.id, true)}
     >
-      <Link to="#" className="chat-row__link">
-        <span className="chat-row__avatar">
-          <span className="chat-row__initials chat-row__initials--channel">#</span>
+      <Link to="#" className="chat-row__link ws-row">
+        <span className="ws-row__avatar">
+          <span className="ws-row__initials ws-row__initials--channel">#</span>
         </span>
-        <span className="chat-row__body">
-          <span className="chat-row__top">
-            <span className="chat-row__name">{channel.name}</span>
-            <span className="chat-row__time">{shortChatTime(lastMessage?.time)}</span>
-          </span>
-          <span className="chat-row__bottom">
-            <span className={classnames("chat-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
-            {unRead > 0 && <span className="chat-row__unread">{unRead}</span>}
-          </span>
+        <span className="ws-row__body">
+          <span className="ws-row__name">{channel.name}</span>
+          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
         </span>
+        <RowSide lastMessage={lastMessage} unRead={unRead} />
       </Link>
     </li>
   );

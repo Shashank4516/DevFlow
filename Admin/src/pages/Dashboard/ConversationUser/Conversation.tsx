@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useCallback, useState } from "react";
-import { differenceInCalendarDays, format, isToday, isYesterday } from "date-fns";
+import { differenceInCalendarDays, format, isSameDay, isToday, isYesterday } from "date-fns";
 
 // hooks
 import { useRedux } from "../../../hooks/index";
@@ -33,13 +33,15 @@ const TIME_LABEL_GAP_MS = 60 * 60 * 1000;
 
 const formatTimeLabel = (time: string | number | Date) => {
   const date = new Date(time);
-  if (isToday(date)) return `Today ${format(date, "h:mm a")}`;
-  if (isYesterday(date)) return `Yesterday ${format(date, "h:mm a")}`;
-  if (differenceInCalendarDays(new Date(), date) < 7) {
-    return format(date, "EEEE h:mm a");
-  }
-  return format(date, "MMM d, h:mm a");
+  // Each run of messages carries its own time, so this label only names the day.
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  if (differenceInCalendarDays(new Date(), date) < 7) return format(date, "EEEE");
+  return format(date, "MMM d, yyyy");
 };
+
+const isNewDay = (earlier?: MessagesTypes, later?: MessagesTypes) =>
+  !earlier || !later || !isSameDay(new Date(earlier.time), new Date(later.time));
 
 const gapIsLong = (earlier?: MessagesTypes, later?: MessagesTypes) =>
   !earlier ||
@@ -372,7 +374,7 @@ const Conversation = ({
         {(messages || []).map((message: MessagesTypes, index: number) => {
           const previous: MessagesTypes | undefined = messages[index - 1];
           const next: MessagesTypes | undefined = messages[index + 1];
-          const showTimeLabel = gapIsLong(previous, message);
+          const showTimeLabel = isNewDay(previous, message);
           return (
             <React.Fragment key={message.mId}>
               {showTimeLabel && (
@@ -389,7 +391,9 @@ const Conversation = ({
                 isChannel={isChannel}
                 onDeleteImage={onDeleteImage}
                 isGroupStart={
-                  showTimeLabel || previous?.meta.sender !== message.meta.sender
+                  showTimeLabel ||
+                  previous?.meta.sender !== message.meta.sender ||
+                  gapIsLong(previous, message)
                 }
                 isGroupEnd={
                   !next ||

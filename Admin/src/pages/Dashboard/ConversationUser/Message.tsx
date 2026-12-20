@@ -30,6 +30,13 @@ import RepliedMessage from "./RepliedMessage";
 import { fadeInStatus } from "./messageAnimations";
 import { useSwipeToReply } from "./useSwipeToReply";
 
+// Figma: WordSnap - Message Dashboard, messages (nodes 22:3179, 22:3303, 22:3212).
+import metaDotIcon from "../../../assets/images/wordsnap/meta-dot.svg";
+import doubleCheckIcon from "../../../assets/images/wordsnap/double-check.svg";
+import singleCheckIcon from "../../../assets/images/wordsnap/check.svg";
+import dotsMessageIcon from "../../../assets/images/wordsnap/dots-message.svg";
+import pauseIcon from "../../../assets/images/wordsnap/pause.svg";
+
 /**
  * Two clearly separate ticks, drawn as SVG. The icon font's double check
  * shrinks its second tick to a dot at message size, so it read as one tick.
@@ -67,8 +74,8 @@ const Menu = ({
 }: MenuProps) => {
   return (
     <UncontrolledDropdown className="align-self-start message-box-drop">
-      <DropdownToggle className="btn btn-toggle" role="button" tag={"a"}>
-        <i className="ri-more-2-fill"></i>
+      <DropdownToggle className="btn btn-toggle ws-msg-menu" role="button" tag={"a"} aria-label="Message options">
+        <img src={dotsMessageIcon} alt="" width={24} height={24} />
       </DropdownToggle>
       <DropdownMenu>
         <DropdownItem
@@ -345,7 +352,7 @@ const VoiceMessage = ({
         onClick={onTogglePlay}
         aria-label={isPlaying ? "Pause voice message" : "Play voice message"}
       >
-        <i className={isPlaying ? "ri-pause-fill" : "ri-play-fill"} />
+        {isPlaying ? <img src={pauseIcon} alt="" width={16} height={16} /> : <i className="ri-play-fill" />}
       </button>
       <div className="voice-note__center">
         <div className="voice-note__wave">
@@ -605,8 +612,9 @@ const Message = ({
   const isRead = message.meta.read;
   const seen = !!isRead && !isChannel;
   // My text messages carry their tick inside the bubble, after the text, as in WhatsApp.
-  const tickInBubble =
-    isFromMe && !!message.text && !isGithubRepoOnlyText(message.text) && !isTyping;
+  // The design shows ticks beside the time above the message, not inside the bubble.
+  const tickInBubble = false;
+  const metaTime = formateDate(message.time, "hh:mm a");
   const memberNames: string[] = isChannel
     ? (chatUserDetails?.members || [])
         .map((member: any) => `${member.firstName || ""} ${member.lastName || ""}`.trim())
@@ -657,16 +665,30 @@ const Message = ({
         <i className="bx bx-reply" />
       </span>
       <div className="conversation-list" ref={swipeRowRef}>
-        {/* As in iMessage, only other people in group chats get an avatar. */}
-        {isChannel && !isFromMe && (
-          <div className={classnames("chat-avatar", { "imsg-avatar-hidden": !isGroupEnd })}>
+        {/* Other people's messages start with their photo, at the top of each run. */}
+        {!isFromMe && (
+          <div className={classnames("chat-avatar", { "imsg-avatar-hidden": !isGroupStart })}>
             <img src={profile} alt="" />
           </div>
         )}
 
         <div className="user-chat-content" title={date}>
-          {isChannel && !isFromMe && isGroupStart && (
-            <div className="imsg-sender">{fullName}</div>
+          {isGroupStart && (
+            <div className="ws-meta">
+              <span className="ws-meta__name">{isFromMe ? "You" : fullName}</span>
+              <img src={metaDotIcon} alt="" width={4} height={4} />
+              <span className="ws-meta__time">{metaTime}</span>
+              {isFromMe && (
+                <img
+                  src={seen ? doubleCheckIcon : singleCheckIcon}
+                  alt={seen ? "Seen" : "Sent"}
+                  title={seen ? "Seen" : "Sent"}
+                  width={24}
+                  height={24}
+                  className="ws-meta__tick"
+                />
+              )}
+            </div>
           )}
           {hasImages && message.text && (
             <div className="ctext-wrap">
@@ -792,9 +814,7 @@ const Message = ({
           </div>
           {/* Messages with no text bubble (photos, files, links) keep the tick underneath,
               on the last one of each run: if that one is seen, the ones above it are too. */}
-          {isFromMe && !tickInBubble && !hasOnlyVoiceAttachment && (isGroupEnd || isLatestFromMe) && (
-            <MessageStatus seen={seen} />
-          )}
+          {/* Ticks sit on the "You · time" line at the top of each run. */}
         </div>
       </div>
     </li>

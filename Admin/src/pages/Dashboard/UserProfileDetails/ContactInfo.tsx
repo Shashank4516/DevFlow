@@ -1,40 +1,30 @@
-import React, { useState } from "react";
+import React from "react";
 import classnames from "classnames";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
+import { createSelector } from "reselect";
 
-// hooks
 import { useRedux } from "../../../hooks/index";
-
-// actions
 import {
   changeSelectedChat,
   getChannelDetails,
   getChatUserConversations,
 } from "../../../redux/actions";
-
-// constants
 import { STATUS_TYPES } from "../../../constants";
 
-// interface
-import { AttachedfileItemTypes, MediaListItemTypes } from "../../../data/myProfile";
-
+import AppSimpleBar from "../../../components/AppSimpleBar";
+import { DetailCard, DetailRow, MediaCard } from "./DetailCards";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
+import onlineDot from "../../../assets/images/wordsnap/online.svg";
 
 interface ContactInfoProps {
   chatUserDetails: any;
   onClose: () => void;
-  onOpenAudio: () => void;
-  onOpenVideo: () => void;
   onToggleFavourite: () => void;
-  onToggleArchive: () => void;
 }
-
-const MEDIA_LIMIT = 6;
 
 const presenceOf = (status?: string) => {
   switch (status) {
     case STATUS_TYPES.ACTIVE:
-      return { label: "Active now", tone: "online" };
+      return { label: "Online", tone: "online" };
     case STATUS_TYPES.AWAY:
       return { label: "Away", tone: "away" };
     case STATUS_TYPES.DO_NOT_DISTURB:
@@ -44,28 +34,14 @@ const presenceOf = (status?: string) => {
   }
 };
 
-/** Colour family for a file row, from its extension. */
-const fileKind = (name: string) => {
-  const ext = (name.split(".").pop() || "").toLowerCase();
-  if (ext === "pdf") return "pdf";
-  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "fig"].includes(ext)) return "image";
-  if (["doc", "docx", "txt", "md"].includes(ext)) return "doc";
-  if (["zip", "rar", "7z", "gz"].includes(ext)) return "zip";
-  return "file";
-};
-
-/** Contact info panel for a one-to-one chat. Channels use GroupInfo instead. */
-const ContactInfo = ({
-  chatUserDetails,
-  onClose,
-  onOpenAudio,
-  onOpenVideo,
-  onToggleFavourite,
-  onToggleArchive,
-}: ContactInfoProps) => {
-  const { dispatch } = useRedux();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showAllMedia, setShowAllMedia] = useState(false);
+/** The side panel for a one-to-one chat. Same cards as a channel's ("Detail group"). */
+const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInfoProps) => {
+  const { dispatch, useAppSelector } = useRedux();
+  const conversation = createSelector(
+    (state: any) => state.Chats,
+    chats => chats.chatUserConversations,
+  );
+  const chatUserConversations = useAppSelector(conversation);
 
   const fullName =
     chatUserDetails.name ||
@@ -73,10 +49,6 @@ const ContactInfo = ({
     "Unknown";
   const presence = presenceOf(chatUserDetails.status);
   const channels: any[] = chatUserDetails.channels || [];
-  const media: MediaListItemTypes[] = chatUserDetails.media?.list || [];
-  const files: AttachedfileItemTypes[] = chatUserDetails.attachedFiles?.list || [];
-  const visibleMedia = showAllMedia ? media : media.slice(0, MEDIA_LIMIT);
-  const hiddenMedia = media.length - MEDIA_LIMIT;
 
   const openChannel = (id: string | number) => {
     dispatch(getChannelDetails(id));
@@ -85,167 +57,67 @@ const ContactInfo = ({
   };
 
   return (
-    <div className="contact-info">
-      <div className="contact-info__top">
-        <button type="button" className="contact-info__round" onClick={onClose} aria-label="Close contact info">
-          <i className="bx bx-x d-none d-lg-block"></i>
-          <i className="bx bx-left-arrow-alt d-lg-none"></i>
-        </button>
-        <h2 className="contact-info__heading">Contact info</h2>
-        <Dropdown isOpen={menuOpen} toggle={() => setMenuOpen(o => !o)}>
-          <DropdownToggle tag="button" type="button" className="contact-info__round" aria-label="More options">
-            <i className="bx bx-dots-horizontal-rounded"></i>
-          </DropdownToggle>
-          <DropdownMenu end>
-            <DropdownItem className="d-flex justify-content-between align-items-center" onClick={onToggleArchive}>
-              {chatUserDetails.isArchived ? "Unarchive chat" : "Archive chat"}
-              <i className={classnames("bx text-muted ms-3", chatUserDetails.isArchived ? "bx-archive-out" : "bx-archive")}></i>
-            </DropdownItem>
-          </DropdownMenu>
-        </Dropdown>
-      </div>
-
-      <div className="contact-info__scroll">
-        <div className="contact-info__identity">
-          <div className={classnames("contact-info__avatar", `is-${presence.tone}`)}>
-            <img src={chatUserDetails.profileImage || imagePlaceholder} alt="" />
-            <span className="contact-info__dot" aria-hidden="true"></span>
-          </div>
-          <h3 className="contact-info__name" title={fullName}>
-            {fullName}
-          </h3>
-          {chatUserDetails.about && <p className="contact-info__about">{chatUserDetails.about}</p>}
-          <span className={classnames("contact-info__presence", `is-${presence.tone}`)}>{presence.label}</span>
-        </div>
-
-        <div className="contact-info__actions">
-          <button type="button" className="contact-info__action" onClick={onOpenAudio}>
-            <i className="bx bx-phone"></i>
-            <span>Audio</span>
-          </button>
-          <button type="button" className="contact-info__action" onClick={onOpenVideo}>
-            <i className="bx bx-video"></i>
-            <span>Video</span>
-          </button>
-          <button
-            type="button"
-            className={classnames("contact-info__action", { "is-active": chatUserDetails.isFavourite })}
-            onClick={onToggleFavourite}
-            aria-pressed={!!chatUserDetails.isFavourite}
-          >
-            <i className={classnames("bx", chatUserDetails.isFavourite ? "bxs-heart" : "bx-heart")}></i>
-            <span>{chatUserDetails.isFavourite ? "Favourited" : "Favourite"}</span>
-          </button>
-        </div>
-
-        <section className="contact-info__section">
-          <ul className="contact-info__card">
-            <li className="contact-info__row">
-              <i className="bx bx-envelope"></i>
-              <div className="contact-info__row-main">
-                <span className="contact-info__label">Email</span>
-                {chatUserDetails.email ? (
-                  <a className="contact-info__value" href={`mailto:${chatUserDetails.email}`}>
-                    {chatUserDetails.email}
-                  </a>
-                ) : (
-                  <span className="contact-info__value is-empty">Not shared</span>
-                )}
-              </div>
-            </li>
-            <li className="contact-info__row">
-              <i className="bx bx-map"></i>
-              <div className="contact-info__row-main">
-                <span className="contact-info__label">Location</span>
-                <span className={classnames("contact-info__value", { "is-empty": !chatUserDetails.location })}>
-                  {chatUserDetails.location || "Not shared"}
-                </span>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        {channels.length > 0 && (
-          <section className="contact-info__section">
-            <h4 className="contact-info__section-title">
-              Channels in common <span>{channels.length}</span>
-            </h4>
-            <div className="contact-info__chips">
-              {channels.map((c: any) => (
-                <button key={c.id} type="button" className="contact-info__chip" onClick={() => openChannel(c.id)}>
-                  <span className="contact-info__hash">#</span>
-                  {c.name}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {media.length > 0 && (
-          <section className="contact-info__section">
-            <h4 className="contact-info__section-title">
-              Media <span>{media.length}</span>
-              {media.length > MEDIA_LIMIT && (
-                <button type="button" className="contact-info__link" onClick={() => setShowAllMedia(s => !s)}>
-                  {showAllMedia ? "Show less" : "Show all"}
-                </button>
+    <AppSimpleBar className="ws-detail-panel">
+      <div className="ws-detail-panel__inner">
+        <DetailCard
+          title="Contact info"
+          onClose={onClose}
+          name={fullName}
+          subtitle={<span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>}
+          avatar={
+            <>
+              <img src={chatUserDetails.profileImage || imagePlaceholder} alt="" />
+              {presence.tone === "online" && (
+                <img src={onlineDot} alt="" width={12} height={12} className="ws-detail-card__online" />
               )}
-            </h4>
-            <div className="contact-info__media">
-              {visibleMedia.map((m, i) => {
-                const more = !showAllMedia && i === MEDIA_LIMIT - 1 && hiddenMedia > 0;
-                return (
-                  <a
-                    key={m.id}
-                    href={m.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="contact-info__thumb"
-                    onClick={more ? e => (e.preventDefault(), setShowAllMedia(true)) : undefined}
-                  >
-                    <img src={m.url} alt="" loading="lazy" />
-                    {more && <span className="contact-info__more">+{hiddenMedia + 1}</span>}
-                  </a>
-                );
-              })}
-            </div>
-          </section>
-        )}
+            </>
+          }
+        >
+          {chatUserDetails.about && (
+            <DetailRow label="About" stacked>
+              <p className="ws-detail-row__text">{chatUserDetails.about}</p>
+            </DetailRow>
+          )}
+          <DetailRow label="Email">
+            {chatUserDetails.email ? (
+              <a className="ws-detail-row__link" href={`mailto:${chatUserDetails.email}`} title={chatUserDetails.email}>
+                {chatUserDetails.email}
+              </a>
+            ) : (
+              <span className="ws-detail-row__muted">Not shared</span>
+            )}
+          </DetailRow>
+          {chatUserDetails.location && (
+            <DetailRow label="Location">
+              <span className="ws-detail-row__plain">{chatUserDetails.location}</span>
+            </DetailRow>
+          )}
+          <DetailRow label="Pinned chat">
+            <button
+              type="button"
+              className="ws-detail-row__action"
+              onClick={onToggleFavourite}
+              aria-pressed={!!chatUserDetails.isFavourite}
+            >
+              {chatUserDetails.isFavourite ? "Unpin" : "Pin"}
+            </button>
+          </DetailRow>
+          {channels.length > 0 && (
+            <DetailRow label="Groups in common" stacked>
+              <div className="ws-chip-row">
+                {channels.map((c: any) => (
+                  <button key={c.id} type="button" className="ws-chip" onClick={() => openChannel(c.id)}>
+                    # {c.name}
+                  </button>
+                ))}
+              </div>
+            </DetailRow>
+          )}
+        </DetailCard>
 
-        {files.length > 0 && (
-          <section className="contact-info__section">
-            <h4 className="contact-info__section-title">
-              Files <span>{files.length}</span>
-            </h4>
-            <ul className="contact-info__files">
-              {files.map(f => (
-                <li key={f.id} className="contact-info__file">
-                  <span className={classnames("contact-info__file-icon", `is-${fileKind(f.fileName)}`)}>
-                    <i className={f.icon || "bx bx-file"}></i>
-                  </span>
-                  <div className="contact-info__row-main">
-                    <span className="contact-info__file-name" title={f.fileName}>
-                      {f.fileName}
-                    </span>
-                    <span className="contact-info__label">{f.size}</span>
-                  </div>
-                  {f.downloadUrl && f.downloadUrl !== "#" && (
-                    <a
-                      className="contact-info__download"
-                      href={f.downloadUrl}
-                      download={f.fileName}
-                      aria-label={`Download ${f.fileName}`}
-                    >
-                      <i className="bx bx-download"></i>
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <MediaCard messages={chatUserConversations?.messages || []} onClose={onClose} />
       </div>
-    </div>
+    </AppSimpleBar>
   );
 };
 

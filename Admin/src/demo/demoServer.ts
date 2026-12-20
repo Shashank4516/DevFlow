@@ -368,6 +368,7 @@ const lastMessageOf = (list: DemoMessage[] | undefined, isGroup: boolean) => {
     text: last.text,
     time: last.time,
     fromMe,
+    read: !isGroup && fromMe ? !!last.meta.read : undefined,
     senderName:
       isGroup && !fromMe ? findUser(Number(last.meta.sender))?.firstName : undefined,
     kind: last.text ? undefined : last.image?.length ? "image" : hasFile ? "file" : undefined,

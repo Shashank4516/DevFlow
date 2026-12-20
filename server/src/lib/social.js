@@ -134,6 +134,8 @@ export const toLastMessage = (row, me, isGroup) => {
     text: row.last_body || "",
     time: new Date(row.last_created_at).toISOString(),
     fromMe,
+    // Direct messages only: whether the other person has seen my last message.
+    read: !isGroup && fromMe ? !!row.last_is_read : undefined,
     senderName: isGroup && !fromMe ? row.last_sender_first_name : undefined,
     kind: row.last_body
       ? undefined

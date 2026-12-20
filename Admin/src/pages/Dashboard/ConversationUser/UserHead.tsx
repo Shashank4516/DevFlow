@@ -28,6 +28,11 @@ import { changeSelectedChat } from "../../../redux/actions";
 // constants
 import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
+
+// Figma: WordSnap - Message Dashboard, chat header (node 22:1233).
+import videoPlusIcon from "../../../assets/images/wordsnap/video-plus.svg";
+import phoneIcon from "../../../assets/images/wordsnap/phone.svg";
+import dotsIcon from "../../../assets/images/wordsnap/dots-header.svg";
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
@@ -144,7 +149,7 @@ const ProfileImage = ({
             )}
           </div>
           <div className="flex-grow-1 overflow-hidden">
-            <h6 className="text-truncate mb-0 font-size-18">
+            <h6 className="text-truncate mb-0 ws-head-name">
               <Link
                 to="#"
                 onClick={onOpenUserDetails}
@@ -153,7 +158,7 @@ const ProfileImage = ({
                 {fullName}
               </Link>
             </h6>
-            <p className="text-truncate text-muted mb-0">
+            <p className={classnames("text-truncate mb-0 ws-head-status", { "is-typing": !!typing })}>
               {typing ? (
                 <small className="user-chat-typing">{typing}</small>
               ) : isChannel ? (
@@ -169,30 +174,10 @@ const ProfileImage = ({
   );
 };
 
-const Search = () => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const toggle = () => setDropdownOpen(!dropdownOpen);
-
-  return (
-    <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle
-        color="none"
-        className="btn nav-btn dropdown-toggle"
-        type="button"
-      >
-        <i className="bx bx-search"></i>
-      </DropdownToggle>
-      <DropdownMenu className="dropdown-menu p-0 dropdown-menu-end dropdown-menu-lg">
-        <div className="search-box p-2">
-          <Input type="text" className="form-control" placeholder="Search.." />
-        </div>
-      </DropdownMenu>
-    </Dropdown>
-  );
-};
 interface MoreProps {
   onOpenUserDetails: () => void;
   onOpenPinnedTab: () => void;
+  pinnedCount: number;
   onDelete: () => void;
   isArchive: boolean;
   onToggleArchive: () => void;
@@ -203,6 +188,7 @@ interface MoreProps {
 const More = ({
   onOpenUserDetails,
   onOpenPinnedTab,
+  pinnedCount,
   onDelete,
   isArchive,
   onToggleArchive,
@@ -216,19 +202,20 @@ const More = ({
 
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle color="none" className="btn nav-btn" type="button">
-        <i className="bx bx-dots-vertical-rounded"></i>
+      <DropdownToggle tag="button" type="button" className="ws-icon-btn" aria-label="More options">
+        <img src={dotsIcon} alt="" width={24} height={24} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
-        <DropdownItem className="app-menu__item d-lg-none user-profile-show" onClick={onOpenUserDetails}>
+        <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
           <i className={isChannel ? "bx bx-info-circle" : "bx bx-user-circle"}></i>
           {isChannel ? "Channel info" : "Contact info"}
         </DropdownItem>
-        <DropdownItem className="app-menu__item d-lg-none" onClick={onOpenPinnedTab}>
+        <DropdownItem className="app-menu__item" onClick={onOpenPinnedTab}>
           <i className="bx bx-pin"></i>
           Pinned messages
+          {pinnedCount > 0 && <span className="app-menu__count">{pinnedCount}</span>}
         </DropdownItem>
-        <DropdownItem divider className="d-lg-none" />
+        <DropdownItem divider />
         <DropdownItem
           className="app-menu__item"
           onClick={() => {
@@ -348,84 +335,36 @@ const UserHead = ({
           />
         </div>
         <div className="flex-shrink-0">
-          <ul className="list-inline user-chat-nav text-end mb-0">
-            <li className="list-inline-item d-none d-lg-inline-block">
-              <Search />
-            </li>
-
-            {!isChannel && (
-              <>
-                <li className="list-inline-item me-0 me-lg-2 ms-0">
-                  <Button
-                    type="button"
-                    color="none"
-                    className="btn nav-btn"
-                    onClick={onOpenAudio}
-                    aria-label="Audio call"
-                  >
-                    <i className="bx bxs-phone-call"></i>
-                  </Button>
-                </li>
-
-                <li className="list-inline-item me-0 me-lg-2 ms-0">
-                  <Button
-                    type="button"
-                    color="none"
-                    className="btn nav-btn"
-                    onClick={onOpenVideo}
-                    aria-label="Video call"
-                  >
-                    <i className="bx bx-video"></i>
-                  </Button>
-                </li>
-              </>
-            )}
-
-            {isChannel && (
-              <li className="list-inline-item me-0 me-lg-2 ms-0">
-                <Button
-                  type="button"
-                  color="none"
-                  className="btn nav-btn"
-                  onClick={onOpenGroupVideo}
-                  aria-label="Group video call"
-                  title="Group video call"
-                >
-                  <i className="bx bx-video"></i>
-                </Button>
-              </li>
-            )}
-
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+          <ul className="list-inline user-chat-nav ws-head-actions text-end mb-0">
+            <li className="list-inline-item">
               <button
-                onClick={onOpenUserDetails}
                 type="button"
-                className="btn nav-btn user-profile-show"
+                className="ws-icon-btn"
+                onClick={isChannel ? onOpenGroupVideo : onOpenVideo}
+                aria-label={isChannel ? "Group video call" : "Video call"}
+                title={isChannel ? "Group video call" : "Video call"}
               >
-                <i className="bx bxs-info-circle"></i>
+                <img src={videoPlusIcon} alt="" width={24} height={24} />
               </button>
             </li>
-
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
-              <Button
-                type="button"
-                color="none"
-                className="btn nav-btn"
-                onClick={onOpenPinnedTab}
-                title={
-                  pinnedMessages.length > 0
-                    ? `Pinned in this chat (${pinnedMessages.length})`
-                    : "Pinned messages"
-                }
-              >
-                <i className="ri-pushpin-fill"></i>
-              </Button>
-            </li>
-
-            <li className="list-inline-item me-0 ms-0">
+            {!isChannel && (
+              <li className="list-inline-item">
+                <button
+                  type="button"
+                  className="ws-icon-btn"
+                  onClick={onOpenAudio}
+                  aria-label="Audio call"
+                  title="Audio call"
+                >
+                  <img src={phoneIcon} alt="" width={24} height={24} />
+                </button>
+              </li>
+            )}
+            <li className="list-inline-item">
               <More
                 onOpenUserDetails={onOpenUserDetails}
                 onOpenPinnedTab={onOpenPinnedTab}
+                pinnedCount={pinnedMessages.length}
                 onDelete={onDelete}
                 isArchive={chatUserDetails.isArchived}
                 onToggleArchive={onToggleArchive}

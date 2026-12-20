@@ -27,7 +27,7 @@ const listFriends = async (me, filter) => {
             arc.user_id IS NOT NULL AS is_archived,
             COALESCE(unread.n, 0)   AS unread,
             lm.body AS last_body, lm.attachments AS last_attachments,
-            lm.created_at AS last_created_at, lm.sender_id AS last_sender_id
+            lm.created_at AS last_created_at, lm.sender_id AS last_sender_id, lm.is_read AS last_is_read
        FROM f
        JOIN users u ON u.id = f.friend_id
        LEFT JOIN friend_favorites fav  ON fav.user_id = $1 AND fav.friend_id = u.id
@@ -38,7 +38,7 @@ const listFriends = async (me, filter) => {
           WHERE m.conversation_id = c.id AND m.receiver_id = $1 AND NOT m.is_read
        ) unread ON true
        LEFT JOIN LATERAL (
-         SELECT body, attachments, created_at, sender_id FROM messages m
+         SELECT body, attachments, created_at, sender_id, is_read FROM messages m
           WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1
        ) lm ON true
       WHERE ${where}

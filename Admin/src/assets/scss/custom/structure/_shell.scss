@@ -1,0 +1,142 @@
+//
+// App shell: floating cards on a soft page. Figma: WordSnap - Message Dashboard, node 22:1055.
+// Desktop only; phones keep the full-screen layout with the bottom tab bar.
+//
+// Design values: page #F8F8FC, cards white with a 1px #EDEDED border and 16px corners,
+// 16px around and between the cards, chat list and detail cards 340px wide.
+//
+
+$shell-gap: 16px;
+$shell-radius: 16px;
+
+body {
+    --shell-page: #f8f8fc;
+    --shell-card: #ffffff;
+    --shell-border: #ededed;
+}
+
+body[data-bs-theme="dark"] {
+    --shell-page: #161618;
+    --shell-card: #232325;
+    --shell-border: rgba(255, 255, 255, 0.06);
+}
+
+@mixin shell-card {
+    border: 1px solid var(--shell-border);
+    border-radius: $shell-radius;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+@media (min-width: 992px) {
+    // Height left for a card once the page's top and bottom gaps are taken away.
+    $card-h: calc(100dvh - #{2 * $shell-gap});
+
+    body {
+        background-color: var(--shell-page);
+    }
+
+    .layout-wrapper {
+        gap: $shell-gap;
+        height: 100dvh;
+        padding: $shell-gap;
+        background-color: var(--shell-page);
+
+        // The toast container is an empty box in the row; keep it out of the gaps.
+        > .Toastify {
+            display: contents;
+        }
+    }
+
+    // Navigation bar: its own slim card on the left.
+    .side-menu {
+        @include shell-card;
+        height: $card-h;
+        min-height: 0;
+        min-width: 72px;
+        max-width: 72px;
+        padding: 0 6px;
+        background-color: var(--shell-card);
+    }
+
+    // Chat list.
+    .chat-leftsidebar {
+        @include shell-card;
+        height: $card-h;
+        min-width: 340px;
+        max-width: 340px;
+        background-color: var(--shell-card);
+    }
+
+    // The main area holds a conversation (plus its detail card), Kanban, GitHub or the
+    // welcome screen. It is a transparent row; each of those becomes its own card.
+    .user-chat {
+        flex: 1 1 0;
+        height: $card-h;
+        min-width: 0;
+        background: none;
+        background-color: transparent;
+
+        > .user-chat-overlay {
+            display: none;
+        }
+    }
+
+    .user-chat .chat-content {
+        gap: $shell-gap;
+        height: 100%;
+
+        > .w-100 {
+            @include shell-card;
+            background: url("../../../images/bg-pattern/pattern-05.png") var(--shell-card);
+        }
+    }
+
+    .chat-conversation {
+        height: calc(100dvh - #{2 * $shell-gap} - 94px);
+    }
+
+    .chat-welcome-section {
+        @include shell-card;
+        height: $card-h;
+        background-color: var(--shell-card);
+    }
+
+    .user-chat > .tm-main-wrapper,
+    .user-chat > .github-main-workspace {
+        @include shell-card;
+        height: $card-h;
+    }
+
+    // Detail card (contact or channel info).
+    .user-profile-sidebar,
+    .user-profile-sidebar.group-info-sidebar,
+    .user-profile-sidebar.contact-info-sidebar {
+        @include shell-card;
+        height: $card-h;
+        min-width: 340px;
+        max-width: 340px;
+        border-left: 1px solid var(--shell-border);
+        background-color: var(--shell-card);
+        box-shadow: none;
+
+        .group-info,
+        .contact-info {
+            height: 100%;
+        }
+    }
+}
+
+// Under 1400px four cards side by side leave the conversation too narrow, so the detail
+// card floats over the conversation instead of sitting beside it (the design is 1440px).
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .user-profile-sidebar,
+    .user-profile-sidebar.group-info-sidebar,
+    .user-profile-sidebar.contact-info-sidebar {
+        position: fixed;
+        top: $shell-gap;
+        right: $shell-gap;
+        z-index: 99;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+}

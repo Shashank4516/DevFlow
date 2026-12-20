@@ -26,9 +26,18 @@ import { CreateChannelPostData } from "../../../redux/actions";
 import AppSimpleBar from "../../../components/AppSimpleBar";
 import AddGroupModal from "../../../components/AddGroupModal";
 
-import Favourites from "./Favourites";
-import DirectMessages from "./DirectMessages";
-import Chanels from "./Chanels";
+import ChatUser from "./ChatUser";
+import ChatChannel from "./ChatChannel";
+import classnames from "classnames";
+import pinnedIcon from "../../../assets/images/wordsnap/pinned.svg";
+import messagesIcon from "../../../assets/images/wordsnap/messages.svg";
+
+type ChatFilter = "all" | "personal" | "groups";
+const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "personal", label: "Personal" },
+  { id: "groups", label: "Groups" },
+];
 import Archive from "./Archive";
 import { CHATS_TABS } from "../../../constants";
 
@@ -189,45 +198,106 @@ const Index = (props: IndexProps) => {
     dispatch(toggleFavouriteContact(id));
   };
 
+  /* All / Personal / Groups, as in the design. */
+  const [filter, setFilter] = useState<ChatFilter>("all");
+  const lastTime = (chat: any) => new Date(chat?.lastMessage?.time || 0).getTime() || 0;
+  const messageRows = useMemo<{ isChannel: boolean; chat: any }[]>(() => {
+    const people = directMessagesOnly.map((u: any) => ({ isChannel: false, chat: u }));
+    const groups = (channels || []).map((c: any) => ({ isChannel: true, chat: c }));
+    const rows = filter === "personal" ? people : filter === "groups" ? groups : [...people, ...groups];
+    return rows.sort((a: { chat: any }, b: { chat: any }) => lastTime(b.chat) - lastTime(a.chat));
+  }, [directMessagesOnly, channels, filter]);
+  const pinned = filter === "groups" ? [] : favourites || [];
+
   return (
     <>
-      <div>
-        <div className="px-4 pt-4">
-          <div className="d-flex align-items-start">
-            <div className="flex-grow-1">
-              <h4 className="mb-1">Chats</h4>
-            </div>
-          </div>
-        </div>{" "}
-        {/* .p-4 */}
-        <AppSimpleBar className="chat-room-list">
-          {/* Start chat-message-list */}
+      <div className="ws-chats">
+        <div className="ws-tabs" role="tablist" aria-label="Show chats">
+          {CHAT_FILTERS.map(f => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === f.id}
+              className={classnames("ws-tabs__tab", { "is-active": filter === f.id })}
+              onClick={() => {
+                setFilter(f.id);
+                onChangeTab(CHATS_TABS.DEFAULT);
+              }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <AppSimpleBar className="chat-room-list ws-chat-scroll">
           {active === CHATS_TABS.DEFAULT && (
             <>
-              {/* favourite */}
-              <Favourites
-                users={favourites}
-                selectedChat={selectedChat}
-                onSelectChat={onSelectChat}
-                onToggleFavourite={onToggleFavourite}
-              />
+              {pinned.length > 0 && (
+                <section className="ws-section">
+                  <h5 className="ws-section__title">
+                    Pinned Message
+                    <img src={pinnedIcon} alt="" width={16} height={16} />
+                  </h5>
+                  <ul className="list-unstyled chat-list chat-user-list">
+                    {pinned.map((user: any) => (
+                      <ChatUser
+                        key={`p-${user.id}`}
+                        user={user}
+                        selectedChat={selectedChat}
+                        onSelectChat={onSelectChat}
+                        onToggleFavourite={onToggleFavourite}
+                        isFavourite
+                      />
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-              {/* direct messages */}
-              <DirectMessages
-                users={directMessagesOnly}
-                selectedChat={selectedChat}
-                onSelectChat={onSelectChat}
-                onToggleFavourite={onToggleFavourite}
-                favouriteIds={favouriteIds}
-              />
+              <section className="ws-section">
+                <h5 className="ws-section__title">
+                  Messages
+                  {filter === "groups" ? (
+                    <button
+                      type="button"
+                      className="ws-section__add"
+                      onClick={openCreateChannelModal}
+                      aria-label="Create group"
+                      title="Create group"
+                    >
+                      <i className="bx bx-plus" />
+                    </button>
+                  ) : (
+                    <img src={messagesIcon} alt="" width={16} height={16} />
+                  )}
+                </h5>
+                <ul className="list-unstyled chat-list chat-user-list">
+                  {messageRows.map(({ isChannel, chat }) =>
+                    isChannel ? (
+                      <ChatChannel
+                        key={`c-${chat.id}`}
+                        channel={chat}
+                        selectedChat={selectedChat}
+                        onSelectChat={onSelectChat}
+                      />
+                    ) : (
+                      <ChatUser
+                        key={`u-${chat.id}`}
+                        user={chat}
+                        selectedChat={selectedChat}
+                        onSelectChat={onSelectChat}
+                        onToggleFavourite={onToggleFavourite}
+                        isFavourite={favouriteIds.has(String(chat.id))}
+                      />
+                    )
+                  )}
+                </ul>
+                {filter === "groups" && messageRows.length === 0 && (
+                  <button type="button" className="ws-empty-action" onClick={openCreateChannelModal}>
+                    <i className="bx bx-plus" /> Create your first group
+                  </button>
+                )}
+              </section>
 
-              {/* channels list */}
-              <Chanels
-                channels={channels}
-                openCreateChannel={openCreateChannelModal}
-                selectedChat={selectedChat}
-                onSelectChat={onSelectChat}
-              />
               <button
                 type="button"
                 className="chat-archive-link"
@@ -259,8 +329,6 @@ const Index = (props: IndexProps) => {
               </button>
             </>
           )}
-
-          {/* End chat-message-list */}
         </AppSimpleBar>
       </div>
       {/* add group Modal */}
