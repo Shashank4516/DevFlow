@@ -4,6 +4,20 @@
 <head>
     <!-- Some libraries, like the image viewer, expect Node's "global". Without it they crash the app. -->
     <script>window.global = window;</script>
+    <script>
+      // A page left open across a deploy asks for script files that no longer exist.
+      // Reload once to pick up the new version instead of showing a blank page.
+      window.addEventListener("error", function (e) {
+        var t = e.target;
+        if (!t || t.tagName !== "SCRIPT" || t.type !== "module") return;
+        try {
+          var last = +sessionStorage.getItem("df-stale-reload") || 0;
+          if (Date.now() - last < 30000) return;
+          sessionStorage.setItem("df-stale-reload", String(Date.now()));
+        } catch (_) {}
+        location.reload();
+      }, true);
+    </script>
   <meta charset="utf-8" />
   <title>DevFlow</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
