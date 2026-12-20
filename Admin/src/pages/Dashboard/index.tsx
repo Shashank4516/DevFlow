@@ -132,7 +132,7 @@ const Index = (props: IndexProps) => {
             <div className="w-100 overflow-hidden position-relative">
               <ConversationUser isChannel={isChannel} />
             </div>
-            {isChannel && <UserProfileDetails isChannel={isChannel} />}
+            <UserProfileDetails isChannel={isChannel} />
           </div>
         ) : (
           <Welcome />
