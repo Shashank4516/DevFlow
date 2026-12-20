@@ -198,6 +198,7 @@ interface MoreProps {
   onToggleArchive: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  isChannel: boolean;
 }
 const More = ({
   onOpenUserDetails,
@@ -207,6 +208,7 @@ const More = ({
   onToggleArchive,
   isMuted,
   onToggleMute,
+  isChannel,
 }: MoreProps) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggle = () => setDropdownOpen(!dropdownOpen);
@@ -217,66 +219,46 @@ const More = ({
       <DropdownToggle color="none" className="btn nav-btn" type="button">
         <i className="bx bx-dots-vertical-rounded"></i>
       </DropdownToggle>
-      <DropdownMenu className="dropdown-menu-end">
-        <DropdownItem
-          className="d-flex justify-content-between align-items-center d-lg-none user-profile-show"
-          to="#"
-          onClick={onOpenUserDetails}
-        >
-          View Profile <i className="bx bx-user text-muted"></i>
+      <DropdownMenu end className="app-menu">
+        <DropdownItem className="app-menu__item d-lg-none user-profile-show" onClick={onOpenUserDetails}>
+          <i className={isChannel ? "bx bx-info-circle" : "bx bx-user-circle"}></i>
+          {isChannel ? "Channel info" : "Contact info"}
         </DropdownItem>
-        <DropdownItem
-          className="d-flex justify-content-between align-items-center d-lg-none"
-          to="#"
-          onClick={onOpenPinnedTab}
-        >
-          Pinned Messages <i className="ri-pushpin-line text-muted"></i>
+        <DropdownItem className="app-menu__item d-lg-none" onClick={onOpenPinnedTab}>
+          <i className="bx bx-pin"></i>
+          Pinned messages
         </DropdownItem>
+        <DropdownItem divider className="d-lg-none" />
         <DropdownItem
-          className="d-flex justify-content-between align-items-center"
-          to="#"
+          className="app-menu__item"
           onClick={() => {
             onToggleArchive();
             closeMenu();
           }}
         >
-          {isArchive ? (
-            <>
-              Unarchive <i className="bx bx-archive-out text-muted"></i>
-            </>
-          ) : (
-            <>
-              Archive <i className="bx bx-archive text-muted"></i>
-            </>
-          )}
+          <i className={isArchive ? "bx bx-archive-out" : "bx bx-archive"}></i>
+          {isArchive ? "Unarchive chat" : "Archive chat"}
         </DropdownItem>
         <DropdownItem
-          className="d-flex justify-content-between align-items-center"
-          to="#"
+          className="app-menu__item"
           onClick={() => {
             onToggleMute();
             closeMenu();
           }}
         >
-          {isMuted ? (
-            <>
-              Unmute <i className="bx bx-microphone text-muted"></i>
-            </>
-          ) : (
-            <>
-              Mute <i className="bx bx-microphone-off text-muted"></i>
-            </>
-          )}
+          <i className={isMuted ? "bx bx-bell" : "bx bx-bell-off"}></i>
+          {isMuted ? "Unmute notifications" : "Mute notifications"}
         </DropdownItem>
+        <DropdownItem divider />
         <DropdownItem
-          className="d-flex justify-content-between align-items-center"
-          to="#"
+          className="app-menu__item app-menu__item--danger"
           onClick={() => {
             onDelete();
             closeMenu();
           }}
         >
-          Delete <i className="bx bx-trash text-muted"></i>
+          <i className="bx bx-trash"></i>
+          Delete chat
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>
@@ -449,6 +431,7 @@ const UserHead = ({
                 onToggleArchive={onToggleArchive}
                 isMuted={isMuted}
                 onToggleMute={onToggleMute}
+                isChannel={isChannel}
               />
             </li>
           </ul>
