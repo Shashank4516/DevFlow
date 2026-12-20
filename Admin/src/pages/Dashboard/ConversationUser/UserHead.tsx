@@ -31,7 +31,8 @@ import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore"
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
-  onOpenUserDetails: () => any;
+  /** Channels only: people have no details panel. */
+  onOpenUserDetails?: () => any;
   isChannel: boolean;
 }
 const ProfileImage = ({
@@ -145,13 +146,17 @@ const ProfileImage = ({
           </div>
           <div className="flex-grow-1 overflow-hidden">
             <h6 className="text-truncate mb-0 font-size-18">
-              <Link
-                to="#"
-                onClick={onOpenUserDetails}
-                className="user-profile-show text-reset"
-              >
-                {fullName}
-              </Link>
+              {onOpenUserDetails ? (
+                <Link
+                  to="#"
+                  onClick={onOpenUserDetails}
+                  className="user-profile-show text-reset"
+                >
+                  {fullName}
+                </Link>
+              ) : (
+                <span className="text-reset">{fullName}</span>
+              )}
             </h6>
             <p className="text-truncate text-muted mb-0">
               {typing ? (
@@ -191,7 +196,7 @@ const Search = () => {
   );
 };
 interface MoreProps {
-  onOpenUserDetails: () => void;
+  onOpenUserDetails?: () => void;
   onOpenPinnedTab: () => void;
   onDelete: () => void;
   isArchive: boolean;
@@ -218,13 +223,15 @@ const More = ({
         <i className="bx bx-dots-vertical-rounded"></i>
       </DropdownToggle>
       <DropdownMenu className="dropdown-menu-end">
-        <DropdownItem
-          className="d-flex justify-content-between align-items-center d-lg-none user-profile-show"
-          to="#"
-          onClick={onOpenUserDetails}
-        >
-          View Profile <i className="bx bx-user text-muted"></i>
-        </DropdownItem>
+        {onOpenUserDetails && (
+          <DropdownItem
+            className="d-flex justify-content-between align-items-center d-lg-none user-profile-show"
+            to="#"
+            onClick={onOpenUserDetails}
+          >
+            Channel info <i className="bx bx-info-circle text-muted"></i>
+          </DropdownItem>
+        )}
         <DropdownItem
           className="d-flex justify-content-between align-items-center d-lg-none"
           to="#"
@@ -361,7 +368,7 @@ const UserHead = ({
           <ProfileImage
             chatUserDetails={chatUserDetails}
             onCloseConversation={onCloseConversation}
-            onOpenUserDetails={onOpenUserDetails}
+            onOpenUserDetails={isChannel ? onOpenUserDetails : undefined}
             isChannel={isChannel}
           />
         </div>
@@ -414,15 +421,18 @@ const UserHead = ({
               </li>
             )}
 
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
-              <button
-                onClick={onOpenUserDetails}
-                type="button"
-                className="btn nav-btn user-profile-show"
-              >
-                <i className="bx bxs-info-circle"></i>
-              </button>
-            </li>
+            {isChannel && (
+              <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
+                <button
+                  onClick={onOpenUserDetails}
+                  type="button"
+                  className="btn nav-btn user-profile-show"
+                  title="Channel info"
+                >
+                  <i className="bx bxs-info-circle"></i>
+                </button>
+              </li>
+            )}
 
             <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
               <Button
@@ -442,7 +452,7 @@ const UserHead = ({
 
             <li className="list-inline-item me-0 ms-0">
               <More
-                onOpenUserDetails={onOpenUserDetails}
+                onOpenUserDetails={isChannel ? onOpenUserDetails : undefined}
                 onOpenPinnedTab={onOpenPinnedTab}
                 onDelete={onDelete}
                 isArchive={chatUserDetails.isArchived}
