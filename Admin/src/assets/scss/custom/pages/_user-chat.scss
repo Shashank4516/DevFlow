@@ -880,7 +880,8 @@ body[data-bs-theme="dark"] {
 .my-profile,
 .calls-panel,
 .call-row,
-.user-profile-sidebar.group-info-sidebar {
+.user-profile-sidebar.group-info-sidebar,
+.user-profile-sidebar.contact-info-sidebar {
     --imsg-blue: #007aff;
     --imsg-received-bg: #e9e9eb;
     --imsg-received-text: #000;
@@ -901,7 +902,8 @@ body[data-bs-theme="dark"] {
     .my-profile,
     .calls-panel,
     .call-row,
-    .user-profile-sidebar.group-info-sidebar {
+    .user-profile-sidebar.group-info-sidebar,
+    .user-profile-sidebar.contact-info-sidebar {
         --imsg-blue: #0a84ff;
         --imsg-received-bg: #3a3a3c;
         --imsg-received-text: #fff;

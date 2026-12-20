@@ -15,16 +15,9 @@ import {
 // components
 import AudioCallModal from "../../../components/AudioCallModal";
 import VideoCallModal from "../../../components/VideoCallModal";
-import AppSimpleBar from "../../../components/AppSimpleBar";
 import Loader from "../../../components/Loader";
-import ProfileUser from "./ProfileUser";
-import Actions from "./Actions";
-import BasicDetails from "./BasicDetails";
-import Groups from "./Groups";
-import Media from "../../../components/Media";
-import AttachedFiles from "../../../components/AttachedFiles";
-import Status from "./Status";
 import GroupInfo from "./GroupInfo";
+import ContactInfo from "./ContactInfo";
 
 interface IndexProps {
   isChannel: boolean;
@@ -101,6 +94,7 @@ const Index = ({ isChannel }: IndexProps) => {
         className={classnames("user-profile-sidebar", {
           "d-block": isOpenUserDetails,
           "group-info-sidebar": isChannel,
+          "contact-info-sidebar": !isChannel,
         })}
       >
         {isChannel ? (
@@ -108,36 +102,14 @@ const Index = ({ isChannel }: IndexProps) => {
         ) : (
         <div className="position-relative">
           {getUserDetailsLoading && <Loader />}
-
-          <ProfileUser
-            onCloseUserDetails={onCloseUserDetails}
+          <ContactInfo
             chatUserDetails={chatUserDetails}
-            onOpenVideo={onOpenVideo}
+            onClose={onCloseUserDetails}
             onOpenAudio={onOpenAudio}
+            onOpenVideo={onOpenVideo}
+            onToggleFavourite={onToggleFavourite}
+            onToggleArchive={onToggleArchive}
           />
-          {/* <!-- End profile user --> */}
-
-          {/* <!-- Start user-profile-desc --> */}
-          <AppSimpleBar className="p-4 user-profile-desc">
-            {" "}
-            {/* simplebar */}
-            <Actions
-              chatUserDetails={chatUserDetails}
-              onOpenVideo={onOpenVideo}
-              onOpenAudio={onOpenAudio}
-              onToggleFavourite={onToggleFavourite}
-              onToggleArchive={onToggleArchive}
-            />
-            <Status about={chatUserDetails.about} />
-            <BasicDetails chatUserDetails={chatUserDetails} />
-            <hr className="my-4" />
-            <Groups chatUserDetails={chatUserDetails} />
-            <hr className="my-4" />
-            <Media media={chatUserDetails.media} limit={3} />
-            <hr className="my-4" />
-            <AttachedFiles attachedFiles={chatUserDetails.attachedFiles} />
-          </AppSimpleBar>
-          {/* <!-- end user-profile-desc --> */}
           {isOpenAudioModal && (
             <AudioCallModal
               isOpen={isOpenAudioModal}
