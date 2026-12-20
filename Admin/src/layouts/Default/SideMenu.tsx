@@ -203,27 +203,39 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           referrerPolicy="no-referrer"
         />
       </DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem
-          className="d-flex align-items-center justify-content-between"
-          onClick={() => onChangeTab(TABS.USERS)}
-        >
-          Profile &amp; Settings <i className="bx bx-user-circle text-muted ms-1"></i>
+      <DropdownMenu className="app-menu account-menu">
+        <div className="account-menu__head">
+          <img
+            src={profileImage}
+            alt=""
+            className="account-menu__avatar"
+            onError={() => setProfileImage(avatar1)}
+            referrerPolicy="no-referrer"
+          />
+          <div className="account-menu__who">
+            <span className="account-menu__name" title={displayName}>
+              {displayName}
+            </span>
+            {userProfile?.email && userProfile.email !== displayName && (
+              <span className="account-menu__email" title={userProfile.email}>
+                {userProfile.email}
+              </span>
+            )}
+          </div>
+        </div>
+        <DropdownItem divider />
+        <DropdownItem className="app-menu__item" onClick={() => onChangeTab(TABS.USERS)}>
+          <i className="bx bx-user-circle"></i>
+          Profile &amp; settings
         </DropdownItem>
-        <DropdownItem
-          className="d-flex align-items-center justify-content-between"
-          href="/auth-changepassword"
-        >
-          Change Password <i className="bx bx-lock-open text-muted ms-1"></i>
+        <DropdownItem className="app-menu__item" tag={Link} to="/auth-changepassword">
+          <i className="bx bx-lock-alt"></i>
+          Change password
         </DropdownItem>
-
-        <DropdownItem />
-        <DropdownItem
-          className="d-flex align-items-center justify-content-between"
-          tag="a"
-          href="/logout"
-        >
-          Log out <i className="bx bx-log-out-circle text-muted ms-1"></i>
+        <DropdownItem divider />
+        <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
+          <i className="bx bx-log-out"></i>
+          Log out
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>
