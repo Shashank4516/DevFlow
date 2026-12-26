@@ -90,6 +90,10 @@ $om-num: "Inter", $om-font;
 .om-shell .app-menu .dropdown-item.app-menu__item.active {
     background-color: var(--om-violet-50);
     color: var(--om-violet);
+
+    i {
+        color: var(--om-violet);
+    }
 }
 
 // ─── Inbox ───────────────────────────────────────────────────────────────────
@@ -2867,7 +2871,7 @@ $om-num: "Inter", $om-font;
 .om-shell .dropdown-menu.app-menu,
 body .dropdown-menu.app-menu {
     min-width: 168px;
-    padding: 4px;
+    padding: 6px;
     border: 1px solid var(--om-line);
     border-radius: 8px;
     background-color: var(--om-card);
@@ -2877,6 +2881,11 @@ body .dropdown-menu.app-menu {
     .dropdown-divider {
         margin: 4px 0;
         border-color: var(--om-line);
+    }
+
+    // 2px between rows, so a hovered row and the selected row never touch.
+    .dropdown-item.app-menu__item + .dropdown-item.app-menu__item {
+        margin-top: 2px;
     }
 
     .dropdown-item.app-menu__item {
