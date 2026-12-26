@@ -23,7 +23,6 @@ import logo from "../../assets/login-icons/Devflow-Logo.png";
 import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
 import notificationIcon from "../../assets/images/omega/notification.svg";
-import messageNotifIcon from "../../assets/images/omega/message-notif.svg";
 import arrowDown from "../../assets/images/omega/arrow-down.svg";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
 
@@ -85,30 +84,16 @@ const TopBar = () => {
     createSelector(
       (s: any) => s.Layout,
       (s: any) => s.Github,
-      (s: any) => s.Chats,
       (s: any) => s.Settings,
-      (layout, github, chats, settings) => ({
+      (layout, github, settings) => ({
         activeTab: layout.activeTab,
         githubConnected: github.connected,
-        directMessages: chats.directMessages,
-        favourites: chats.favourites,
-        channels: chats.channels,
         title: settings?.settings?.basicDetails?.title,
       }),
     ),
   );
   const { activeTab, githubConnected, title } = state;
 
-  // A conversation with unread messages anywhere puts the dot on the message icon.
-  const seen = new Set<string>();
-  const unreadChats = [...(state.favourites || []), ...(state.directMessages || []), ...(state.channels || [])].filter(
-    (chat: any) => {
-      const key = `${chat?.members ? "c" : "u"}-${chat?.id}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return Number(chat?.meta?.unRead || 0) > 0;
-    },
-  ).length;
 
   const [githubModalOpen, setGithubModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -187,18 +172,6 @@ const TopBar = () => {
               <img src={notificationIcon} alt="" width={15.3667} height={17.8667} />
             </span>
             {unreadCount > 0 && <span className="om-round-btn__dot" />}
-          </button>
-          <button
-            type="button"
-            className="om-round-btn"
-            onClick={() => goTo(TABS.CHAT)}
-            aria-label={unreadChats > 0 ? `Messages, ${unreadChats} unread chats` : "Messages"}
-            title="Messages"
-          >
-            <span className="om-round-btn__icon">
-              <img src={messageNotifIcon} alt="" width={20} height={20} />
-            </span>
-            {unreadChats === 0 && <span className="om-round-btn__mask" aria-hidden />}
           </button>
         </div>
 

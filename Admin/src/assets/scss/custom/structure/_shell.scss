@@ -297,7 +297,7 @@ $om-gap: 16px;
         height: 20px;
     }
 
-    // Unread notifications: the same red dot the message icon carries.
+    // Unread notifications: a small red dot.
     &__dot {
         position: absolute;
         top: 10px;
@@ -307,23 +307,6 @@ $om-gap: 16px;
         border: 1px solid var(--om-bar);
         border-radius: 50%;
         background-color: var(--om-red);
-    }
-
-    // No unread chats: cover the dot drawn into the message icon.
-    &__mask {
-        position: absolute;
-        top: 11.2px;
-        left: 23.7px;
-        width: 5.2px;
-        height: 5.2px;
-        border-radius: 50%;
-        background-color: var(--om-bar);
-        pointer-events: none;
-    }
-
-    &:hover &__mask,
-    &.is-active &__mask {
-        background-color: var(--om-line);
     }
 }
 
