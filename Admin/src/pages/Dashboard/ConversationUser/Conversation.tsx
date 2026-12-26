@@ -124,13 +124,6 @@ const PinnedBar = ({
   return (
     <div className="om-pinned">
       <button type="button" className="om-pinned__main" onClick={jump} title="Go to pinned message">
-        {total > 1 && (
-          <span className="om-pinned__track" aria-hidden="true">
-            {messages.slice(0, 4).map((m, i) => (
-              <i key={m.mId} className={i === (position - 1) % 4 ? "is-active" : undefined} />
-            ))}
-          </span>
-        )}
         <span className="om-pinned__icon">
           <span
             className="om-pinned__glyph"
@@ -139,7 +132,8 @@ const PinnedBar = ({
         </span>
         <span className="om-pinned__text">
           <span className="om-pinned__label">
-            Pinned message{total > 1 && <span className="om-pinned__count"> {position} of {total}</span>}
+            Pinned message
+            {total > 1 && <span className="om-pinned__count">{position}/{total}</span>}
           </span>
           <span className="om-pinned__preview">
             {name && <strong>{name}: </strong>}
@@ -431,11 +425,8 @@ const Conversation = ({
     dispatch(deleteImage(chatUserDetails.id, messageId, imageId));
   };
   return (
-    <AppSimpleBar
-      scrollRef={ref}
-      className="chat-conversation p-3 p-lg-4 positin-relative"
-    >
-      {getUserConversationsLoading && <Loader />}
+    <>
+      {/* Under the chat header, outside the scrolling messages. */}
       {pinnedMessages.length > 0 && (
         <PinnedBar
           messages={pinnedMessages}
@@ -444,6 +435,11 @@ const Conversation = ({
           listRef={listRef}
         />
       )}
+      <AppSimpleBar
+      scrollRef={ref}
+      className="chat-conversation p-3 p-lg-4 positin-relative"
+    >
+      {getUserConversationsLoading && <Loader />}
       <ul
         ref={listRef}
         className="list-unstyled chat-conversation-list"
@@ -495,7 +491,8 @@ const Conversation = ({
           onForward={onForwardMessage}
         />
       )}
-    </AppSimpleBar>
+      </AppSimpleBar>
+    </>
   );
 };
 
