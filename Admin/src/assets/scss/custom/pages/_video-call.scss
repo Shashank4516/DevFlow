@@ -8,9 +8,9 @@
     inset: 0;
     z-index: 1060;
     overflow: hidden;
-    background-color: #f1f0f0;
-    font-family: "Inter", sans-serif;
-    color: #25293b;
+    background-color: #eceff2;
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    color: #2f353d;
 
     button {
         padding: 0;
@@ -136,7 +136,7 @@
                 font-size: 16px;
                 font-weight: 600;
                 line-height: 22px;
-                color: #0060ff;
+                color: #2a85ff;
             }
         }
     }
@@ -145,8 +145,8 @@
         position: relative;
         width: 211.316px;
         height: 55px;
-        border-radius: 115.404px;
-        background-color: #dfebff;
+        border-radius: 8px;
+        background-color: #eef5ff;
 
         > * {
             position: absolute;
@@ -163,7 +163,7 @@
         left: 62.24px;
         width: 1.447px;
         height: 20.263px;
-        background-color: #0060ff;
+        background-color: #2a85ff;
     }
 
     &__room-code {
@@ -177,7 +177,7 @@
         text-align: left;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #0060ff;
+        color: #2a85ff;
     }
 
     &__me {
@@ -185,8 +185,8 @@
         right: 27px;
         width: 366px;
         height: 80px;
-        border-radius: 83px;
-        background-color: #f6f6f6;
+        border-radius: 12px;
+        background-color: #f8f9fc;
 
         > * {
             position: absolute;
@@ -213,7 +213,7 @@
         line-height: 32.667px;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #25293b;
+        color: #2f353d;
     }
 
     &__me-role {
@@ -273,7 +273,7 @@
         left: 20px;
         width: 166px;
         height: 51px;
-        border-radius: 76px;
+        border-radius: 8px;
         background-color: rgba(15, 14, 14, 0.3);
         backdrop-filter: blur(7.5px);
 
@@ -335,25 +335,25 @@
         button {
             width: 145px;
             height: 60px;
-            border-radius: 73px;
+            border-radius: 8px;
             font-size: 18px;
             font-weight: 600;
             color: #fff;
         }
 
         .is-accept {
-            background-color: #0060ff;
+            background-color: #2a85ff;
         }
 
         .is-decline {
-            background-color: #eb5757;
+            background-color: #f14242;
         }
     }
 
     &__waiting {
         font-size: 20px;
         font-weight: 500;
-        color: #58617b;
+        color: #687787;
     }
 }
 
@@ -388,7 +388,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #2c2f3a;
+    background-color: #21262b;
 
     img {
         width: 96px;
@@ -407,7 +407,7 @@
     position: absolute;
     width: 60px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: 8px;
     background-color: rgba(0, 0, 0, 0.3) !important;
     backdrop-filter: blur(5.25px);
 
@@ -426,7 +426,7 @@
     max-width: 222px;
     overflow: hidden;
     padding: 5.538px 19.935px;
-    border-radius: 60.914px;
+    border-radius: 8px;
     background-color: rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(2.769px);
     font-size: 16px;
@@ -442,7 +442,7 @@
         left: 20px;
         max-width: 700px;
         padding: 9.167px 29.4px 7.167px;
-        border-radius: 89.833px;
+        border-radius: 6px;
         backdrop-filter: blur(4.083px);
         font-size: 20px;
         line-height: 33px;
@@ -468,8 +468,8 @@
     flex: 0 0 296.81px;
     height: 181.29px;
     overflow: hidden;
-    border-radius: 11.075px;
-    background-color: #2c2f3a;
+    border-radius: 8px;
+    background-color: #21262b;
 
     // Measured from the design's render, which is lighter than its layer properties say.
     &__fade {
@@ -489,11 +489,11 @@
         width: 40.064px;
         height: 40.064px;
         border-radius: 50%;
-        background-color: #0060ff;
+        background-color: #2a85ff;
         backdrop-filter: blur(3.876px);
 
         &.is-off {
-            background-color: #eb5757;
+            background-color: #f14242;
         }
 
         img {
@@ -512,15 +512,15 @@
     height: 4px;
     // Centred 2.5px to the right of the stage's middle, as in the design.
     margin: 18.71px 0 19px calc(50% - 216px);
-    border-radius: 53px;
+    border-radius: 8px;
     background-color: #dee1e7;
 
     span {
         position: absolute;
         top: 0;
         height: 4px;
-        border-radius: 53px;
-        background-color: #0060ff;
+        border-radius: 8px;
+        background-color: #2a85ff;
     }
 }
 
@@ -555,8 +555,8 @@ button.vc-control {
     width: 60px;
     height: 60px;
     margin-top: 5px;
-    border-radius: 50%;
-    background-color: #dfebff;
+    border-radius: 8px;
+    background-color: #eef5ff;
     transition: transform 120ms ease;
 
     &:active {
@@ -564,11 +564,11 @@ button.vc-control {
     }
 
     &.is-primary {
-        background-color: #0060ff;
+        background-color: #2a85ff;
     }
 
     &.is-off {
-        background-color: #eb5757;
+        background-color: #f14242;
     }
 
     &.is-record {
@@ -648,8 +648,8 @@ button.vc-end-call {
     right: 29.5px;
     width: 145px;
     height: 60px;
-    border-radius: 73px;
-    background-color: #eb5757;
+    border-radius: 8px;
+    background-color: #f14242;
     font-size: 18px;
     font-weight: 600;
     line-height: 22px;
@@ -666,7 +666,7 @@ button.vc-end-call {
     width: 422px;
     display: flex;
     flex-direction: column;
-    background-color: #f6f6f6;
+    background-color: #f8f9fc;
     border: 1.5px solid #eae9e9;
 }
 
@@ -696,7 +696,7 @@ button.vc-end-call {
 
     &--chats {
         margin-top: 0;
-        border-bottom: 1px solid #f1f0f0;
+        border-bottom: 1px solid #eceff2;
 
         h2 {
             top: 20px;
@@ -732,13 +732,13 @@ button.vc-add-participant {
     gap: 10px;
     align-items: flex-start;
     padding: 12px 20px;
-    border-radius: 61px;
-    background-color: #dfebff;
+    border-radius: 8px;
+    background-color: #eef5ff;
     font-size: 14px;
     font-weight: 600;
     line-height: 22px;
     white-space: nowrap;
-    color: #0060ff;
+    color: #2a85ff;
 }
 
 .vc-participants {
@@ -766,15 +766,15 @@ button.vc-add-participant {
         left: 390.5px;
         width: 3px;
         height: 231px;
-        border-radius: 53px;
-        background-color: #dfebff;
+        border-radius: 8px;
+        background-color: #eef5ff;
 
         span {
             position: absolute;
             left: 0;
             width: 3px;
-            border-radius: 53px;
-            background-color: #0060ff;
+            border-radius: 8px;
+            background-color: #2a85ff;
         }
     }
 }
@@ -786,7 +786,7 @@ button.vc-add-participant {
     height: 69px;
     margin-bottom: 15px;
     padding: 6px 0 8px 9px;
-    border-radius: 31.5px;
+    border-radius: 8px;
     background-color: rgba(255, 255, 255, 0.8);
 
     &:last-child {
@@ -813,7 +813,7 @@ button.vc-add-participant {
         line-height: 32.667px;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #25293b;
+        color: #2f353d;
     }
 }
 
@@ -823,20 +823,20 @@ button.vc-add-participant {
     right: 50.5px;
     width: 248px;
     height: 50px;
-    border-radius: 71px;
-    background-color: #dfebff;
+    border-radius: 8px;
+    background-color: #eef5ff;
 
     button {
         position: absolute;
-        border-radius: 61px;
+        border-radius: 6px;
         font-size: 14px;
         font-weight: 600;
         line-height: 22px;
-        color: #0060ff;
+        color: #2a85ff;
         transition: background-color 150ms ease, color 150ms ease;
 
         &.is-active {
-            background-color: #0060ff;
+            background-color: #2a85ff;
             color: #fff;
         }
     }
@@ -878,7 +878,7 @@ button.vc-add-participant {
         font-size: 14px;
         font-weight: 500;
         text-align: center;
-        color: #8d8f98;
+        color: #8a97a6;
     }
 
     &__typing {
@@ -942,11 +942,11 @@ button.vc-add-participant {
         font-weight: 500;
         line-height: 1.5;
         word-break: break-word;
-        color: #25293b;
+        color: #2f353d;
     }
 
     &__file {
-        color: #0060ff;
+        color: #2a85ff;
     }
 
     &__time {
@@ -979,8 +979,8 @@ button.vc-add-participant {
         left: 24.5px;
         width: 365px;
         height: 60px;
-        border-radius: 88px;
-        background-color: #f6f6f6;
+        border-radius: 8px;
+        background-color: #f8f9fc;
     }
 
     button.vc-chat-input__attach {
@@ -1005,10 +1005,10 @@ button.vc-add-participant {
         font-size: 16px;
         font-weight: 500;
         line-height: 22.15px;
-        color: #25293b;
+        color: #2f353d;
 
         &::placeholder {
-            color: #8d8f98;
+            color: #8a97a6;
             opacity: 1;
         }
     }
@@ -1019,8 +1019,8 @@ button.vc-add-participant {
         left: 309px;
         width: 50px;
         height: 50px;
-        border-radius: 50%;
-        background-color: #0060ff;
+        border-radius: 8px;
+        background-color: #2a85ff;
 
         img {
             position: absolute;
@@ -1412,7 +1412,7 @@ button.vc-add-participant {
         }
 
         &.is-accept {
-            background-color: #00a884;
+            background-color: #23b34c;
             color: #fff;
         }
     }

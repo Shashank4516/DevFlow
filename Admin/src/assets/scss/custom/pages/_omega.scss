@@ -1851,3 +1851,930 @@ $om-num: "Inter", $om-font;
         animation-duration: 1ms;
     }
 }
+
+// ─── Everything else: no iOS look ────────────────────────────────────────────
+// Notifications, People, New group, My profile, the call windows: same card, 8px
+// corners, outlined fields, square buttons and Manrope as the chat panels.
+
+// Fields: white, 1px outline, 8px corners. Shared by the panels and popups below.
+@mixin om-field {
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    font-family: $om-font;
+    color: var(--om-900);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    &:focus,
+    &:focus-within {
+        border-color: var(--om-violet);
+        box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
+    }
+}
+
+@mixin om-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    font-family: $om-font;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--om-800);
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &:hover:not(:disabled) {
+        background-color: var(--om-chat-bg);
+    }
+}
+
+@mixin om-btn-primary {
+    border-color: var(--om-violet);
+    background-color: var(--om-violet);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+        border-color: #1f74e8;
+        background-color: #1f74e8;
+    }
+}
+
+// Notifications ───────────────────────────────────────────────────────────────
+
+.om-shell .notif-panel.om-notif {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .notif-panel__head {
+        align-items: center;
+        padding: 12px 16px;
+    }
+
+    button.notif-panel__mark-all {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-violet);
+
+        &:disabled {
+            color: var(--om-400);
+        }
+    }
+
+    .notif-panel__list {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+    }
+
+    .notif-panel__group {
+        padding: 8px 16px 4px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        text-transform: none;
+        color: var(--om-500);
+    }
+
+    .notif-panel__empty i {
+        font-size: 28px;
+        color: var(--om-violet);
+    }
+
+    .notif {
+        padding: 12px 16px;
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+
+        &:not(.is-unread) .notif__avatar-wrap,
+        &:not(.is-unread) .notif__content {
+            opacity: 0.8;
+        }
+    }
+
+    .notif__avatar-wrap,
+    .notif__avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .notif__avatar--initials {
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    // The kind of notification, as a small square mark.
+    .notif__type {
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--om-card);
+        border-radius: 6px;
+        font-size: 10px;
+    }
+
+    .notif__text {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--om-500);
+
+        strong {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+    }
+
+    .notif__time {
+        font-family: $om-num;
+        font-size: 11px;
+        color: var(--om-400);
+    }
+
+    .notif__dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--om-violet);
+    }
+
+    .notif__quote {
+        border-left-color: var(--om-violet);
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    .notif__task {
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+    }
+
+    .notif__task-code {
+        font-family: $om-num;
+        color: var(--om-violet);
+    }
+
+    .notif__task-title {
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    .notif__task-status {
+        color: var(--om-500);
+    }
+
+    .notif__commit code {
+        border: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+    }
+
+    .notif__actions {
+        margin-left: 52px;
+    }
+
+    button.notif__btn {
+        @include om-btn;
+        min-width: 0;
+
+        &.is-primary {
+            @include om-btn-primary;
+        }
+    }
+}
+
+// People search panel ─────────────────────────────────────────────────────────
+
+.om-shell .friend-search {
+    width: 360px;
+    border-left: 1px solid var(--om-line);
+    background-color: var(--om-card);
+    box-shadow: -12px 0 32px rgba(15, 23, 42, 0.06);
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .friend-search__head {
+        height: 55px;
+        padding: 12px 12px 12px 16px;
+        border-bottom: 1px solid var(--om-line);
+    }
+
+    .friend-search__title {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+
+    button.friend-search__close {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        font-size: 20px;
+        color: var(--om-500);
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    .friend-search__field {
+        @include om-field;
+        height: 36px;
+        margin: 16px;
+        padding: 0 12px;
+        font-size: 16px;
+        color: var(--om-400);
+
+        input {
+            font-size: 12px;
+            color: var(--om-900);
+
+            &::placeholder {
+                color: var(--om-400);
+            }
+        }
+    }
+
+    .friend-search__divider {
+        display: none;
+    }
+
+    .friend-search__section {
+        padding: 4px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        color: var(--om-500);
+
+        button {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--om-violet);
+        }
+    }
+
+    .friend-search__row {
+        padding: 8px 16px;
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    .friend-search__avatar {
+        width: 40px;
+        height: 40px;
+
+        &--initials {
+            background-color: var(--om-violet-50);
+            color: var(--om-violet);
+        }
+    }
+
+    .friend-search__name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    .friend-search__subtitle {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    button.friend-search__action {
+        @include om-btn;
+        @include om-btn-primary;
+
+        &.is-quiet {
+            border-color: var(--om-field-line);
+            background-color: var(--om-card);
+            color: var(--om-800);
+
+            &:hover:not(:disabled) {
+                border-color: var(--om-field-line);
+                background-color: var(--om-chat-bg);
+            }
+        }
+    }
+
+    .friend-search__message {
+        font-size: 12px;
+        color: var(--om-400);
+    }
+}
+
+// New group popup ─────────────────────────────────────────────────────────────
+
+.group-modal.group-modal {
+    font-family: $om-font;
+
+    .group-modal__card {
+        border: 1px solid var(--om-line);
+        border-radius: 12px;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
+        color: var(--om-900);
+    }
+
+    .group-modal__head {
+        border-bottom: 1px solid var(--om-line);
+    }
+
+    .group-modal__title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+
+    .group-modal__subtitle,
+    .group-modal__hint,
+    .group-modal__count,
+    .group-modal__member-status {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    button.group-modal__close {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        color: var(--om-500);
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    label,
+    .group-modal__section-head {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-800);
+    }
+
+    input[type="text"],
+    textarea,
+    .group-modal__field input[type="text"],
+    .group-modal__search input[type="text"] {
+        @include om-field;
+        font-size: 13px;
+
+        &::placeholder {
+            color: var(--om-400);
+        }
+    }
+
+    .group-modal__group-avatar {
+        border-radius: 8px;
+        background-color: var(--om-violet);
+    }
+
+    .group-modal__chip {
+        height: 28px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    .group-modal__member {
+        border-radius: 8px;
+
+        &:hover,
+        &:focus-within {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    .group-modal__member-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    // A square checkbox instead of the round iOS one.
+    .group-modal__check {
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid #d0d5dd;
+        border-radius: 5px;
+    }
+
+    .group-modal__member.is-selected .group-modal__check {
+        border-color: var(--om-violet);
+        background-color: var(--om-violet);
+    }
+
+    .group-modal__foot {
+        border-top: 1px solid var(--om-line);
+    }
+
+    button.group-modal__btn {
+        @include om-btn;
+        height: 36px;
+        padding: 0 16px;
+        font-size: 13px;
+
+        &.is-primary {
+            @include om-btn-primary;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+        }
+    }
+}
+
+// My profile and settings ─────────────────────────────────────────────────────
+
+.om-shell .my-profile {
+    --mp-surface: var(--om-card);
+    --mp-muted: var(--om-500);
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .my-profile__cover {
+        border-bottom: 1px solid var(--om-line);
+    }
+
+    .my-profile__cover-bar h4 {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    button.my-profile__chip,
+    label.my-profile__chip {
+        height: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 8px;
+        background-color: rgba(15, 23, 42, 0.4);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .my-profile__photo {
+        border-color: var(--om-card);
+        box-shadow: 0 0 0 1px var(--om-line);
+    }
+
+    .my-profile__name {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--om-900);
+    }
+
+    button.my-profile__tag,
+    .my-profile__about {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    button.my-profile__status {
+        height: 26px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-800);
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    .my-profile__status-menu {
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+
+        .dropdown-item {
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    }
+
+    .my-profile__stats div {
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+
+        strong {
+            font-family: $om-num;
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        span {
+            font-size: 12px;
+            color: var(--om-500);
+        }
+    }
+
+    .my-profile__section h6 {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        text-transform: none;
+        color: var(--om-500);
+    }
+
+    // A bordered list with lines between rows, not a grey grouped inset.
+    .my-profile__group {
+        overflow: hidden;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+    }
+
+    button.my-profile__row {
+        color: var(--om-900);
+
+        &:hover:not(:disabled) {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    .my-profile__setting.is-open > button.my-profile__row {
+        background-color: var(--om-chat-bg);
+    }
+
+    .my-profile__row-text {
+        span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        small {
+            font-size: 11px;
+            color: var(--om-500);
+        }
+
+        .is-link {
+            color: var(--om-violet);
+        }
+    }
+
+    // One quiet icon style: 32px outlined square, grey glyph. No coloured tiles.
+    .my-profile__row-icon,
+    .my-profile__row-icon--purple,
+    .my-profile__row-icon--teal,
+    .my-profile__row-icon--green,
+    .my-profile__row-icon--pink,
+    .my-profile__row-icon--orange {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        font-size: 16px;
+        color: var(--om-500);
+    }
+
+    .my-profile__chevron,
+    .my-profile__row-end {
+        color: var(--om-400);
+    }
+
+    .my-profile__setting.is-open .my-profile__chevron {
+        color: var(--om-violet);
+    }
+
+    .my-profile__setting-body {
+        border-top: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+
+        .form-control,
+        .form-select {
+            @include om-field;
+            font-size: 13px;
+        }
+    }
+
+    button.my-profile__show-all {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-violet);
+    }
+}
+
+// Calls: the small window ─────────────────────────────────────────────────────
+// A white card: header (name, time, full screen), the video, and a bar of square buttons.
+
+.vc-float {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--om-line);
+    border-radius: 12px;
+    background-color: var(--om-card);
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16);
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .vc-tile__no-video {
+        background-color: #eef1f5;
+    }
+
+    .vc-float__top {
+        position: relative;
+        order: 0;
+        flex: 0 0 auto;
+        align-items: center;
+        padding: 10px 12px 10px 16px;
+        border-bottom: 1px solid var(--om-line);
+        background: var(--om-card);
+    }
+
+    .vc-float__name {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--om-900);
+    }
+
+    .vc-float__time {
+        font-family: $om-num;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--om-green);
+        opacity: 1;
+    }
+
+    button.vc-float__expand {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+
+        img {
+            width: 16px;
+            height: 16px;
+            filter: brightness(0) saturate(100%) invert(47%) sepia(9%) saturate(780%) hue-rotate(172deg);
+        }
+    }
+
+    // The video sits inside the card with 8px around it.
+    .vc-float__main,
+    .vc-float__grid {
+        position: relative;
+        inset: auto;
+        order: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 8px;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #eef1f5;
+    }
+
+    .vc-float__grid {
+        gap: 4px;
+        background-color: transparent;
+    }
+
+    .vc-float__grid-tile {
+        border-radius: 6px;
+        background-color: #eef1f5;
+    }
+
+    .vc-float__self {
+        right: 20px;
+        bottom: 80px;
+        width: 88px;
+        height: 120px;
+        border: 2px solid var(--om-card);
+        border-radius: 8px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .vc-float__label {
+        border-radius: 6px;
+        background-color: rgba(15, 23, 42, 0.55);
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .vc-float__more {
+        background-color: rgba(15, 23, 42, 0.55);
+        color: #fff;
+    }
+
+    .vc-float__status {
+        inset: 57px 8px 64px;
+        border-radius: 8px;
+        background-color: rgba(15, 23, 42, 0.45);
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .vc-float__controls {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        order: 2;
+        flex: 0 0 auto;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 8px 8px;
+        border-radius: 0;
+        background-color: transparent;
+        transform: none;
+    }
+
+    button.vc-float__btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        font-size: 20px;
+        color: var(--om-800);
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+
+        &.is-off {
+            border-color: var(--om-violet-50);
+            background-color: var(--om-violet-50);
+            color: var(--om-violet);
+        }
+
+        &.is-end,
+        &.is-decline {
+            width: 56px;
+            border-color: var(--om-red);
+            background-color: var(--om-red);
+            color: #fff;
+
+            &:hover {
+                background-color: #d93636;
+            }
+        }
+
+        &.is-accept {
+            width: 56px;
+            border-color: var(--om-green);
+            background-color: var(--om-green);
+            color: #fff;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+// Calls: the voice call card ──────────────────────────────────────────────────
+
+.om-voice-call {
+    max-width: 360px;
+    font-family: $om-font;
+
+    .om-voice-call__card {
+        overflow: hidden;
+        border: 1px solid var(--om-line);
+        border-radius: 12px;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 55px;
+        padding: 12px 12px 12px 16px;
+        border-bottom: 1px solid var(--om-line);
+
+        .om-square-btn {
+            font-size: 20px;
+            color: var(--om-500);
+        }
+    }
+
+    &__label {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+
+    &__who {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 32px 16px 24px;
+    }
+
+    &__avatar {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 4px var(--om-violet-50);
+    }
+
+    &__name {
+        max-width: 100%;
+        margin: 0;
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--om-900);
+    }
+
+    &__status {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    &__controls {
+        display: flex;
+        gap: 8px;
+        padding: 16px;
+        border-top: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+    }
+}
+
+.om-call-btn {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    font-family: $om-font;
+    color: var(--om-800);
+    transition: background-color 120ms ease;
+
+    i {
+        font-size: 20px;
+    }
+
+    span {
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    &:hover {
+        background-color: var(--om-chat-bg);
+    }
+
+    &.is-off {
+        border-color: var(--om-violet-50);
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    &.is-end {
+        border-color: var(--om-red);
+        background-color: var(--om-red);
+        color: #fff;
+
+        &:hover {
+            background-color: #d93636;
+        }
+    }
+}
+
+// The 360px People panel covers the card's right edge (16px from the window), so the
+// chat gives up 360 - 16 = 344px and ends exactly where the panel starts.
+@media (min-width: 992px) {
+    .om-shell .user-chat.is-search-open {
+        padding-right: 344px;
+    }
+}

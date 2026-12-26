@@ -244,9 +244,9 @@ const Notifications = () => {
   };
 
   return (
-    <div className="notif-panel">
-      <div className="notif-panel__head">
-        <h4 className="notif-panel__title">Notifications</h4>
+    <div className="notif-panel om-notif">
+      <header className="om-panel-head notif-panel__head">
+        <h2 className="om-panel-head__title">Notifications</h2>
         <button
           type="button"
           className="notif-panel__mark-all"
@@ -255,19 +255,19 @@ const Notifications = () => {
         >
           Mark all read
         </button>
-      </div>
-      <div className="notif-panel__filters" role="tablist">
+      </header>
+      <div className="om-segmented om-calls__filter notif-panel__filters" role="tablist" aria-label="Show notifications">
         {FILTERS.map(({ key, label }) => (
           <button
             key={key}
             type="button"
             role="tab"
             aria-selected={filter === key}
-            className={classnames("notif-panel__filter", { "is-active": filter === key })}
+            className={classnames("om-segmented__tab", { "is-active": filter === key })}
             onClick={() => setFilter(key)}
           >
             {label}
-            {key === "unread" && unreadCount > 0 && <span>{unreadCount}</span>}
+            {key === "unread" && unreadCount > 0 && <span className="om-count">{unreadCount}</span>}
           </button>
         ))}
       </div>

@@ -882,36 +882,15 @@ body[data-bs-theme="dark"] {
 .call-row,
 .user-profile-sidebar.group-info-sidebar,
 .user-profile-sidebar.contact-info-sidebar {
-    --imsg-blue: #007aff;
-    --imsg-received-bg: #e9e9eb;
-    --imsg-received-text: #000;
-    --imsg-meta: #8e8e93;
+    --imsg-blue: #2a85ff;
+    --imsg-received-bg: #f6f6f9;
+    --imsg-received-text: #2f353d;
+    --imsg-meta: #8a97a6;
     --imsg-card-mine: rgba(255, 255, 255, 0.2);
     --imsg-card-theirs: rgba(0, 0, 0, 0.06);
-    --imsg-input-border: #c7c7cc;
+    --imsg-input-border: #e4e7ec;
 }
 
-body[data-bs-theme="dark"] {
-    .chat-conversation,
-    .chat-input-section,
-    .user-chat-topbar,
-    .friend-search,
-    .notif-panel,
-    .group-modal,
-    .chat-leftsidebar,
-    .my-profile,
-    .calls-panel,
-    .call-row,
-    .user-profile-sidebar.group-info-sidebar,
-    .user-profile-sidebar.contact-info-sidebar {
-        --imsg-blue: #0a84ff;
-        --imsg-received-bg: #3a3a3c;
-        --imsg-received-text: #fff;
-        --imsg-meta: #98989d;
-        --imsg-card-theirs: rgba(255, 255, 255, 0.1);
-        --imsg-input-border: #48484a;
-    }
-}
 
 .chat-conversation {
     .chat-conversation-list > li.imsg-time-label {
@@ -992,7 +971,7 @@ body[data-bs-theme="dark"] {
             border-radius: 18px;
             box-shadow: none;
             background-color: var(--imsg-received-bg);
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            font-family: "Manrope", "Segoe UI", sans-serif;
 
             &.imsg-tail::after {
                 content: "";

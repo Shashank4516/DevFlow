@@ -516,14 +516,14 @@
         font-size: 11px;
         color: #fff;
 
-        &--friend_request { background-color: #007aff; }
-        &--message { background-color: #00a884; }
-        &--mention { background-color: #af52de; }
-        &--task_assigned { background-color: #ff9500; }
-        &--review_requested { background-color: #5856d6; }
-        &--missed_call { background-color: #ff3b30; }
+        &--friend_request { background-color: #2a85ff; }
+        &--message { background-color: #23b34c; }
+        &--mention { background-color: #7a5af8; }
+        &--task_assigned { background-color: #f79009; }
+        &--review_requested { background-color: #6172f3; }
+        &--missed_call { background-color: #f14242; }
         &--github_push { background-color: #24292f; }
-        &--channel_added { background-color: #30b0c7; }
+        &--channel_added { background-color: #0ba5ec; }
     }
 
     &__content {
@@ -563,7 +563,7 @@
         display: -webkit-box;
         overflow: hidden;
         padding-left: 8px;
-        border-left: 2px solid #af52de;
+        border-left: 2px solid #7a5af8;
         font-size: 13px;
         line-height: 18px;
         color: var(--#{$prefix}secondary-color);
@@ -1182,7 +1182,7 @@ button.chat-section-add {
         height: 12px;
         border: 2px solid var(--#{$prefix}sidebar-sub-bg);
         border-radius: 50%;
-        background-color: #34c759;
+        background-color: #23b34c;
     }
 
     &.active &__online {
@@ -1390,7 +1390,7 @@ button.chat-archive-link {
         position: relative;
         height: 120px;
         overflow: hidden;
-        background-image: linear-gradient(135deg, #007aff, #5856d6);
+        background-image: linear-gradient(135deg, #2a85ff, #6172f3);
 
         > img {
             width: 100%;
@@ -1544,18 +1544,18 @@ button.chat-archive-link {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background-color: #34c759;
+            background-color: #23b34c;
             box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5);
             animation: my-profile-pulse 2.4s ease-out infinite;
         }
 
         &.is-away > i {
-            background-color: #ff9500;
+            background-color: #f79009;
             animation: none;
         }
 
         &.is-busy > i {
-            background-color: #ff3b30;
+            background-color: #f14242;
             animation: none;
         }
     }
@@ -1588,14 +1588,14 @@ button.chat-archive-link {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: #34c759;
+        background-color: #23b34c;
 
         &.is-away {
-            background-color: #ff9500;
+            background-color: #f79009;
         }
 
         &.is-busy {
-            background-color: #ff3b30;
+            background-color: #f14242;
         }
     }
 
@@ -1712,11 +1712,11 @@ button.chat-archive-link {
         color: var(--imsg-blue);
     }
 
-    &__row-icon--purple { background-color: color-mix(in srgb, #af52de 16%, transparent); color: #af52de; }
-    &__row-icon--teal   { background-color: color-mix(in srgb, #30b0c7 16%, transparent); color: #30b0c7; }
-    &__row-icon--green  { background-color: color-mix(in srgb, #34c759 16%, transparent); color: #34c759; }
-    &__row-icon--pink   { background-color: color-mix(in srgb, #ff2d55 16%, transparent); color: #ff2d55; }
-    &__row-icon--orange { background-color: color-mix(in srgb, #ff9500 16%, transparent); color: #ff9500; }
+    &__row-icon--purple { background-color: color-mix(in srgb, #7a5af8 16%, transparent); color: #7a5af8; }
+    &__row-icon--teal   { background-color: color-mix(in srgb, #0ba5ec 16%, transparent); color: #0ba5ec; }
+    &__row-icon--green  { background-color: color-mix(in srgb, #23b34c 16%, transparent); color: #23b34c; }
+    &__row-icon--pink   { background-color: color-mix(in srgb, #f14242 16%, transparent); color: #f14242; }
+    &__row-icon--orange { background-color: color-mix(in srgb, #f79009 16%, transparent); color: #f79009; }
 
     // A settings row that opens in place.
     &__setting {
@@ -1876,7 +1876,7 @@ button.chat-archive-link {
 
 .calls-panel {
     --calls-muted: var(--#{$prefix}secondary-color);
-    --calls-red: #ff3b30;
+    --calls-red: #f14242;
 
     color: var(--#{$prefix}body-color);
 
