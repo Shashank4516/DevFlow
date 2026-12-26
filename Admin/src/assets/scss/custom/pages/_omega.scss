@@ -1101,30 +1101,33 @@ $om-num: "Inter", $om-font;
     color: var(--om-violet) !important;
 }
 
-// Message box: docked to the bottom of the chat, edge to edge, with one line on top
-// to match the chat header.
+// Message box. Figma 228:4165: 16px from the edges, white, 8px corners, soft shadow.
 .om-shell .chat-input-section.om-composer-wrap {
     position: relative;
     z-index: 2;
     flex: 0 0 auto;
-    padding: 12px 16px !important;
-    border-top: 1px solid var(--om-line);
-    background: var(--om-card);
+    padding: 0 16px 16px !important;
+    border-top: 0;
+    background: none;
 
-    // The reply preview sits directly on top of the bar.
+    // The reply preview floats just above the box, in the same card style.
     .chat-input-collapse {
-        bottom: 100%;
-        border-top: 1px solid var(--om-line);
+        right: 16px;
+        bottom: calc(100% + 8px);
+        left: 16px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        box-shadow: var(--om-composer-shadow);
 
         .card {
             border: 0;
-            border-radius: 0;
-            background-color: var(--om-card);
+            background: none;
             box-shadow: none;
         }
 
         .card-body {
-            padding: 12px 16px 0 !important;
+            padding: 8px !important;
         }
     }
 }
@@ -1133,7 +1136,17 @@ $om-num: "Inter", $om-font;
     display: flex;
     align-items: center;
     gap: 16px;
-    min-height: 36px;
+    min-height: 60px;
+    padding: 11px 11px 11px 15px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: var(--om-composer-shadow);
+    transition: border-color 120ms ease;
+
+    &:focus-within {
+        border-color: rgba(42, 133, 255, 0.45);
+    }
 
     &__icon {
         display: inline-flex;
@@ -1236,10 +1249,20 @@ $om-num: "Inter", $om-font;
 }
 
 
-// Voice recorder: takes the text box's place in the same bar, at the same height.
+// Voice recorder: takes the text box's place, as the same floating card.
 .om-composer-wrap .voice-recorder {
     gap: 12px;
-    min-height: 36px;
+    min-height: 60px;
+    padding: 11px 11px 11px 15px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: var(--om-composer-shadow);
+
+    @media (max-width: 991.98px) {
+        min-height: 52px;
+        padding: 7px 8px 7px 12px;
+    }
 
     &__icon-btn {
         width: 36px;
@@ -1665,11 +1688,18 @@ $om-num: "Inter", $om-font;
 
     .om-shell .chat-input-section.om-composer-wrap {
         padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+        background-color: var(--om-chat-bg);
+
+        .chat-input-collapse {
+            right: 12px;
+            left: 12px;
+        }
     }
 
     .om-composer {
         gap: 12px;
-        min-height: 40px;
+        min-height: 52px;
+        padding: 8px 8px 8px 12px;
 
         &__tools {
             gap: 12px;
