@@ -16,6 +16,7 @@ import RowSide from "./RowSide";
 import onlineDot from "../../../assets/images/omega/online.svg";
 import onlineDotSelected from "../../../assets/images/omega/online-selected.svg";
 import pinIcon from "../../../assets/images/omega/pin.svg";
+import moreIcon from "../../../assets/images/omega/more-horizontal.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChatUserProps {
@@ -85,13 +86,16 @@ const ChatUser = ({
         <UncontrolledDropdown className="chat-user-menu">
           <DropdownToggle
             tag="button"
-            className="btn btn-ghost-secondary btn-icon btn-sm"
+            type="button"
+            className="om-row-menu"
+            aria-label={`Options for ${fullName}`}
             onClick={e => e.stopPropagation()}
           >
-            <i className="bx bx-dots-vertical-rounded" />
+            <img src={moreIcon} alt="" width={14} height={14} />
           </DropdownToggle>
-          <DropdownMenu end>
+          <DropdownMenu end className="app-menu">
             <DropdownItem
+              className="app-menu__item"
               onClick={e => {
                 e.stopPropagation();
                 onToggleFavourite(user.id);

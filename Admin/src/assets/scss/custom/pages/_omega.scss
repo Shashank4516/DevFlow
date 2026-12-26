@@ -230,17 +230,40 @@ $om-num: "Inter", $om-font;
         box-shadow: inset -2px 0 0 var(--om-violet);
     }
 
+    // Options: appear on hover where the unread count / tick sits, which steps aside.
     .chat-user-menu {
         top: auto;
-        right: 52px;
+        right: 12px;
         bottom: 14px;
         transform: none;
+    }
 
-        .btn {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
+    .om-row-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        transition: background-color 120ms ease;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            background-color: rgba(15, 23, 42, 0.06);
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: 1px;
+        }
+    }
+
+    &:has(.chat-user-menu):hover .ws-row__status,
+    &:has(.chat-user-menu):focus-within .ws-row__status {
+        visibility: hidden;
     }
 }
 
