@@ -1,17 +1,18 @@
 // ─────────────────────────────────────────────────────────
-//  Task Manager – Stack Tab  (Figma: DevFlow - Task Manager Dark)
+//  Task Manager – Stack Tab  (light, DevFlow blue)
 //  Design tokens from Figma spec
 // ─────────────────────────────────────────────────────────
-$tm-bg: #0b0c0f;
-$tm-sidebar-bg: #171a1f;
-$tm-card-bg: rgba(23, 26, 31, 0.5);
-$tm-border: #2a2e35;
-$tm-white: #ffffff;
-$tm-gray: #9e9e9e;
-$tm-dark-gray: #5c5c5c;
-$tm-primary: #594ded;
-$tm-input-bg: rgba(40, 42, 47, 0.4);
-$tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
+$tm-bg: #ffffff;
+$tm-sidebar-bg: #f8f9fc;
+$tm-card-bg: #ffffff;
+$tm-border: #eceff2;
+$tm-white: #2f353d; // main text (the board was dark; the name is kept so rules stay readable in diffs)
+$tm-on-primary: #ffffff;
+$tm-gray: #687787;
+$tm-dark-gray: #8a97a6;
+$tm-primary: #2a85ff; // DevFlow logo blue
+$tm-input-bg: #ffffff;
+$tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
 // ── Main wrapper (fills the user-chat area when Stack tab active) ──
 .tm-main-wrapper {
@@ -146,7 +147,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     transition: background 0.15s;
     color: $tm-gray;
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(15, 23, 42, 0.04);
       color: $tm-white;
     }
     &.is-active {
@@ -253,11 +254,11 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     }
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(15, 23, 42, 0.04);
       color: $tm-white;
     }
     &.is-active {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.08);
       color: $tm-white;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
@@ -553,11 +554,11 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   font-family: $tm-font;
   font-size: 14px;
   font-weight: 500;
-  color: $tm-white;
+  color: $tm-on-primary;
   cursor: pointer;
   transition: background 0.15s;
   &:hover {
-    background: darken(#594ded, 8%);
+    background: darken(#2a85ff, 8%);
   }
 }
 
@@ -642,12 +643,12 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.08);
   }
   &.is-active {
-    border-color: rgba(89, 77, 237, 0.5);
-    background: rgba(89, 77, 237, 0.12);
-    color: #b6b0ff;
+    border-color: rgba(42, 133, 255, 0.5);
+    background: rgba(42, 133, 255, 0.12);
+    color: #1f74e8;
   }
 }
 
@@ -821,7 +822,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   gap: 12px;
   transition: border-color 0.15s;
   &:hover {
-    border-color: rgba(89, 77, 237, 0.4);
+    border-color: rgba(42, 133, 255, 0.4);
   }
 
   &__header {
@@ -863,7 +864,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     display: flex;
     align-items: center;
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(15, 23, 42, 0.06);
       color: $tm-white;
     }
   }
@@ -930,7 +931,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   }
 
   &__avatar--empty {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.08);
     color: $tm-dark-gray;
     font-size: 10px;
     font-weight: 600;
@@ -995,12 +996,12 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     flex: 1;
     height: 100%;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.08);
     position: relative;
     overflow: hidden;
 
     &.is-active {
-      background: var(--tm-progress-color, #594ded);
+      background: var(--tm-progress-color, #2a85ff);
     }
 
     &.is-partial::before {
@@ -1008,7 +1009,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
       position: absolute;
       inset: 0;
       width: var(--tm-progress-partial, 0%);
-      background: var(--tm-progress-color, #594ded);
+      background: var(--tm-progress-color, #2a85ff);
       border-radius: inherit;
     }
   }
@@ -1085,8 +1086,8 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
     }
   }
 
@@ -1104,7 +1105,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     cursor: pointer;
     &:hover:not(:disabled) {
       color: $tm-white;
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(15, 23, 42, 0.2);
     }
     &:disabled {
       opacity: 0.5;
@@ -1112,7 +1113,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   }
 
   &__err {
-    color: #f59e9a;
+    color: #d92d20;
   }
 
   &__loading {
@@ -1124,13 +1125,13 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     gap: 10px;
     align-items: flex-start;
     padding: 10px 12px;
-    background: rgba(89, 77, 237, 0.08);
-    border: 1px solid rgba(89, 77, 237, 0.25);
+    background: rgba(42, 133, 255, 0.08);
+    border: 1px solid rgba(42, 133, 255, 0.25);
     border-radius: 8px;
     color: $tm-gray;
     font-size: 13px;
     a {
-      color: #8b7dff;
+      color: #2a85ff;
     }
   }
 
@@ -1146,10 +1147,10 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
 
   .tm-wg {
     &__add {
-      color: #4ade80;
+      color: #16a34a;
     }
     &__sub {
-      color: #f87171;
+      color: #d92d20;
     }
   }
 }
@@ -1185,7 +1186,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     text-decoration: none;
     word-break: break-all;
     &:hover {
-      color: #b6b0ff;
+      color: #1f74e8;
     }
   }
 
@@ -1193,13 +1194,13 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     font-size: 11px;
     padding: 2px 6px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(15, 23, 42, 0.06);
     color: $tm-gray;
     font-weight: 500;
   }
 
   &__err {
-    color: #f59e9a;
+    color: #d92d20;
   }
 
   &__meta {
@@ -1216,10 +1217,10 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     text-decoration: none;
     margin-bottom: 8px;
     padding: 6px 8px;
-    background: rgba(89, 77, 237, 0.08);
+    background: rgba(42, 133, 255, 0.08);
     border-radius: 6px;
     &:hover {
-      color: #8b7dff;
+      color: #2a85ff;
     }
   }
 
@@ -1287,13 +1288,13 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   &__pr-link {
     display: block;
     font-size: 12px;
-    color: #8b7dff;
+    color: #2a85ff;
     text-decoration: none;
     line-height: 1.4;
     margin-bottom: 4px;
     word-break: break-word;
     &:hover {
-      color: #b6b0ff;
+      color: #1f74e8;
     }
   }
 }
@@ -1310,23 +1311,23 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   margin-left: auto;
   white-space: nowrap;
   &.is-success {
-    color: #4ade80;
+    color: #16a34a;
     background: rgba(34, 189, 115, 0.12);
     border-color: rgba(34, 189, 115, 0.35);
   }
   &.is-danger {
-    color: #f87171;
+    color: #d92d20;
     background: rgba(248, 113, 113, 0.1);
     border-color: rgba(248, 113, 113, 0.35);
   }
   &.is-pending {
-    color: #fcd34d;
+    color: #b54708;
     background: rgba(245, 189, 79, 0.12);
     border-color: rgba(245, 189, 79, 0.35);
   }
   &.is-muted {
     color: $tm-dark-gray;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.04);
     border-color: $tm-border;
   }
 }
@@ -1438,9 +1439,9 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: rgba(89, 77, 237, 0.2);
+    background: rgba(42, 133, 255, 0.2);
     font-size: 20px;
-    color: #a8a1ff;
+    color: #1f74e8;
   }
 
   &__heading {
@@ -1479,7 +1480,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     color: $tm-gray;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(15, 23, 42, 0.07);
       color: $tm-white;
     }
   }
@@ -1514,7 +1515,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #d4d4d8;
+    color: #3c4551;
 
     span {
       font-weight: 400;
@@ -1532,7 +1533,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     gap: 4px;
     font-size: 12px;
     font-weight: 600;
-    color: #a8a1ff;
+    color: #1f74e8;
 
     &:hover {
       color: $tm-white;
@@ -1575,7 +1576,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     }
 
     &:hover {
-      border-color: #3f444d;
+      border-color: #d0d5dd;
       color: $tm-white;
     }
 
@@ -1585,7 +1586,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
 
     &.is-selected {
       border-color: $tm-primary;
-      background: rgba(89, 77, 237, 0.18);
+      background: rgba(42, 133, 255, 0.18);
       color: $tm-white;
     }
   }
@@ -1630,11 +1631,11 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
 
     &:hover,
     &:focus-within {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(15, 23, 42, 0.05);
     }
 
     &.is-selected {
-      background: rgba(89, 77, 237, 0.18);
+      background: rgba(42, 133, 255, 0.18);
     }
 
     input {
@@ -1747,23 +1748,23 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #d4d4d8;
+    color: #3c4551;
     transition: background-color 120ms ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(15, 23, 42, 0.07);
     }
 
     &.is-primary {
       background: $tm-primary;
-      color: $tm-white;
+      color: $tm-on-primary;
 
       &:hover:not(:disabled) {
-        background: #6a5ff0;
+        background: #1f74e8;
       }
 
       &:disabled {
-        background: rgba(255, 255, 255, 0.07);
+        background: rgba(15, 23, 42, 0.07);
         color: $tm-dark-gray;
         cursor: default;
       }
@@ -1791,7 +1792,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     height: 4px;
     margin: 0 24px 6px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(15, 23, 42, 0.07);
     overflow: hidden;
   }
 
@@ -1832,11 +1833,11 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     transition: background-color 120ms ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(15, 23, 42, 0.04);
     }
 
     &:focus-visible {
-      outline: 2px solid rgba(89, 77, 237, 0.6);
+      outline: 2px solid rgba(42, 133, 255, 0.6);
       outline-offset: -2px;
     }
   }
@@ -1857,7 +1858,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   }
 
   &__item:hover &__box {
-    border-color: #6b7080;
+    border-color: #8a97a6;
   }
 
   &__text {
@@ -1865,7 +1866,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     min-width: 0;
     font-size: 14px;
     line-height: 22px;
-    color: #e4e4e7;
+    color: #2f353d;
     overflow-wrap: anywhere;
     transition: color 140ms ease;
   }
@@ -1874,20 +1875,20 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     .tm-checklist__box {
       border-color: #22bd73;
       background: #22bd73;
-      color: #0b0c0f;
+      color: #ffffff;
     }
 
     .tm-checklist__text {
       color: $tm-dark-gray;
       text-decoration: line-through;
-      text-decoration-color: rgba(255, 255, 255, 0.25);
+      text-decoration-color: rgba(15, 23, 42, 0.25);
     }
   }
 
   &__skeleton {
     height: 40px;
     border-radius: 10px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.03), rgba(15, 23, 42, 0.07), rgba(15, 23, 42, 0.03));
     background-size: 200% 100%;
     animation: tm-checklist-shimmer 1.2s linear infinite;
   }

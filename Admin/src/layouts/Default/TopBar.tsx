@@ -7,18 +7,19 @@ import { createSelector } from "reselect";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
 import "@fontsource/lexend/500.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 
 import { useProfile, useRedux } from "../../hooks/index";
 import { changeTab } from "../../redux/actions";
-import { LAYOUT_MODES, TABS } from "../../constants/index";
+import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
 // Figma: Omega - HR Chat Dashboard, top bar (228:4257).
-import logo from "../../assets/images/omega/logo.svg";
+import logo from "../../assets/login-icons/Devflow-Logo.png";
 import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
 import notificationIcon from "../../assets/images/omega/notification.svg";
@@ -55,6 +56,15 @@ const CallsIcon = () => (
   </svg>
 );
 
+/** One of the design's line icons, drawn in the text colour so the active tab can turn blue. */
+const MaskIcon = ({ src }: { src: string }) => (
+  <span
+    className="om-nav__mask"
+    style={{ WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")` } as React.CSSProperties}
+    aria-hidden
+  />
+);
+
 const GithubIcon = () => <i className="bx bxl-github om-nav__bx" aria-hidden />;
 
 type NavEntry = {
@@ -66,7 +76,7 @@ type NavEntry = {
   desktopOnly?: boolean;
 };
 
-const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => void }) => {
+const TopBar = () => {
   const { dispatch, useAppSelector } = useRedux();
   const { userProfile } = useProfile();
   const { unreadCount } = useNotifications();
@@ -79,7 +89,6 @@ const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => 
       (s: any) => s.Settings,
       (layout, github, chats, settings) => ({
         activeTab: layout.activeTab,
-        layoutMode: layout.layoutMode,
         githubConnected: github.connected,
         directMessages: chats.directMessages,
         favourites: chats.favourites,
@@ -88,7 +97,7 @@ const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => 
       }),
     ),
   );
-  const { activeTab, layoutMode, githubConnected, title } = state;
+  const { activeTab, githubConnected, title } = state;
 
   // A conversation with unread messages anywhere puts the dot on the message icon.
   const seen = new Set<string>();
@@ -122,20 +131,18 @@ const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => 
   const [photo, setPhoto] = useState(resolvedPhoto || avatarFallback);
   useEffect(() => setPhoto(resolvedPhoto || avatarFallback), [resolvedPhoto]);
 
-  const isDark = layoutMode === LAYOUT_MODES.DARK;
-
   const nav: NavEntry[] = [
     { id: "chats", label: "Chats", icon: <ChatsIcon />, tab: TABS.CHAT },
     {
       id: "people",
       label: "People",
-      icon: <img src={peopleIcon} alt="" width={20} height={20} />,
+      icon: <MaskIcon src={peopleIcon} />,
       onClick: () => window.dispatchEvent(new Event(OPEN_PEOPLE_SEARCH)),
     },
     {
       id: "projects",
       label: "Projects",
-      icon: <img src={projectsIcon} alt="" width={20} height={20} />,
+      icon: <MaskIcon src={projectsIcon} />,
       tab: TABS.STACK,
     },
     { id: "calls", label: "Calls", icon: <CallsIcon />, tab: TABS.CALLS },
@@ -145,7 +152,7 @@ const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => 
   return (
     <header className="om-topbar">
       <Link to="/dashboard" className="om-brand" onClick={() => goTo(TABS.CHAT)} aria-label="DevFlow home">
-        <img src={logo} alt="" width={36} height={36} />
+        <img src={logo} alt="" width={36} height={36} className="om-brand__logo" />
         <span className="om-brand__name">DevFlow</span>
       </Link>
 
@@ -232,13 +239,6 @@ const TopBar = ({ onChangeLayoutMode }: { onChangeLayoutMode: (mode: string) => 
             <DropdownItem className="app-menu__item" onClick={() => goTo(TABS.USERS)}>
               <i className="bx bx-user-circle"></i>
               Profile &amp; settings
-            </DropdownItem>
-            <DropdownItem
-              className="app-menu__item"
-              onClick={() => onChangeLayoutMode(isDark ? LAYOUT_MODES.LIGHT : LAYOUT_MODES.DARK)}
-            >
-              <i className={isDark ? "bx bx-sun" : "bx bx-moon"}></i>
-              {isDark ? "Light mode" : "Dark mode"}
             </DropdownItem>
             <DropdownItem className="app-menu__item" tag={Link} to="/auth-changepassword">
               <i className="bx bx-lock-alt"></i>

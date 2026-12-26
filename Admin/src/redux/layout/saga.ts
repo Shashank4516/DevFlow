@@ -16,13 +16,10 @@ function changeBodyAttribute(attribute: any, value: any) {
  * Changes the layout mode
  * @param {*} param0
  */
-function* changelayoutMode({ payload: { layoutMode } }: any) {
+function* changelayoutMode() {
+  // There is no dark theme: whatever is asked for, the page stays light.
   try {
-    if (layoutMode === LAYOUT_MODES.LIGHT) {
-      yield call(changeBodyAttribute, "data-bs-theme", layoutMode);
-    } else if (layoutMode === LAYOUT_MODES.DARK) {
-      yield call(changeBodyAttribute, "data-bs-theme", layoutMode);
-    }
+    yield call(changeBodyAttribute, "data-bs-theme", LAYOUT_MODES.LIGHT);
   } catch (error) { }
 }
 

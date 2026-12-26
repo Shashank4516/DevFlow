@@ -107,10 +107,10 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_6" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_0_6" x1="6.66667" y1="5.55556" x2="32.2222" y2="36.1111" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4C98F6"/>
-<stop offset="0.342873" stop-color="#5C62F3"/>
-<stop offset="0.501247" stop-color="#604FF3"/>
-<stop offset="1" stop-color="#8848F0"/>
+<stop stop-color="#69A9FF"/>
+<stop offset="0.342873" stop-color="#3F91FF"/>
+<stop offset="0.501247" stop-color="#338AFF"/>
+<stop offset="1" stop-color="#2A85FF"/>
 </linearGradient>
 <radialGradient id="paint1_radial_0_6" cx="0" cy="0" r="1" gradientTransform="matrix(-9.23011 14.5965 -18.0511 -7.75355 21.9649 14.2924)" gradientUnits="userSpaceOnUse">
 <stop stop-color="white" stop-opacity="0.9"/>

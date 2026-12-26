@@ -9,8 +9,8 @@
 <feGaussianBlur stdDeviation="100" result="effect1_foregroundBlur_0_4"/>
 </filter>
 <linearGradient id="paint0_linear_0_4" x1="207.106" y1="236.375" x2="497.219" y2="243.67" gradientUnits="userSpaceOnUse">
-<stop stop-color="#364FF2"/>
-<stop offset="1" stop-color="#3643F2"/>
+<stop stop-color="#2A85FF"/>
+<stop offset="1" stop-color="#2A85FF"/>
 </linearGradient>
 </defs>
 </svg>

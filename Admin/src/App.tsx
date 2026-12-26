@@ -34,17 +34,9 @@ const App = () => {
   document.title = "DevFlow";
   const dispatch = useDispatch();
 
-  // Apply device light/dark preference on load and when it changes
+  // One light theme, whatever the device prefers.
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      dispatch(
-        changelayoutMode(media.matches ? LAYOUT_MODES.DARK : LAYOUT_MODES.LIGHT)
-      );
-    };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    dispatch(changelayoutMode(LAYOUT_MODES.LIGHT));
   }, [dispatch]);
 
   return (

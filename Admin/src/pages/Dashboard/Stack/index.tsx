@@ -21,7 +21,7 @@ import { setStackProjectId } from "../../../redux/layout/actions";
 /* ── Category colour map ─────────────────────────────────── */
 const CAT_COLORS: Record<string, string> = {
   "To Do": "#FC736F",
-  "In Progress": "#3B78F5",
+  "In Progress": "#2A85FF",
   Review: "#F5BD4F",
   Complete: "#22BD73",
 };

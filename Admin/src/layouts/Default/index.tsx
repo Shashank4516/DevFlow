@@ -167,19 +167,14 @@ const Index = (props: IndexProps) => {
       });
   }, [location.search, location.pathname, dispatch, navigate]);
 
-  const onChangeLayoutMode = (value: any) => {
-    if (changelayoutMode) {
-      dispatch(changelayoutMode(value));
-    }
-  };
 
   return (
     <FriendRequestsProvider>
       <NotificationsProvider>
       <div className="layout-wrapper om-shell">
         {/* Desktop: top bar. Phones: the side menu, shown as a bottom tab bar. */}
-        <TopBar onChangeLayoutMode={onChangeLayoutMode} />
-        <SideMenu onChangeLayoutMode={onChangeLayoutMode} />
+        <TopBar />
+        <SideMenu />
 
         <main className="om-body">
           <div className="om-card">{props.children}</div>

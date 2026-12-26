@@ -21,10 +21,10 @@
 <feBlend mode="normal" in2="effect1_innerShadow_0_50" result="effect2_innerShadow_0_50"/>
 </filter>
 <linearGradient id="paint0_linear_0_50" x1="6" y1="5" x2="29" y2="32.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4C98F6"/>
-<stop offset="0.342873" stop-color="#5C62F3"/>
-<stop offset="0.501247" stop-color="#604FF3"/>
-<stop offset="1" stop-color="#8848F0"/>
+<stop stop-color="#69A9FF"/>
+<stop offset="0.342873" stop-color="#3F91FF"/>
+<stop offset="0.501247" stop-color="#338AFF"/>
+<stop offset="1" stop-color="#2A85FF"/>
 </linearGradient>
 </defs>
 </svg>

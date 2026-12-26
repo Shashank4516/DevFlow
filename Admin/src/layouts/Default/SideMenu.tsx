@@ -20,7 +20,6 @@ import { changeTab } from "../../redux/actions";
 
 // costants
 import { TABS } from "../../constants/index";
-import LightDarkMode from "../../components/LightDarkMode";
 
 //images
 import avatar1 from "../../assets/images/users/avatar-1.jpg";
@@ -242,7 +241,7 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
   );
 };
 
-const SideMenu = ({ onChangeLayoutMode }: any) => {
+const SideMenu = () => {
   // global store
   const { dispatch, useAppSelector } = useRedux();
 
@@ -263,7 +262,7 @@ const SideMenu = ({ onChangeLayoutMode }: any) => {
     (state: any) => state.Github,
     (state) => ({ githubConnected: state.connected })
   );
-  const { activeTab, layoutMode } = useAppSelector(errorData);
+  const { activeTab } = useAppSelector(errorData);
   const { githubConnected } = useAppSelector(githubData);
   const { unreadCount } = useNotifications();
 
@@ -305,12 +304,6 @@ const SideMenu = ({ onChangeLayoutMode }: any) => {
               }
             />
           ))}
-
-          {/* change mode */}
-          <LightDarkMode
-            layoutMode={layoutMode}
-            onChangeLayoutMode={onChangeLayoutMode}
-          />
 
           {/* profile menu dropdown */}
           <ProfileDropdownMenu onChangeTab={onChangeTab} />

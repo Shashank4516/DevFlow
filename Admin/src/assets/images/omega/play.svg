@@ -42,10 +42,10 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_118" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_0_118" x1="6" y1="5" x2="29" y2="32.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4C98F6"/>
-<stop offset="0.342873" stop-color="#5C62F3"/>
-<stop offset="0.501247" stop-color="#604FF3"/>
-<stop offset="1" stop-color="#8848F0"/>
+<stop stop-color="#69A9FF"/>
+<stop offset="0.342873" stop-color="#3F91FF"/>
+<stop offset="0.501247" stop-color="#338AFF"/>
+<stop offset="1" stop-color="#2A85FF"/>
 </linearGradient>
 <path id="stroke0_0_118" d="M13 12.6633C13 11.081 14.7505 10.1253 16.0815 10.981L24.383 16.3176C25.6076 17.1049 25.6076 18.8951 24.383 19.6824L16.0815 25.019C14.7505 25.8747 13 24.919 13 23.3367V12.6633Z"/>
 </defs>

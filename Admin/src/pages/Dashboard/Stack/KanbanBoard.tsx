@@ -81,40 +81,40 @@ const COLUMN_STYLES: Record<
     id: "todo",
     label: "To Do",
     dotColor: "#FC736F",
-    countBg: "rgba(252,115,111,0.2)",
-    countText: "#FF9996",
-    badgeBg: "rgba(252,115,111,0.2)",
-    badgeText: "#FF9996",
+    countBg: "rgba(252,115,111,0.14)",
+    countText: "#D92D20",
+    badgeBg: "rgba(252,115,111,0.14)",
+    badgeText: "#D92D20",
     barColor: "#FC736F",
   },
   inprogress: {
     id: "inprogress",
     label: "In Progress",
-    dotColor: "#3B78F5",
-    countBg: "rgba(59,120,245,0.2)",
-    countText: "#8BB1FF",
-    badgeBg: "rgba(59,120,245,0.2)",
-    badgeText: "#8BB1FF",
-    barColor: "#3B78F5",
+    dotColor: "#2A85FF",
+    countBg: "rgba(42,133,255,0.12)",
+    countText: "#1F74E8",
+    badgeBg: "rgba(42,133,255,0.12)",
+    badgeText: "#1F74E8",
+    barColor: "#2A85FF",
   },
   review: {
     id: "review",
     label: "Review",
     dotColor: "#F5BD4F",
-    countBg: "rgba(245,189,79,0.2)",
-    countText: "#FCCB6B",
-    badgeBg: "rgba(245,189,79,0.2)",
-    badgeText: "#FCCB6B",
+    countBg: "rgba(245,189,79,0.16)",
+    countText: "#B54708",
+    badgeBg: "rgba(245,189,79,0.16)",
+    badgeText: "#B54708",
     barColor: "#F5BD4F",
   },
   complete: {
     id: "complete",
     label: "Complete",
     dotColor: "#22BD73",
-    countBg: "rgba(34,189,115,0.2)",
-    countText: "#44D992",
-    badgeBg: "rgba(34,189,115,0.2)",
-    badgeText: "#44D992",
+    countBg: "rgba(34,189,115,0.14)",
+    countText: "#15803D",
+    badgeBg: "rgba(34,189,115,0.14)",
+    badgeText: "#15803D",
     barColor: "#22BD73",
   },
 };
@@ -190,7 +190,7 @@ function patchTaskProgress(
 }
 
 /* ─── Avatar helpers ─────────────────────────────────────── */
-const AVATAR_COLORS = ["#594DED", "#3B78F5", "#22BD73", "#F5BD4F"];
+const AVATAR_COLORS = ["#2A85FF", "#1F74E8", "#22BD73", "#F5BD4F"];
 
 function userInitials(u: { firstName?: string; lastName?: string; displayName?: string; email?: string }): string {
   const fn = (u.firstName || "").trim();
@@ -406,8 +406,8 @@ const KanbanCard = ({
             className="tm-card__badge tm-card__badge--id"
             title="Use this ID in commit messages or PR titles to automate task movement"
             style={{
-              background: "rgba(255,255,255,0.06)",
-              color: "#9A97A8",
+              background: "rgba(15,23,42,0.05)",
+              color: "#687787",
               fontFamily: "monospace",
               letterSpacing: "0.02em",
             }}
@@ -1064,7 +1064,7 @@ const KanbanBoard = () => {
               {members.length > 3 && (
                 <span
                   className="tm-avatar-group__item tm-avatar-group__item--overflow"
-                  style={{ background: "#2E2B3B" }}
+                  style={{ background: "#EEF5FF", color: "#1F74E8" }}
                 >
                   +{members.length - 3}
                 </span>

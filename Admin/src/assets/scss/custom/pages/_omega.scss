@@ -69,7 +69,7 @@ $om-num: "Inter", $om-font;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
     background-color: var(--om-violet);
-    box-shadow: 0 1px 1px rgba(109, 74, 247, 0.3);
+    box-shadow: 0 1px 1px rgba(42, 133, 255, 0.3);
     font-family: $om-num;
     font-size: 10px;
     font-weight: 500;
@@ -86,7 +86,7 @@ $om-num: "Inter", $om-font;
     color: var(--om-400);
 }
 
-// Dropdowns opened from these panels use the violet accent.
+// Dropdowns opened from these panels use the brand blue.
 .om-shell .app-menu .dropdown-item.app-menu__item.active {
     background-color: var(--om-violet-50);
     color: var(--om-violet);
@@ -154,8 +154,8 @@ $om-num: "Inter", $om-font;
     }
 
     &:focus-within {
-        border-color: rgba(109, 74, 247, 0.5);
-        box-shadow: 0 0 0 3px rgba(109, 74, 247, 0.12);
+        border-color: rgba(42, 133, 255, 0.5);
+        box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
     }
 }
 
@@ -172,7 +172,7 @@ $om-num: "Inter", $om-font;
 
     &:hover,
     &.is-active {
-        border-color: rgba(109, 74, 247, 0.4);
+        border-color: rgba(42, 133, 255, 0.4);
         background-color: var(--om-violet-50);
     }
 }
@@ -358,7 +358,7 @@ $om-num: "Inter", $om-font;
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 999px;
         background-color: var(--om-violet);
-        box-shadow: 0 1px 1px rgba(109, 74, 247, 0.3);
+        box-shadow: 0 1px 1px rgba(42, 133, 255, 0.3);
         font-family: $om-num;
         font-size: 10px;
         font-weight: 500;
@@ -396,7 +396,7 @@ $om-num: "Inter", $om-font;
     flex: 0 0 12px;
 }
 
-// Unread: darker preview, violet time. Figma 228:1683.
+// Unread: darker preview, blue time. Figma 228:1683.
 .om-shell .chat-leftsidebar li.ws-row-item.is-unread {
     .ws-row__preview:not(.is-typing) {
         font-weight: 500;
@@ -454,9 +454,6 @@ $om-num: "Inter", $om-font;
         pointer-events: none;
     }
 
-    body[data-bs-theme="dark"] .om-shell .user-chat .chat-content > .w-100::after {
-        opacity: 0.35;
-    }
 
 }
 
@@ -635,8 +632,8 @@ $om-num: "Inter", $om-font;
         font-size: 12px;
 
         &:focus {
-            border-color: rgba(109, 74, 247, 0.5);
-            box-shadow: 0 0 0 3px rgba(109, 74, 247, 0.12);
+            border-color: rgba(42, 133, 255, 0.5);
+            box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
         }
     }
 
@@ -1016,7 +1013,7 @@ $om-num: "Inter", $om-font;
     transition: border-color 120ms ease;
 
     &:focus-within {
-        border-color: rgba(109, 74, 247, 0.45);
+        border-color: rgba(42, 133, 255, 0.45);
     }
 
     &__icon {
@@ -1119,12 +1116,6 @@ $om-num: "Inter", $om-font;
     }
 }
 
-body[data-bs-theme="dark"] .om-composer {
-    &__icon img,
-    &__tools img {
-        filter: brightness(1.6);
-    }
-}
 
 // ─── Details column. Figma 228:4176 ──────────────────────────────────────────
 
@@ -1316,9 +1307,6 @@ body[data-bs-theme="dark"] .om-composer {
     }
 }
 
-body[data-bs-theme="dark"] .om-info-row__icon {
-    border-color: var(--om-line);
-}
 
 .om-copy {
     @include om-button-reset;
@@ -1408,9 +1396,6 @@ body[data-bs-theme="dark"] .om-info-row__icon {
     }
 }
 
-body[data-bs-theme="dark"] .om-segmented {
-    background-color: rgba(255, 255, 255, 0.04);
-}
 
 .om-media-grid {
     display: grid;

@@ -6,8 +6,8 @@
 //
 
 body {
-    --om-violet: #6d4af7;
-    --om-violet-50: #f4f4fe;
+    --om-violet: #2a85ff;       // DevFlow logo blue
+    --om-violet-50: #eef5ff;
     --om-page: #ffffff;
     --om-bar: #f8f9fc;
     --om-card: #ffffff;
@@ -26,23 +26,6 @@ body {
     --om-composer-shadow: 0 3px 3.5px rgba(10, 18, 84, 0.07);
 }
 
-body[data-bs-theme="dark"] {
-    --om-violet-50: rgba(109, 74, 247, 0.16);
-    --om-page: #131316;
-    --om-bar: #18181c;
-    --om-card: #1d1d21;
-    --om-line: rgba(255, 255, 255, 0.08);
-    --om-field-line: rgba(255, 255, 255, 0.1);
-    --om-chat-bg: #17171a;
-    --om-dot: rgba(255, 255, 255, 0.05);
-    --om-400: #8f98a5;
-    --om-500: #a3acb8;
-    --om-800: #d8dce2;
-    --om-900: #e8eaee;
-    --om-950: #f4f5f7;
-    --om-shadow: 0 3px 3px rgba(0, 0, 0, 0.25);
-    --om-composer-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
-}
 
 $om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $om-bar-h: 68px;
@@ -249,12 +232,6 @@ $om-gap: 16px;
                 border-radius: 2px 2px 0 0;
                 background-color: var(--om-violet);
             }
-
-            // The design's icon files are grey; tint them to the active colour.
-            .om-nav__icon img {
-                filter: brightness(0) saturate(100%) invert(33%) sepia(82%) saturate(3500%) hue-rotate(245deg)
-                    brightness(98%) contrast(96%);
-            }
         }
     }
 
@@ -264,6 +241,15 @@ $om-gap: 16px;
         justify-content: center;
         width: 20px;
         height: 20px;
+    }
+
+    &__mask {
+        display: block;
+        width: 20px;
+        height: 20px;
+        background-color: currentColor;
+        -webkit-mask: no-repeat center / 20px 20px;
+        mask: no-repeat center / 20px 20px;
     }
 
     &__bx {
