@@ -703,18 +703,8 @@ const Message = ({
             </span>
           )}
           {isPinned && (
-            <span
-              className={classnames(
-                "badge",
-                "bg-light",
-                "text-body",
-                "border",
-                "mb-2",
-                "d-inline-flex",
-                "align-items-center",
-              )}
-            >
-              <i className="ri-pushpin-fill me-1"></i>
+            <span className="om-msg-pinned">
+              <i className="ri-pushpin-fill" aria-hidden="true" />
               Pinned
             </span>
           )}

@@ -15,6 +15,7 @@ import { isChatPeerMuted } from "../../../helpers/chatMute";
 import { playReceiveSound, playSendSound } from "../../../helpers/chatSounds";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
 import typingDots from "../../../assets/images/omega/typing-dots.svg";
+import pinIcon from "../../../assets/images/omega/pin.svg";
 import {
   animateMessageIn,
   animateTypingIn,
@@ -80,6 +81,88 @@ const TypingIndicator = ({ user, showSender }: { user: TypingUser; showSender: b
   );
 };
 
+const pinnedPreview = (message: MessagesTypes) =>
+  message.text || (message.image?.length ? "Photo" : "Attachment");
+
+/**
+ * One pinned message at a time, above the chat. Clicking it scrolls to that message and
+ * moves on to the next pin, so several pins cycle in place instead of stacking up.
+ */
+const PinnedBar = ({
+  messages,
+  senderName,
+  onUnpin,
+  listRef,
+}: {
+  messages: MessagesTypes[];
+  senderName: (message: MessagesTypes) => string;
+  onUnpin: (messageId: string | number) => void;
+  listRef: React.RefObject<HTMLUListElement>;
+}) => {
+  const [index, setIndex] = useState(0);
+  const current = messages[Math.min(index, messages.length - 1)];
+  const total = messages.length;
+  const position = Math.min(index, total - 1) + 1;
+  const name = senderName(current);
+
+  const jump = () => {
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `li[data-mid="${CSS.escape(String(current.mId))}"]`,
+    );
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      const bubble = row.querySelector<HTMLElement>(".ctext-wrap-content");
+      if (bubble) {
+        bubble.classList.remove("om-pin-flash");
+        void bubble.offsetWidth;
+        bubble.classList.add("om-pin-flash");
+      }
+    }
+    setIndex(i => (i + 1) % total);
+  };
+
+  return (
+    <div className="om-pinned">
+      <button type="button" className="om-pinned__main" onClick={jump} title="Go to pinned message">
+        {total > 1 && (
+          <span className="om-pinned__track" aria-hidden="true">
+            {messages.slice(0, 4).map((m, i) => (
+              <i key={m.mId} className={i === (position - 1) % 4 ? "is-active" : undefined} />
+            ))}
+          </span>
+        )}
+        <span className="om-pinned__icon">
+          <span
+            className="om-pinned__glyph"
+            style={{ WebkitMaskImage: `url("${pinIcon}")`, maskImage: `url("${pinIcon}")` }}
+          />
+        </span>
+        <span className="om-pinned__text">
+          <span className="om-pinned__label">
+            Pinned message{total > 1 && <span className="om-pinned__count"> {position} of {total}</span>}
+          </span>
+          <span className="om-pinned__preview">
+            {name && <strong>{name}: </strong>}
+            {pinnedPreview(current)}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="om-pinned__close"
+        aria-label="Unpin message"
+        title="Unpin"
+        onClick={() => {
+          onUnpin(current.mId);
+          setIndex(0);
+        }}
+      >
+        <i className="bx bx-x" />
+      </button>
+    </div>
+  );
+};
+
 interface ConversationProps {
   typingUsers?: TypingUser[];
   chatUserConversations: any;
@@ -118,6 +201,14 @@ const Conversation = ({
       ? chatUserConversations.messages
       : [];
   const pinnedMessages = messages.filter((message: MessagesTypes) => message.isPinned);
+  const pinnedSenderName = (message: MessagesTypes): string => {
+    if (isMine(message)) return "You";
+    if (!isChannel) return chatUserDetails?.firstName || "";
+    const member = (chatUserDetails?.members || []).find(
+      (m: any) => String(m.id ?? m.userId) === String(message.meta.sender),
+    );
+    return member?.firstName || member?.name || "";
+  };
 
   // Only messages that arrive while a chat is open animate. Everything present when
   // the chat first loads (or when switching chats) is marked as already seen.
@@ -346,22 +437,12 @@ const Conversation = ({
     >
       {getUserConversationsLoading && <Loader />}
       {pinnedMessages.length > 0 && (
-        <div className="mb-3 pinned-messages-wrap">
-          <h6 className="text-uppercase text-muted font-size-11 mb-2">
-            <i className="ri-pushpin-2-line me-1"></i>
-            Pinned Messages
-          </h6>
-          <div className="d-flex flex-column gap-2">
-            {pinnedMessages.map((message: MessagesTypes) => (
-              <div key={`pin-${message.mId}`} className="border rounded px-3 py-2 bg-light-subtle">
-                <div className="font-size-13 text-muted">#{message.mId}</div>
-                <div className="font-size-13 text-truncate">
-                  {message.text || (message.image?.length ? "Image message" : "Attachment message")}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <PinnedBar
+          messages={pinnedMessages}
+          senderName={pinnedSenderName}
+          onUnpin={onTogglePin}
+          listRef={listRef}
+        />
       )}
       <ul
         ref={listRef}
