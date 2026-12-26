@@ -1199,42 +1199,137 @@ $om-num: "Inter", $om-font;
         margin-left: 8px;
     }
 
-    &__send.ws-composer__send {
-        position: relative;
+    &__hint {
+        display: none;
+    }
+
+    // Blue once there is something to send, quiet until then.
+    &__send {
         display: inline-flex;
-        flex: 0 0 36px;
+        flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        width: 36px;
-        height: 36px;
-        padding: 0;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
         border: 0;
-        border-radius: 50%;
-        background: none;
-        transition: transform 120ms ease, opacity 120ms ease;
+        border-radius: 8px;
+        background-color: var(--om-violet);
+        font-family: $om-font;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        color: #fff;
+        transition: background-color 120ms ease, color 120ms ease;
 
-        // The design shows the violet button at rest; it simply does nothing until there is text.
-        &:disabled {
-            opacity: 1;
-            background: none;
-            cursor: default;
+        .bx {
+            font-size: 15px;
         }
 
         &:not(:disabled):hover {
-            transform: scale(1.05);
+            background-color: #1f74e8;
         }
-    }
 
-    &__send-bg {
-        position: absolute;
-        inset: 0;
-    }
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: 2px;
+        }
 
-    &__send-arrow {
-        position: relative;
+        &:disabled {
+            background-color: rgba(var(--om-ink-rgb), 0.06);
+            color: var(--om-400);
+            cursor: default;
+        }
     }
 }
 
+// Desktop: the text gets its own line, with the tools and Send in a row under it.
+@media (min-width: 992px) {
+    .ws-composer.om-composer {
+        display: grid;
+        grid-template-areas: "field field field field" "mic tools hint send";
+        grid-template-columns: auto auto 1fr auto;
+        gap: 12px 4px;
+
+        .om-composer__field {
+            grid-area: field;
+        }
+
+        .om-composer__mic {
+            grid-area: mic;
+            margin-left: -6px;
+
+            img {
+                filter: grayscale(1);
+            }
+        }
+
+        .om-composer__tools {
+            grid-area: tools;
+            gap: 4px;
+            margin: 0;
+        }
+
+        .om-composer__icon {
+            flex-basis: 32px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+
+            &:not(:disabled):hover {
+                background-color: var(--om-hover);
+                opacity: 1;
+            }
+        }
+
+        .om-composer__hint {
+            display: block;
+            grid-area: hint;
+            justify-self: end;
+            margin-right: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--om-500);
+
+            kbd {
+                padding: 2px 6px;
+                border: 1px solid var(--om-line);
+                border-radius: 4px;
+                background: none;
+                font-family: inherit;
+                font-size: 11px;
+                font-weight: 600;
+                color: inherit;
+            }
+        }
+
+        .om-composer__send {
+            grid-area: send;
+        }
+    }
+
+    // Same height as the two rows, so the chat does not jump when recording starts.
+    .om-composer-wrap .voice-recorder {
+        height: 68px;
+    }
+}
+
+// Phones: one row, icon-only Send.
+@media (max-width: 991.98px) {
+    .om-composer__send {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+
+        > span:first-child {
+            display: none;
+        }
+
+        .bx {
+            font-size: 18px;
+        }
+    }
+}
 
 // Voice recorder: takes the text box's place in the same bar, at the same height.
 .om-composer-wrap .voice-recorder {
