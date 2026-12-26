@@ -29,6 +29,7 @@ import devflowLogo from "../../assets/login-icons/Devflow-Logo.png";
 import { MENU_ITEMS, MenuItemType } from "./menu";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 import { useNotifications } from "../../contexts/NotificationsContext";
+import ThemeSwitch from "../../components/ThemeSwitch";
 import NotificationBell from "./NotificationBell";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
@@ -231,6 +232,7 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           <i className="bx bx-lock-alt"></i>
           Change password
         </DropdownItem>
+        <ThemeSwitch />
         <DropdownItem divider />
         <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
           <i className="bx bx-log-out"></i>

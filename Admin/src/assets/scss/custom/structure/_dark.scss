@@ -1,0 +1,274 @@
+//
+// Dark theme, in the spirit of Linear: near-black page, panels one step lighter, hairline
+// borders in translucent white, quiet grey text and the DevFlow blue as the only colour.
+// Most screens just read the --om-* / --ws-* tokens below; the rules after them cover
+// the few places that use a fixed light colour.
+//
+
+$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+body[data-bs-theme="dark"] {
+    // Surfaces, darkest to lightest.
+    --om-page: #08090a;          // behind everything, top bar
+    --om-bar: #08090a;
+    --om-chat-bg: #0b0c0d;       // the message area, a step below the panels
+    --om-card: #0f1011;          // panels, popups
+    --om-raised: #16171a;        // bubbles, inputs on panels, menus
+    --om-hover: rgba(255, 255, 255, 0.045);
+    --om-ink-rgb: 255, 255, 255;
+    --om-tone-red: #ff8a84;
+    --om-tone-blue: #6aa8ff;
+    --om-tone-amber: #f5bd4f;
+    --om-tone-green: #4ad48a;
+
+    // Lines: translucent, so they read the same on every surface.
+    --om-line: rgba(255, 255, 255, 0.07);
+    --om-field-line: rgba(255, 255, 255, 0.1);
+    --om-dot: rgba(255, 255, 255, 0.05);
+
+    // Text.
+    --om-400: #7a7f87;           // tertiary: times, placeholders
+    --om-500: #9097a0;           // secondary
+    --om-800: #d6d8dc;           // body
+    --om-900: #eeeff1;           // titles
+    --om-950: #f7f8f8;
+
+    // Colour.
+    --om-violet: #3d8eff;
+    --om-violet-50: rgba(61, 142, 255, 0.14);
+    --om-green: #3ccf6e;
+    --om-red: #f25c5c;
+
+    --om-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --om-composer-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+    // The older chat tokens, mapped onto the same scale.
+    --ws-ink: #eeeff1;
+    --ws-title: #f7f8f8;
+    --ws-body: #d6d8dc;
+    --ws-muted: #7a7f87;
+    --ws-meta: #9097a0;
+    --ws-line: rgba(255, 255, 255, 0.07);
+    --ws-card: #0f1011;
+    --ws-hover: rgba(255, 255, 255, 0.045);
+    --ws-field: #16171a;
+    --ws-field-line: rgba(255, 255, 255, 0.1);
+    --ws-blue: #3d8eff;
+    --ws-blue-text: #3d8eff;
+    --ws-voice: #3d8eff;
+    --ws-voice-rest: #3a3d43;
+    --ws-chip: rgba(61, 142, 255, 0.14);
+    --ws-tab-shadow: none;
+    --ws-fade: #0f1011;
+
+    --imsg-blue: #3d8eff;
+    --imsg-received-bg: #16171a;
+    --imsg-received-text: #eeeff1;
+    --imsg-meta: #7a7f87;
+    --imsg-input-border: rgba(255, 255, 255, 0.1);
+
+    background-color: var(--om-page);
+    color: var(--om-800);
+
+    ::selection {
+        background-color: rgba(61, 142, 255, 0.35);
+    }
+
+    // ─── Shell ────────────────────────────────────────────────────────────────
+    .om-shell {
+        background-color: var(--om-page);
+    }
+
+    // Messages: raised bubbles on the darker message area; mine tinted blue.
+    .om-shell .chat-conversation {
+        .conversation-list .ctext-wrap-content,
+        .right .conversation-list .ctext-wrap .ctext-wrap-content {
+            background-color: var(--om-raised);
+            box-shadow: none;
+        }
+
+        .right .conversation-list .ctext-wrap .ctext-wrap-content {
+            border-color: rgba(61, 142, 255, 0.28);
+            background-color: rgba(61, 142, 255, 0.14);
+        }
+
+        .right .conversation-list .ctext-wrap .ctext-wrap-content.github-repo-msg {
+            border: 0;
+            background-color: transparent;
+        }
+
+        .om-typing {
+            background-color: var(--om-raised);
+            box-shadow: none;
+        }
+
+        .om-file {
+            border-color: var(--om-line);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+    }
+
+    // The violet glow behind the messages is a light-mode touch; keep a faint hint.
+    .om-shell .user-chat .chat-content > .w-100::after {
+        opacity: 0.18;
+    }
+
+    .om-composer {
+        background-color: var(--om-raised);
+    }
+
+    .om-day span,
+    .om-shell .chat-conversation .chat-conversation-list > li.imsg-time-label.om-day span {
+        background-color: var(--om-raised);
+        color: var(--om-500);
+    }
+
+    // Fields on panels sit one step up, like Linear's inputs.
+    .om-search,
+    .friend-search__field,
+    .group-modal input[type="text"],
+    .group-modal textarea {
+        background-color: var(--om-raised);
+    }
+
+    .om-segmented {
+        background-color: rgba(255, 255, 255, 0.03);
+
+        &__tab.is-active {
+            background-color: var(--om-raised);
+        }
+    }
+
+    // Menus and popups float above the panels.
+    .dropdown-menu.app-menu,
+    .om-shell .dropdown-menu.app-menu {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-raised);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+        .dropdown-item.app-menu__item:hover,
+        .dropdown-item.app-menu__item:focus-visible {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .dropdown-item.app-menu__item--danger:hover {
+            background-color: rgba(242, 92, 92, 0.12);
+        }
+    }
+
+    .modal-content {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-card);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-backdrop.show {
+        opacity: 0.7;
+    }
+
+    // Call windows.
+    .vc-float {
+        border-color: rgba(255, 255, 255, 0.09);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+        .vc-float__main,
+        .vc-float__grid-tile,
+        .vc-tile__no-video {
+            background-color: #1a1b1e;
+        }
+
+        button.vc-float__expand img {
+            filter: brightness(0) invert(0.72);
+        }
+    }
+
+    .Toastify .Toastify__toast-container .Toastify__toast {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-raised);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        color: var(--om-900);
+    }
+
+    // Phones: the panels fill the screen.
+    @media (max-width: 991.98px) {
+        .layout-wrapper,
+        .chat-leftsidebar,
+        .user-chat {
+            background-color: var(--om-card);
+        }
+    }
+}
+
+// ─── Theme switch (account menu) ──────────────────────────────────────────────
+
+.om-theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 36px;
+    padding: 0 4px 0 8px;
+    font-family: $om-font;
+
+    &__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-800);
+
+        i {
+            width: 16px;
+            font-size: 16px;
+            text-align: center;
+            color: var(--om-500);
+        }
+    }
+
+    &__switch {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-hover);
+    }
+
+    &__option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        font-size: 14px;
+        color: var(--om-400);
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease;
+
+        &:hover {
+            color: var(--om-900);
+        }
+
+        &.is-active {
+            background-color: var(--om-card);
+            box-shadow: 0 0 0 1px var(--om-line), 0 1px 2px rgba(15, 23, 42, 0.08);
+            color: var(--om-900);
+        }
+    }
+}
+
+body[data-bs-theme="dark"] .om-theme__option.is-active {
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
+// Switching themes cross-fades instead of snapping.
+body.om-theme-switching,
+body.om-theme-switching * {
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}

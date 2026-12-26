@@ -57,14 +57,16 @@ body[data-bs-theme="dark"] .github-main-workspace {
     --gh-del: #f85149;
     --gh-mod: #d29922;
 
-    --gh-bg: #1f1f1f;
-    --gh-subtle: #262626;
-    --gh-hover: #2a2a2a;
-    --gh-border: #383838;
-    --gh-border-muted: #2f2f2f;
-    --gh-fg: #e8e8e8;
-    --gh-muted: #a0a0a0;
-    --gh-faint: #707070;
+    --gh-accent: #3d8eff;
+    --gh-accent-rgb: 61, 142, 255;
+    --gh-bg: #0f1011;
+    --gh-subtle: #121315;
+    --gh-hover: rgba(255, 255, 255, 0.045);
+    --gh-border: rgba(255, 255, 255, 0.08);
+    --gh-border-muted: rgba(255, 255, 255, 0.06);
+    --gh-fg: #eeeff1;
+    --gh-muted: #9097a0;
+    --gh-faint: #7a7f87;
     --gh-folder: #6cb6ff;
 }
 

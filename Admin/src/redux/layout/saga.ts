@@ -16,10 +16,12 @@ function changeBodyAttribute(attribute: any, value: any) {
  * Changes the layout mode
  * @param {*} param0
  */
-function* changelayoutMode() {
-  // There is no dark theme: whatever is asked for, the page stays light.
+function* changelayoutMode({ payload }: any) {
+  // helpers/theme.ts owns the page theme (saved choice or the device's). Only an explicit
+  // dark/light request changes it here, and it goes through the same attribute.
+  if (payload !== LAYOUT_MODES.DARK && payload !== LAYOUT_MODES.LIGHT) return;
   try {
-    yield call(changeBodyAttribute, "data-bs-theme", LAYOUT_MODES.LIGHT);
+    yield call(changeBodyAttribute, "data-bs-theme", payload);
   } catch (error) { }
 }
 

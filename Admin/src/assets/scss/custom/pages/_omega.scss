@@ -51,7 +51,7 @@ $om-num: "Inter", $om-font;
     transition: background-color 120ms ease, border-color 120ms ease;
 
     &:hover {
-        background-color: var(--om-chat-bg);
+        background-color: var(--om-hover);
     }
 
     &--outline {
@@ -225,7 +225,7 @@ $om-num: "Inter", $om-font;
         font-family: $om-font;
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -1323,7 +1323,7 @@ $om-num: "Inter", $om-font;
         transition: background-color 120ms ease;
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
 
         &:focus-visible {
@@ -1462,7 +1462,7 @@ $om-num: "Inter", $om-font;
         }
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 }
@@ -1737,7 +1737,7 @@ $om-num: "Inter", $om-font;
     transition: background-color 120ms ease;
 
     &:hover {
-        background-color: var(--om-chat-bg);
+        background-color: var(--om-hover);
     }
 
     &__main {
@@ -1978,7 +1978,7 @@ $om-num: "Inter", $om-font;
     transition: background-color 120ms ease, border-color 120ms ease;
 
     &:hover:not(:disabled) {
-        background-color: var(--om-chat-bg);
+        background-color: var(--om-hover);
     }
 }
 
@@ -2041,7 +2041,7 @@ $om-num: "Inter", $om-font;
         padding: 12px 16px;
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
 
         &:not(.is-unread) .notif__avatar-wrap,
@@ -2171,7 +2171,7 @@ $om-num: "Inter", $om-font;
         color: var(--om-500);
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -2215,7 +2215,7 @@ $om-num: "Inter", $om-font;
         padding: 8px 16px;
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -2251,7 +2251,7 @@ $om-num: "Inter", $om-font;
 
             &:hover:not(:disabled) {
                 border-color: var(--om-field-line);
-                background-color: var(--om-chat-bg);
+                background-color: var(--om-hover);
             }
         }
     }
@@ -2301,7 +2301,7 @@ $om-num: "Inter", $om-font;
         color: var(--om-500);
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -2342,7 +2342,7 @@ $om-num: "Inter", $om-font;
 
         &:hover,
         &:focus-within {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -2441,7 +2441,7 @@ $om-num: "Inter", $om-font;
         color: var(--om-800);
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
@@ -2493,12 +2493,12 @@ $om-num: "Inter", $om-font;
         color: var(--om-900);
 
         &:hover:not(:disabled) {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
     }
 
     .my-profile__setting.is-open > button.my-profile__row {
-        background-color: var(--om-chat-bg);
+        background-color: var(--om-hover);
     }
 
     .my-profile__row-text {
@@ -2611,7 +2611,7 @@ $om-num: "Inter", $om-font;
         background-color: var(--om-card);
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
 
         img {
@@ -2701,7 +2701,7 @@ $om-num: "Inter", $om-font;
         color: var(--om-800);
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
         }
 
         &.is-off {
@@ -2839,7 +2839,7 @@ $om-num: "Inter", $om-font;
     }
 
     &:hover {
-        background-color: var(--om-chat-bg);
+        background-color: var(--om-hover);
     }
 
     &.is-off {
@@ -2909,7 +2909,7 @@ body .dropdown-menu.app-menu {
 
         &:hover,
         &:focus-visible {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
             color: var(--om-900);
 
             i {
@@ -3038,7 +3038,7 @@ body .dropdown-menu.app-menu {
         cursor: pointer;
 
         &:hover {
-            background-color: var(--om-chat-bg);
+            background-color: var(--om-hover);
             color: var(--om-900);
         }
     }

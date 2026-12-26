@@ -11,9 +11,16 @@ body {
     --om-page: #ffffff;
     --om-bar: #f8f9fc;
     --om-card: #ffffff;
+    --om-raised: #ffffff;
+    --om-ink-rgb: 15, 23, 42;   // for faint fills and lines: rgba(var(--om-ink-rgb), a)
+    --om-tone-red: #d92d20;     // status text on tinted chips (Kanban)
+    --om-tone-blue: #1f74e8;
+    --om-tone-amber: #b54708;
+    --om-tone-green: #15803d;
     --om-line: #eceff2;
     --om-field-line: #f0f2f5;
     --om-chat-bg: #f6f6f9;
+    --om-hover: #f6f6f9;        // row and button hover, selected rows
     --om-dot: #e6e6ea;
     --om-400: #8a97a6;
     --om-500: #687787;

@@ -25,7 +25,7 @@ $success-bg-subtle-dark:            shade-color($success, 60%);
 $info-bg-subtle-dark:               shade-color($info, 60%);
 $warning-bg-subtle-dark:            rgb(255, 246, 224);
 $danger-bg-subtle-dark:             shade-color($danger, 60%);
-$light-bg-subtle-dark:              $gray-800;
+$light-bg-subtle-dark:              #18191c;
 $dark-bg-subtle-dark:               mix($gray-600, $black);
 // scss-docs-end theme-bg-subtle-dark-variables
 
@@ -36,21 +36,21 @@ $success-border-subtle-dark:        shade-color($success, 40%);
 $info-border-subtle-dark:           shade-color($info, 40%);
 $warning-border-subtle-dark:        shade-color($warning, 40%);
 $danger-border-subtle-dark:         shade-color($danger, 40%);
-$light-border-subtle-dark:          $gray-700;
+$light-border-subtle-dark:          #232428;
 $dark-border-subtle-dark:           $gray-800;
 // scss-docs-end theme-border-subtle-dark-variables
 
-$light-dark:                        #2e2e2e;
-$body-color-dark:                   $gray-500;
-$body-bg-dark:                      #2e2e2e;
-$body-secondary-color-dark:         rgba($body-color-dark, .75);
-$body-secondary-bg-dark:            $gray-800;
-$body-tertiary-color-dark:          rgba($body-color-dark, .5);
-$body-tertiary-bg-dark:             #383838;
+$light-dark:                        #18191c;
+$body-color-dark:                   #d6d8dc;
+$body-bg-dark:                      #08090a;
+$body-secondary-color-dark:         #9097a0;
+$body-secondary-bg-dark:            #121315;
+$body-tertiary-color-dark:          #7a7f87;
+$body-tertiary-bg-dark:             #18191c;
 $body-emphasis-color-dark:          $white;
-$border-color-dark:                 $gray-800;
-$border-color-translucent-dark:     $gray-800;
-$headings-color-dark:               $gray-500;
+$border-color-dark:                 #232428;
+$border-color-translucent-dark:     rgba(255, 255, 255, 0.08);
+$headings-color-dark:               #eeeff1;
 $link-color-dark:                   $primary;
 $link-hover-color-dark:             shift-color($link-color-dark, -$link-shade-percentage);
 $code-color-dark:                   tint-color($code-color, 40%);

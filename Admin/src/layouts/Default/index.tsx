@@ -4,7 +4,7 @@ import { cssTransition, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 // actions
-import { changelayoutMode, setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages, getChannels } from "../../redux/actions";
+import { setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages, getChannels } from "../../redux/actions";
 import { pingPresence } from "../../api/presence";
 
 // components
@@ -41,17 +41,10 @@ const Index = (props: IndexProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const layoutData = createSelector(
-    (state: any) => state.Layout,
-    (state: any) => ({
-      layoutMode: state.layoutMode,
-    })
-  );
   const settingsData = createSelector(
     (state: any) => state.Settings,
     (state: any) => ({ settings: state.settings })
   );
-  const { layoutMode } = useSelector(layoutData);
   const { activeTab } = useSelector(
     createSelector(
       (state: any) => state.Layout,
@@ -99,14 +92,6 @@ const Index = (props: IndexProps) => {
       }
     } catch (_) {}
   }, [dispatch]);
-
-  /*
-  call dark/light mode
-  */
-
-  useEffect(() => {
-    dispatch(changelayoutMode(layoutMode));
-  }, [dispatch, layoutMode]);
 
   // Live updates from the server (new channels, notifications) without a refresh.
   useLiveEvents();

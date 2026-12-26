@@ -2,16 +2,16 @@
 //  Task Manager – Stack Tab  (light, DevFlow blue)
 //  Design tokens from Figma spec
 // ─────────────────────────────────────────────────────────
-$tm-bg: #ffffff;
-$tm-sidebar-bg: #f8f9fc;
-$tm-card-bg: #ffffff;
-$tm-border: #eceff2;
-$tm-white: #2f353d; // main text (the board was dark; the name is kept so rules stay readable in diffs)
+$tm-bg: var(--om-card);
+$tm-sidebar-bg: var(--om-bar);
+$tm-card-bg: var(--om-raised);
+$tm-border: var(--om-line);
+$tm-white: var(--om-900); // main text (the board was dark; the name is kept so rules stay readable in diffs)
 $tm-on-primary: #ffffff;
-$tm-gray: #687787;
-$tm-dark-gray: #8a97a6;
-$tm-primary: #2a85ff; // DevFlow logo blue
-$tm-input-bg: #ffffff;
+$tm-gray: var(--om-500);
+$tm-dark-gray: var(--om-400);
+$tm-primary: var(--om-violet); // DevFlow logo blue
+$tm-input-bg: var(--om-card);
 $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
 // ── Main wrapper (fills the user-chat area when Stack tab active) ──
@@ -147,7 +147,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     transition: background 0.15s;
     color: $tm-gray;
     &:hover {
-      background: rgba(15, 23, 42, 0.04);
+      background: rgba(var(--om-ink-rgb), 0.04);
       color: $tm-white;
     }
     &.is-active {
@@ -254,11 +254,11 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     }
 
     &:hover {
-      background: rgba(15, 23, 42, 0.04);
+      background: rgba(var(--om-ink-rgb), 0.04);
       color: $tm-white;
     }
     &.is-active {
-      background: rgba(15, 23, 42, 0.08);
+      background: rgba(var(--om-ink-rgb), 0.08);
       color: $tm-white;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
@@ -643,7 +643,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   &:hover {
-    background: rgba(15, 23, 42, 0.08);
+    background: rgba(var(--om-ink-rgb), 0.08);
   }
   &.is-active {
     border-color: rgba(42, 133, 255, 0.5);
@@ -864,7 +864,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     display: flex;
     align-items: center;
     &:hover {
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(var(--om-ink-rgb), 0.06);
       color: $tm-white;
     }
   }
@@ -931,7 +931,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
 
   &__avatar--empty {
-    background: rgba(15, 23, 42, 0.08);
+    background: rgba(var(--om-ink-rgb), 0.08);
     color: $tm-dark-gray;
     font-size: 10px;
     font-weight: 600;
@@ -996,7 +996,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     flex: 1;
     height: 100%;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.08);
+    background: rgba(var(--om-ink-rgb), 0.08);
     position: relative;
     overflow: hidden;
 
@@ -1018,14 +1018,14 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     gap: 4px;
 
     .tm-progress__label {
-      color: rgba($tm-white, 0.42);
+      color: var(--om-400);
       font-weight: 400;
     }
 
     .tm-progress__hint {
       font-size: 11px;
       font-weight: 400;
-      color: rgba($tm-white, 0.38);
+      color: var(--om-400);
       line-height: 1.35;
       margin: 0;
     }
@@ -1086,8 +1086,8 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
     &:hover {
-      background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.12);
+      background: rgba(var(--om-ink-rgb), 0.06);
+      border-color: rgba(var(--om-ink-rgb), 0.12);
     }
   }
 
@@ -1105,7 +1105,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     cursor: pointer;
     &:hover:not(:disabled) {
       color: $tm-white;
-      border-color: rgba(15, 23, 42, 0.2);
+      border-color: rgba(var(--om-ink-rgb), 0.2);
     }
     &:disabled {
       opacity: 0.5;
@@ -1194,7 +1194,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     font-size: 11px;
     padding: 2px 6px;
     border-radius: 4px;
-    background: rgba(15, 23, 42, 0.06);
+    background: rgba(var(--om-ink-rgb), 0.06);
     color: $tm-gray;
     font-weight: 500;
   }
@@ -1327,7 +1327,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
   &.is-muted {
     color: $tm-dark-gray;
-    background: rgba(15, 23, 42, 0.04);
+    background: rgba(var(--om-ink-rgb), 0.04);
     border-color: $tm-border;
   }
 }
@@ -1480,7 +1480,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     color: $tm-gray;
 
     &:hover {
-      background: rgba(15, 23, 42, 0.07);
+      background: rgba(var(--om-ink-rgb), 0.07);
       color: $tm-white;
     }
   }
@@ -1631,7 +1631,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
     &:hover,
     &:focus-within {
-      background: rgba(15, 23, 42, 0.05);
+      background: rgba(var(--om-ink-rgb), 0.05);
     }
 
     &.is-selected {
@@ -1752,7 +1752,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     transition: background-color 120ms ease;
 
     &:hover {
-      background: rgba(15, 23, 42, 0.07);
+      background: rgba(var(--om-ink-rgb), 0.07);
     }
 
     &.is-primary {
@@ -1764,7 +1764,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
       }
 
       &:disabled {
-        background: rgba(15, 23, 42, 0.07);
+        background: rgba(var(--om-ink-rgb), 0.07);
         color: $tm-dark-gray;
         cursor: default;
       }
@@ -1792,7 +1792,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     height: 4px;
     margin: 0 24px 6px;
     border-radius: 4px;
-    background: rgba(15, 23, 42, 0.07);
+    background: rgba(var(--om-ink-rgb), 0.07);
     overflow: hidden;
   }
 
@@ -1833,7 +1833,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     transition: background-color 120ms ease;
 
     &:hover {
-      background: rgba(15, 23, 42, 0.04);
+      background: rgba(var(--om-ink-rgb), 0.04);
     }
 
     &:focus-visible {
@@ -1881,14 +1881,14 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     .tm-checklist__text {
       color: $tm-dark-gray;
       text-decoration: line-through;
-      text-decoration-color: rgba(15, 23, 42, 0.25);
+      text-decoration-color: rgba(var(--om-ink-rgb), 0.25);
     }
   }
 
   &__skeleton {
     height: 40px;
     border-radius: 10px;
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.03), rgba(15, 23, 42, 0.07), rgba(15, 23, 42, 0.03));
+    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
     background-size: 200% 100%;
     animation: tm-checklist-shimmer 1.2s linear infinite;
   }

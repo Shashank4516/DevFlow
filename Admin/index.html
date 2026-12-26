@@ -5,6 +5,16 @@
     <!-- Some libraries, like the image viewer, expect Node's "global". Without it they crash the app. -->
     <script>window.global = window;</script>
     <script>
+      // Saved theme before anything draws, so a dark page never flashes white.
+      (function () {
+        var pref = "system";
+        try { pref = localStorage.getItem("devflow_theme") || "system"; } catch (_) {}
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
+    <script>
       // A page left open across a deploy asks for script files that no longer exist.
       // Reload once to pick up the new version instead of showing a blank page.
       window.addEventListener("error", function (e) {
@@ -32,6 +42,7 @@
 </head>
 
 <body>
+  <script>document.body.setAttribute("data-bs-theme", document.documentElement.getAttribute("data-bs-theme"));</script>
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div>
   <script type="module" src="/src/index.tsx"></script>

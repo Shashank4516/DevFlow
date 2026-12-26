@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { useDispatch } from "react-redux";
 
 // scss
 import "./assets/scss/theme.scss";
@@ -15,8 +14,7 @@ import { firebaseConfig } from "./config/firebase";
 
 import fakeBackend from "./helpers/fakeBackend";
 import { isDemoMode } from "./demo";
-import { changelayoutMode } from "./redux/actions";
-import { LAYOUT_MODES } from "./constants";
+import { watchTheme } from "./helpers/theme";
 
 // Disable axios mock backend for real data sources.
 // If you still need it for other pages, gate it behind an env flag.
@@ -32,12 +30,9 @@ if (!isDemoMode) {
 
 const App = () => {
   document.title = "DevFlow";
-  const dispatch = useDispatch();
 
-  // One light theme, whatever the device prefers.
-  useEffect(() => {
-    dispatch(changelayoutMode(LAYOUT_MODES.LIGHT));
-  }, [dispatch]);
+  // Light, dark, or the device's choice (Profile menu → Theme).
+  useEffect(() => watchTheme(), []);
 
   return (
     <SessionRestoreProvider>

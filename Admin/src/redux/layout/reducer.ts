@@ -5,7 +5,7 @@ import { LayoutActionTypes, LayoutState } from "./types";
 
 export const INIT_STATE: LayoutState = {
   activeTab: TABS.CHAT,
-  // DevFlow has one, light, theme.
+  // The theme itself lives in helpers/theme.ts; this mirrors it for older components.
   layoutMode: LAYOUT_MODES.LIGHT,
   stackProjectId: null,
 };
@@ -22,7 +22,7 @@ const Layout = (state = INIT_STATE, action: any) => {
     case LayoutActionTypes.CHANGE_LAYOUT_MODE:
       return {
         ...state,
-        layoutMode: LAYOUT_MODES.LIGHT,
+        layoutMode: action.payload === LAYOUT_MODES.DARK ? LAYOUT_MODES.DARK : LAYOUT_MODES.LIGHT,
       };
 
     case LayoutActionTypes.SET_STACK_PROJECT:

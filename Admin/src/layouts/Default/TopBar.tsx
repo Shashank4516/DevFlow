@@ -24,6 +24,7 @@ import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
 import notificationIcon from "../../assets/images/omega/notification.svg";
 import arrowDown from "../../assets/images/omega/arrow-down.svg";
+import ThemeSwitch from "../../components/ThemeSwitch";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
 
 /** Ask the dashboard to open the people search panel (it owns that panel). */
@@ -217,6 +218,7 @@ const TopBar = () => {
               <i className="bx bx-lock-alt"></i>
               Change password
             </DropdownItem>
+            <ThemeSwitch />
             <DropdownItem divider />
             <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
               <i className="bx bx-log-out"></i>

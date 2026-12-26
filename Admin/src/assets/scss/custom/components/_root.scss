@@ -61,19 +61,19 @@
         --#{$prefix}dark-rgb: #{to-rgb($light-dark)};
 
 
-        --#{$prefix}sidebar-bg:                                     #2e2e2e;
+        --#{$prefix}sidebar-bg:                                     #0f1011;
         --#{$prefix}sidebar-menu-item-color:                        #878a92;
         --#{$prefix}sidebar-menu-item-active-color:                 #4eac6d;
-        --#{$prefix}sidebar-menu-item-active-bg:                    #f7f7ff;
-        --#{$prefix}sidebar-sub-bg:                                 #262626;
+        --#{$prefix}sidebar-menu-item-active-bg:                    rgba(61, 142, 255, 0.14);
+        --#{$prefix}sidebar-sub-bg:                                 #0f1011;
 
-        --#{$prefix}chat-primary-bg:                                #383838;
-        --#{$prefix}chat-text-color:                                #ffffffcc;
-        --#{$prefix}footer-bg:                                      rgba(46,46,46,.5); 
+        --#{$prefix}chat-primary-bg:                                #16171a;
+        --#{$prefix}chat-text-color:                                #d6d8dc;
+        --#{$prefix}footer-bg:                                      rgba(15, 16, 17, 0.6); 
 
-        --#{$prefix}modal-content-bg:                               #262626;
+        --#{$prefix}modal-content-bg:                               #121315;
 
-        --#{$prefix}input-bg:                                       #{$gray-800};
+        --#{$prefix}input-bg:                                       #0b0c0d;
 
     }
 }

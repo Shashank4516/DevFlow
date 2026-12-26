@@ -82,9 +82,9 @@ const COLUMN_STYLES: Record<
     label: "To Do",
     dotColor: "#FC736F",
     countBg: "rgba(252,115,111,0.14)",
-    countText: "#D92D20",
+    countText: "var(--om-tone-red)",
     badgeBg: "rgba(252,115,111,0.14)",
-    badgeText: "#D92D20",
+    badgeText: "var(--om-tone-red)",
     barColor: "#FC736F",
   },
   inprogress: {
@@ -92,9 +92,9 @@ const COLUMN_STYLES: Record<
     label: "In Progress",
     dotColor: "#2A85FF",
     countBg: "rgba(42,133,255,0.12)",
-    countText: "#1F74E8",
+    countText: "var(--om-tone-blue)",
     badgeBg: "rgba(42,133,255,0.12)",
-    badgeText: "#1F74E8",
+    badgeText: "var(--om-tone-blue)",
     barColor: "#2A85FF",
   },
   review: {
@@ -102,9 +102,9 @@ const COLUMN_STYLES: Record<
     label: "Review",
     dotColor: "#F5BD4F",
     countBg: "rgba(245,189,79,0.16)",
-    countText: "#B54708",
+    countText: "var(--om-tone-amber)",
     badgeBg: "rgba(245,189,79,0.16)",
-    badgeText: "#B54708",
+    badgeText: "var(--om-tone-amber)",
     barColor: "#F5BD4F",
   },
   complete: {
@@ -112,9 +112,9 @@ const COLUMN_STYLES: Record<
     label: "Complete",
     dotColor: "#22BD73",
     countBg: "rgba(34,189,115,0.14)",
-    countText: "#15803D",
+    countText: "var(--om-tone-green)",
     badgeBg: "rgba(34,189,115,0.14)",
-    badgeText: "#15803D",
+    badgeText: "var(--om-tone-green)",
     barColor: "#22BD73",
   },
 };
@@ -190,7 +190,7 @@ function patchTaskProgress(
 }
 
 /* ─── Avatar helpers ─────────────────────────────────────── */
-const AVATAR_COLORS = ["#2A85FF", "#1F74E8", "#22BD73", "#F5BD4F"];
+const AVATAR_COLORS = ["#2A85FF", "var(--om-tone-blue)", "#22BD73", "#F5BD4F"];
 
 function userInitials(u: { firstName?: string; lastName?: string; displayName?: string; email?: string }): string {
   const fn = (u.firstName || "").trim();
@@ -406,8 +406,8 @@ const KanbanCard = ({
             className="tm-card__badge tm-card__badge--id"
             title="Use this ID in commit messages or PR titles to automate task movement"
             style={{
-              background: "rgba(15,23,42,0.05)",
-              color: "#687787",
+              background: "rgba(var(--om-ink-rgb), 0.06)",
+              color: "var(--om-500)",
               fontFamily: "monospace",
               letterSpacing: "0.02em",
             }}
@@ -1064,7 +1064,7 @@ const KanbanBoard = () => {
               {members.length > 3 && (
                 <span
                   className="tm-avatar-group__item tm-avatar-group__item--overflow"
-                  style={{ background: "#EEF5FF", color: "#1F74E8" }}
+                  style={{ background: "var(--om-violet-50)", color: "var(--om-violet)" }}
                 >
                   +{members.length - 3}
                 </span>
