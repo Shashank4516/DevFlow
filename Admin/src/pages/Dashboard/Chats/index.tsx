@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createSelector } from "reselect";
 // hooks
-import { useRedux } from "../../../hooks/index";
+import { useProfile, useRedux } from "../../../hooks/index";
 
 // actions
 import {
@@ -43,6 +43,20 @@ const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
 ];
 import Archive from "./Archive";
 import { CHATS_TABS } from "../../../constants";
+
+/** The chat that was open last, per signed-in user, so the portal reopens it. */
+const lastChatKey = (userId: string | number) => `devflow_last_chat_${userId}`;
+type LastChat = { id: string | number; isChannel: boolean };
+const readLastChat = (userId: string | number): LastChat | null => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(lastChatKey(userId)) || "null");
+    return saved && saved.id != null ? saved : null;
+  } catch {
+    return null;
+  }
+};
+// How long to wait for the saved chat to show up in the lists before opening the newest one.
+const RESTORE_WAIT_MS = 2500;
 
 interface IndexProps {}
 const Index = (props: IndexProps) => {
@@ -126,6 +140,66 @@ const Index = (props: IndexProps) => {
     dispatch(getChatUserConversations(id));
     dispatch(changeSelectedChat(id));
   };
+
+  /*
+  reopen the last chat: remember what is open, and open it again on the next visit
+  (desktop only; on phones the list comes first)
+  */
+  const { userProfile } = useProfile();
+  const userId = userProfile?.id ?? userProfile?.uid ?? "";
+  useEffect(() => {
+    if (!userId || selectedChat == null) return;
+    const isChannel =
+      !!chatUserDetails?.isChannel && String(chatUserDetails?.id) === String(selectedChat);
+    try {
+      localStorage.setItem(lastChatKey(userId), JSON.stringify({ id: selectedChat, isChannel }));
+    } catch {
+      // Not saved: the next visit opens the newest chat instead.
+    }
+  }, [userId, selectedChat, chatUserDetails?.id, chatUserDetails?.isChannel]);
+
+  const restoredRef = useRef(false);
+  const [waitedLongEnough, setWaitedLongEnough] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaitedLongEnough(true), RESTORE_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (restoredRef.current) return;
+    if (selectedChat != null || !window.matchMedia("(min-width: 992px)").matches) {
+      restoredRef.current = true;
+      return;
+    }
+    const people: any[] = [...(favourites || []), ...(directMessages || [])];
+    const groups: any[] = channels || [];
+    if (!people.length && !groups.length) return;
+
+    const saved = userId ? readLastChat(userId) : null;
+    if (saved) {
+      const found = (saved.isChannel ? groups : people).find(
+        (chat: any) => String(chat?.id) === String(saved.id),
+      );
+      if (found) {
+        restoredRef.current = true;
+        onSelectChat(found.id, saved.isChannel);
+        return;
+      }
+      // The lists may still be loading; give them a moment before giving up on it.
+      if (!waitedLongEnough) return;
+    }
+
+    // Nothing saved (or it is gone): open the most recent conversation.
+    const time = (chat: any) => new Date(chat?.lastMessage?.time || 0).getTime() || 0;
+    const newest = [
+      ...people.map(chat => ({ chat, isChannel: false })),
+      ...groups.map(chat => ({ chat, isChannel: true })),
+    ].sort((a, b) => time(b.chat) - time(a.chat))[0];
+    if (newest) {
+      restoredRef.current = true;
+      onSelectChat(newest.chat.id, newest.isChannel);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [favourites, directMessages, channels, selectedChat, userId, waitedLongEnough]);
 
   /*
   tab handeling

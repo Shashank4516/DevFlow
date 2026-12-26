@@ -1780,3 +1780,74 @@ $om-num: "Inter", $om-font;
         }
     }
 }
+
+// ─── No chat open ────────────────────────────────────────────────────────────
+
+.om-shell .chat-welcome-section.om-empty-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    background: var(--om-chat-bg) radial-gradient(circle, var(--om-dot) 1.5px, transparent 1.6px) 0 0 / 19px 19px;
+    font-family: $om-font;
+}
+
+.om-empty-chat__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+    text-align: center;
+    opacity: 0;
+    animation: om-fade-in 240ms ease 1.2s forwards;
+
+    img {
+        margin-bottom: 8px;
+    }
+}
+
+.om-empty-chat__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--om-950);
+}
+
+.om-empty-chat__text {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--om-400);
+}
+
+.om-empty-chat__btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--om-violet);
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    transition: background-color 120ms ease;
+
+    &:hover {
+        background-color: #1f74e8;
+    }
+}
+
+@keyframes om-fade-in {
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-empty-chat__inner {
+        animation-duration: 1ms;
+    }
+}

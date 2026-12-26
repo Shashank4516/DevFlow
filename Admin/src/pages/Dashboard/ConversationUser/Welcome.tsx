@@ -1,32 +1,30 @@
 import React from "react";
-import { Button, Col, Row } from "reactstrap";
 
-const Welcome = () => {
-  return (
-    <React.Fragment>
-      <div className="chat-welcome-section">
-        <Row className="w-100 justify-content-center">
-          <Col xxl={5} md={7}>
-            <div className="p-4 text-center">
-              <div className="avatar-xl mx-auto mb-4">
-                <div className="avatar-title bg-soft-primary rounded-circle">
-                  <i className="bx bxs-message-alt-detail display-4 text-primary m-0"></i>
-                </div>
-              </div>
-              <h4>Welcome to DevFlow Chat App</h4>
-              {/* <p className="text-muted mb-4">
-                Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean
-                commodo ligula eget dolor. cum sociis natoque penatibus et
-              </p> */}
-              <Button type="button" className="btn btn-primary w-lg">
-                Get Started
-              </Button>
-            </div>
-          </Col>
-        </Row>
-      </div>
-    </React.Fragment>
-  );
-};
+import { OPEN_PEOPLE_SEARCH } from "../../../layouts/Default/TopBar";
+import logo from "../../../assets/login-icons/Devflow-Logo.png";
+
+/**
+ * Shown only when there is no chat to open, e.g. a new account with no conversations.
+ * Otherwise the last chat (or the newest one) opens by itself. It fades in after a
+ * moment, so it doesn't flash while that chat loads.
+ */
+const Welcome = () => (
+  <div className="chat-welcome-section om-empty-chat">
+    <div className="om-empty-chat__inner">
+      <img src={logo} alt="" width={48} height={48} />
+      <h2 className="om-empty-chat__title">No conversation open</h2>
+      <p className="om-empty-chat__text">
+        Pick a chat from your inbox, or find someone to start a new one.
+      </p>
+      <button
+        type="button"
+        className="om-empty-chat__btn"
+        onClick={() => window.dispatchEvent(new Event(OPEN_PEOPLE_SEARCH))}
+      >
+        Find people
+      </button>
+    </div>
+  </div>
+);
 
 export default Welcome;
