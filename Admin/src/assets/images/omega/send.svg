@@ -1,0 +1,28 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="19.6443" viewBox="0 0 20 19.6443" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Send">
+<g id="Send_2" filter="url(#filter0_d_0_55)">
+<use xlink:href="#stroke0_0_55" fill="url(#paint0_radial_0_55)" shape-rendering="crispEdges"/>
+<mask id="stroke1_0_55" fill="white">
+<use xlink:href="#stroke0_0_55"/>
+</mask>
+<path d="M16.8108 1.37491C16.4015 0.963996 15.7958 0.810912 15.231 0.972054L2.06109 4.71859C1.46521 4.88054 1.04285 5.34543 0.929079 5.93601C0.81285 6.53707 1.21883 7.30008 1.74923 7.61914L5.86719 10.0951C6.28955 10.3489 6.83468 10.2852 7.18419 9.94038L11.8997 5.2987C12.137 5.05699 12.5299 5.05699 12.7673 5.2987C13.0047 5.53235 13.0047 5.91104 12.7673 6.15275L8.04363 10.7952C7.6933 11.1393 7.62782 11.6751 7.88565 12.0908L10.4018 16.1596C10.6964 16.6431 11.2039 16.917 11.7605 16.917C11.826 16.917 11.8997 16.917 11.9651 16.9089C12.6036 16.8284 13.1111 16.4013 13.2993 15.7971L17.2037 2.92992C17.3755 2.38204 17.22 1.78582 16.8108 1.37491" stroke-width="1.09091" stroke="white" stroke-opacity="0.4" shape-rendering="crispEdges" mask="url(#stroke1_0_55)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_55" x="1.07718e-09" y="-5.85464e-09" width="20" height="19.6443" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="0.909091" dy="0.909091"/>
+<feGaussianBlur stdDeviation="0.909091"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_55"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_55" result="shape"/>
+</filter>
+<radialGradient id="paint0_radial_0_55" cx="0" cy="0" r="1" gradientTransform="matrix(-6.72592 13.1433 -13.1537 -6.98164 10.5227 3.77365)" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.9"/>
+<stop offset="0.819752" stop-color="#F2F1F7" stop-opacity="0.7"/>
+</radialGradient>
+<path id="stroke0_0_55" d="M16.8108 1.37491C16.4015 0.963996 15.7958 0.810912 15.231 0.972054L2.06109 4.71859C1.46521 4.88054 1.04285 5.34543 0.929079 5.93601C0.81285 6.53707 1.21883 7.30008 1.74923 7.61914L5.86719 10.0951C6.28955 10.3489 6.83468 10.2852 7.18419 9.94038L11.8997 5.2987C12.137 5.05699 12.5299 5.05699 12.7673 5.2987C13.0047 5.53235 13.0047 5.91104 12.7673 6.15275L8.04363 10.7952C7.6933 11.1393 7.62782 11.6751 7.88565 12.0908L10.4018 16.1596C10.6964 16.6431 11.2039 16.917 11.7605 16.917C11.826 16.917 11.8997 16.917 11.9651 16.9089C12.6036 16.8284 13.1111 16.4013 13.2993 15.7971L17.2037 2.92992C17.3755 2.38204 17.22 1.78582 16.8108 1.37491"/>
+</defs>
+</svg>

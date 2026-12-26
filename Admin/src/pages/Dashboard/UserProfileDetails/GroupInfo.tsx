@@ -15,7 +15,8 @@ import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
 import AudioCallModal from "../../../components/AudioCallModal";
-import { AvatarStack, DetailCard, DetailRow, MediaCard } from "./DetailCards";
+import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
+import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
 
 interface GroupInfoProps {
   chatUserDetails: any;
@@ -38,7 +39,6 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
   const { directMessages, favourites, archiveContacts, chatUserConversations } =
     useAppSelector(chatData);
 
-  const [showMembers, setShowMembers] = useState(false);
   const [callingMember, setCallingMember] = useState<any>(null);
 
   const allMembers: any[] = chatUserDetails.members || [];
@@ -67,8 +67,8 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
       presence: isOnline ? "Online" : member.lastSeenText || "Offline",
     };
   });
-  // Faces first, so the stack shows photos when there are any.
-  const stack = [...members].sort((a, b) => Number(!!b.photo) - Number(!!a.photo));
+  const messages: any[] = chatUserConversations?.messages || [];
+  const pinned = messages.filter((m: any) => m.isPinned);
 
   const onClose = () => dispatch(toggleUserDetailsTab(false));
 
@@ -84,81 +84,74 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
   const name = chatUserDetails.name || "Channel";
 
   return (
-    <AppSimpleBar className="ws-detail-panel">
-      <div className="ws-detail-panel__inner">
-        <DetailCard
-          title="Detail group"
-          onClose={onClose}
+    <div className="om-detail">
+      <DetailHeader onClose={onClose} />
+      <AppSimpleBar className="ws-detail-panel om-detail__scroll">
+        <DetailProfile
           name={name}
-          avatar={
-            chatUserDetails.profileImage ? (
-              <img src={chatUserDetails.profileImage} alt="" />
-            ) : (
-              <span className="ws-detail-card__initials is-channel">#</span>
-            )
-          }
-        >
-          <DetailRow label="Descriptions" stacked>
-            <p className="ws-detail-row__text">{chatUserDetails.description || "No description yet."}</p>
-          </DetailRow>
+          subtitle={`Group · ${members.length} member${members.length === 1 ? "" : "s"}`}
+          avatar={<img src={chatUserDetails.profileImage || groupAvatar} alt="" />}
+        />
+
+        <DetailSection title="Group detail" defaultOpen>
+          <InfoRow icon={<i className="bx bx-info-circle" />} label="Description">
+            {chatUserDetails.description || "No description yet."}
+          </InfoRow>
           {chatUserDetails.link && (
-            <DetailRow label="Link group">
-              <a href={chatUserDetails.link} target="_blank" rel="noreferrer" className="ws-detail-row__link">
+            <InfoRow icon={<i className="bx bx-link" />} label="Link" tone="link" copy={chatUserDetails.link}>
+              <a href={chatUserDetails.link} target="_blank" rel="noreferrer">
                 {chatUserDetails.link.replace(/^https?:\/\//, "")}
               </a>
-            </DetailRow>
+            </InfoRow>
           )}
-          <DetailRow label="Member">
-            <AvatarStack
-              people={stack}
-              total={members.length}
-              expanded={showMembers}
-              onClick={() => setShowMembers(open => !open)}
-            />
-          </DetailRow>
-          {showMembers && (
-            <ul className="ws-member-list">
-              {members.map(member => (
-                <li key={member.id} className="ws-member-list__item">
-                  <span className="ws-member-list__avatar">
-                    {member.photo ? <img src={member.photo} alt="" /> : member.name.charAt(0).toUpperCase()}
-                    <span className={classnames("ws-member-list__dot", { "is-online": member.isOnline })} />
-                  </span>
-                  <span className="ws-member-list__text">
-                    <span className="ws-member-list__name">
-                      {member.name}
-                      {member.isMe && " (You)"}
-                    </span>
-                    <span className="ws-member-list__presence">{member.presence}</span>
-                  </span>
-                  {!member.isMe && (
-                    <span className="ws-member-list__actions">
-                      <button
-                        type="button"
-                        className="ws-member-list__btn"
-                        aria-label={`Call ${member.firstName}`}
-                        onClick={() => setCallingMember(member)}
-                      >
-                        <i className="bx bx-phone" />
-                      </button>
-                      <button
-                        type="button"
-                        className="ws-member-list__btn"
-                        aria-label={`Message ${member.firstName}`}
-                        onClick={() => onOpenChat(member)}
-                      >
-                        <i className="bx bx-message-rounded" />
-                      </button>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </DetailCard>
+        </DetailSection>
 
-        <MediaCard messages={chatUserConversations?.messages || []} onClose={onClose} />
-      </div>
+        <DetailSection title="Members" count={members.length}>
+          <ul className="ws-member-list om-member-list">
+            {members.map(member => (
+              <li key={member.id} className="ws-member-list__item">
+                <span className="ws-member-list__avatar">
+                  {member.photo ? <img src={member.photo} alt="" /> : member.name.charAt(0).toUpperCase()}
+                  <span className={classnames("ws-member-list__dot", { "is-online": member.isOnline })} />
+                </span>
+                <span className="ws-member-list__text">
+                  <span className="ws-member-list__name">
+                    {member.name}
+                    {member.isMe && " (You)"}
+                  </span>
+                  <span className="ws-member-list__presence">{member.presence}</span>
+                </span>
+                {!member.isMe && (
+                  <span className="ws-member-list__actions">
+                    <button
+                      type="button"
+                      className="ws-member-list__btn"
+                      aria-label={`Call ${member.firstName}`}
+                      onClick={() => setCallingMember(member)}
+                    >
+                      <i className="bx bx-phone" />
+                    </button>
+                    <button
+                      type="button"
+                      className="ws-member-list__btn"
+                      aria-label={`Message ${member.firstName}`}
+                      onClick={() => onOpenChat(member)}
+                    >
+                      <i className="bx bx-message-rounded" />
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </DetailSection>
+
+        <DetailSection title="Pinned messages" count={pinned.length}>
+          <PinnedList messages={pinned} />
+        </DetailSection>
+
+        <MediaSection messages={messages} />
+      </AppSimpleBar>
 
       {callingMember && (
         <AudioCallModal
@@ -167,7 +160,7 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
           user={callingMember}
         />
       )}
-    </AppSimpleBar>
+    </div>
   );
 };
 

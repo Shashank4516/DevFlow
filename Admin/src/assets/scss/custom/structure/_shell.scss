@@ -1,142 +1,418 @@
 //
-// App shell: floating cards on a soft page. Figma: WordSnap - Message Dashboard, node 22:1055.
-// Desktop only; phones keep the full-screen layout with the bottom tab bar.
+// App shell. Figma: Omega - HR Chat Dashboard (file JwjA6gXggcNMrZmvRGRqnA, node 228:1668).
+// Desktop: a 68px top bar, then one card 16px from the edges holding three columns
+// (inbox 345px, chat, details 315px) split by 1px lines. Phones keep the full-screen layout
+// with the bottom tab bar, so the wrappers below step out of the way there.
 //
-// Design values: page #F8F8FC, cards white with a 1px #EDEDED border and 16px corners,
-// 16px around and between the cards, chat list and detail cards 340px wide.
-//
-
-$shell-gap: 16px;
-$shell-radius: 16px;
 
 body {
-    --shell-page: #f8f8fc;
-    --shell-card: #ffffff;
-    --shell-border: #ededed;
+    --om-violet: #6d4af7;
+    --om-violet-50: #f4f4fe;
+    --om-page: #ffffff;
+    --om-bar: #f8f9fc;
+    --om-card: #ffffff;
+    --om-line: #eceff2;
+    --om-field-line: #f0f2f5;
+    --om-chat-bg: #f6f6f9;
+    --om-dot: #e6e6ea;
+    --om-400: #8a97a6;
+    --om-500: #687787;
+    --om-800: #3c4551;
+    --om-900: #2f353d;
+    --om-950: #21262b;
+    --om-green: #23b34c;
+    --om-red: #f14242;
+    --om-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+    --om-composer-shadow: 0 3px 3.5px rgba(10, 18, 84, 0.07);
 }
 
 body[data-bs-theme="dark"] {
-    --shell-page: #161618;
-    --shell-card: #232325;
-    --shell-border: rgba(255, 255, 255, 0.06);
+    --om-violet-50: rgba(109, 74, 247, 0.16);
+    --om-page: #131316;
+    --om-bar: #18181c;
+    --om-card: #1d1d21;
+    --om-line: rgba(255, 255, 255, 0.08);
+    --om-field-line: rgba(255, 255, 255, 0.1);
+    --om-chat-bg: #17171a;
+    --om-dot: rgba(255, 255, 255, 0.05);
+    --om-400: #8f98a5;
+    --om-500: #a3acb8;
+    --om-800: #d8dce2;
+    --om-900: #e8eaee;
+    --om-950: #f4f5f7;
+    --om-shadow: 0 3px 3px rgba(0, 0, 0, 0.25);
+    --om-composer-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
 }
 
-@mixin shell-card {
-    border: 1px solid var(--shell-border);
-    border-radius: $shell-radius;
-    overflow: hidden;
-    box-shadow: none;
+$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$om-bar-h: 68px;
+$om-gap: 16px;
+
+.om-shell {
+    font-family: $om-font;
+}
+
+// ─── Phones: no top bar; the wrappers don't take part in layout ──────────────
+@media (max-width: 991.98px) {
+    .om-topbar {
+        display: none !important;
+    }
+
+    .om-body,
+    .om-card {
+        display: contents;
+    }
 }
 
 @media (min-width: 992px) {
-    // Height left for a card once the page's top and bottom gaps are taken away.
-    $card-h: calc(100dvh - #{2 * $shell-gap});
-
     body {
-        background-color: var(--shell-page);
+        background-color: var(--om-page);
     }
 
-    .layout-wrapper {
-        gap: $shell-gap;
+    .layout-wrapper.om-shell {
+        display: flex;
+        flex-direction: column;
         height: 100dvh;
-        padding: $shell-gap;
-        background-color: var(--shell-page);
+        background-color: var(--om-page);
 
-        // The toast container is an empty box in the row; keep it out of the gaps.
         > .Toastify {
             display: contents;
         }
+
+        // Navigation lives in the top bar on desktop.
+        > .side-menu {
+            display: none !important;
+        }
     }
 
-    // Navigation bar: its own slim card on the left.
-    .side-menu {
-        @include shell-card;
-        height: $card-h;
+    .om-body {
+        flex: 1 1 auto;
         min-height: 0;
-        min-width: 72px;
-        max-width: 72px;
-        padding: 0 6px;
-        background-color: var(--shell-card);
+        padding: $om-gap;
     }
 
-    // Chat list.
-    .chat-leftsidebar {
-        @include shell-card;
-        height: $card-h;
-        min-width: 340px;
-        max-width: 340px;
-        background-color: var(--shell-card);
+    .om-card {
+        position: relative;
+        display: flex;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
     }
 
-    // The main area holds a conversation (plus its detail card), Kanban, GitHub or the
-    // welcome screen. It is a transparent row; each of those becomes its own card.
-    .user-chat {
+    // Inbox column (and the other list tabs: profile, calls, notifications, projects).
+    .om-shell .chat-leftsidebar {
+        flex: 0 0 345px;
+        width: 345px;
+        min-width: 345px;
+        max-width: 345px;
+        height: 100%;
+        border: 0;
+        border-right: 1px solid var(--om-line);
+        border-radius: 0;
+        background-color: var(--om-card);
+        box-shadow: none;
+    }
+
+    // The main column: a conversation (plus details), Kanban, GitHub or the welcome screen.
+    .om-shell .user-chat {
+        position: static;
         flex: 1 1 0;
-        height: $card-h;
         min-width: 0;
+        height: 100%;
         background: none;
-        background-color: transparent;
+        background-color: var(--om-card);
 
         > .user-chat-overlay {
             display: none;
         }
     }
 
-    .user-chat .chat-content {
-        gap: $shell-gap;
+    .om-shell .user-chat .chat-content {
         height: 100%;
-
-        > .w-100 {
-            @include shell-card;
-            background: url("../../../images/bg-pattern/pattern-05.png") var(--shell-card);
-        }
     }
 
-    .chat-conversation {
-        height: calc(100dvh - #{2 * $shell-gap} - 94px);
+    .om-shell .chat-welcome-section,
+    .om-shell .user-chat > .tm-main-wrapper,
+    .om-shell .user-chat > .github-main-workspace {
+        height: 100%;
+        border: 0;
+        border-radius: 0;
     }
 
-    .chat-welcome-section {
-        @include shell-card;
-        height: $card-h;
-        background-color: var(--shell-card);
-    }
-
-    .user-chat > .tm-main-wrapper,
-    .user-chat > .github-main-workspace {
-        @include shell-card;
-        height: $card-h;
-    }
-
-    // Detail card (contact or channel info).
-    .user-profile-sidebar,
-    .user-profile-sidebar.group-info-sidebar,
-    .user-profile-sidebar.contact-info-sidebar {
-        @include shell-card;
-        height: $card-h;
-        min-width: 340px;
-        max-width: 340px;
-        border-left: 1px solid var(--shell-border);
-        background-color: var(--shell-card);
+    // Details column.
+    .om-shell .user-profile-sidebar,
+    .om-shell .user-profile-sidebar.group-info-sidebar,
+    .om-shell .user-profile-sidebar.contact-info-sidebar {
+        flex: 0 0 315px;
+        width: 315px;
+        min-width: 315px;
+        max-width: 315px;
+        height: 100%;
+        border: 0;
+        border-left: 1px solid var(--om-line);
+        border-radius: 0;
+        background-color: var(--om-card);
         box-shadow: none;
-
-        .group-info,
-        .contact-info {
-            height: 100%;
-        }
+        overflow: hidden;
     }
 }
 
-// Under 1400px four cards side by side leave the conversation too narrow, so the detail
-// card floats over the conversation instead of sitting beside it (the design is 1440px).
-@media (min-width: 992px) and (max-width: 1399.98px) {
-    .user-profile-sidebar,
-    .user-profile-sidebar.group-info-sidebar,
-    .user-profile-sidebar.contact-info-sidebar {
-        position: fixed;
-        top: $shell-gap;
-        right: $shell-gap;
-        z-index: 99;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+// Narrower than the design (1440px): the details column slides over the chat instead.
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .om-shell .user-profile-sidebar,
+    .om-shell .user-profile-sidebar.group-info-sidebar,
+    .om-shell .user-profile-sidebar.contact-info-sidebar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        box-shadow: -12px 0 32px rgba(16, 24, 40, 0.1);
+    }
+}
+
+// ─── Top bar. Figma 228:4257 ─────────────────────────────────────────────────
+
+.om-topbar {
+    display: flex;
+    flex: 0 0 $om-bar-h;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: $om-bar-h;
+    padding: 0 16px;
+    background-color: var(--om-bar);
+    font-family: $om-font;
+}
+
+.om-brand {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+
+    &__name {
+        font-family: "Lexend", $om-font;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--om-violet);
+    }
+}
+
+.om-nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    min-width: 0;
+
+    &__item {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 24px 0;
+        border: 0;
+        background: none;
+        font-family: $om-font;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--om-500);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 120ms ease;
+
+        &:hover {
+            color: var(--om-800);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: -14px;
+            border-radius: 6px;
+        }
+
+        &.is-active {
+            color: var(--om-violet);
+
+            &::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 2px;
+                border-radius: 2px 2px 0 0;
+                background-color: var(--om-violet);
+            }
+
+            // The design's icon files are grey; tint them to the active colour.
+            .om-nav__icon img {
+                filter: brightness(0) saturate(100%) invert(33%) sepia(82%) saturate(3500%) hue-rotate(245deg)
+                    brightness(98%) contrast(96%);
+            }
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+    }
+
+    &__bx {
+        font-size: 20px;
+        line-height: 1;
+    }
+}
+
+.om-topbar__right {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 16px;
+}
+
+.om-topbar__icons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.om-round-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &.is-active {
+        background-color: var(--om-line);
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+    }
+
+    // Unread notifications: the same red dot the message icon carries.
+    &__dot {
+        position: absolute;
+        top: 10px;
+        left: 22px;
+        width: 6px;
+        height: 6px;
+        border: 1px solid var(--om-bar);
+        border-radius: 50%;
+        background-color: var(--om-red);
+    }
+
+    // No unread chats: cover the dot drawn into the message icon.
+    &__mask {
+        position: absolute;
+        top: 11.2px;
+        left: 23.7px;
+        width: 5.2px;
+        height: 5.2px;
+        border-radius: 50%;
+        background-color: var(--om-bar);
+        pointer-events: none;
+    }
+
+    &:hover &__mask,
+    &.is-active &__mask {
+        background-color: var(--om-line);
+    }
+}
+
+.om-profile {
+    &__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+    }
+
+    &__avatar {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: #7c7c7c;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: 180px;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--om-800);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__role {
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.2;
+        color: var(--om-400);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__chevron {
+        transition: transform 150ms ease;
+    }
+
+    &.show &__chevron {
+        transform: rotate(180deg);
+    }
+
+    .account-menu {
+        margin-top: 8px !important;
+    }
+}
+
+// The full nav needs about 1180px; below that the labels go and icons stay.
+@media (min-width: 992px) and (max-width: 1239.98px) {
+    .om-nav {
+        gap: 28px;
+    }
+
+    .om-nav__item {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .om-profile__text {
+        display: none;
     }
 }

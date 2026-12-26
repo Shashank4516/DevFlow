@@ -11,9 +11,11 @@ import {
 import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
-import { DetailCard, DetailRow, MediaCard } from "./DetailCards";
+import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
-import onlineDot from "../../../assets/images/wordsnap/online.svg";
+import onlineDot from "../../../assets/images/omega/detail-online.svg";
+import emailIcon from "../../../assets/images/omega/d-sms.svg";
+import mapIcon from "../../../assets/images/omega/d-map.svg";
 
 interface ContactInfoProps {
   chatUserDetails: any;
@@ -56,68 +58,77 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
     dispatch(changeSelectedChat(id));
   };
 
+  const messages: any[] = chatUserConversations?.messages || [];
+  const pinned = messages.filter((m: any) => m.isPinned);
+
   return (
-    <AppSimpleBar className="ws-detail-panel">
-      <div className="ws-detail-panel__inner">
-        <DetailCard
-          title="Contact info"
-          onClose={onClose}
+    <div className="om-detail">
+      <DetailHeader onClose={onClose} />
+      <AppSimpleBar className="ws-detail-panel om-detail__scroll">
+        <DetailProfile
           name={fullName}
-          subtitle={<span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>}
+          subtitle={chatUserDetails.about || <span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>}
           avatar={
             <>
               <img src={chatUserDetails.profileImage || imagePlaceholder} alt="" />
               {presence.tone === "online" && (
-                <img src={onlineDot} alt="" width={12} height={12} className="ws-detail-card__online" />
+                <img src={onlineDot} alt="Online" width={12} height={12} className="om-detail-profile__online" />
               )}
             </>
           }
-        >
-          {chatUserDetails.about && (
-            <DetailRow label="About" stacked>
-              <p className="ws-detail-row__text">{chatUserDetails.about}</p>
-            </DetailRow>
-          )}
-          <DetailRow label="Email">
+        />
+
+        <DetailSection title="Contact detail" defaultOpen>
+          <InfoRow
+            icon={<img src={emailIcon} alt="" width={16} height={16} />}
+            label="Email"
+            tone={chatUserDetails.email ? "link" : "muted"}
+            copy={chatUserDetails.email || undefined}
+          >
             {chatUserDetails.email ? (
-              <a className="ws-detail-row__link" href={`mailto:${chatUserDetails.email}`} title={chatUserDetails.email}>
+              <a href={`mailto:${chatUserDetails.email}`} title={chatUserDetails.email}>
                 {chatUserDetails.email}
               </a>
             ) : (
-              <span className="ws-detail-row__muted">Not shared</span>
+              "Not shared"
             )}
-          </DetailRow>
+          </InfoRow>
           {chatUserDetails.location && (
-            <DetailRow label="Location">
-              <span className="ws-detail-row__plain">{chatUserDetails.location}</span>
-            </DetailRow>
+            <InfoRow icon={<img src={mapIcon} alt="" width={16} height={16} />} label="Location">
+              {chatUserDetails.location}
+            </InfoRow>
           )}
-          <DetailRow label="Pinned chat">
-            <button
-              type="button"
-              className="ws-detail-row__action"
-              onClick={onToggleFavourite}
-              aria-pressed={!!chatUserDetails.isFavourite}
-            >
-              {chatUserDetails.isFavourite ? "Unpin" : "Pin"}
-            </button>
-          </DetailRow>
-          {channels.length > 0 && (
-            <DetailRow label="Groups in common" stacked>
-              <div className="ws-chip-row">
-                {channels.map((c: any) => (
-                  <button key={c.id} type="button" className="ws-chip" onClick={() => openChannel(c.id)}>
-                    # {c.name}
-                  </button>
-                ))}
-              </div>
-            </DetailRow>
-          )}
-        </DetailCard>
+          <InfoRow icon={<i className="bx bx-pulse" />} label="Status" tone="plain">
+            <span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>
+          </InfoRow>
+        </DetailSection>
 
-        <MediaCard messages={chatUserConversations?.messages || []} onClose={onClose} />
-      </div>
-    </AppSimpleBar>
+        <DetailSection title="Pinned messages" count={pinned.length}>
+          <PinnedList messages={pinned} />
+        </DetailSection>
+
+        {channels.length > 0 && (
+          <DetailSection title="Groups in common" count={channels.length}>
+            <div className="ws-chip-row om-chip-row">
+              {channels.map((c: any) => (
+                <button key={c.id} type="button" className="ws-chip" onClick={() => openChannel(c.id)}>
+                  # {c.name}
+                </button>
+              ))}
+            </div>
+          </DetailSection>
+        )}
+
+        <MediaSection messages={messages} />
+
+        <div className="om-detail__footer">
+          <button type="button" className="om-link-btn" onClick={onToggleFavourite} aria-pressed={!!chatUserDetails.isFavourite}>
+            <i className={chatUserDetails.isFavourite ? "bx bxs-pin" : "bx bx-pin"} />
+            {chatUserDetails.isFavourite ? "Unpin chat" : "Pin chat"}
+          </button>
+        </div>
+      </AppSimpleBar>
+    </div>
   );
 };
 

@@ -8,13 +8,14 @@ import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender
 
 // components
 import InputSection from "./InputSection";
-import Picker from "emoji-picker-react";
 
 // Figma: WordSnap - Message Dashboard, message box (node 22:3291).
-import moodSmileIcon from "../../../../assets/images/wordsnap/mood-smile.svg";
-import plusIcon from "../../../../assets/images/wordsnap/plus.svg";
-import sendIcon from "../../../../assets/images/wordsnap/send.svg";
-import MoreMenu from "./MoreMenu";
+// Figma: Omega - HR Chat Dashboard, message box (228:4165).
+import micIcon from "../../../../assets/images/omega/mic.svg";
+import imageIcon from "../../../../assets/images/omega/image.svg";
+import clipIcon from "../../../../assets/images/omega/clip.svg";
+import sendCircle from "../../../../assets/images/omega/send-circle.svg";
+import sendIcon from "../../../../assets/images/omega/send.svg";
 import VoiceRecorderBar from "./VoiceRecorderBar";
 import Reply from "./Reply";
 
@@ -116,6 +117,11 @@ const Index = ({
   const [files, setFiles] = useState<Array<any> | null | undefined>();
   const onSelectFiles = (files: Array<any>) => {
     setFiles(files);
+  };
+  const pickFiles = (handler: (files: any[]) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []);
+    if (picked.length) handler(picked);
+    e.target.value = "";
   };
   const [voiceMessage, setVoiceMessage] = useState<{
     blob: Blob;
@@ -510,7 +516,7 @@ const Index = ({
   };
 
   return (
-    <div className="chat-input-section p-3 p-lg-4" ref={sectionRef}>
+    <div className="chat-input-section om-composer-wrap" ref={sectionRef}>
       {disabledReason ? (
         <Alert color="warning" className="py-2 px-3 mb-2">
           {disabledReason}
@@ -536,27 +542,23 @@ const Index = ({
             onSend={onSendVoice}
           />
         ) : null}
-        <div className={classnames("ws-composer", { "d-none": showVoiceBar })}>
-          <div className="ws-composer__field">
-            <button
-              type="button"
-              className="ws-composer__emoji"
-              onClick={() => setemojiPicker(!emojiPicker)}
-              aria-label="Emoji"
-              aria-expanded={emojiPicker}
-            >
-              <img src={moodSmileIcon} alt="" width={24} height={24} />
-            </button>
-            {emojiPicker && (
-              <div className="ws-composer__picker">
-                <Picker onEmojiClick={onEmojiClick} width={350} height={382} />
-              </div>
-            )}
+        <div className={classnames("ws-composer om-composer", { "d-none": showVoiceBar })}>
+          <button
+            type="button"
+            className="om-composer__icon om-composer__mic"
+            onClick={onToggleRecording}
+            disabled={!!transportDisabled || isSending}
+            aria-label="Record a voice message"
+            title="Voice message"
+          >
+            <img src={micIcon} alt="" width={20} height={20} />
+          </button>
+          <div className="ws-composer__field om-composer__field">
             <InputSection
               value={text}
               onChange={onChangeText}
               disabled={!!transportDisabled}
-              placeholder="Write a message..."
+              placeholder="Write a message"
               inputRef={inputRef}
               onKeyDown={onInputKeyDown}
               onCaretChange={setCaret}
@@ -609,32 +611,31 @@ const Index = ({
               </div>
             ) : null}
           </div>
-          <div className="ws-composer__plus-wrap">
-            <button
-              type="button"
-              className={classnames("ws-composer__plus", { "is-open": isOpen })}
-              onClick={onToggle}
-              aria-label="Add a photo, file or voice message"
-              aria-expanded={isOpen}
-            >
-              <img src={plusIcon} alt="" width={24} height={24} />
-            </button>
-            <MoreMenu
-              isOpen={isOpen}
-              onSelectImages={onSelectImages}
-              onSelectFiles={onSelectFiles}
-              onToggle={onToggle}
-              onRecordVoice={onToggleRecording}
-              recordingDisabled={!!transportDisabled || isSending}
-            />
+          <div className="om-composer__tools">
+            <label className="om-composer__icon" title="Photo">
+              <input
+                type="file"
+                className="d-none"
+                multiple
+                accept="image/png, image/jpeg, image/gif, image/webp"
+                onChange={pickFiles(onSelectImages)}
+                disabled={!!transportDisabled}
+              />
+              <img src={imageIcon} alt="Add a photo" width={20} height={20} />
+            </label>
+            <label className="om-composer__icon" title="File">
+              <input type="file" className="d-none" multiple onChange={pickFiles(onSelectFiles)} disabled={!!transportDisabled} />
+              <img src={clipIcon} alt="Attach a file" width={20} height={20} />
+            </label>
           </div>
           <button
             type="submit"
-            className="ws-composer__send"
+            className="ws-composer__send om-composer__send"
             disabled={sendDisabled || !!transportDisabled || isSending}
             aria-label="Send message"
           >
-            <img src={sendIcon} alt="" width={24} height={24} />
+            <img src={sendCircle} alt="" width={36} height={36} className="om-composer__send-bg" />
+            <img src={sendIcon} alt="" width={20} height={19.6443} className="om-composer__send-arrow" />
           </button>
         </div>
       </Form>

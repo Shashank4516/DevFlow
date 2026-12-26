@@ -29,8 +29,11 @@ import AddGroupModal from "../../../components/AddGroupModal";
 import ChatUser from "./ChatUser";
 import ChatChannel from "./ChatChannel";
 import classnames from "classnames";
-import pinnedIcon from "../../../assets/images/wordsnap/pinned.svg";
-import messagesIcon from "../../../assets/images/wordsnap/messages.svg";
+import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
+// Figma: Omega - HR Chat Dashboard, "Inbox message" (228:1672) and search (228:1677).
+import moreIcon from "../../../assets/images/omega/more-horizontal.svg";
+import searchIcon from "../../../assets/images/omega/search.svg";
+import sortIcon from "../../../assets/images/omega/sort.svg";
 
 type ChatFilter = "all" | "personal" | "groups";
 const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
@@ -148,22 +151,24 @@ const Index = (props: IndexProps) => {
     }
   }, [dispatch, isContactArchiveToggled, chatUserDetails.id]);
 
-  //serach recent user
-  const searchUsers = () => {
-    var li, a, i, txtValue: any;
-    const inputValue: any = document.getElementById("serachChatUser");
-    const filter: any = inputValue.value.toUpperCase();
-    const ul: any = document.querySelector(".chat-room-list");
-      li = ul.getElementsByTagName("li");
-      for (i = 0; i < li.length; i++) {
-        a = li[i].getElementsByTagName("a")[0];
-        txtValue = a.textContent || a.innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-          li[i].style.display = "";
-        } else {
-          li[i].style.display = "none";
-        }
-      }
+  /* search: filters the rows by name, role or last message */
+  const [query, setQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const matches = (chat: any) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    const text = [
+      chat?.name,
+      chat?.firstName,
+      chat?.lastName,
+      chat?.about,
+      chat?.lastMessage?.text,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return text.includes(q);
   };
 
   const groupFriends = useMemo(() => {
@@ -205,39 +210,87 @@ const Index = (props: IndexProps) => {
     const people = directMessagesOnly.map((u: any) => ({ isChannel: false, chat: u }));
     const groups = (channels || []).map((c: any) => ({ isChannel: true, chat: c }));
     const rows = filter === "personal" ? people : filter === "groups" ? groups : [...people, ...groups];
-    return rows.sort((a: { chat: any }, b: { chat: any }) => lastTime(b.chat) - lastTime(a.chat));
-  }, [directMessagesOnly, channels, filter]);
-  const pinned = filter === "groups" ? [] : favourites || [];
+    return rows
+      .filter((row: { chat: any }) => matches(row.chat))
+      .sort((a: { chat: any }, b: { chat: any }) => lastTime(b.chat) - lastTime(a.chat));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directMessagesOnly, channels, filter, query]);
+  const pinned = (filter === "groups" ? [] : favourites || []).filter(matches);
 
   return (
     <>
-      <div className="ws-chats">
-        <div className="ws-tabs" role="tablist" aria-label="Show chats">
-          {CHAT_FILTERS.map(f => (
-            <button
-              key={f.id}
+      <div className="ws-chats om-inbox">
+        <header className="om-panel-head">
+          <h2 className="om-panel-head__title">Inbox message</h2>
+          <Dropdown isOpen={menuOpen} toggle={() => setMenuOpen(open => !open)}>
+            <DropdownToggle tag="button" type="button" className="om-square-btn" aria-label="Inbox options">
+              <img src={moreIcon} alt="" width={14} height={14} />
+            </DropdownToggle>
+            <DropdownMenu end className="app-menu">
+              <DropdownItem className="app-menu__item" onClick={openCreateChannelModal}>
+                <i className="bx bx-group"></i>
+                New group
+              </DropdownItem>
+              <DropdownItem
+                className="app-menu__item"
+                onClick={() => onChangeTab(active === CHATS_TABS.ARCHIVE ? CHATS_TABS.DEFAULT : CHATS_TABS.ARCHIVE)}
+              >
+                <i className={active === CHATS_TABS.ARCHIVE ? "bx bx-chat" : "bx bx-archive"}></i>
+                {active === CHATS_TABS.ARCHIVE ? "Back to chats" : "Archived chats"}
+                {active !== CHATS_TABS.ARCHIVE && (archiveContacts || []).length > 0 && (
+                  <span className="app-menu__count">{archiveContacts.length}</span>
+                )}
+              </DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
+        </header>
+        <div className="om-search-row">
+          <label className="om-search">
+            <span className="visually-hidden">Search chat</span>
+            <input
+              type="search"
+              id="serachChatUser"
+              placeholder="Search chat"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              autoComplete="off"
+            />
+            <img src={searchIcon} alt="" width={16} height={16} />
+          </label>
+          <Dropdown isOpen={filterOpen} toggle={() => setFilterOpen(open => !open)}>
+            <DropdownToggle
+              tag="button"
               type="button"
-              role="tab"
-              aria-selected={filter === f.id}
-              className={classnames("ws-tabs__tab", { "is-active": filter === f.id })}
-              onClick={() => {
-                setFilter(f.id);
-                onChangeTab(CHATS_TABS.DEFAULT);
-              }}
+              className={classnames("om-filter-btn", { "is-active": filter !== "all" })}
+              aria-label={`Show: ${CHAT_FILTERS.find(f => f.id === filter)?.label}`}
+              title="Filter chats"
             >
-              {f.label}
-            </button>
-          ))}
+              <img src={sortIcon} alt="" width={16} height={16} />
+            </DropdownToggle>
+            <DropdownMenu end className="app-menu">
+              {CHAT_FILTERS.map(f => (
+                <DropdownItem
+                  key={f.id}
+                  className="app-menu__item"
+                  active={filter === f.id}
+                  onClick={() => {
+                    setFilter(f.id);
+                    onChangeTab(CHATS_TABS.DEFAULT);
+                  }}
+                >
+                  <i className={filter === f.id ? "bx bx-check" : "bx bx-blank"}></i>
+                  {f.label === "All" ? "All chats" : f.label}
+                </DropdownItem>
+              ))}
+            </DropdownMenu>
+          </Dropdown>
         </div>
         <AppSimpleBar className="chat-room-list ws-chat-scroll">
           {active === CHATS_TABS.DEFAULT && (
             <>
               {pinned.length > 0 && (
                 <section className="ws-section">
-                  <h5 className="ws-section__title">
-                    Pinned Message
-                    <img src={pinnedIcon} alt="" width={16} height={16} />
-                  </h5>
+                  <h5 className="ws-section__title">Pinned</h5>
                   <ul className="list-unstyled chat-list chat-user-list">
                     {pinned.map((user: any) => (
                       <ChatUser
@@ -255,8 +308,8 @@ const Index = (props: IndexProps) => {
 
               <section className="ws-section">
                 <h5 className="ws-section__title">
-                  Messages
-                  {filter === "groups" ? (
+                  All messages
+                  {filter === "groups" && (
                     <button
                       type="button"
                       className="ws-section__add"
@@ -266,8 +319,6 @@ const Index = (props: IndexProps) => {
                     >
                       <i className="bx bx-plus" />
                     </button>
-                  ) : (
-                    <img src={messagesIcon} alt="" width={16} height={16} />
                   )}
                 </h5>
                 <ul className="list-unstyled chat-list chat-user-list">
@@ -291,25 +342,15 @@ const Index = (props: IndexProps) => {
                     )
                   )}
                 </ul>
-                {filter === "groups" && messageRows.length === 0 && (
+                {query && messageRows.length === 0 && pinned.length === 0 && (
+                  <p className="om-empty">No chats match “{query}”.</p>
+                )}
+                {!query && filter === "groups" && messageRows.length === 0 && (
                   <button type="button" className="ws-empty-action" onClick={openCreateChannelModal}>
                     <i className="bx bx-plus" /> Create your first group
                   </button>
                 )}
               </section>
-
-              <button
-                type="button"
-                className="chat-archive-link"
-                onClick={() => onChangeTab(CHATS_TABS.ARCHIVE)}
-              >
-                <i className="bx bx-archive" />
-                <span>Archived</span>
-                {(archiveContacts || []).length > 0 && (
-                  <span className="chat-archive-link__count">{archiveContacts.length}</span>
-                )}
-                <i className="bx bx-chevron-right" />
-              </button>
             </>
           )}
           {active === CHATS_TABS.ARCHIVE && (

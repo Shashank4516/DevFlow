@@ -30,12 +30,15 @@ import RepliedMessage from "./RepliedMessage";
 import { fadeInStatus } from "./messageAnimations";
 import { useSwipeToReply } from "./useSwipeToReply";
 
-// Figma: WordSnap - Message Dashboard, messages (nodes 22:3179, 22:3303, 22:3212).
-import metaDotIcon from "../../../assets/images/wordsnap/meta-dot.svg";
-import doubleCheckIcon from "../../../assets/images/wordsnap/double-check.svg";
-import singleCheckIcon from "../../../assets/images/wordsnap/check.svg";
 import dotsMessageIcon from "../../../assets/images/wordsnap/dots-message.svg";
 import pauseIcon from "../../../assets/images/wordsnap/pause.svg";
+// Figma: Omega - HR Chat Dashboard, messages (228:4017).
+import checkReadIcon from "../../../assets/images/omega/msg-check-read.svg";
+import pdfBase from "../../../assets/images/omega/pdf-base.svg";
+import pdfFold from "../../../assets/images/omega/pdf-fold.svg";
+import downloadIcon from "../../../assets/images/omega/download.svg";
+import playIcon from "../../../assets/images/omega/play.svg";
+import waveform from "../../../assets/images/omega/waveform.svg";
 
 /**
  * Two clearly separate ticks, drawn as SVG. The icon font's double check
@@ -293,6 +296,12 @@ interface AttachmentsProps {
   messageTime: string;
   isRead: boolean;
 }
+/** "Training_Handbook.pdf" → "PDF", for the label on the file icon. */
+const fileExtension = (name?: string) => {
+  const match = /\.([a-z0-9]{1,4})$/i.exec(name || "");
+  return match ? match[1].toUpperCase() : "FILE";
+};
+
 const formatVoiceTime = (seconds: number) => {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
   const mins = Math.floor(seconds / 60);
@@ -320,10 +329,6 @@ const VoiceMessage = ({
   const [duration, setDuration] = useState<number>(attachment.duration || 0);
   const [currentTime, setCurrentTime] = useState(0);
 
-  const bars = Array.from({ length: 34 }, (_, i) => {
-    const h = 6 + ((i * 7) % 18);
-    return h;
-  });
   const progress =
     duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
 
@@ -344,38 +349,33 @@ const VoiceMessage = ({
   };
 
   return (
-    <div className={classnames("voice-note", { "voice-note--me": isFromMe })}>
-      <img src={avatar} alt="" className="voice-note__avatar" />
+    <div className={classnames("voice-note om-voice", { "voice-note--me": isFromMe })}>
       <button
         type="button"
-        className="voice-note__play"
+        className="om-voice__play"
         onClick={onTogglePlay}
         aria-label={isPlaying ? "Pause voice message" : "Play voice message"}
       >
-        {isPlaying ? <img src={pauseIcon} alt="" width={16} height={16} /> : <i className="ri-play-fill" />}
+        {isPlaying ? (
+          <span className="om-voice__pause">
+            <img src={pauseIcon} alt="" width={16} height={16} />
+          </span>
+        ) : (
+          <img src={playIcon} alt="" width={36} height={36} />
+        )}
       </button>
-      <div className="voice-note__center">
-        <div className="voice-note__wave">
-          {bars.map((height, idx) => (
-                    <span
-                      key={`${idx}-${height}`}
-                      className={classnames({ "is-active": idx / bars.length <= progress })}
-                      style={{ height }}
-                    />
-          ))}
-        </div>
-        <div className="voice-note__meta">
-          <span className="voice-note__duration">
-            {formatVoiceTime(isPlaying ? currentTime : duration || currentTime)}
-          </span>
-          <span className="voice-note__stamp">
-            {messageTime}
-            {isFromMe && (
-              <DoubleTick seen={!!isRead} className={classnames("ms-1", { "voice-note__tick--seen": isRead })} />
-            )}
-          </span>
-        </div>
-      </div>
+      <span
+        className={classnames("om-voice__wave", { "is-started": isPlaying || progress > 0 })}
+        style={{ "--progress": progress } as React.CSSProperties}
+      >
+        <img src={waveform} alt="" width={300} height={41} />
+        <span className="om-voice__played" aria-hidden>
+          <img src={waveform} alt="" width={300} height={41} />
+        </span>
+      </span>
+      <span className="om-voice__duration">
+        {formatVoiceTime(isPlaying ? currentTime : duration || currentTime)}
+      </span>
       <audio
         ref={audioRef}
         preload="metadata"
@@ -413,7 +413,7 @@ const Attachments = ({
                 "voice-message-wrap": isVoice,
               },
               {
-                "p-3 border-primary border rounded-3": !isVoice,
+                "om-file-wrap": !isVoice,
               },
               {
               "mt-2": key !== 0,
@@ -429,35 +429,28 @@ const Attachments = ({
                 isRead={isRead}
               />
             ) : (
-              <div className="d-flex align-items-center attached-file">
-                <div className="flex-shrink-0 avatar-sm me-3 ms-0 attached-file-avatar">
-                  <div className="avatar-title bg-primary-subtle text-primary rounded-circle font-size-20">
-                    <i className="ri-attachment-2"></i>
-                  </div>
-                </div>
-                <div className="flex-grow-1 overflow-hidden">
-                  <div className="text-start">
-                    <h5 className="font-size-14 mb-1">{attachment.name}</h5>
-                    <p className="text-muted text-truncate font-size-13 mb-0">
-                      {attachment.desc}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex-shrink-0 ms-4">
-                  <div className="d-flex gap-2 font-size-20 d-flex align-items-start">
-                    <div>
-                      <a
-                        href={attachment.downloadLink ? attachment.downloadLink : "#"}
-                        className="text-muted"
-                        download
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <i className="bx bxs-download"></i>
-                      </a>
-                    </div>
-                  </div>
-                </div>
+              <div className="om-file attached-file">
+                <span className="om-file__icon" aria-hidden>
+                  <img src={pdfBase} alt="" width={32} height={40} className="om-file__page" />
+                  <img src={pdfFold} alt="" width={12} height={12} className="om-file__fold" />
+                  <span className="om-file__ext">{fileExtension(attachment.name)}</span>
+                </span>
+                <span className="om-file__text">
+                  <span className="om-file__name" title={attachment.name}>
+                    {attachment.name}
+                  </span>
+                  {attachment.desc && <span className="om-file__size">{attachment.desc}</span>}
+                </span>
+                <a
+                  href={attachment.downloadLink ? attachment.downloadLink : "#"}
+                  className="om-file__download"
+                  download
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Download ${attachment.name}`}
+                >
+                  <img src={downloadIcon} alt="" width={20} height={20} />
+                </a>
               </div>
             )}
           </div>
@@ -614,7 +607,7 @@ const Message = ({
   // My text messages carry their tick inside the bubble, after the text, as in WhatsApp.
   // The design shows ticks beside the time above the message, not inside the bubble.
   const tickInBubble = false;
-  const metaTime = formateDate(message.time, "hh:mm a");
+  const metaTime = formateDate(message.time, "hh:mm a").toUpperCase();
   const memberNames: string[] = isChannel
     ? (chatUserDetails?.members || [])
         .map((member: any) => `${member.firstName || ""} ${member.lastName || ""}`.trim())
@@ -673,23 +666,7 @@ const Message = ({
         )}
 
         <div className="user-chat-content" title={date}>
-          {isGroupStart && (
-            <div className="ws-meta">
-              <span className="ws-meta__name">{isFromMe ? "You" : fullName}</span>
-              <img src={metaDotIcon} alt="" width={4} height={4} />
-              <span className="ws-meta__time">{metaTime}</span>
-              {isFromMe && (
-                <img
-                  src={seen ? doubleCheckIcon : singleCheckIcon}
-                  alt={seen ? "Seen" : "Sent"}
-                  title={seen ? "Seen" : "Sent"}
-                  width={24}
-                  height={24}
-                  className="ws-meta__tick"
-                />
-              )}
-            </div>
-          )}
+          {isGroupStart && isChannel && !isFromMe && <div className="om-msg-sender">{fullName}</div>}
           {hasImages && message.text && (
             <div className="ctext-wrap">
               <div
@@ -811,6 +788,19 @@ const Message = ({
             )}
 
             {/* image message end */}
+          </div>
+          <div className="om-msg-time">
+            <span>{metaTime}</span>
+            {isFromMe && (
+              <img
+                src={checkReadIcon}
+                alt={seen ? "Seen" : "Sent"}
+                title={seen ? "Seen" : "Sent"}
+                width={18}
+                height={18}
+                className={seen ? "is-read" : "is-sent"}
+              />
+            )}
           </div>
           {/* Messages with no text bubble (photos, files, links) keep the tick underneath,
               on the last one of each run: if that one is seen, the ones above it are too. */}

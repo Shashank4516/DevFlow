@@ -6,6 +6,7 @@ import classnames from "classnames";
 import { ChannelTypes } from "../../../data/chat";
 import { ChatLastMessage, chatPreviewText } from "./chatRow";
 import RowSide from "./RowSide";
+import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChannelProps {
@@ -28,10 +29,16 @@ const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => {
     >
       <Link to="#" className="chat-row__link ws-row">
         <span className="ws-row__avatar">
-          <span className="ws-row__initials ws-row__initials--channel">#</span>
+          {(channel as any).profileImage ? (
+            <img src={(channel as any).profileImage} alt="" />
+          ) : (
+            <img src={groupAvatar} alt="" width={40} height={40} />
+          )}
         </span>
         <span className="ws-row__body">
-          <span className="ws-row__name">{channel.name}</span>
+          <span className="om-row__title">
+            <span className="ws-row__name">{channel.name}</span>
+          </span>
           <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
         </span>
         <RowSide lastMessage={lastMessage} unRead={unRead} />

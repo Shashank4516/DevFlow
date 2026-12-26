@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dropdown,
   DropdownToggle,
@@ -30,9 +30,18 @@ import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 // Figma: WordSnap - Message Dashboard, chat header (node 22:1233).
-import videoPlusIcon from "../../../assets/images/wordsnap/video-plus.svg";
-import phoneIcon from "../../../assets/images/wordsnap/phone.svg";
-import dotsIcon from "../../../assets/images/wordsnap/dots-header.svg";
+// Figma: Omega - HR Chat Dashboard, chat header (228:2060).
+import callIcon from "../../../assets/images/omega/head-call.svg";
+import searchIcon from "../../../assets/images/omega/head-search.svg";
+import kebabIcon from "../../../assets/images/omega/head-kebab.svg";
+import onlineDot from "../../../assets/images/omega/head-online.svg";
+import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
+
+const STATUS_LABELS: Record<string, string> = {
+  [STATUS_TYPES.ACTIVE]: "Online",
+  [STATUS_TYPES.AWAY]: "Away",
+  [STATUS_TYPES.DO_NOT_DISTURB]: "Do not disturb",
+};
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
@@ -82,93 +91,46 @@ const ProfileImage = ({
     useTyping(chatUserDetails.id != null ? typingKey(isChannel, chatUserDetails.id) : null),
     isChannel,
   );
+  const role = !isChannel ? chatUserDetails.about : chatUserDetails.description;
+  const statusLabel = STATUS_LABELS[chatUserDetails.status] || "Offline";
   return (
-    <div className="d-flex align-items-center">
-      <div className="flex-shrink-0 d-block d-lg-none me-1">
-        <Link
-          to="#"
-          onClick={onCloseConversation}
-          className="user-chat-back"
-          aria-label="Back to chats"
-        >
-          <i className="bx bx-chevron-left align-middle"></i>
-        </Link>
-      </div>
-      <div className="flex-grow-1 overflow-hidden">
-        <div className="d-flex align-items-center">
-          <div
-            className={classnames(
-              "flex-shrink-0",
-              "chat-user-img",
-              "align-self-center",
-              "me-3",
-              "ms-0",
-              { online: isOnline }
-            )}
-          >
-            {chatUserDetails.profileImage ? (
-              <>
-                <img
-                  src={chatUserDetails.profileImage}
-                  className="rounded-circle avatar-sm"
-                  alt=""
-                />
-                <span
-                  className={classnames(
-                    "user-status",
-                    {
-                      "bg-success":
-                        chatUserDetails.status === STATUS_TYPES.ACTIVE,
-                    },
-                    {
-                      "bg-warning":
-                        chatUserDetails.status === STATUS_TYPES.AWAY,
-                    },
-                    {
-                      "bg-danger":
-                        chatUserDetails.status === STATUS_TYPES.DO_NOT_DISTURB,
-                    }
-                  )}
-                ></span>
-              </>
-            ) : (
-              <div className="avatar-sm align-self-center">
-                <span
-                  className={classnames(
-                    "avatar-title",
-                    "rounded-circle",
-                    "text-uppercase",
-                    "text-white",
-                    isChannel ? "imsg-channel-avatar" : colors[color]
-                  )}
-                >
-                  <span className="username"> {shortName}</span>
-                  <span className="user-status"></span>
-                </span>
-              </div>
-            )}
-          </div>
-          <div className="flex-grow-1 overflow-hidden">
-            <h6 className="text-truncate mb-0 ws-head-name">
-              <Link
-                to="#"
-                onClick={onOpenUserDetails}
-                className="user-profile-show text-reset"
-              >
-                {fullName}
-              </Link>
-            </h6>
-            <p className={classnames("text-truncate mb-0 ws-head-status", { "is-typing": !!typing })}>
-              {typing ? (
-                <small className="user-chat-typing">{typing}</small>
-              ) : isChannel ? (
-                <small>{members} Members</small>
-              ) : (
-                <small>{chatUserDetails.status}</small>
-              )}
-            </p>
-          </div>
-        </div>
+    <div className="om-chat-who">
+      <Link
+        to="#"
+        onClick={onCloseConversation}
+        className="user-chat-back d-lg-none"
+        aria-label="Back to chats"
+      >
+        <i className="bx bx-chevron-left align-middle"></i>
+      </Link>
+      <button type="button" className="om-chat-who__avatar user-profile-show" onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
+        {chatUserDetails.profileImage ? (
+          <img src={chatUserDetails.profileImage} alt="" />
+        ) : isChannel ? (
+          <img src={groupAvatar} alt="" />
+        ) : (
+          <span className={classnames("om-chat-who__initials", colors[color])}>{shortName}</span>
+        )}
+      </button>
+      <div className="om-chat-who__text">
+        <h6 className="om-chat-who__line">
+          <Link to="#" onClick={onOpenUserDetails} className="om-chat-who__name user-profile-show">
+            {fullName}
+          </Link>
+          {role && <span className="om-chat-who__role">~ {role}</span>}
+        </h6>
+        <p className={classnames("om-chat-who__status", { "is-typing": !!typing, "is-online": isOnline })}>
+          {typing ? (
+            <span className="user-chat-typing">{typing}</span>
+          ) : isChannel ? (
+            <span>{members} members</span>
+          ) : (
+            <>
+              {isOnline && <img src={onlineDot} alt="" width={4} height={4} />}
+              <span>{statusLabel}</span>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );
@@ -184,6 +146,7 @@ interface MoreProps {
   isMuted: boolean;
   onToggleMute: () => void;
   isChannel: boolean;
+  onVideoCall: () => void;
 }
 const More = ({
   onOpenUserDetails,
@@ -195,6 +158,7 @@ const More = ({
   isMuted,
   onToggleMute,
   isChannel,
+  onVideoCall,
 }: MoreProps) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggle = () => setDropdownOpen(!dropdownOpen);
@@ -202,10 +166,15 @@ const More = ({
 
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle tag="button" type="button" className="ws-icon-btn" aria-label="More options">
-        <img src={dotsIcon} alt="" width={24} height={24} />
+      <DropdownToggle tag="button" type="button" className="om-head-btn om-head-btn--kebab" aria-label="More options">
+        <img src={kebabIcon} alt="" width={2.9} height={13.9} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
+        <DropdownItem className="app-menu__item" onClick={onVideoCall}>
+          <i className="bx bx-video"></i>
+          {isChannel ? "Group video call" : "Video call"}
+        </DropdownItem>
+        <DropdownItem divider />
         <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
           <i className={isChannel ? "bx bx-info-circle" : "bx bx-user-circle"}></i>
           {isChannel ? "Channel info" : "Contact info"}
@@ -323,57 +292,115 @@ const UserHead = ({
     dispatch(changeSelectedChat(null));
   };
 
+  /*
+  find in chat: jumps between messages that contain the text, newest first
+  */
+  const [isFinding, setIsFinding] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [findStatus, setFindStatus] = useState("");
+  const findIndex = React.useRef(-1);
+  const clearHighlight = () =>
+    document.querySelectorAll(".om-find-hit").forEach(el => el.classList.remove("om-find-hit"));
+  const onFindNext = () => {
+    const q = findText.trim().toLowerCase();
+    clearHighlight();
+    if (!q) return;
+    const hits = Array.from(
+      document.querySelectorAll<HTMLElement>("#chat-conversation-list .ctext-content"),
+    )
+      .filter(el => (el.textContent || "").toLowerCase().includes(q))
+      .reverse();
+    if (!hits.length) {
+      setFindStatus("No results");
+      return;
+    }
+    findIndex.current = (findIndex.current + 1) % hits.length;
+    const hit = hits[findIndex.current];
+    hit.closest(".ctext-wrap-content")?.classList.add("om-find-hit");
+    hit.scrollIntoView({ block: "center", behavior: "smooth" });
+    setFindStatus(`${findIndex.current + 1} of ${hits.length}`);
+  };
+  const onCloseFind = () => {
+    clearHighlight();
+    setIsFinding(false);
+    setFindText("");
+    setFindStatus("");
+    findIndex.current = -1;
+  };
+  // A different chat: start over.
+  useEffect(() => {
+    onCloseFind();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatUserDetails.id]);
+
   return (
-    <div className="p-3 p-lg-4 user-chat-topbar">
-      <div className="d-flex align-items-center gap-2">
-        <div className="flex-grow-1 overflow-hidden">
-          <ProfileImage
-            chatUserDetails={chatUserDetails}
-            onCloseConversation={onCloseConversation}
-            onOpenUserDetails={onOpenUserDetails}
-            isChannel={isChannel}
-          />
-        </div>
-        <div className="flex-shrink-0">
-          <ul className="list-inline user-chat-nav ws-head-actions text-end mb-0">
-            <li className="list-inline-item">
-              <button
-                type="button"
-                className="ws-icon-btn"
-                onClick={isChannel ? onOpenGroupVideo : onOpenVideo}
-                aria-label={isChannel ? "Group video call" : "Video call"}
-                title={isChannel ? "Group video call" : "Video call"}
-              >
-                <img src={videoPlusIcon} alt="" width={24} height={24} />
-              </button>
-            </li>
-            {!isChannel && (
-              <li className="list-inline-item">
-                <button
-                  type="button"
-                  className="ws-icon-btn"
-                  onClick={onOpenAudio}
-                  aria-label="Audio call"
-                  title="Audio call"
-                >
-                  <img src={phoneIcon} alt="" width={24} height={24} />
-                </button>
-              </li>
-            )}
-            <li className="list-inline-item">
-              <More
-                onOpenUserDetails={onOpenUserDetails}
-                onOpenPinnedTab={onOpenPinnedTab}
-                pinnedCount={pinnedMessages.length}
-                onDelete={onDelete}
-                isArchive={chatUserDetails.isArchived}
-                onToggleArchive={onToggleArchive}
-                isMuted={isMuted}
-                onToggleMute={onToggleMute}
-                isChannel={isChannel}
+    <div className="user-chat-topbar om-chat-head">
+      <div className="om-chat-head__row">
+        <ProfileImage
+          chatUserDetails={chatUserDetails}
+          onCloseConversation={onCloseConversation}
+          onOpenUserDetails={onOpenUserDetails}
+          isChannel={isChannel}
+        />
+        <div className="om-chat-head__actions">
+          {isFinding && (
+            <form
+              className="om-find"
+              role="search"
+              onSubmit={e => {
+                e.preventDefault();
+                onFindNext();
+              }}
+            >
+              <Input
+                type="search"
+                bsSize="sm"
+                autoFocus
+                placeholder="Find in chat"
+                value={findText}
+                onChange={e => {
+                  setFindText(e.target.value);
+                  findIndex.current = -1;
+                }}
+                onKeyDown={e => e.key === "Escape" && onCloseFind()}
+                aria-label="Find in this chat"
               />
-            </li>
-          </ul>
+              <span className="om-find__count" aria-live="polite">
+                {findText ? findStatus : ""}
+              </span>
+            </form>
+          )}
+          <button
+            type="button"
+            className="om-head-btn"
+            onClick={isChannel ? onOpenGroupVideo : onOpenAudio}
+            aria-label={isChannel ? "Group call" : "Audio call"}
+            title={isChannel ? "Group call" : "Audio call"}
+          >
+            <img src={callIcon} alt="" width={18} height={18} />
+          </button>
+          <button
+            type="button"
+            className={classnames("om-head-btn", { "is-active": isFinding })}
+            onClick={() => (isFinding ? onCloseFind() : setIsFinding(true))}
+            aria-label="Find in chat"
+            aria-pressed={isFinding}
+            title="Find in chat"
+          >
+            <img src={searchIcon} alt="" width={18} height={18} />
+          </button>
+          <More
+            onOpenUserDetails={onOpenUserDetails}
+            onOpenPinnedTab={onOpenPinnedTab}
+            pinnedCount={pinnedMessages.length}
+            onDelete={onDelete}
+            isArchive={chatUserDetails.isArchived}
+            onToggleArchive={onToggleArchive}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
+            isChannel={isChannel}
+            onVideoCall={isChannel ? onOpenGroupVideo : onOpenVideo}
+          />
         </div>
       </div>
       {isOpenAudioModal && (

@@ -13,7 +13,9 @@ import { UserTypes } from "../../../data/chat";
 import { STATUS_TYPES } from "../../../constants";
 import { ChatLastMessage, chatPreviewText } from "./chatRow";
 import RowSide from "./RowSide";
-import onlineDot from "../../../assets/images/wordsnap/online.svg";
+import onlineDot from "../../../assets/images/omega/online.svg";
+import onlineDotSelected from "../../../assets/images/omega/online-selected.svg";
+import pinIcon from "../../../assets/images/omega/pin.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChatUserProps {
@@ -32,6 +34,7 @@ const ChatUser = ({
   isFavourite = false,
 }: ChatUserProps) => {
   const fullName = `${user.firstName} ${user.lastName}`;
+  const role: string = (user as any).about || "";
   const shortName = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
 
   const isOnline = user.status === STATUS_TYPES.ACTIVE;
@@ -56,13 +59,25 @@ const ChatUser = ({
           ) : (
             <span className="ws-row__initials">{shortName.toUpperCase()}</span>
           )}
-          {isOnline && <img src={onlineDot} alt="Online" className="ws-row__online" />}
+          {isOnline && (
+            <img
+              src={isSelectedChat ? onlineDotSelected : onlineDot}
+              alt="Online"
+              width={8}
+              height={8}
+              className="ws-row__online"
+            />
+          )}
         </span>
         <span className="ws-row__body">
-          <span className="ws-row__name">{fullName}</span>
+          <span className="om-row__title">
+            <span className="ws-row__name">{fullName}</span>
+            {role && <span className="om-row__role">~ {role}</span>}
+            {isFavourite && <img src={pinIcon} alt="Pinned" width={12} height={12} className="om-row__pin" />}
+          </span>
           <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
         </span>
-        <RowSide lastMessage={lastMessage} unRead={unRead} pinned={isFavourite} />
+        <RowSide lastMessage={lastMessage} unRead={unRead} />
       </Link>
 
       {/* 3-dot context menu — only rendered when a favourite handler is provided */}

@@ -18,7 +18,8 @@ import Github from "./Github/index";
 import VideoCallModal from "../../components/VideoCallModal";
 import GroupVideoCallModal from "../../components/GroupVideoCallModal";
 import FriendSearchPanel from "../../components/FriendSearchPanel";
-import { toggleUserDetailsTab } from "../../redux/actions";
+import { changeTab, toggleUserDetailsTab } from "../../redux/actions";
+import { OPEN_PEOPLE_SEARCH } from "../../layouts/Default/TopBar";
 import { useProfile, useIsMobile } from "../../hooks";
 import {
   IncomingVideoCall,
@@ -70,6 +71,16 @@ const Index = (props: IndexProps) => {
     dispatch(toggleUserDetailsTab(false));
     setIsSearchOpen(true);
   };
+  // "People" in the top bar opens the search panel, over the chats.
+  useEffect(() => {
+    const open = () => {
+      if (activeTab === TABS.STACK || activeTab === TABS.GITHUB) dispatch(changeTab(TABS.CHAT));
+      dispatch(toggleUserDetailsTab(false));
+      setIsSearchOpen(true);
+    };
+    window.addEventListener(OPEN_PEOPLE_SEARCH, open);
+    return () => window.removeEventListener(OPEN_PEOPLE_SEARCH, open);
+  }, [activeTab, dispatch]);
   useEffect(() => {
     if (isOpenUserDetails) setIsSearchOpen(false);
   }, [isOpenUserDetails]);

@@ -9,6 +9,7 @@ import { pingPresence } from "../../api/presence";
 
 // components
 import SideMenu from "./SideMenu";
+import TopBar from "./TopBar";
 import { FriendRequestsProvider } from "../../contexts/FriendRequestsContext";
 import { NotificationsProvider } from "../../contexts/NotificationsContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -175,11 +176,14 @@ const Index = (props: IndexProps) => {
   return (
     <FriendRequestsProvider>
       <NotificationsProvider>
-      <div className="layout-wrapper d-lg-flex">
-        {/* side menu */}
+      <div className="layout-wrapper om-shell">
+        {/* Desktop: top bar. Phones: the side menu, shown as a bottom tab bar. */}
+        <TopBar onChangeLayoutMode={onChangeLayoutMode} />
         <SideMenu onChangeLayoutMode={onChangeLayoutMode} />
 
-        {props.children}
+        <main className="om-body">
+          <div className="om-card">{props.children}</div>
+        </main>
         <ToastContainer
           position="top-center"
           autoClose={3000}

@@ -16,9 +16,10 @@ import Calls from "./Calls/index";
 import Notifications from "./Notifications/index";
 import Stack from "./Stack/index";
 
-const DEFAULT_WIDTH = 300;
+const DEFAULT_WIDTH = 345;
 const MAX_WIDTH = 520;
-const SIDE_MENU_WIDTH = 75;
+// The card sits 16px from each edge of the window.
+const SIDE_MENU_WIDTH = 32;
 // The chat next to it always keeps at least this much room.
 const MIN_CHAT_WIDTH = 480;
 const KEY_STEP = 20;

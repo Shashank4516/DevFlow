@@ -1,0 +1,1515 @@
+//
+// Inbox, chat and details panels. Figma: Omega - HR Chat Dashboard (JwjA6gXggcNMrZmvRGRqnA, 228:1668).
+// Loaded after _wordsnap.scss: the components keep their ws-* hooks, and these rules restyle them.
+//
+
+$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$om-num: "Inter", $om-font;
+
+@mixin om-button-reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+}
+
+// ─── Shared pieces ───────────────────────────────────────────────────────────
+
+// "Inbox message" / "Details": 55px tall, line below. Figma 228:1672.
+.om-panel-head {
+    display: flex;
+    flex: 0 0 55px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 55px;
+    padding: 12px 12px 12px 16px;
+    border-bottom: 1px solid var(--om-line);
+    font-family: $om-font;
+
+    &__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+}
+
+.om-square-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background-color: var(--om-card);
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &:hover {
+        background-color: var(--om-chat-bg);
+    }
+
+    &--outline {
+        border-color: var(--om-field-line);
+    }
+}
+
+.om-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background-color: var(--om-violet);
+    box-shadow: 0 1px 1px rgba(109, 74, 247, 0.3);
+    font-family: $om-num;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    color: #fff;
+}
+
+.om-empty {
+    margin: 0;
+    padding: 12px 16px;
+    font-family: $om-font;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--om-400);
+}
+
+// Dropdowns opened from these panels use the violet accent.
+.om-shell .app-menu .dropdown-item.app-menu__item.active {
+    background-color: var(--om-violet-50);
+    color: var(--om-violet);
+}
+
+// ─── Inbox ───────────────────────────────────────────────────────────────────
+
+@media (min-width: 992px) {
+    // The signed-in user is in the top bar on desktop.
+    .om-shell .chat-leftsidebar > .ws-account {
+        display: none;
+    }
+
+    .om-shell .ws-chats::after {
+        display: none;
+    }
+}
+
+.om-inbox {
+    font-family: $om-font;
+}
+
+// Search and filter. Figma 228:1677: 16px around, 8px apart, 36px tall.
+.om-search-row {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    padding: 16px;
+}
+
+.om-search {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        font-family: $om-font;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-900);
+
+        &::placeholder {
+            color: var(--om-400);
+        }
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+    }
+
+    &:focus-within {
+        border-color: rgba(109, 74, 247, 0.5);
+        box-shadow: 0 0 0 3px rgba(109, 74, 247, 0.12);
+    }
+}
+
+.om-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+
+    &:hover,
+    &.is-active {
+        border-color: rgba(109, 74, 247, 0.4);
+        background-color: var(--om-violet-50);
+    }
+}
+
+.om-shell .ws-chat-scroll.chat-room-list {
+    padding-bottom: 8px;
+}
+
+// "Pinned" / "All messages". Figma: 12px, #687787, -3%.
+.om-shell .ws-section {
+    margin: 0 0 4px;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        padding: 0 16px;
+        font-family: $om-font;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        text-transform: none;
+        color: var(--om-500);
+    }
+
+    &__add {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        color: var(--om-violet);
+    }
+
+    & + .ws-section {
+        margin-top: 8px;
+    }
+}
+
+// A row. Figma 228:1683: 16px 16px 16px 20px, 16px gap, 40px avatar.
+.om-shell .chat-leftsidebar .chat-list li.ws-row-item {
+    a.ws-row {
+        align-items: stretch;
+        gap: 16px;
+        padding: 16px 16px 16px 20px;
+        font-family: $om-font;
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+
+    &.active a.ws-row {
+        background-color: var(--om-violet-50);
+        box-shadow: inset -2px 0 0 var(--om-violet);
+    }
+
+    .chat-user-menu {
+        top: auto;
+        right: 52px;
+        bottom: 14px;
+        transform: none;
+
+        .btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+        }
+    }
+}
+
+.om-shell .ws-row {
+    &__avatar {
+        position: relative;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+
+        > img:first-child {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__initials {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    &__online {
+        position: absolute;
+        top: 0;
+        left: 29px;
+        right: auto;
+        bottom: auto;
+        width: 8px;
+        height: 8px;
+        border: 0;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__name {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        font-family: $om-font;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        color: var(--om-900);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__preview {
+        overflow: hidden;
+        font-family: $om-font;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--om-400);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        &.is-typing {
+            color: var(--om-500);
+            font-weight: 500;
+        }
+    }
+
+    &__side {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 0;
+    }
+
+    &__time {
+        font-family: $om-num;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--om-500);
+        white-space: nowrap;
+    }
+
+    &__status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 16px;
+
+        img.is-sent {
+            opacity: 0.45;
+            filter: grayscale(1);
+        }
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        background-color: var(--om-violet);
+        box-shadow: 0 1px 1px rgba(109, 74, 247, 0.3);
+        font-family: $om-num;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1;
+        color: #fff;
+    }
+}
+
+.om-row__title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.om-row__title .ws-row__name {
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.om-row__role {
+    flex: 0 1 auto;
+    min-width: 24px;
+    overflow: hidden;
+    font-family: $om-font;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--om-400);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.om-row__pin {
+    flex: 0 0 12px;
+}
+
+// Unread: darker preview, violet time. Figma 228:1683.
+.om-shell .chat-leftsidebar li.ws-row-item.is-unread {
+    .ws-row__preview:not(.is-typing) {
+        font-weight: 500;
+        color: var(--om-900);
+    }
+
+    .ws-row__time {
+        font-weight: 600;
+        color: var(--om-violet);
+    }
+}
+
+// ─── Chat column ─────────────────────────────────────────────────────────────
+
+// Header, messages, message box: a column, at every width. The messages take what is left.
+.om-shell .user-chat .chat-content {
+    height: 100%;
+}
+
+.om-shell .user-chat .chat-content > .w-100 {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.om-shell .chat-conversation {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
+}
+
+@media (min-width: 992px) {
+    .om-shell .user-chat .chat-content > .w-100 {
+        border: 0;
+        border-radius: 0;
+        background: var(--om-chat-bg);
+    }
+
+    // The dot grid (3px dots, 19px apart) and the violet glow low on the left. Figma 228:1690.
+    .om-shell .user-chat .chat-content > .w-100::before {
+        inset: 55px 0 0;
+        opacity: 1;
+        background: radial-gradient(circle, var(--om-dot) 1.5px, transparent 1.6px) 0 0 / 19px 19px repeat;
+    }
+
+    .om-shell .user-chat .chat-content > .w-100::after {
+        content: "";
+        position: absolute;
+        left: -81px;
+        bottom: -329px;
+        z-index: -1;
+        width: 691px;
+        height: 691px;
+        background: url("../../../images/omega/glow.svg") 0 0 / 691px 691px no-repeat;
+        pointer-events: none;
+    }
+
+    body[data-bs-theme="dark"] .om-shell .user-chat .chat-content > .w-100::after {
+        opacity: 0.35;
+    }
+
+}
+
+// Header. Figma 228:2060: 55px, 8px 16px, 36px avatar, actions 20px apart.
+.om-shell .user-chat-topbar.om-chat-head {
+    position: relative;
+    z-index: 2;
+    display: block;
+    flex: 0 0 auto;
+    min-height: 55px;
+    padding: 8px 16px !important;
+    border-bottom: 1px solid var(--om-line);
+    background-color: var(--om-card);
+    font-family: $om-font;
+}
+
+.om-chat-head__row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 38px;
+}
+
+.om-chat-head__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 20px;
+
+    .dropdown {
+        display: inline-flex;
+    }
+}
+
+.om-head-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    transition: opacity 120ms ease;
+
+    &:hover {
+        opacity: 0.7;
+    }
+
+    &.is-active {
+        box-shadow: 0 0 0 5px var(--om-violet-50);
+        background-color: var(--om-violet-50);
+    }
+
+    &--kebab {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.om-chat-who {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    .user-chat-back {
+        display: inline-flex;
+        align-items: center;
+        margin-left: -6px;
+        font-size: 24px;
+        color: var(--om-500);
+    }
+
+    &__avatar {
+        @include om-button-reset;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        overflow: hidden;
+        border-radius: 50%;
+
+        img {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+        }
+    }
+
+    &__initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        text-transform: uppercase;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__line {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    &__name {
+        flex: 0 0 auto;
+        max-width: 60%;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-950) !important;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__role {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--om-400);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--om-400);
+
+        &.is-online,
+        &.is-typing {
+            color: var(--om-green);
+        }
+
+        .user-chat-typing {
+            font-size: inherit;
+        }
+    }
+}
+
+// Find in chat.
+.om-find {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .form-control {
+        width: 180px;
+        height: 30px;
+        border-color: var(--om-field-line);
+        border-radius: 8px;
+        font-family: $om-font;
+        font-size: 12px;
+
+        &:focus {
+            border-color: rgba(109, 74, 247, 0.5);
+            box-shadow: 0 0 0 3px rgba(109, 74, 247, 0.12);
+        }
+    }
+
+    &__count {
+        min-width: 44px;
+        font-size: 11px;
+        color: var(--om-400);
+        white-space: nowrap;
+    }
+}
+
+// Messages. Figma 228:4017: 16px padding, 16px between messages.
+.om-shell .chat-conversation {
+    padding: 16px !important;
+    font-family: $om-font;
+
+    .chat-conversation-list {
+        margin-top: 0;
+        padding: 0;
+    }
+
+    .pinned-messages-wrap {
+        margin-top: 0;
+    }
+
+    // "Today". Figma: white pill, 24px corners, 4px 12px.
+    .chat-conversation-list > li.imsg-time-label.om-day {
+        display: flex;
+        justify-content: center;
+        margin: 0 0 16px;
+
+        span {
+            padding: 4px 12px;
+            border: 1px solid var(--om-line);
+            border-radius: 24px;
+            background-color: var(--om-card);
+            font-family: $om-font;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--om-900);
+        }
+    }
+
+    .chat-list {
+        margin-bottom: 0;
+    }
+
+    .conversation-list {
+        max-width: none;
+        margin-bottom: 8px;
+        padding-right: 200px;
+    }
+
+    .chat-list.imsg-group-end .conversation-list {
+        margin-bottom: 16px;
+    }
+
+    .right .conversation-list {
+        padding-right: 0;
+        padding-left: 200px;
+    }
+
+    .chat-avatar {
+        margin: 0 8px 0 0;
+
+        img {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    .user-chat-content {
+        min-width: 0;
+    }
+
+    .om-msg-sender {
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--om-800);
+    }
+
+    // Both sides: white bubble, 1px line, soft shadow; the corner by the sender is sharp.
+    .conversation-list .ctext-wrap-content,
+    .right .conversation-list .ctext-wrap .ctext-wrap-content {
+        max-width: 100%;
+        padding: 12px;
+        border: 1px solid var(--om-line);
+        border-radius: 2px 10px 10px 10px;
+        background-color: var(--om-card);
+        box-shadow: var(--om-shadow);
+        font-family: $om-font;
+        transition: box-shadow 200ms ease;
+
+        &.github-repo-msg {
+            padding: 0;
+            border: 0;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        &.voice-only {
+            padding: 12px;
+            border: 1px solid var(--om-line);
+            background-color: var(--om-card);
+        }
+    }
+
+    .right .conversation-list .ctext-wrap .ctext-wrap-content {
+        border-radius: 10px 2px 10px 10px;
+    }
+
+    .conversation-list .ctext-content,
+    .right .conversation-list .ctext-content,
+    .right .conversation-list .ctext-wrap .ctext-wrap-content .ctext-content {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+        color: var(--om-900);
+    }
+
+    // Mine used to be blue with white text; on the white bubble everything is dark.
+    .right .conversation-list .ctext-wrap .ctext-wrap-content {
+        .chat-repo-mention,
+        .replymessage-block .conversation-name {
+            color: var(--om-violet);
+        }
+
+        .replymessage-block {
+            background-color: var(--om-violet-50);
+            color: var(--om-900);
+        }
+    }
+
+    // Message options: out of sight until the message is hovered or focused.
+    .message-box-drop {
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
+
+    .chat-list:hover .message-box-drop,
+    .message-box-drop:focus-within,
+    .message-box-drop .show,
+    .message-box-drop:has(.show) {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        .message-box-drop {
+            opacity: 1;
+        }
+    }
+
+    .ctext-wrap-content.om-find-hit {
+        box-shadow: 0 0 0 2px var(--om-violet), var(--om-shadow);
+    }
+
+    // Time under each bubble; ticks on mine. Figma: Inter 12px, #8a97a6.
+    .om-msg-time {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        font-family: $om-num;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--om-400);
+
+        img.is-sent {
+            opacity: 0.45;
+            filter: grayscale(1);
+        }
+    }
+
+    .right .om-msg-time {
+        justify-content: flex-end;
+    }
+
+    // File. Figma 228:4093: a tinted card inside the bubble, 40px icon, name and size, download.
+    .om-file-wrap + .om-file-wrap {
+        margin-top: 8px;
+    }
+
+    .om-file {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        padding: 8px 16px 8px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
+        background-color: rgba(0, 0, 0, 0.02);
+
+        &__icon {
+            position: relative;
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+        }
+
+        &__page {
+            position: absolute;
+            top: 0;
+            left: 4px;
+        }
+
+        &__fold {
+            position: absolute;
+            top: 0;
+            left: 24px;
+        }
+
+        &__ext {
+            position: absolute;
+            top: 18px;
+            left: 0;
+            padding: 2px 3px;
+            border-radius: 2px;
+            background-color: #d92d20;
+            font-family: $om-num;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+        }
+
+        &__text {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &__name {
+            overflow: hidden;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--om-900);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        &__size {
+            font-family: $om-num;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--om-900);
+            opacity: 0.7;
+        }
+
+        &__download {
+            display: inline-flex;
+            flex: 0 0 20px;
+        }
+    }
+
+    // Voice note. Figma 228:4134: 36px play, 300×41 waveform, duration.
+    .voice-note.om-voice,
+    .conversation-list .ctext-wrap-content .voice-note.om-voice,
+    .right .conversation-list .ctext-wrap .ctext-wrap-content .voice-note.om-voice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .om-voice__play {
+        @include om-button-reset;
+        display: inline-flex;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+    }
+
+    .om-voice__pause {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: var(--om-violet);
+
+        img {
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    .om-voice__wave {
+        position: relative;
+        display: inline-block;
+        flex: 0 1 300px;
+        min-width: 0;
+        height: 41px;
+        overflow: hidden;
+
+        > img {
+            display: block;
+        }
+
+        // While playing (or paused part way), the unplayed part fades.
+        &.is-started > img {
+            opacity: 0.35;
+        }
+    }
+
+    .om-voice__played {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--progress, 0) * 300px);
+        overflow: hidden;
+
+        img {
+            display: block;
+            max-width: none;
+        }
+    }
+
+    .om-voice__duration {
+        flex: 0 0 auto;
+        font-family: $om-num;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--om-500);
+    }
+
+    // Typing. Figma 228:4160: 32px avatar and a 50×28 bubble of dots.
+    .om-typing {
+        display: inline-flex;
+        border-radius: 2px 10px 10px 10px;
+        box-shadow: var(--om-shadow);
+        animation: om-typing-pulse 1.4s ease-in-out infinite;
+    }
+}
+
+@keyframes om-typing-pulse {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-shell .chat-conversation .om-typing {
+        animation: none;
+    }
+}
+
+// Message box. Figma 228:4165: 16px from the edges, white, 8px corners, soft shadow.
+.om-shell .chat-input-section.om-composer-wrap {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: 0 16px 16px !important;
+    border-top: 0;
+    background: none;
+}
+
+.om-composer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    padding: 11px 11px 11px 15px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: var(--om-composer-shadow);
+    transition: border-color 120ms ease;
+
+    &:focus-within {
+        border-color: rgba(109, 74, 247, 0.45);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 20px;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        transition: opacity 120ms ease;
+
+        &:hover {
+            opacity: 0.7;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+    }
+
+    &__field.ws-composer__field {
+        position: relative;
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+
+        .chat-input,
+        .form-control.chat-input {
+            height: 24px;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            font-family: $om-font;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--om-900);
+
+            &::placeholder {
+                color: var(--om-400);
+            }
+        }
+    }
+
+    &__tools {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 16px;
+        margin-left: 8px;
+    }
+
+    &__send.ws-composer__send {
+        position: relative;
+        display: inline-flex;
+        flex: 0 0 36px;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        transition: transform 120ms ease, opacity 120ms ease;
+
+        // The design shows the violet button at rest; it simply does nothing until there is text.
+        &:disabled {
+            opacity: 1;
+            background: none;
+            cursor: default;
+        }
+
+        &:not(:disabled):hover {
+            transform: scale(1.05);
+        }
+    }
+
+    &__send-bg {
+        position: absolute;
+        inset: 0;
+    }
+
+    &__send-arrow {
+        position: relative;
+    }
+}
+
+body[data-bs-theme="dark"] .om-composer {
+    &__icon img,
+    &__tools img {
+        filter: brightness(1.6);
+    }
+}
+
+// ─── Details column. Figma 228:4176 ──────────────────────────────────────────
+
+.om-detail {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: $om-font;
+    background-color: var(--om-card);
+
+    &__scroll.ws-detail-panel {
+        flex: 1 1 0;
+        min-height: 0;
+        height: auto;
+    }
+
+    &__footer {
+        padding: 16px;
+    }
+}
+
+.om-detail-head .om-panel-head__title {
+    color: var(--om-950);
+}
+
+.om-detail-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    text-align: center;
+
+    &__avatar {
+        position: relative;
+        width: 64px;
+        height: 64px;
+
+        > img:first-child {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__online {
+        position: absolute;
+        right: 1px;
+        bottom: 0;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    &__name {
+        margin: 0;
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-950);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__sub {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--om-400);
+    }
+}
+
+.om-section {
+    &__head {
+        @include om-button-reset;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 12px 12px 12px 16px;
+        border-top: 1px solid var(--om-line);
+        border-bottom: 1px solid var(--om-line);
+        margin-top: -1px;
+        text-align: left;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: -2px;
+        }
+    }
+
+    &__title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--om-950);
+    }
+
+    &__body {
+        padding: 4px 0;
+    }
+}
+
+// Contact detail rows. Figma: 16px padding, 20px gap, 32px icon box.
+.om-info-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px;
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 32px;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #f5f5f5;
+        border-radius: 6px;
+        background-color: var(--om-card);
+        box-shadow: 0 1px 1px rgba(78, 78, 78, 0.1);
+        font-size: 16px;
+        color: var(--om-500);
+    }
+
+    &__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-400);
+    }
+
+    &__value {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-900);
+
+        &.is-link,
+        &.is-link a {
+            color: var(--om-violet);
+        }
+
+        &.is-muted {
+            color: var(--om-400);
+        }
+    }
+
+    &__content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        a {
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+}
+
+body[data-bs-theme="dark"] .om-info-row__icon {
+    border-color: var(--om-line);
+}
+
+.om-copy {
+    @include om-button-reset;
+    display: inline-flex;
+    flex: 0 0 14px;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: var(--om-green);
+    font-size: 14px;
+}
+
+.om-pinned-list {
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+
+    &__item {
+        @include om-button-reset;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--om-900);
+        text-align: left;
+
+        i {
+            margin-top: 2px;
+            color: var(--om-violet);
+        }
+
+        span {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        &:hover {
+            background-color: var(--om-chat-bg);
+        }
+    }
+}
+
+.om-chip-row {
+    padding: 8px 16px;
+}
+
+.om-member-list.ws-member-list {
+    margin: 0;
+    padding: 4px 0;
+}
+
+// Image / Document / Link. Figma: #fafafa track, white active segment.
+.om-segmented {
+    display: flex;
+    gap: 0;
+    margin: 12px 16px;
+    padding: 3.87px;
+    border: 0.967px solid var(--om-line);
+    border-radius: 6px;
+    background-color: #fafafa;
+
+    &__tab {
+        @include om-button-reset;
+        flex: 1 1 0;
+        padding: 3px 8px;
+        border: 0.967px solid transparent;
+        border-radius: 4px;
+        font-size: 11.6px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-400);
+        text-align: center;
+
+        &.is-active {
+            border-color: var(--om-line);
+            background-color: var(--om-card);
+            font-weight: 600;
+            color: var(--om-800);
+        }
+    }
+}
+
+body[data-bs-theme="dark"] .om-segmented {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.om-media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 16px 16px;
+
+    &__tile {
+        position: relative;
+        display: block;
+        height: 103px;
+        overflow: hidden;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background-color: var(--om-line);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &.is-more span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(47, 53, 61, 0.55);
+            font-family: $om-num;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+    }
+}
+
+.om-shared-list {
+    padding: 0 8px 12px;
+}
+
+.om-link-btn {
+    @include om-button-reset;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--om-violet);
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// ─── Phones ──────────────────────────────────────────────────────────────────
+
+@media (max-width: 991.98px) {
+    .om-shell .chat-conversation {
+        .conversation-list {
+            padding-right: 48px;
+        }
+
+        .right .conversation-list {
+            padding-left: 48px;
+        }
+
+        .om-voice__wave {
+            flex-basis: 160px;
+        }
+    }
+
+    .om-shell .user-chat .chat-content > .w-100 {
+        background: var(--om-chat-bg);
+    }
+
+    .om-shell .chat-input-section.om-composer-wrap {
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+        background-color: var(--om-chat-bg);
+    }
+
+    .om-composer {
+        gap: 12px;
+        min-height: 52px;
+        padding: 8px 8px 8px 12px;
+
+        &__tools {
+            gap: 12px;
+            margin-left: 0;
+        }
+
+        // iOS zooms into inputs under 16px.
+        &__field.ws-composer__field .chat-input {
+            font-size: 16px;
+        }
+    }
+
+    .om-shell .user-profile-sidebar .om-detail {
+        min-height: 100%;
+    }
+}

@@ -16,7 +16,7 @@ export const shortChatTime = (time?: string) => {
   if (!time) return "";
   const date = new Date(time);
   if (Number.isNaN(date.getTime())) return "";
-  if (isToday(date)) return format(date, "h:mm a");
+  if (isToday(date)) return format(date, "hh:mm a");
   if (isYesterday(date)) return "Yesterday";
   if (isThisWeek(date)) return format(date, "EEEE");
   return format(date, isThisYear(date) ? "MMM d" : "MMM d, yyyy");
