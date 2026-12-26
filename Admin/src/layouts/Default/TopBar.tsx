@@ -18,12 +18,11 @@ import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
-// Figma: Omega - HR Chat Dashboard, top bar (228:4257).
+// Desktop navigation rail (icons from Omega - HR Chat Dashboard, 228:4257).
 import logo from "../../assets/login-icons/Devflow-Logo.png";
 import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
 import notificationIcon from "../../assets/images/omega/notification.svg";
-import arrowDown from "../../assets/images/omega/arrow-down.svg";
 import ThemeSwitch from "../../components/ThemeSwitch";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
 
@@ -85,15 +84,13 @@ const TopBar = () => {
     createSelector(
       (s: any) => s.Layout,
       (s: any) => s.Github,
-      (s: any) => s.Settings,
-      (layout, github, settings) => ({
+      (layout, github) => ({
         activeTab: layout.activeTab,
         githubConnected: github.connected,
-        title: settings?.settings?.basicDetails?.title,
       }),
     ),
   );
-  const { activeTab, githubConnected, title } = state;
+  const { activeTab, githubConnected } = state;
 
 
   const [githubModalOpen, setGithubModalOpen] = useState(false);
@@ -112,7 +109,6 @@ const TopBar = () => {
     userProfile?.displayName ||
     userProfile?.email ||
     "You";
-  const role = (typeof title === "string" && title.trim()) || "DevFlow member";
   const resolvedPhoto = typeof userProfile?.profileImage === "string" ? userProfile.profileImage.trim() : "";
   const [photo, setPhoto] = useState(resolvedPhoto || avatarFallback);
   useEffect(() => setPhoto(resolvedPhoto || avatarFallback), [resolvedPhoto]);
@@ -136,10 +132,15 @@ const TopBar = () => {
   ];
 
   return (
-    <header className="om-topbar">
-      <Link to="/dashboard" className="om-brand" onClick={() => goTo(TABS.CHAT)} aria-label="DevFlow home">
+    <header className="om-rail">
+      <Link
+        to="/dashboard"
+        className="om-brand"
+        onClick={() => goTo(TABS.CHAT)}
+        aria-label="DevFlow home"
+        title="DevFlow"
+      >
         <img src={logo} alt="" width={36} height={36} className="om-brand__logo" />
-        <span className="om-brand__name">DevFlow</span>
       </Link>
 
       <nav className="om-nav" aria-label="Main">
@@ -151,6 +152,7 @@ const TopBar = () => {
               type="button"
               className={classnames("om-nav__item", { "is-active": isActive })}
               aria-current={isActive ? "page" : undefined}
+              title={item.label}
               onClick={item.onClick || (() => goTo(item.tab!))}
             >
               <span className="om-nav__icon">{item.icon}</span>
@@ -160,24 +162,35 @@ const TopBar = () => {
         })}
       </nav>
 
-      <div className="om-topbar__right">
-        <div className="om-topbar__icons">
-          <button
-            type="button"
-            className={classnames("om-round-btn", { "is-active": activeTab === TABS.NOTIFICATIONS })}
-            onClick={() => goTo(TABS.NOTIFICATIONS)}
-            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-            title="Notifications"
-          >
-            <span className="om-round-btn__icon">
-              <img src={notificationIcon} alt="" width={15.3667} height={17.8667} />
-            </span>
-            {unreadCount > 0 && <span className="om-round-btn__dot" />}
-          </button>
-        </div>
+      <div className="om-rail__foot">
+        <button
+          type="button"
+          className={classnames("om-round-btn", { "is-active": activeTab === TABS.NOTIFICATIONS })}
+          onClick={() => goTo(TABS.NOTIFICATIONS)}
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+          title="Notifications"
+        >
+          <span
+            className="om-round-btn__mask"
+            style={{ WebkitMaskImage: `url("${notificationIcon}")`, maskImage: `url("${notificationIcon}")` } as React.CSSProperties}
+            aria-hidden
+          />
+          {unreadCount > 0 && <span className="om-round-btn__dot" />}
+        </button>
 
-        <Dropdown isOpen={menuOpen} toggle={() => setMenuOpen(open => !open)} className="om-profile">
-          <DropdownToggle tag="button" type="button" className="om-profile__toggle" aria-label="Account menu">
+        <Dropdown
+          isOpen={menuOpen}
+          toggle={() => setMenuOpen(open => !open)}
+          direction="end"
+          className="om-profile"
+        >
+          <DropdownToggle
+            tag="button"
+            type="button"
+            className="om-profile__toggle"
+            aria-label={`Account menu, ${name}`}
+            title={name}
+          >
             <img
               src={photo}
               alt=""
@@ -185,17 +198,8 @@ const TopBar = () => {
               onError={() => setPhoto(avatarFallback)}
               referrerPolicy="no-referrer"
             />
-            <span className="om-profile__text">
-              <span className="om-profile__name" title={name}>
-                {name}
-              </span>
-              <span className="om-profile__role" title={role}>
-                {role}
-              </span>
-            </span>
-            <img src={arrowDown} alt="" width={20} height={20} className="om-profile__chevron" />
           </DropdownToggle>
-          <DropdownMenu end className="app-menu account-menu">
+          <DropdownMenu className="app-menu account-menu">
             <div className="account-menu__head">
               <img src={photo} alt="" className="account-menu__avatar" referrerPolicy="no-referrer" />
               <div className="account-menu__who">

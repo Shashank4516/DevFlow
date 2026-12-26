@@ -1,6 +1,6 @@
 //
 // App shell. Figma: Omega - HR Chat Dashboard (file JwjA6gXggcNMrZmvRGRqnA, node 228:1668).
-// Desktop: a 68px top bar, then one card 16px from the edges holding three columns
+// Desktop: a navigation rail on the left, then one card 16px from the edges holding three columns
 // (inbox 345px, chat, details 315px) split by 1px lines. Phones keep the full-screen layout
 // with the bottom tab bar, so the wrappers below step out of the way there.
 //
@@ -35,16 +35,16 @@ body {
 
 
 $om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-$om-bar-h: 68px;
+$om-rail-w: 76px;
 $om-gap: 16px;
 
 .om-shell {
     font-family: $om-font;
 }
 
-// ─── Phones: no top bar; the wrappers don't take part in layout ──────────────
+// ─── Phones: no rail; the wrappers don't take part in layout ─────────────────
 @media (max-width: 991.98px) {
-    .om-topbar {
+    .om-rail {
         display: none !important;
     }
 
@@ -61,7 +61,7 @@ $om-gap: 16px;
 
     .layout-wrapper.om-shell {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         height: 100dvh;
         background-color: var(--om-page);
 
@@ -69,7 +69,7 @@ $om-gap: 16px;
             display: contents;
         }
 
-        // Navigation lives in the top bar on desktop.
+        // Navigation lives in the rail on desktop.
         > .side-menu {
             display: none !important;
         }
@@ -77,6 +77,7 @@ $om-gap: 16px;
 
     .om-body {
         flex: 1 1 auto;
+        min-width: 0;
         min-height: 0;
         padding: $om-gap;
     }
@@ -163,16 +164,19 @@ $om-gap: 16px;
     }
 }
 
-// ─── Top bar. Figma 228:4257 ─────────────────────────────────────────────────
+// ─── Navigation rail (desktop) ───────────────────────────────────────────────
+// Logo at the top, the sections stacked with short labels, notifications and the
+// account menu at the bottom.
 
-.om-topbar {
+.om-rail {
     display: flex;
-    flex: 0 0 $om-bar-h;
+    flex: 0 0 $om-rail-w;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    height: $om-bar-h;
-    padding: 0 16px;
+    width: $om-rail-w;
+    height: 100%;
+    padding: $om-gap 0;
+    border-right: 1px solid var(--om-line);
     background-color: var(--om-bar);
     font-family: $om-font;
 }
@@ -181,63 +185,80 @@ $om-gap: 16px;
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 20px;
+    border-radius: 10px;
     text-decoration: none;
 
-    &__name {
-        font-family: "Lexend", $om-font;
-        font-size: 24px;
-        font-weight: 500;
-        line-height: 1.4;
-        color: var(--om-violet);
+    &__logo {
+        display: block;
+        width: 36px;
+        height: 36px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--om-violet);
+        outline-offset: 2px;
     }
 }
 
 .om-nav {
     display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
     align-items: center;
-    gap: 40px;
-    min-width: 0;
+    gap: 10px;
+    width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 
     &__item {
-        position: relative;
-        display: inline-flex;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 8px;
-        padding: 24px 0;
+        gap: 4px;
+        width: 64px;
+        padding: 0 0 2px;
         border: 0;
         background: none;
         font-family: $om-font;
-        font-size: 14px;
+        font-size: 11px;
         font-weight: 600;
-        line-height: 20px;
+        line-height: 14px;
         color: var(--om-500);
         white-space: nowrap;
         cursor: pointer;
         transition: color 120ms ease;
 
         &:hover {
-            color: var(--om-800);
+            color: var(--om-900);
+
+            .om-nav__icon {
+                background-color: var(--om-hover);
+            }
         }
 
         &:focus-visible {
-            outline: 2px solid var(--om-violet);
-            outline-offset: -14px;
-            border-radius: 6px;
+            outline: none;
+
+            .om-nav__icon {
+                outline: 2px solid var(--om-violet);
+                outline-offset: 1px;
+            }
         }
 
         &.is-active {
             color: var(--om-violet);
 
-            &::after {
-                content: "";
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                height: 2px;
-                border-radius: 2px 2px 0 0;
-                background-color: var(--om-violet);
+            .om-nav__icon {
+                background-color: var(--om-violet-50);
             }
         }
     }
@@ -246,8 +267,10 @@ $om-gap: 16px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 20px;
-        height: 20px;
+        width: 44px;
+        height: 32px;
+        border-radius: 8px;
+        transition: background-color 120ms ease;
     }
 
     &__mask {
@@ -265,17 +288,13 @@ $om-gap: 16px;
     }
 }
 
-.om-topbar__right {
+.om-rail__foot {
     display: flex;
     flex: 0 0 auto;
+    flex-direction: column;
     align-items: center;
-    gap: 16px;
-}
-
-.om-topbar__icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    gap: 12px;
+    padding-top: 12px;
 }
 
 .om-round-btn {
@@ -287,108 +306,98 @@ $om-gap: 16px;
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 8px;
     background: none;
-    transition: background-color 120ms ease;
+    color: var(--om-500);
+    transition: background-color 120ms ease, color 120ms ease;
 
-    &:hover,
-    &.is-active {
-        background-color: var(--om-line);
+    &:hover {
+        background-color: var(--om-hover);
+        color: var(--om-900);
     }
 
-    &__icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 20px;
-        height: 20px;
+    &.is-active {
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--om-violet);
+        outline-offset: 1px;
+    }
+
+    &__mask {
+        display: block;
+        width: 18px;
+        height: 18px;
+        background-color: currentColor;
+        -webkit-mask: no-repeat center / contain;
+        mask: no-repeat center / contain;
     }
 
     // Unread notifications: a small red dot.
     &__dot {
         position: absolute;
-        top: 10px;
-        left: 22px;
-        width: 6px;
-        height: 6px;
-        border: 1px solid var(--om-bar);
+        top: 9px;
+        right: 10px;
+        width: 7px;
+        height: 7px;
+        border: 1.5px solid var(--om-bar);
         border-radius: 50%;
         background-color: var(--om-red);
+        box-sizing: content-box;
     }
 }
 
 .om-profile {
     &__toggle {
         display: inline-flex;
-        align-items: center;
-        gap: 16px;
-        padding: 0;
+        padding: 2px;
         border: 0;
+        border-radius: 50%;
         background: none;
-        text-align: left;
+        transition: box-shadow 120ms ease;
+
+        &:hover {
+            box-shadow: 0 0 0 2px var(--om-line);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--om-violet);
+        }
+    }
+
+    &.show &__toggle {
+        box-shadow: 0 0 0 2px var(--om-violet);
     }
 
     &__avatar {
-        width: 40px;
-        height: 40px;
-        flex: 0 0 40px;
+        display: block;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         object-fit: cover;
         background-color: #7c7c7c;
     }
 
-    &__text {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        max-width: 180px;
-    }
-
-    &__name {
-        overflow: hidden;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.4;
-        color: var(--om-800);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    &__role {
-        overflow: hidden;
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 1.2;
-        color: var(--om-400);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    &__chevron {
-        transition: transform 150ms ease;
-    }
-
-    &.show &__chevron {
-        transform: rotate(180deg);
-    }
-
     .account-menu {
-        margin-top: 8px !important;
+        margin-left: 20px !important;
     }
 }
 
-// The full nav needs about 1180px; below that the labels go and icons stay.
-@media (min-width: 992px) and (max-width: 1239.98px) {
+// Short windows: tighten the rail so every section still fits.
+@media (min-width: 992px) and (max-height: 620px) {
+    .om-brand {
+        margin-bottom: 8px;
+    }
+
     .om-nav {
-        gap: 28px;
+        gap: 2px;
     }
 
     .om-nav__item {
         font-size: 0;
         gap: 0;
-    }
-
-    .om-profile__text {
-        display: none;
     }
 }
