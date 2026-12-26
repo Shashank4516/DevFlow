@@ -14,6 +14,8 @@ import InputSection from "./InputSection";
 import micIcon from "../../../../assets/images/omega/mic.svg";
 import imageIcon from "../../../../assets/images/omega/image.svg";
 import clipIcon from "../../../../assets/images/omega/clip.svg";
+import sendCircle from "../../../../assets/images/omega/send-circle.svg";
+import sendIcon from "../../../../assets/images/omega/send.svg";
 import VoiceRecorderBar from "./VoiceRecorderBar";
 import Reply from "./Reply";
 
@@ -626,17 +628,14 @@ const Index = ({
               <img src={clipIcon} alt="Attach a file" width={20} height={20} />
             </label>
           </div>
-          <span className="om-composer__hint" aria-hidden="true">
-            <kbd>Enter</kbd> to send
-          </span>
           <button
             type="submit"
-            className="om-composer__send"
+            className="ws-composer__send om-composer__send"
             disabled={sendDisabled || !!transportDisabled || isSending}
             aria-label="Send message"
           >
-            <span>Send</span>
-            <i className="bx bxs-send" aria-hidden="true" />
+            <img src={sendCircle} alt="" width={36} height={36} className="om-composer__send-bg" />
+            <img src={sendIcon} alt="" width={20} height={19.6443} className="om-composer__send-arrow" />
           </button>
         </div>
       </Form>

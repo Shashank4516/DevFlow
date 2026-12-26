@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
 
+import sendCircle from "../../../../assets/images/omega/send-circle.svg";
+import sendIcon from "../../../../assets/images/omega/send.svg";
+
 export const formatVoiceClock = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds || 0));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
@@ -142,17 +145,17 @@ const VoiceRecorderBar = ({
 
       <button
         type="button"
-        className="om-composer__send"
+        className="ws-composer__send om-composer__send"
         disabled={!!sendDisabled || !!sending}
         onClick={onSend}
         title="Send voice message"
         aria-label="Send voice message"
       >
-        <span>Send</span>
+        <img src={sendCircle} alt="" width={36} height={36} className="om-composer__send-bg" />
         {sending ? (
-          <span className="spinner-border spinner-border-sm" role="status" />
+          <span className="spinner-border spinner-border-sm om-composer__send-arrow text-white" role="status" />
         ) : (
-          <i className="bx bxs-send" aria-hidden="true" />
+          <img src={sendIcon} alt="" width={20} height={19.6443} className="om-composer__send-arrow" />
         )}
       </button>
     </div>
