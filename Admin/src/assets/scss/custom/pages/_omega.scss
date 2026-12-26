@@ -2859,11 +2859,19 @@ $om-num: "Inter", $om-font;
     }
 }
 
-// The 360px People panel covers the card's right edge (16px from the window), so the
-// chat gives up 360 - 16 = 344px and ends exactly where the panel starts.
+// The 360px People panel covers the card's right edge (16px from the window). On wide
+// screens the chat gives up 360 - 16 = 344px and ends exactly where the panel starts.
+// Below 1280px (laptops, monitors turned vertical) that would leave the messages a sliver,
+// so there the panel slides over the chat instead, which keeps its full width.
 @media (min-width: 992px) {
     .om-shell .user-chat.is-search-open {
         padding-right: 344px;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .om-shell .user-chat.is-search-open {
+        padding-right: 0;
     }
 }
 
