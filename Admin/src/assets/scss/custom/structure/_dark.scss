@@ -40,7 +40,6 @@ body[data-bs-theme="dark"] {
     --om-red: #f25c5c;
 
     --om-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --om-composer-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 
     // The older chat tokens, mapped onto the same scale.
     --ws-ink: #eeeff1;
@@ -111,10 +110,6 @@ body[data-bs-theme="dark"] {
     // The violet glow behind the messages is a light-mode touch; keep a faint hint.
     .om-shell .user-chat .chat-content > .w-100::after {
         opacity: 0.18;
-    }
-
-    .om-composer {
-        background-color: var(--om-raised);
     }
 
     .om-day span,

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
-import { Button } from "reactstrap";
+
+import sendCircle from "../../../../assets/images/omega/send-circle.svg";
+import sendIcon from "../../../../assets/images/omega/send.svg";
 
 export const formatVoiceClock = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -141,25 +143,21 @@ const VoiceRecorderBar = ({
         </button>
       ) : null}
 
-      <div className="chat-input-links">
-        <div className="links-list-item">
-          <Button
-            color="primary"
-            type="button"
-            disabled={!!sendDisabled || !!sending}
-            className="btn btn-primary btn-lg chat-send waves-effect waves-light"
-            onClick={onSend}
-            title="Send voice message"
-            aria-label="Send voice message"
-          >
-            {sending ? (
-              <span className="spinner-border spinner-border-sm" role="status" />
-            ) : (
-              <i className="bx bx-up-arrow-alt align-middle"></i>
-            )}
-          </Button>
-        </div>
-      </div>
+      <button
+        type="button"
+        className="ws-composer__send om-composer__send"
+        disabled={!!sendDisabled || !!sending}
+        onClick={onSend}
+        title="Send voice message"
+        aria-label="Send voice message"
+      >
+        <img src={sendCircle} alt="" width={36} height={36} className="om-composer__send-bg" />
+        {sending ? (
+          <span className="spinner-border spinner-border-sm om-composer__send-arrow text-white" role="status" />
+        ) : (
+          <img src={sendIcon} alt="" width={20} height={19.6443} className="om-composer__send-arrow" />
+        )}
+      </button>
     </div>
   );
 };

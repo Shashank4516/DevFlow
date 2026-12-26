@@ -1101,31 +1101,39 @@ $om-num: "Inter", $om-font;
     color: var(--om-violet) !important;
 }
 
-// Message box. Figma 228:4165: 16px from the edges, white, 8px corners, soft shadow.
+// Message box: docked to the bottom of the chat, edge to edge, with one line on top
+// to match the chat header.
 .om-shell .chat-input-section.om-composer-wrap {
     position: relative;
     z-index: 2;
     flex: 0 0 auto;
-    padding: 0 16px 16px !important;
-    border-top: 0;
-    background: none;
+    padding: 12px 16px !important;
+    border-top: 1px solid var(--om-line);
+    background: var(--om-card);
+
+    // The reply preview sits directly on top of the bar.
+    .chat-input-collapse {
+        bottom: 100%;
+        border-top: 1px solid var(--om-line);
+
+        .card {
+            border: 0;
+            border-radius: 0;
+            background-color: var(--om-card);
+            box-shadow: none;
+        }
+
+        .card-body {
+            padding: 12px 16px 0 !important;
+        }
+    }
 }
 
 .om-composer {
     display: flex;
     align-items: center;
     gap: 16px;
-    min-height: 60px;
-    padding: 11px 11px 11px 15px;
-    border: 1px solid var(--om-line);
-    border-radius: 8px;
-    background-color: var(--om-card);
-    box-shadow: var(--om-composer-shadow);
-    transition: border-color 120ms ease;
-
-    &:focus-within {
-        border-color: rgba(42, 133, 255, 0.45);
-    }
+    min-height: 36px;
 
     &__icon {
         display: inline-flex;
@@ -1227,6 +1235,77 @@ $om-num: "Inter", $om-font;
     }
 }
 
+
+// Voice recorder: takes the text box's place in the same bar, at the same height.
+.om-composer-wrap .voice-recorder {
+    gap: 12px;
+    min-height: 36px;
+
+    &__icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        font-size: 20px;
+        color: var(--om-500);
+
+        &:hover:not(:disabled) {
+            background-color: var(--om-hover);
+        }
+    }
+
+    &__discard {
+        margin-left: -8px;
+
+        &:hover:not(:disabled) {
+            color: var(--om-red);
+        }
+    }
+
+    &__stop {
+        border: 1px solid var(--om-line);
+        color: var(--om-red);
+    }
+
+    &__track,
+    &.voice-recorder--recording .voice-recorder__track {
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-hover);
+    }
+
+    &__dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--om-red);
+    }
+
+    &__play {
+        width: 24px;
+        height: 24px;
+        margin-left: -4px;
+        border-radius: 6px;
+        background-color: var(--om-violet);
+        font-size: 18px;
+    }
+
+    &__clock {
+        font-family: $om-num;
+        font-size: 12px;
+        color: var(--om-800);
+    }
+
+    &__wave span {
+        background-color: var(--om-400);
+    }
+
+    &__wave span.is-played,
+    &__wave.is-live span {
+        background-color: var(--om-violet);
+        opacity: 1;
+    }
+}
 
 // ─── Details column. Figma 228:4176 ──────────────────────────────────────────
 
@@ -1586,13 +1665,11 @@ $om-num: "Inter", $om-font;
 
     .om-shell .chat-input-section.om-composer-wrap {
         padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
-        background-color: var(--om-chat-bg);
     }
 
     .om-composer {
         gap: 12px;
-        min-height: 52px;
-        padding: 8px 8px 8px 12px;
+        min-height: 40px;
 
         &__tools {
             gap: 12px;
