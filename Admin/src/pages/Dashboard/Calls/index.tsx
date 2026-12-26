@@ -98,29 +98,31 @@ const Index = () => {
   };
 
   return (
-    <div className="calls-panel">
-      <h4 className="calls-panel__title">Calls</h4>
-      <div className="calls-panel__filter" role="tablist">
+    <div className="om-calls">
+      <header className="om-panel-head">
+        <h2 className="om-panel-head__title">Calls</h2>
+      </header>
+      <div className="om-segmented om-calls__filter" role="tablist" aria-label="Show calls">
         {(["all", "missed"] as Filter[]).map(key => (
           <button
             key={key}
             type="button"
             role="tab"
             aria-selected={filter === key}
-            className={classnames({ "is-active": filter === key })}
+            className={classnames("om-segmented__tab", { "is-active": filter === key })}
             onClick={() => setFilter(key)}
           >
-            {key === "all" ? "All" : "Missed"}
-            {key === "missed" && missedCount > 0 && <span>{missedCount}</span>}
+            {key === "all" ? "All calls" : "Missed"}
+            {key === "missed" && missedCount > 0 && <span className="om-count om-count--red">{missedCount}</span>}
           </button>
         ))}
       </div>
 
-      <AppSimpleBar className="calls-panel__list">
+      <AppSimpleBar className="om-calls__list">
         {isLoading && (
           <div aria-label="Loading call history" role="status">
             {[0, 1, 2, 3].map(key => (
-              <div key={key} className="calls-panel__skeleton">
+              <div key={key} className="om-calls__skeleton">
                 <i />
                 <span>
                   <b />
@@ -131,14 +133,14 @@ const Index = () => {
           </div>
         )}
         {!isLoading && hasError && (
-          <div className="calls-panel__empty is-error" role="alert">
+          <div className="om-calls__empty is-error" role="alert">
             <i className="bx bx-error-circle" />
             <strong>Could not load your calls</strong>
             Please try again in a little while.
           </div>
         )}
         {!isLoading && !hasError && groups.length === 0 && (
-          <div className="calls-panel__empty">
+          <div className="om-calls__empty">
             <i className={filter === "missed" ? "bx bx-check-circle" : "bx bx-video"} />
             <strong>{filter === "missed" ? "No missed calls" : "No calls yet"}</strong>
             {filter === "missed"
@@ -149,8 +151,8 @@ const Index = () => {
         {!isLoading &&
           !hasError &&
           groups.map(group => (
-            <section key={group.label}>
-              <h5 className="calls-panel__day">{group.label}</h5>
+            <section key={group.label} className="om-calls__group">
+              <h5 className="om-calls__day">{group.label}</h5>
               <ul>
                 {group.calls.map(call => (
                   <Call

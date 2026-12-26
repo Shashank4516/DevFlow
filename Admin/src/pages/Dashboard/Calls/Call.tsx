@@ -22,6 +22,27 @@ const describeCall = (call: CallItem) => {
     : { icon: "bx bx-phone-outgoing", label: "Outgoing" };
 };
 
+/** A video camera in the design's 1.5px line style. */
+const VideoIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <path
+      d="M12.53 20.42H6.21C3.05 20.42 2 18.32 2 16.21V7.79C2 4.63 3.05 3.58 6.21 3.58h6.32c3.16 0 4.21 1.05 4.21 4.21v8.42c0 3.16-1.06 4.21-4.21 4.21Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="m19.52 17.1-2.78-1.95V8.85l2.78-1.95c1.36-.95 2.48-.37 2.48 1.3v7.61c0 1.67-1.12 2.25-2.48 1.29Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M11.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 interface CallProps {
   call: CallItem;
   onOpenChat: (call: CallItem) => void;
@@ -36,40 +57,38 @@ const Call = ({ call, onOpenChat, onCall }: CallProps) => {
   const hasDuration = call.callDuration && call.callDuration !== "—";
 
   return (
-    <li className={classnames("call-row", { "is-missed": missed })}>
+    <li className={classnames("om-call", { "is-missed": missed })}>
       <button
         type="button"
-        className="call-row__main"
+        className="om-call__main"
         title={`Open chat with ${fullName}`}
         disabled={!call.peerUserId}
         onClick={() => onOpenChat(call)}
       >
         {call.profileImage ? (
-          <img src={call.profileImage} alt="" className="call-row__avatar" />
+          <img src={call.profileImage} alt="" className="om-call__avatar" />
         ) : (
-          <span className="call-row__avatar call-row__avatar--initials">{initials}</span>
+          <span className="om-call__avatar om-call__avatar--initials">{initials}</span>
         )}
-        <span className="call-row__body">
-          <span className="call-row__top">
-            <span className="call-row__name">{fullName}</span>
-            <time className="call-row__time">{format(new Date(call.callDate), "h:mm a")}</time>
-          </span>
-          <span className="call-row__detail">
-            <i className={icon} />
+        <span className="om-call__body">
+          <span className="om-call__name">{fullName}</span>
+          <span className="om-call__detail">
+            <i className={icon} aria-hidden />
             {label}
-            {hasDuration && ` · ${call.callDuration}`}
+            {hasDuration && <span className="om-call__duration"> · {call.callDuration}</span>}
           </span>
         </span>
+        <time className="om-call__time">{format(new Date(call.callDate), "hh:mm a")}</time>
       </button>
       <button
         type="button"
-        className="call-row__call"
+        className="om-call__action"
         aria-label={`Video call ${fullName}`}
         title={`Video call ${fullName}`}
         disabled={!call.peerUserId}
         onClick={() => onCall(call)}
       >
-        <i className="bx bxs-video" />
+        <VideoIcon />
       </button>
     </li>
   );
