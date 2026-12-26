@@ -14,7 +14,7 @@ import Message from "./Message";
 import { isChatPeerMuted } from "../../../helpers/chatMute";
 import { playReceiveSound, playSendSound } from "../../../helpers/chatSounds";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
-import typingDots from "../../../assets/images/omega/typing-dots.svg";
+import TypingDots from "../../../components/TypingDots";
 import pinIcon from "../../../assets/images/omega/pin.svg";
 import {
   animateMessageIn,
@@ -73,7 +73,7 @@ const TypingIndicator = ({ user, showSender }: { user: TypingUser; showSender: b
         <div className="user-chat-content">
           {showSender && <div className="om-msg-sender">{name}</div>}
           <div ref={bubbleRef} className="om-typing" role="status" aria-label={`${name} is typing`}>
-            <img src={typingDots} alt="" width={50} height={28} />
+            <TypingDots variant="bubble" />
           </div>
         </div>
       </div>

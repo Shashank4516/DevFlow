@@ -28,6 +28,7 @@ import { changeSelectedChat } from "../../../redux/actions";
 // constants
 import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
+import TypingDots from "../../../components/TypingDots";
 
 // Figma: WordSnap - Message Dashboard, chat header (node 22:1233).
 // Figma: Omega - HR Chat Dashboard, chat header (228:2060).
@@ -121,7 +122,10 @@ const ProfileImage = ({
         </h6>
         <p className={classnames("om-chat-who__status", { "is-typing": !!typing, "is-online": isOnline })}>
           {typing ? (
-            <span className="user-chat-typing">{typing}</span>
+            <span className="user-chat-typing">
+              <TypingDots />
+              {typing}
+            </span>
           ) : isChannel ? (
             <span>{members} members</span>
           ) : (

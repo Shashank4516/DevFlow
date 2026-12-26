@@ -18,6 +18,7 @@ import onlineDotSelected from "../../../assets/images/omega/online-selected.svg"
 import pinIcon from "../../../assets/images/omega/pin.svg";
 import moreIcon from "../../../assets/images/omega/more-horizontal.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
+import TypingDots from "../../../components/TypingDots";
 
 interface ChatUserProps {
   user: UserTypes;
@@ -76,7 +77,10 @@ const ChatUser = ({
             {role && <span className="om-row__role">~ {role}</span>}
             {isFavourite && <img src={pinIcon} alt="Pinned" width={12} height={12} className="om-row__pin" />}
           </span>
-          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
+          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>
+            {typing && <TypingDots />}
+            {subtitle}
+          </span>
         </span>
         <RowSide lastMessage={lastMessage} unRead={unRead} />
       </Link>

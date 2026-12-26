@@ -992,25 +992,109 @@ $om-num: "Inter", $om-font;
         color: var(--om-500);
     }
 
-    // Typing. Figma 228:4160: 32px avatar and a 50×28 bubble of dots.
+    // Typing. Figma 228:4160: 32px avatar and a 50×28 bubble of dots, now drawn in CSS so the dots move.
     .om-typing {
         display: inline-flex;
-        border-radius: 2px 10px 10px 10px;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 28px;
+        border: 1px solid var(--om-line);
+        border-radius: 2px 8px 8px 8px;
+        background-color: var(--om-card);
         box-shadow: var(--om-shadow);
-        animation: om-typing-pulse 1.4s ease-in-out infinite;
     }
 }
 
-@keyframes om-typing-pulse {
-    50% {
-        opacity: 0.55;
+// Typing dots ─────────────────────────────────────────────────────────────────
+// Each dot rises 3px and brightens in turn, 160ms apart, then rests: a calm wave, not a blink.
+
+.om-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    i {
+        display: block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--om-violet);
+        opacity: 0.35;
+        animation: om-dot-wave 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+        &:nth-child(2) {
+            animation-delay: 0.16s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.32s;
+        }
+    }
+
+    // Small, before "typing…" in the chat header and the inbox rows. Takes the text colour.
+    &--inline {
+        gap: 2px;
+        height: 1em;
+        margin-right: 6px;
+        vertical-align: middle;
+
+        i {
+            width: 4px;
+            height: 4px;
+            background-color: currentColor;
+            animation-name: om-dot-wave-sm;
+        }
+    }
+}
+
+@keyframes om-dot-wave {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0) scale(0.9);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1);
+    }
+}
+
+@keyframes om-dot-wave-sm {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-2px);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .om-shell .chat-conversation .om-typing {
-        animation: none;
+    .om-dots i {
+        animation: om-dot-fade 1.2s ease-in-out infinite;
     }
+}
+
+@keyframes om-dot-fade {
+    0%, 60%, 100% { opacity: 0.35; }
+    30% { opacity: 1; }
+}
+
+// The header line and the inbox preview line keep the dots and text on one baseline.
+.om-chat-who__status .user-chat-typing {
+    display: inline-flex;
+    align-items: center;
+}
+
+// The inbox preview stays a text line so a long group label still ends in "…".
+.ws-row__preview.is-typing .om-dots {
+    position: relative;
+    top: -1px;
+}
+
+.ws-row__preview.is-typing {
+    color: var(--om-violet) !important;
 }
 
 // Message box. Figma 228:4165: 16px from the edges, white, 8px corners, soft shadow.

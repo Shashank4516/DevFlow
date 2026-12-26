@@ -8,6 +8,7 @@ import { ChatLastMessage, chatPreviewText } from "./chatRow";
 import RowSide from "./RowSide";
 import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
+import TypingDots from "../../../components/TypingDots";
 
 interface ChannelProps {
   channel: ChannelTypes;
@@ -39,7 +40,10 @@ const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => {
           <span className="om-row__title">
             <span className="ws-row__name">{channel.name}</span>
           </span>
-          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
+          <span className={classnames("ws-row__preview", { "is-typing": !!typing })}>
+            {typing && <TypingDots />}
+            {subtitle}
+          </span>
         </span>
         <RowSide lastMessage={lastMessage} unRead={unRead} />
       </Link>
