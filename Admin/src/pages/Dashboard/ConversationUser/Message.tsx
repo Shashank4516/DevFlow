@@ -665,7 +665,7 @@ const Message = ({
           </div>
         )}
 
-        <div className="user-chat-content" title={date}>
+        <div className="user-chat-content">
           {isGroupStart && isChannel && !isFromMe && <div className="om-msg-sender">{fullName}</div>}
           {hasImages && message.text && (
             <div className="ctext-wrap">

@@ -432,6 +432,13 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
   };
 
   return (
+    <>
+    {/* Dims the app behind the panel where the panel covers the chat (narrow screens). */}
+    <div
+      className={classnames("friend-search-scrim", { "is-open": isOpen })}
+      aria-hidden="true"
+      onClick={onClose}
+    />
     <aside
       className={classnames("friend-search", { "is-open": isOpen })}
       aria-hidden={!isOpen}
@@ -525,6 +532,7 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
         )}
       </div>
     </aside>
+    </>
   );
 };
 

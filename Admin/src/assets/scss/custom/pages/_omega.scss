@@ -3090,3 +3090,37 @@ body .dropdown-menu.app-menu {
 .right .om-msg-pinned {
     align-self: flex-end;
 }
+
+// Behind the People panel on narrower screens (992–1279px), where it slides over the chat:
+// the app dims, so the cut-off messages read as "underneath", and a click closes the panel.
+.friend-search-scrim {
+    display: none;
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .friend-search-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 99; // just under the panel (100)
+        display: block;
+        background-color: rgba(15, 23, 42, 0.28);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 260ms ease, visibility 260ms;
+
+        &.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    body[data-bs-theme="dark"] .friend-search-scrim {
+        background-color: rgba(0, 0, 0, 0.55);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .friend-search-scrim {
+        transition: none;
+    }
+}
