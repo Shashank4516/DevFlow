@@ -11,13 +11,6 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-} from "reactstrap";
 import classnames from "classnames";
 import { createSelector } from "reselect";
 
@@ -40,7 +33,8 @@ import {
 import { showErrorNotification } from "../../../helpers/notifications";
 import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { NewTaskComposer } from "./NewTaskComposer";
-import { StatusIcon } from "./StatusIcon";
+import { ProgressRing, StatusIcon } from "./StatusIcon";
+import { TaskDialog } from "./TaskDialog";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
@@ -182,22 +176,6 @@ const ChevronRightSm = () => (
       strokeWidth="1.3"
       strokeLinecap="round"
       strokeLinejoin="round"
-    />
-  </svg>
-);
-
-/** Checklist progress as a small ring. */
-const ProgressRing = ({ done, total }: { done: number; total: number }) => (
-  <svg className="tm-ring" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-    <circle cx="6" cy="6" r="4.75" />
-    <circle
-      className="tm-ring__value"
-      cx="6"
-      cy="6"
-      r="4.75"
-      pathLength={1}
-      strokeDasharray={`${Math.min(1, done / total)} 1`}
-      transform="rotate(-90 6 6)"
     />
   </svg>
 );
@@ -402,10 +380,6 @@ const KanbanBoard = () => {
   const [checklistLoading, setChecklistLoading] = useState(false);
   const [todos, setTodos] = useState<StackTaskTodo[]>([]);
   const [newTodoText, setNewTodoText] = useState("");
-  const checklistInputRef = useRef<HTMLInputElement>(null);
-  const checklistDone = todos.filter(t => t?.is_done).length;
-  const checklistTotal = todos.filter(Boolean).length;
-  const checklistPct = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0;
   const [completeConfirmOpen, setCompleteConfirmOpen] = useState(false);
   const [completeConfirmPending, setCompleteConfirmPending] = useState<{
     cardId: string;
@@ -567,6 +541,7 @@ const KanbanBoard = () => {
         window.dispatchEvent(new Event(STACK_COUNTS_REFRESH));
       } catch {
         setBoardTasks(prevTasks);
+        showErrorNotification("Could not move the task. Please try again.");
       }
     },
     [stackProjectId, hasBackend, boardTasks]
@@ -637,6 +612,8 @@ const KanbanBoard = () => {
             total: res.progress?.total ?? 0,
           })
         );
+      } catch {
+        showErrorNotification("Could not load the subtasks. Please try again.");
       } finally {
         setChecklistLoading(false);
       }
@@ -645,8 +622,7 @@ const KanbanBoard = () => {
   );
 
   const handleAddTodo = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
+    async () => {
       if (!stackProjectId || !checklistCard) return;
       const text = newTodoText.trim();
       if (!text) return;
@@ -668,6 +644,8 @@ const KanbanBoard = () => {
           })
         );
         window.dispatchEvent(new Event(STACK_COUNTS_REFRESH));
+      } catch {
+        showErrorNotification("Could not add the subtask. Please try again.");
       } finally {
         setChecklistLoading(false);
       }
@@ -717,31 +695,48 @@ const KanbanBoard = () => {
     [stackProjectId]
   );
 
-  const handleSaveAssign = async () => {
-    if (!stackProjectId || !assignCard) return;
-    const v = assignSelect === "" ? null : Number(assignSelect);
-    if (v !== null && (Number.isNaN(v) || v <= 0)) {
-      return;
-    }
-    setIsSavingTask(true);
+  /** Resolves to true once the new assignee is saved. */
+  const assignTask = async (taskId: string, userId: number | "") => {
+    if (!stackProjectId) return false;
     try {
       const res = await updateProjectTask({
         project_id: stackProjectId,
-        task_id: parseInt(assignCard.id, 10),
-        assignee_user_id: v,
+        task_id: parseInt(taskId, 10),
+        assignee_user_id: userId === "" ? null : userId,
       });
       if (res.task) {
-        setBoardTasks(prev =>
-          prev.map(t => (t.id === assignCard.id ? res.task : t))
-        );
+        setBoardTasks(prev => prev.map(t => (t.id === taskId ? res.task : t)));
       }
-      setAssignModal(false);
-      setAssignCard(null);
+      return true;
     } catch {
       showErrorNotification("Could not assign the task. Please try again.");
-    } finally {
-      setIsSavingTask(false);
+      return false;
     }
+  };
+
+  const handleSaveAssign = async () => {
+    if (!assignCard) return;
+    setIsSavingTask(true);
+    const saved = await assignTask(assignCard.id, assignSelect);
+    setIsSavingTask(false);
+    if (!saved) return;
+    setAssignModal(false);
+    setAssignCard(null);
+  };
+
+  // The open task as it is on the board now, so moves and live updates show in the dialog.
+  const openTask = boardTasks.find(t => t.id === checklistCard?.id);
+  const openCard = openTask ? taskToCard(openTask) : checklistCard;
+  const openTodos = todos.filter((t): t is StackTaskTodo => t != null);
+
+  const handleStatusChange = (next: ColumnKey) => {
+    if (!openTask || openTask.column_key === next) return;
+    if (next === "complete" && openTodos.some(t => !t.is_done)) {
+      setCompleteConfirmPending({ cardId: openTask.id });
+      setCompleteConfirmOpen(true);
+      return;
+    }
+    void performMoveToColumn(openTask.id, next);
   };
 
   const applySuggestedAssignee = useCallback(async () => {
@@ -967,157 +962,45 @@ const KanbanBoard = () => {
         />
       </BoardModal>
 
-      <Modal
+      <TaskDialog
+        isOpen={checklistOpen}
+        onClose={() => setChecklistOpen(false)}
+        projectName={projectName}
+        task={openCard}
+        statuses={COLUMN_ORDER.map(id => ({ id, label: COLUMN_LABELS[id] }))}
+        status={(openTask?.column_key ?? "todo") as ColumnKey}
+        onStatusChange={handleStatusChange}
+        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+        assignee={openCard?.assignee?.user_id ?? ""}
+        onAssigneeChange={userId => openCard && void assignTask(openCard.id, userId)}
+        todos={openTodos}
+        isLoading={checklistLoading}
+        onToggle={handleToggleTodo}
+        newTodo={newTodoText}
+        onNewTodoChange={setNewTodoText}
+        onAddTodo={handleAddTodo}
+      />
+
+      <BoardModal
         isOpen={completeConfirmOpen}
-        toggle={() => {
+        onClose={() => {
           setCompleteConfirmOpen(false);
           setCompleteConfirmPending(null);
         }}
-        centered
+        title="Move to Complete?"
+        submitLabel="Move anyway"
+        canSubmit
+        onSubmit={() => {
+          const p = completeConfirmPending;
+          setCompleteConfirmOpen(false);
+          setCompleteConfirmPending(null);
+          if (p) void performMoveToColumn(p.cardId, "complete");
+        }}
       >
-        <ModalHeader
-          toggle={() => {
-            setCompleteConfirmOpen(false);
-            setCompleteConfirmPending(null);
-          }}
-        >
-          Move to Complete?
-        </ModalHeader>
-        <ModalBody>
-          <p className="small text-muted mb-0">
-            This task still has unchecked checklist items. You can finish them
-            later, or move to Complete anyway.
-          </p>
-        </ModalBody>
-        <ModalFooter className="border-0 pt-0">
-          <Button
-            color="secondary"
-            outline
-            type="button"
-            onClick={() => {
-              setCompleteConfirmOpen(false);
-              setCompleteConfirmPending(null);
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            color="primary"
-            type="button"
-            onClick={() => {
-              const p = completeConfirmPending;
-              setCompleteConfirmOpen(false);
-              setCompleteConfirmPending(null);
-              if (p) void performMoveToColumn(p.cardId, "complete");
-            }}
-          >
-            Move anyway
-          </Button>
-        </ModalFooter>
-      </Modal>
-
-      <Modal
-        isOpen={checklistOpen}
-        toggle={() => setChecklistOpen(false)}
-        centered
-        className="tm-modal tm-checklist"
-        contentClassName="tm-modal__card"
-        onOpened={() => checklistInputRef.current?.focus()}
-      >
-        <div className="tm-modal__head">
-          <div className="tm-modal__heading">
-            <h2 className="tm-modal__title">{checklistCard?.title || "Checklist"}</h2>
-            <p className="tm-modal__subtitle">
-              {checklistCard ? `DF-${checklistCard.id} · ` : ""}
-              {checklistTotal === 0
-                ? "Break this task into small steps"
-                : `${checklistDone} of ${checklistTotal} done`}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="tm-modal__close"
-            aria-label="Close"
-            onClick={() => setChecklistOpen(false)}
-          >
-            <i className="bx bx-x" />
-          </button>
-        </div>
-
-        {checklistCard?.description && (
-          <p className="tm-checklist__desc">{checklistCard.description}</p>
-        )}
-
-        {checklistTotal > 0 && (
-          <div className="tm-checklist__progress" aria-hidden="true">
-            <span
-              className={classnames("tm-checklist__bar", { "is-complete": checklistPct === 100 })}
-              style={{ width: `${checklistPct}%` }}
-            />
-          </div>
-        )}
-
-        <div className="tm-checklist__body">
-          {checklistLoading && todos.length === 0 ? (
-            <ul className="tm-checklist__list" aria-busy="true">
-              {[0, 1, 2].map(i => (
-                <li key={i} className="tm-checklist__skeleton" />
-              ))}
-            </ul>
-          ) : todos.length === 0 ? (
-            <div className="tm-checklist__empty">
-              <span className="tm-checklist__empty-icon">
-                <i className="bx bx-task" />
-              </span>
-              <p className="tm-checklist__empty-title">No subtasks yet</p>
-              <p className="tm-checklist__empty-text">
-                Add the steps it takes to finish this task. The card shows how many are done.
-              </p>
-            </div>
-          ) : (
-            <ul className="tm-checklist__list">
-              {todos.filter((t): t is StackTaskTodo => t != null).map(t => (
-                <li key={t.id}>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={!!t.is_done}
-                    onClick={() => handleToggleTodo(t)}
-                    className={classnames("tm-checklist__item", { "is-done": !!t.is_done })}
-                  >
-                    <span className="tm-checklist__box" aria-hidden="true">
-                      <i className="bx bx-check" />
-                    </span>
-                    <span className="tm-checklist__text">{t.text}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <form className="tm-checklist__add" onSubmit={handleAddTodo}>
-          <label className="tm-checklist__field">
-            <i className="bx bx-plus" aria-hidden="true" />
-            <input
-              ref={checklistInputRef}
-              type="text"
-              placeholder="Add a subtask…"
-              value={newTodoText}
-              onChange={e => setNewTodoText(e.target.value)}
-              disabled={!checklistCard}
-              aria-label="New subtask"
-            />
-          </label>
-          <button
-            type="submit"
-            className="tm-modal__btn is-primary"
-            disabled={!checklistCard || !newTodoText.trim()}
-          >
-            Add
-          </button>
-        </form>
-      </Modal>
+        <p className="tm-modal__message" data-autofocus tabIndex={-1}>
+          Some subtasks are still open. You can finish them later.
+        </p>
+      </BoardModal>
     </div>
   );
 };

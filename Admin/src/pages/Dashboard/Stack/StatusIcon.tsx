@@ -47,3 +47,19 @@ export const StatusIcon = ({ status, size = 14 }: { status: string; size?: numbe
     </svg>
   );
 };
+
+/** Checklist progress as a small ring. */
+export const ProgressRing = ({ done, total }: { done: number; total: number }) => (
+  <svg className="tm-ring" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+    <circle cx="6" cy="6" r="4.75" />
+    <circle
+      className="tm-ring__value"
+      cx="6"
+      cy="6"
+      r="4.75"
+      pathLength={1}
+      strokeDasharray={`${Math.min(1, done / total)} 1`}
+      transform="rotate(-90 6 6)"
+    />
+  </svg>
+);
