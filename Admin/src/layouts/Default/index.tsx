@@ -26,8 +26,8 @@ const toastTransition = cssTransition({
 });
 
 const TOAST_ICONS: Record<string, string> = {
-  success: "bx bx-check",
-  error: "bx bx-x",
+  success: "bx bxs-check-circle",
+  error: "bx bxs-error-circle",
   warning: "bx bx-error",
   info: "bx bx-info-circle",
   default: "bx bx-bell",

@@ -22,7 +22,7 @@
     max-width: min(440px, 100%);
     min-height: 0;
     margin: 0 auto 8px;
-    padding: 10px 16px 10px 12px;
+    padding: 10px 14px 10px 10px;
     overflow: hidden;
     border: 1px solid #ebebeb;
     border-radius: 8px;
@@ -38,7 +38,7 @@
         margin: 0;
         padding: 0;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 500;
         line-height: 20px;
 
         > div:last-child {
@@ -47,38 +47,28 @@
     }
 
     .Toastify__toast-icon {
-        width: 22px;
-        margin-inline-end: 10px;
+        width: 18px;
+        margin-inline-end: 8px;
     }
 }
 
+// Only the icon is coloured; the card stays plain.
 .app-toast-icon {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    font-size: 16px;
-    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--df-accent);
 
     &--success {
-        background-color: #23b34c;
+        color: #22bd73;
     }
 
     &--error {
-        background-color: #f14242;
+        color: #f14242;
     }
 
     &--warning {
-        background-color: #f79009;
-        font-size: 14px;
-    }
-
-    &--info,
-    &--default {
-        background-color: var(--df-accent);
-        font-size: 15px;
+        color: #f79009;
     }
 }
 

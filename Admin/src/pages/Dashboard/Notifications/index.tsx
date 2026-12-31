@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import classnames from "classnames";
-import { formatDistanceToNowStrict } from "date-fns";
+import { differenceInMinutes, formatDistanceToNowStrict, isToday, isYesterday } from "date-fns";
 import { useDispatch } from "react-redux";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
@@ -27,6 +27,8 @@ import {
   readConversation,
 } from "../../../redux/actions";
 import { setStackProjectId } from "../../../redux/layout/actions";
+import { StatusIcon } from "../Stack/StatusIcon";
+import { requestOpenTask } from "../Stack/stackEvents";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -56,11 +58,42 @@ const EMPTY_TEXT: Record<Filter, { title: string; body: string }> = {
   requests: { title: "No requests", body: "Friend requests will show up here." },
 };
 
-const shortTime = (time?: string) => {
-  if (!time) return "";
+/** The API sends a task's status by name; the status circle goes by column id. */
+const STATUS_IDS: Record<string, string> = {
+  "To Do": "todo",
+  "In Progress": "inprogress",
+  Review: "review",
+  Complete: "complete",
+};
+
+const shortTime = (time: string) => {
+  if (differenceInMinutes(new Date(), new Date(time)) < 1) return "now";
   const text = formatDistanceToNowStrict(new Date(time));
   const [amount, unit] = text.split(" ");
   return `${amount}${unit.startsWith("mo") ? "mo" : unit.charAt(0)}`;
+};
+
+/** Days rather than "New" and "Earlier", so a row stays where it is once it's read. */
+const dayOf = (time?: string) => {
+  if (!time || isToday(new Date(time))) return "Today";
+  return isYesterday(new Date(time)) ? "Yesterday" : "Earlier";
+};
+
+/** What each row says: a short title, who did what, and the words themselves if there are any. */
+const describe = (item: NotificationItem, myName: string) => {
+  const { actor, task, commit, quote, text } = item;
+  if (!task) {
+    // A mention usually opens with your own name, which says nothing new here.
+    const mention = `@${myName} `;
+    const detail = myName && quote?.startsWith(mention) ? quote.slice(mention.length) : quote;
+    return { title: actor.name, meta: text, detail };
+  }
+  return {
+    title: task.title,
+    meta: `${actor.name} ${text.replace(/ a task$/, "")}`,
+    // The task is already named above, so "DF-106: " isn't repeated.
+    detail: commit ? commit.message.replace(new RegExp(`^${task.code}\\s*[:-]?\\s*`, "i"), "") : quote,
+  };
 };
 
 const initialsOf = (name: string) =>
@@ -76,6 +109,7 @@ const Notifications = () => {
   const { userProfile } = useProfile();
   const { removeRequest } = useFriendRequests();
   const { items, unreadCount, markRead, markAllRead } = useNotifications();
+  const myName = `${userProfile?.firstName || ""} ${userProfile?.lastName || ""}`.trim();
   const [filter, setFilter] = useState<Filter>("all");
   const [actingId, setActingId] = useState<number | null>(null);
   const [callingUser, setCallingUser] = useState<any>(null);
@@ -85,8 +119,14 @@ const Notifications = () => {
     if (filter === "requests") return items.filter(item => item.type === "friend_request");
     return items;
   }, [items, filter]);
-  const newItems = shown.filter(item => !item.isRead);
-  const earlierItems = shown.filter(item => item.isRead);
+  const groups = ["Today", "Yesterday", "Earlier"]
+    .map(day => ({ day, rows: shown.filter(item => dayOf(item.time) === day) }))
+    .filter(group => group.rows.length > 0);
+  const counts: Record<Filter, number> = {
+    all: 0,
+    unread: unreadCount,
+    requests: items.filter(item => item.type === "friend_request").length,
+  };
 
   const openChat = (userId: number) => {
     dispatch(changeTab(TABS.CHAT));
@@ -114,7 +154,10 @@ const Notifications = () => {
       case "task_assigned":
       case "review_requested":
       case "project_added":
-        if (item.projectId != null) dispatch(setStackProjectId(item.projectId));
+        if (item.projectId != null) {
+          if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""));
+          dispatch(setStackProjectId(item.projectId));
+        }
         dispatch(changeTab(TABS.STACK));
         break;
       case "github_push":
@@ -155,55 +198,63 @@ const Notifications = () => {
   };
 
   const renderItem = (item: NotificationItem) => {
-    const isOpenable = item.type !== "friend_request";
+    const { title, meta, detail } = describe(item, myName);
+    const isRequest = item.type === "friend_request";
     const body = (
       <>
-        <span className="notif__avatar-wrap">
+        <span className="om-notif__avatar">
           {item.actor.image ? (
-            <img src={item.actor.image} alt="" className="notif__avatar" />
+            <img src={item.actor.image} alt="" referrerPolicy="no-referrer" />
           ) : (
-            <span className="notif__avatar notif__avatar--initials">{initialsOf(item.actor.name)}</span>
+            <span>{initialsOf(item.actor.name)}</span>
           )}
-          <span className={`notif__type notif__type--${item.type}`}>
-            <i className={TYPE_ICONS[item.type]} />
-          </span>
+          <i className={classnames(TYPE_ICONS[item.type], { "is-missed": item.type === "missed_call" })} aria-hidden="true" />
         </span>
-        <span className="notif__content">
-          <span className="notif__text">
-            <strong>{item.actor.name}</strong> {item.text}
+        <span className="om-notif__content">
+          <span className="om-notif__line">
+            <span className="om-notif__title">{title}</span>
+            {item.time && <time dateTime={item.time}>{shortTime(item.time)}</time>}
           </span>
-          {item.quote && <span className="notif__quote">{item.quote}</span>}
-          {item.task && (
-            <span className="notif__task">
-              <span className="notif__task-code">{item.task.code}</span>
-              <span className="notif__task-title">{item.task.title}</span>
-              <span className="notif__task-status">{item.task.status}</span>
-            </span>
-          )}
-          {item.commit && (
-            <span className="notif__commit">
-              <code>{item.commit.sha}</code> {item.commit.message}
-            </span>
-          )}
-          {item.time && <span className="notif__time">{shortTime(item.time)}</span>}
+          <span className="om-notif__line">
+            <span className="om-notif__meta">{meta}</span>
+            {item.task && (
+              <span className="om-notif__task" title={item.task.status}>
+                {item.task.code}
+                <StatusIcon status={STATUS_IDS[item.task.status] ?? "todo"} size={12} />
+                <span className="visually-hidden">{item.task.status}</span>
+              </span>
+            )}
+          </span>
+          {detail && <span className="om-notif__detail">{detail}</span>}
         </span>
-        {!item.isRead && <span className="notif__dot" aria-label="Unread" />}
+        {!item.isRead && <span className="visually-hidden">Unread</span>}
       </>
     );
     return (
-      <li key={item.id} className={classnames("notif", { "is-unread": !item.isRead })}>
-        {isOpenable ? (
-          <button type="button" className="notif__main" onClick={() => onOpen(item)}>
+      <li key={item.id} className={classnames("om-notif__item", { "is-unread": !item.isRead })}>
+        {isRequest ? (
+          <div className="om-notif__row">{body}</div>
+        ) : (
+          <button type="button" className="om-notif__row" onClick={() => onOpen(item)}>
             {body}
           </button>
-        ) : (
-          <div className="notif__main">{body}</div>
         )}
-        {item.type === "friend_request" && (
-          <div className="notif__actions">
+        {!item.isRead && (
+          <button
+            type="button"
+            className="om-notif__read"
+            aria-label={`Mark as read: ${title}`}
+            title="Mark as read"
+            onClick={() => markRead(item.id)}
+          >
+            <i className="bx bx-check" aria-hidden="true" />
+          </button>
+        )}
+        {isRequest && (
+          <div className="om-notif__actions">
             <button
               type="button"
-              className="notif__btn is-primary"
+              className="is-primary"
               disabled={actingId === item.requestId}
               onClick={() => respond(item, "accept")}
             >
@@ -211,7 +262,6 @@ const Notifications = () => {
             </button>
             <button
               type="button"
-              className="notif__btn"
               disabled={actingId === item.requestId}
               onClick={() => respond(item, "reject")}
             >
@@ -220,10 +270,9 @@ const Notifications = () => {
           </div>
         )}
         {item.type === "missed_call" && (
-          <div className="notif__actions">
+          <div className="om-notif__actions">
             <button
               type="button"
-              className="notif__btn is-primary"
               onClick={() => {
                 markRead(item.id);
                 const [firstName, ...rest] = item.actor.name.split(" ");
@@ -235,7 +284,7 @@ const Notifications = () => {
                 });
               }}
             >
-              <i className="bx bxs-video" /> Call back
+              <i className="bx bx-video" aria-hidden="true" /> Call back
             </button>
           </div>
         )}
@@ -244,53 +293,46 @@ const Notifications = () => {
   };
 
   return (
-    <div className="notif-panel om-notif">
-      <header className="om-panel-head notif-panel__head">
+    <div className="om-notif">
+      <header className="om-panel-head">
         <h2 className="om-panel-head__title">Notifications</h2>
         <button
           type="button"
-          className="notif-panel__mark-all"
+          className="om-notif__mark-all"
           disabled={unreadCount === 0}
           onClick={markAllRead}
         >
+          <i className="bx bx-check-double" aria-hidden="true" />
           Mark all read
         </button>
       </header>
-      <div className="om-segmented om-calls__filter notif-panel__filters" role="tablist" aria-label="Show notifications">
+      <div className="om-notif__filters" role="group" aria-label="Show notifications">
         {FILTERS.map(({ key, label }) => (
           <button
             key={key}
             type="button"
-            role="tab"
-            aria-selected={filter === key}
-            className={classnames("om-segmented__tab", { "is-active": filter === key })}
+            aria-pressed={filter === key}
             onClick={() => setFilter(key)}
           >
             {label}
-            {key === "unread" && unreadCount > 0 && <span className="om-count">{unreadCount}</span>}
+            {counts[key] > 0 && <span>{counts[key]}</span>}
           </button>
         ))}
       </div>
-      <AppSimpleBar className="notif-panel__list">
+      <AppSimpleBar className="om-notif__list">
         {shown.length === 0 && (
-          <div className="notif-panel__empty">
-            <i className="bx bx-bell" />
+          <div className="om-notif__empty">
+            <i className="bx bx-bell" aria-hidden="true" />
             <strong>{EMPTY_TEXT[filter].title}</strong>
             {EMPTY_TEXT[filter].body}
           </div>
         )}
-        {newItems.length > 0 && (
-          <>
-            <div className="notif-panel__group">New</div>
-            <ul>{newItems.map(renderItem)}</ul>
-          </>
-        )}
-        {earlierItems.length > 0 && (
-          <>
-            <div className="notif-panel__group">Earlier</div>
-            <ul>{earlierItems.map(renderItem)}</ul>
-          </>
-        )}
+        {groups.map(({ day, rows }) => (
+          <section key={day} aria-label={day}>
+            <h3 className="om-notif__day">{day}</h3>
+            <ul>{rows.map(renderItem)}</ul>
+          </section>
+        ))}
       </AppSimpleBar>
       {callingUser && (
         <VideoCallModal

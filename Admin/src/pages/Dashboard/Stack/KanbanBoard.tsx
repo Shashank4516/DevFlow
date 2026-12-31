@@ -35,7 +35,7 @@ import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { NewTaskComposer } from "./NewTaskComposer";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
 import { TaskDialog } from "./TaskDialog";
-import { STACK_COUNTS_REFRESH } from "./stackEvents";
+import { STACK_COUNTS_REFRESH, takeTaskToOpen } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
 
@@ -375,6 +375,7 @@ const KanbanBoard = () => {
   const [assignModal, setAssignModal] = useState(false);
   const [assignCard, setAssignCard] = useState<Card | null>(null);
   const [assignSelect, setAssignSelect] = useState<number | "">("");
+  const [loadedProjectId, setLoadedProjectId] = useState<number | null>(null);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [checklistCard, setChecklistCard] = useState<Card | null>(null);
   const [checklistLoading, setChecklistLoading] = useState(false);
@@ -423,6 +424,7 @@ const KanbanBoard = () => {
       ]);
       setProjectName(board.project.name);
       setBoardTasks(board.tasks || []);
+      setLoadedProjectId(stackProjectId);
       setMembers(mem.members || []);
     } catch {
       if (!silent) {
@@ -620,6 +622,14 @@ const KanbanBoard = () => {
     },
     [stackProjectId, hasBackend]
   );
+
+  // Arriving from a notification: open its task once this project's board has loaded.
+  useEffect(() => {
+    if (stackProjectId == null || loadedProjectId !== stackProjectId) return;
+    const taskId = takeTaskToOpen(stackProjectId);
+    const task = taskId && boardTasks.find(t => t.id === taskId);
+    if (task) void onOpenChecklist(taskToCard(task));
+  }, [stackProjectId, loadedProjectId, boardTasks, onOpenChecklist]);
 
   const handleAddTodo = useCallback(
     async () => {
