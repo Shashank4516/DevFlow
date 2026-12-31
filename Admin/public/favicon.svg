@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -27 492 492">
-  <style>.f{fill:#1d1d1d}.b{fill:#fff;stroke:#1d1d1d}@media (prefers-color-scheme:dark){.f{fill:#fff}.b{fill:#000;stroke:#fff}}</style>
-  <path class="b" stroke-width="20" d="M390 67H471A11 11 0 0 1 478.8 85.8L138.8 425.8A11 11 0 0 1 120 418V337Z"/>
-  <path class="f" d="M21 0H361A21 21 0 0 1 375.85 35.85L35.85 375.85A21 21 0 0 1 0 361V21A21 21 0 0 1 21 0Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -.5 7 7">
+  <!-- The logo with fewer, larger dots than Logo.tsx, so they still show at 16px. -->
+  <style>g{fill:#1d1d1d}@media (prefers-color-scheme:dark){g{fill:#fff}}</style>
+  <g><circle cx="0.5" cy="0.5" r="0.45"/><circle cx="1.5" cy="0.5" r="0.45"/><circle cx="2.5" cy="0.5" r="0.45"/><circle cx="3.5" cy="0.5" r="0.45"/><circle cx="4.5" cy="0.5" r="0.45"/><circle cx="0.5" cy="1.5" r="0.45"/><circle cx="1.5" cy="1.5" r="0.45"/><circle cx="2.5" cy="1.5" r="0.45"/><circle cx="3.5" cy="1.5" r="0.45"/><circle cx="5.5" cy="1.5" r="0.34"/><circle cx="6.5" cy="1.5" r="0.34"/><circle cx="0.5" cy="2.5" r="0.45"/><circle cx="1.5" cy="2.5" r="0.45"/><circle cx="2.5" cy="2.5" r="0.45"/><circle cx="4.5" cy="2.5" r="0.34"/><circle cx="5.5" cy="2.5" r="0.34"/><circle cx="0.5" cy="3.5" r="0.45"/><circle cx="1.5" cy="3.5" r="0.45"/><circle cx="3.5" cy="3.5" r="0.34"/><circle cx="4.5" cy="3.5" r="0.34"/><circle cx="0.5" cy="4.5" r="0.45"/><circle cx="2.5" cy="4.5" r="0.34"/><circle cx="3.5" cy="4.5" r="0.34"/><circle cx="2.5" cy="5.5" r="0.34"/></g>
 </svg>
