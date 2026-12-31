@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -27 492 492">
-  <style>.f{fill:#1d1d1d}.b{fill:#bdbdbd}.c{fill:none;stroke:none}@media (prefers-color-scheme:dark){.f{fill:#fff}.b{fill:#b4b4bb}.c{fill:#000;stroke:#000}}</style>
-  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="-27" width="492" height="492"><path fill="#fff" d="M0-27h492v492H0z"/><path class="c" stroke-width="44" d="M21 0H361A21 21 0 0 1 375.85 35.85L35.85 375.85A21 21 0 0 1 0 361V21A21 21 0 0 1 21 0Z"/></mask>
-  <g mask="url(#m)"><path class="b" d="M21 0H361A21 21 0 0 1 375.85 35.85L35.85 375.85A21 21 0 0 1 0 361V21A21 21 0 0 1 21 0Z" transform="translate(110 57)"/></g>
+  <style>.f{fill:#1d1d1d}.b{fill:#fff;stroke:#1d1d1d}@media (prefers-color-scheme:dark){.f{fill:#fff}.b{fill:#000;stroke:#fff}}</style>
+  <path class="b" stroke-width="20" d="M390 67H471A11 11 0 0 1 478.8 85.8L138.8 425.8A11 11 0 0 1 120 418V337Z"/>
   <path class="f" d="M21 0H361A21 21 0 0 1 375.85 35.85L35.85 375.85A21 21 0 0 1 0 361V21A21 21 0 0 1 21 0Z"/>
 </svg>
