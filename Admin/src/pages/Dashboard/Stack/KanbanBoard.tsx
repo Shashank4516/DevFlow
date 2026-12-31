@@ -39,7 +39,8 @@ import {
   type TaskAssignee,
 } from "../../../api";
 import { showErrorNotification } from "../../../helpers/notifications";
-import { BoardModal, PersonPicker } from "./BoardModal";
+import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
+import { SelectField } from "./SelectField";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
@@ -1166,12 +1167,10 @@ const KanbanBoard = () => {
         isOpen={taskModal}
         onClose={() => setTaskModal(false)}
         title="New task"
-        subtitle={projectName ? `In ${projectName}` : undefined}
-        icon="bx bx-task"
-        submitLabel={`Add to ${COLUMN_STYLES[newTaskColumn].label}`}
+        subtitle={projectName ? `Add a task to ${projectName}.` : undefined}
+        submitLabel="Create task"
         canSubmit={!!newTaskTitle.trim()}
         isBusy={isSavingTask}
-        hint="Give your task a title"
         onSubmit={handleCreateTask}
       >
         <div className="tm-modal__field">
@@ -1182,7 +1181,7 @@ const KanbanBoard = () => {
             id="tm-task-title"
             data-autofocus
             type="text"
-            placeholder="What needs to be done?"
+            placeholder="e.g. Fix login redirect"
             autoComplete="off"
             value={newTaskTitle}
             onChange={e => setNewTaskTitle(e.target.value)}
@@ -1194,55 +1193,53 @@ const KanbanBoard = () => {
           </label>
           <textarea
             id="tm-task-description"
-            rows={3}
-            placeholder="Add any details"
+            rows={4}
+            placeholder="Add more detail…"
             value={newTaskDesc}
             onChange={e => setNewTaskDesc(e.target.value)}
           />
         </div>
-        <div className="tm-modal__field">
-          <span className="tm-modal__label">Status</span>
-          <div className="tm-modal__statuses" role="radiogroup" aria-label="Status">
-            {COLUMN_ORDER.map(id => (
-              <label
-                key={id}
-                className={`tm-modal__status${newTaskColumn === id ? " is-selected" : ""}`}
+        <div className="tm-modal__row">
+          <SelectField
+            label="Status"
+            options={COLUMN_ORDER.map(id => ({
+              value: id,
+              label: COLUMN_STYLES[id].label,
+              media: (
+                <span className="tm-modal__dot" style={{ background: COLUMN_STYLES[id].dotColor }} />
+              ),
+            }))}
+            value={newTaskColumn}
+            onChange={setNewTaskColumn}
+          />
+          <SelectField<number | "">
+            label="Assignee"
+            searchPlaceholder="Search people…"
+            options={[
+              { value: "", label: "Unassigned", media: <PersonAvatar /> },
+              ...members.map((m, index) => ({
+                value: m.user_id,
+                label: m.name,
+                media: <PersonAvatar name={m.name} image={m.profileImage} index={index} />,
+              })),
+            ]}
+            value={newTaskAssignee}
+            onChange={setNewTaskAssignee}
+            help={
+              suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
+            }
+            headerAction={
+              <button
+                type="button"
+                className="tm-modal__link"
+                title="Picks the teammate with the fewest open tasks"
+                onClick={() => void applySuggestedAssignee()}
               >
-                <input
-                  type="radio"
-                  name="tm-task-status"
-                  checked={newTaskColumn === id}
-                  onChange={() => setNewTaskColumn(id)}
-                />
-                <i style={{ background: COLUMN_STYLES[id].dotColor }} />
-                {COLUMN_STYLES[id].label}
-              </label>
-            ))}
-          </div>
+                Suggest
+              </button>
+            }
+          />
         </div>
-        <PersonPicker
-          label="Assign to"
-          allowNone
-          people={members.map(m => ({
-            id: m.user_id,
-            name: m.name,
-            image: m.profileImage,
-            note: suggestion?.userId === m.user_id ? suggestion.reason : undefined,
-          }))}
-          value={newTaskAssignee}
-          onChange={setNewTaskAssignee}
-          headerAction={
-            <button
-              type="button"
-              className="tm-modal__link"
-              title="Picks the teammate with the fewest open tasks"
-              onClick={() => void applySuggestedAssignee()}
-            >
-              <i className="bx bxs-magic-wand" />
-              Suggest
-            </button>
-          }
-        />
       </BoardModal>
 
       <BoardModal
@@ -1250,7 +1247,6 @@ const KanbanBoard = () => {
         onClose={() => setAssignModal(false)}
         title="Assign task"
         subtitle="Choose who is working on this."
-        icon="bx bxs-user-check"
         submitLabel="Save"
         canSubmit
         isBusy={isSavingTask}
@@ -1324,9 +1320,6 @@ const KanbanBoard = () => {
         onOpened={() => checklistInputRef.current?.focus()}
       >
         <div className="tm-modal__head">
-          <span className="tm-modal__icon" aria-hidden="true">
-            <i className="bx bx-list-check" />
-          </span>
           <div className="tm-modal__heading">
             <h2 className="tm-modal__title text-truncate">{checklistCard?.title || "Checklist"}</h2>
             <p className="tm-modal__subtitle">

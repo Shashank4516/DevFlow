@@ -343,11 +343,9 @@ const Stack = () => {
         onClose={() => setModalCreate(false)}
         title="New project"
         subtitle="A board for your team's tasks."
-        icon="bx bxs-folder-plus"
         submitLabel="Create project"
         canSubmit={!!newName.trim()}
         isBusy={isSaving}
-        hint="Give your project a name"
         onSubmit={handleCreate}
       >
         <div className="tm-modal__field">
@@ -371,11 +369,9 @@ const Stack = () => {
         onClose={() => setModalInvite(false)}
         title="Add teammate"
         subtitle="They'll be able to see and work on this board."
-        icon="bx bxs-user-plus"
         submitLabel="Add to project"
         canSubmit={inviteFriendId !== ""}
         isBusy={isSaving}
-        hint="Choose a friend"
         onSubmit={handleInvite}
       >
         <PersonPicker
