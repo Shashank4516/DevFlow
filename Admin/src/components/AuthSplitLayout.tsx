@@ -2,36 +2,19 @@ import React from "react";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 
-import FaultyTerminal from "./FaultyTerminal";
+import TwinkleGrid from "./TwinkleGrid";
 
-/** Sign-in and sign-up pages: the animated terminal on the left, the form card on the right. */
+/** Sign-in and sign-up pages: the twinkling grid on the left, the form card on the right. */
 const AuthSplitLayout = ({ children }: { children: React.ReactNode }) => (
   <div className="auth-split" data-bs-theme="dark">
     <div className="auth-split__frame">
       <div className="auth-split__art" aria-hidden="true">
-        <FaultyTerminal
+        <TwinkleGrid
           className="auth-split__shader"
-          tint="#ffffff"
-          glyphs="blocks"
-          scale={1.5}
-          digitSize={1.2}
-          timeScale={0.5}
-          brightness={0.75}
-          glow={0.5}
-          persistence={0.5}
-          mouseStrength={0.5}
-          mouseGlow={0.6}
-          curvature={0}
-          vignette={0.25}
-          clickEffect="glitch"
-          scramble={0.5}
-          scanlineIntensity={0.5}
-          glitchAmount={1}
-          flickerAmount={0}
-          noiseAmp={1}
-          chromaticAberration={0}
-          mouseReact
-          pageLoadAnimation
+          color="#6b6b73"
+          highlight="#ffffff"
+          denseEdge="left"
+          reach={1}
         />
       </div>
       <main className="auth-split__main">
