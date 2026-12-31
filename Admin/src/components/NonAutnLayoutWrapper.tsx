@@ -18,7 +18,7 @@ const NonAuthLayoutWrapper = (props: NonAuthLayoutWrapperProps) => {
             <div className="authentication-page-content flex-grow-1 d-flex flex-column justify-content-center px-4 py-5">
               <div className="auth-page-logo text-start mb-4">
                 <Link to="/" className="d-inline-flex align-items-center text-decoration-none text-dark auth-logo-link">
-                  <Logo size={36} className="auth-logo-img me-2" />
+                  <Logo size={44} className="auth-logo-img me-2" />
                   <span className="fw-semibold fs-4 auth-logo-text">DevFlow</span>
                 </Link>
               </div>

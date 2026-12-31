@@ -14,7 +14,7 @@
     --df-accent-rgb: 29, 29, 29;
     --df-accent-soft: #f1f1f1;  // selected rows, tinted chips
     --df-on-accent: #ffffff;
-    --df-logo-back: #ffffff;    // the back sail of the logo, opposite to the front one
+    --df-logo-middle: #ffffff;    // the middle strip of the logo, opposite to the solid parts
     --df-icon-filter: none;     // black icon files turn white in dark mode
 }
 
@@ -24,7 +24,7 @@
     --df-accent-rgb: 244, 244, 245;
     --df-accent-soft: rgba(255, 255, 255, 0.09);
     --df-on-accent: #111111;
-    --df-logo-back: #000000;
+    --df-logo-middle: #000000;
     --df-icon-filter: invert(1);
 }
 
@@ -218,8 +218,8 @@ $om-gap: 16px;
 
     &__logo {
         display: block;
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
     }
 
     &:focus-visible {

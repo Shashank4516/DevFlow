@@ -424,7 +424,7 @@ const VideoCallFullScreen = ({
     >
       <div className="vc-canvas" style={canvasStyle}>
         <header className="vc-header">
-          <Logo size={48} title="DevFlow" className="vc-header__logo" />
+          <Logo size={58} title="DevFlow" className="vc-header__logo" />
           <img src={headerLine} alt="" className="vc-header__line" />
           <div className="vc-header__meeting">
             <h1 className="vc-header__title">{title}</h1>

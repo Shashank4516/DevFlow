@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -27 492 492">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -53 602 602">
   <style>.f{fill:#1d1d1d}.b{fill:#fff;stroke:#1d1d1d}@media (prefers-color-scheme:dark){.f{fill:#fff}.b{fill:#000;stroke:#fff}}</style>
-  <path class="b" stroke-width="20" d="M390 67H471A11 11 0 0 1 478.8 85.8L138.8 425.8A11 11 0 0 1 120 418V337Z"/>
+  <path class="b" stroke-width="22" d="M390 67H471A11 11 0 0 1 478.8 85.8L138.8 425.8A11 11 0 0 1 120 418V337Z"/>
   <path class="f" d="M21 0H361A21 21 0 0 1 375.85 35.85L35.85 375.85A21 21 0 0 1 0 361V21A21 21 0 0 1 21 0Z"/>
+  <path class="f" d="M496 114H581A21 21 0 0 1 595.85 149.85L255.85 489.85A21 21 0 0 1 220 475V390Z"/>
 </svg>

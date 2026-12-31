@@ -65,7 +65,7 @@ const Register = () => {
   return (
     <AuthSplitLayout>
       <div className="auth-card__header">
-        <Logo size={48} title="DevFlow" className="auth-card__logo" />
+        <Logo size={58} title="DevFlow" className="auth-card__logo" />
         <h1 className="auth-card__title">Create an account</h1>
       </div>
 
