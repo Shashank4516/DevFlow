@@ -34,7 +34,7 @@ export const applyTheme = (theme: Theme) => {
   document.documentElement.style.colorScheme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "dark" ? "#08090a" : "#ffffff");
+    ?.setAttribute("content", theme === "dark" ? "#0a0a0a" : "#ffffff");
 };
 
 export const setThemePref = (pref: ThemePref) => {

@@ -59,15 +59,15 @@ body[data-bs-theme="dark"] .github-main-workspace {
 
     --gh-accent: var(--df-accent);
     --gh-accent-rgb: var(--df-accent-rgb);
-    --gh-bg: #0f1011;
-    --gh-subtle: #121315;
+    --gh-bg: #111111;
+    --gh-subtle: #141414;
     --gh-hover: rgba(255, 255, 255, 0.045);
     --gh-border: rgba(255, 255, 255, 0.08);
     --gh-border-muted: rgba(255, 255, 255, 0.06);
-    --gh-fg: #ededef;
-    --gh-muted: #98989d;
-    --gh-faint: #7f7f84;
-    --gh-folder: #98989d;
+    --gh-fg: #ededed;
+    --gh-muted: #a1a1a1;
+    --gh-faint: #8f8f8f;
+    --gh-folder: #a1a1a1;
 }
 
 // ── Primitives ───────────────────────────────────────────

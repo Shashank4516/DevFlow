@@ -8,7 +8,7 @@
 
 // scss-docs-start sass-dark-mode-vars
 // scss-docs-start theme-text-dark-variables
-$primary-text-emphasis-dark:        #ededef;
+$primary-text-emphasis-dark:        #ededed;
 $secondary-text-emphasis-dark:      tint-color($secondary, 40%);
 $success-text-emphasis-dark:        tint-color($success, 40%);
 $info-text-emphasis-dark:           tint-color($info, 40%);
@@ -19,39 +19,39 @@ $dark-text-emphasis-dark:           $gray-700;
 // scss-docs-end theme-text-dark-variables
 
 // scss-docs-start theme-bg-subtle-dark-variables
-$primary-bg-subtle-dark:            #232428;
+$primary-bg-subtle-dark:            #262626;
 $secondary-bg-subtle-dark:          shade-color($secondary, 60%);
 $success-bg-subtle-dark:            shade-color($success, 60%);
 $info-bg-subtle-dark:               shade-color($info, 60%);
 $warning-bg-subtle-dark:            rgb(255, 246, 224);
 $danger-bg-subtle-dark:             shade-color($danger, 60%);
-$light-bg-subtle-dark:              #18191c;
+$light-bg-subtle-dark:              #1a1a1a;
 $dark-bg-subtle-dark:               mix($gray-600, $black);
 // scss-docs-end theme-bg-subtle-dark-variables
 
 // scss-docs-start theme-border-subtle-dark-variables
-$primary-border-subtle-dark:        #3a3b40;
+$primary-border-subtle-dark:        #3a3a3a;
 $secondary-border-subtle-dark:      shade-color($secondary, 40%);
 $success-border-subtle-dark:        shade-color($success, 40%);
 $info-border-subtle-dark:           shade-color($info, 40%);
 $warning-border-subtle-dark:        shade-color($warning, 40%);
 $danger-border-subtle-dark:         shade-color($danger, 40%);
-$light-border-subtle-dark:          #232428;
+$light-border-subtle-dark:          #262626;
 $dark-border-subtle-dark:           $gray-800;
 // scss-docs-end theme-border-subtle-dark-variables
 
-$light-dark:                        #18191c;
-$body-color-dark:                   #d6d6d8;
-$body-bg-dark:                      #08090a;
-$body-secondary-color-dark:         #98989d;
-$body-secondary-bg-dark:            #121315;
-$body-tertiary-color-dark:          #7f7f84;
-$body-tertiary-bg-dark:             #18191c;
+$light-dark:                        #1a1a1a;
+$body-color-dark:                   #d4d4d4;
+$body-bg-dark:                      #0a0a0a;
+$body-secondary-color-dark:         #a1a1a1;
+$body-secondary-bg-dark:            #141414;
+$body-tertiary-color-dark:          #8f8f8f;
+$body-tertiary-bg-dark:             #1a1a1a;
 $body-emphasis-color-dark:          $white;
-$border-color-dark:                 #232428;
+$border-color-dark:                 #262626;
 $border-color-translucent-dark:     rgba(255, 255, 255, 0.08);
-$headings-color-dark:               #ededef;
-$link-color-dark:                   #ededef;
+$headings-color-dark:               #ededed;
+$link-color-dark:                   #ededed;
 $link-hover-color-dark:             shift-color($link-color-dark, -$link-shade-percentage);
 $code-color-dark:                   tint-color($code-color, 40%);
 

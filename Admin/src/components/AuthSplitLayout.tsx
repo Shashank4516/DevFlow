@@ -11,8 +11,8 @@ const AuthSplitLayout = ({ children }: { children: React.ReactNode }) => (
       <div className="auth-split__art" aria-hidden="true">
         <TwinkleGrid
           className="auth-split__shader"
-          color="#6b6b73"
-          highlight="#ffffff"
+          color="#6b6b6b"
+          highlight="#ededed"
           denseEdge="left"
           reach={1}
         />

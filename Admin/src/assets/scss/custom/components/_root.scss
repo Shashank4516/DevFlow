@@ -61,19 +61,19 @@
         --#{$prefix}dark-rgb: #{to-rgb($light-dark)};
 
 
-        --#{$prefix}sidebar-bg:                                     #0f1011;
-        --#{$prefix}sidebar-menu-item-color:                        #878a92;
+        --#{$prefix}sidebar-bg:                                     #111111;
+        --#{$prefix}sidebar-menu-item-color:                        #8f8f8f;
         --#{$prefix}sidebar-menu-item-active-color:                 #4eac6d;
         --#{$prefix}sidebar-menu-item-active-bg:                    rgba(var(--df-accent-rgb), 0.14);
-        --#{$prefix}sidebar-sub-bg:                                 #0f1011;
+        --#{$prefix}sidebar-sub-bg:                                 #111111;
 
-        --#{$prefix}chat-primary-bg:                                #16171a;
-        --#{$prefix}chat-text-color:                                #d6d6d8;
-        --#{$prefix}footer-bg:                                      rgba(15, 16, 17, 0.6); 
+        --#{$prefix}chat-primary-bg:                                #1a1a1a;
+        --#{$prefix}chat-text-color:                                #d4d4d4;
+        --#{$prefix}footer-bg:                                      rgba(17, 17, 17, 0.6); 
 
-        --#{$prefix}modal-content-bg:                               #121315;
+        --#{$prefix}modal-content-bg:                               #141414;
 
-        --#{$prefix}input-bg:                                       #0b0c0d;
+        --#{$prefix}input-bg:                                       #0a0a0a;
 
     }
 }

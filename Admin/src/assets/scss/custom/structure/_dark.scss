@@ -1,5 +1,5 @@
 //
-// Dark theme, in the spirit of Linear: near-black page, panels one step lighter, hairline
+// Dark theme, in the spirit of Vercel: neutral near-black page (no blue tint), panels one step lighter, hairline
 // borders in translucent white, quiet grey text and white as the accent.
 // Most screens just read the --om-* / --ws-* tokens below; the rules after them cover
 // the few places that use a fixed light colour.
@@ -9,11 +9,11 @@ $om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
 body[data-bs-theme="dark"] {
     // Surfaces, darkest to lightest.
-    --om-page: #08090a;          // behind everything, top bar
-    --om-bar: #08090a;
-    --om-chat-bg: #0b0c0d;       // the message area, a step below the panels
-    --om-card: #0f1011;          // panels, popups
-    --om-raised: #16171a;        // bubbles, inputs on panels, menus
+    --om-page: #0a0a0a;          // behind everything, top bar
+    --om-bar: #0a0a0a;
+    --om-chat-bg: #0a0a0a;       // the message area, a step below the panels
+    --om-card: #111111;          // panels, popups
+    --om-raised: #1a1a1a;        // bubbles, inputs on panels, menus
     --om-hover: rgba(255, 255, 255, 0.045);
     --om-ink-rgb: 255, 255, 255;
     --om-tone-red: #ff8a84;
@@ -27,11 +27,11 @@ body[data-bs-theme="dark"] {
     --om-dot: rgba(255, 255, 255, 0.05);
 
     // Text.
-    --om-400: #7f7f84;           // tertiary: times, placeholders
-    --om-500: #98989d;           // secondary
-    --om-800: #d6d6d8;           // body
-    --om-900: #ededef;           // titles
-    --om-950: #fafafa;
+    --om-400: #8f8f8f;           // tertiary: times, placeholders
+    --om-500: #a1a1a1;           // secondary
+    --om-800: #d4d4d4;           // body
+    --om-900: #ededed;           // titles
+    --om-950: #ededed;
 
     // Colour.
     --om-violet: var(--df-accent);
@@ -43,28 +43,28 @@ body[data-bs-theme="dark"] {
     --om-composer-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 
     // The older chat tokens, mapped onto the same scale.
-    --ws-ink: #ededef;
-    --ws-title: #fafafa;
-    --ws-body: #d6d6d8;
-    --ws-muted: #7f7f84;
-    --ws-meta: #98989d;
+    --ws-ink: #ededed;
+    --ws-title: #ededed;
+    --ws-body: #d4d4d4;
+    --ws-muted: #8f8f8f;
+    --ws-meta: #a1a1a1;
     --ws-line: rgba(255, 255, 255, 0.07);
-    --ws-card: #0f1011;
+    --ws-card: #111111;
     --ws-hover: rgba(255, 255, 255, 0.045);
-    --ws-field: #16171a;
+    --ws-field: #1a1a1a;
     --ws-field-line: rgba(255, 255, 255, 0.1);
     --ws-blue: var(--df-accent);
     --ws-blue-text: var(--df-accent);
     --ws-voice: var(--df-accent);
-    --ws-voice-rest: #3a3d43;
+    --ws-voice-rest: #3d3d3d;
     --ws-chip: rgba(var(--df-accent-rgb), 0.14);
     --ws-tab-shadow: none;
-    --ws-fade: #0f1011;
+    --ws-fade: #111111;
 
     --imsg-blue: var(--df-accent);
-    --imsg-received-bg: #16171a;
-    --imsg-received-text: #ededef;
-    --imsg-meta: #7f7f84;
+    --imsg-received-bg: #1a1a1a;
+    --imsg-received-text: #ededed;
+    --imsg-meta: #8f8f8f;
     --imsg-input-border: rgba(255, 255, 255, 0.1);
 
     background-color: var(--om-page);
@@ -89,7 +89,7 @@ body[data-bs-theme="dark"] {
 
         .right .conversation-list .ctext-wrap .ctext-wrap-content {
             border-color: transparent;
-            background-color: #2a2b2e;
+            background-color: #292929;
         }
 
         .right .conversation-list .ctext-wrap .ctext-wrap-content.github-repo-msg {
@@ -171,7 +171,7 @@ body[data-bs-theme="dark"] {
         .vc-float__main,
         .vc-float__grid-tile,
         .vc-tile__no-video {
-            background-color: #1a1b1e;
+            background-color: #1a1a1a;
         }
 
         button.vc-float__expand img {
@@ -272,22 +272,22 @@ body.om-theme-switching * {
 
 // Bootstrap's own primary (compiled as black) turns white here too.
 [data-bs-theme="dark"] {
-    --#{$prefix}primary: #f4f4f5;
-    --#{$prefix}primary-rgb: 244, 244, 245;
+    --#{$prefix}primary: #ededed;
+    --#{$prefix}primary-rgb: 237, 237, 237;
 
     .btn-primary:not([data-bs-theme="light"] *) {
         --#{$prefix}btn-color: #111;
-        --#{$prefix}btn-bg: #f4f4f5;
-        --#{$prefix}btn-border-color: #f4f4f5;
+        --#{$prefix}btn-bg: #ededed;
+        --#{$prefix}btn-border-color: #ededed;
         --#{$prefix}btn-hover-color: #111;
-        --#{$prefix}btn-hover-bg: #d4d4d8;
-        --#{$prefix}btn-hover-border-color: #d4d4d8;
+        --#{$prefix}btn-hover-bg: #cccccc;
+        --#{$prefix}btn-hover-border-color: #cccccc;
         --#{$prefix}btn-active-color: #111;
-        --#{$prefix}btn-active-bg: #d4d4d8;
-        --#{$prefix}btn-active-border-color: #d4d4d8;
+        --#{$prefix}btn-active-bg: #cccccc;
+        --#{$prefix}btn-active-border-color: #cccccc;
         --#{$prefix}btn-disabled-color: #111;
-        --#{$prefix}btn-disabled-bg: #f4f4f5;
-        --#{$prefix}btn-disabled-border-color: #f4f4f5;
+        --#{$prefix}btn-disabled-bg: #ededed;
+        --#{$prefix}btn-disabled-border-color: #ededed;
     }
 
     .bg-primary:not([data-bs-theme="light"] *) {
@@ -295,8 +295,8 @@ body.om-theme-switching * {
     }
 
     .form-check-input:checked:not([data-bs-theme="light"] *) {
-        border-color: #f4f4f5;
-        background-color: #f4f4f5;
+        border-color: #ededed;
+        background-color: #ededed;
         filter: none;
     }
 }

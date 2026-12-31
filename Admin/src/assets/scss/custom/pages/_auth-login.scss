@@ -2,19 +2,19 @@
 // The design uses Matter and Season Mix; Inter stands in until those font files are added.
 
 // Always black, whatever the app theme is, in the same tones as the app's dark mode.
-$auth-page: #08090a;
-$auth-surface: #0f1011;
-$auth-field: #16171a;
-$auth-ink: #f4f4f5;
+$auth-page: #0a0a0a;
+$auth-surface: #111111;
+$auth-field: #1a1a1a;
+$auth-ink: #ededed;
 // The main button and accents: white, with black text on top.
-$auth-brand: #f4f4f5;
-$auth-brand-hover: #d4d4d8;
+$auth-brand: #ededed;
+$auth-brand-hover: #cccccc;
 $auth-on-brand: #111111;
-$auth-muted: #a1a1aa;
-$auth-placeholder: #85858d;
-$auth-fill: #1d1e21;
-$auth-fill-hover: #27282c;
-$auth-border: #2a2b2f;
+$auth-muted: #a1a1a1;
+$auth-placeholder: #8f8f8f;
+$auth-fill: #1f1f1f;
+$auth-fill-hover: #292929;
+$auth-border: #2e2e2e;
 $auth-font: "Matter", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
@@ -204,7 +204,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         height: 6px;
         margin: 0 5px;
         border-radius: 50%;
-        background-color: #3f4046;
+        background-color: #404040;
         transition: background-color 160ms ease, transform 160ms ease;
 
         .is-met & {
@@ -255,7 +255,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         justify-content: center;
         width: 20px;
         height: 20px;
-        border: 2px solid #4a4b52;
+        border: 2px solid #4d4d4d;
         border-radius: 4px;
         background-color: transparent;
         transition: background-color 120ms ease, border-color 120ms ease;
