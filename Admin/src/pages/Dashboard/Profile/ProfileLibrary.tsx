@@ -55,8 +55,8 @@ export const ProfileMedia = ({ media }: { media?: MediaTypes }) => {
 
 const FILE_COLORS: [RegExp, string][] = [
   [/pdf/, "#ff3b30"],
-  [/doc/, "#007aff"],
-  [/image|fig/, "#af52de"],
+  [/doc/, "#525252"],
+  [/image|fig/, "#737373"],
   [/zip|archive/, "#ff9500"],
 ];
 

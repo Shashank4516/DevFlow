@@ -21,7 +21,7 @@ import { setStackProjectId } from "../../../redux/layout/actions";
 /* ── Category colour map ─────────────────────────────────── */
 const CAT_COLORS: Record<string, string> = {
   "To Do": "#FC736F",
-  "In Progress": "#2A85FF",
+  "In Progress": "var(--df-accent)",
   Review: "#F5BD4F",
   Complete: "#22BD73",
 };
@@ -33,7 +33,7 @@ const CAT_ROWS = [
   { key: "complete", label: "Complete" },
 ] as const;
 
-const MSG_COLORS = ["#594DED", "#3B78F5", "#22BD73", "#F5BD4F", "#FC736F"];
+const MSG_COLORS = ["#262626", "#404040", "#525252", "#6b6b6b", "#737373"];
 
 /* ── Small icon helpers (inline SVG) ─────────────────────── */
 const FolderIcon = () => (
@@ -235,7 +235,7 @@ const Stack = () => {
               style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover", display: "block" }}
             />
           ) : (
-            <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#594DED", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#fff", fontWeight: 600 }}>
+            <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#262626", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#fff", fontWeight: 600 }}>
               {wsInitials}
             </span>
           )}

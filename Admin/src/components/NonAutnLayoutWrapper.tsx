@@ -2,26 +2,23 @@ import React from "react";
 import { Container, Row, Col } from "reactstrap";
 import { Link } from "react-router-dom";
 
-import devflowLogo from "../assets/login-icons/Devflow-Logo.png";
-
-const LogoIcon = () => (
-  <img src={devflowLogo} alt="DevFlow" width={36} height={36} className="auth-logo-img me-2" />
-);
+import Logo from "./Logo";
 
 interface NonAuthLayoutWrapperProps {
   children: any;
 }
 
+// Always white, whatever the app theme is, so it pins the light colours.
 const NonAuthLayoutWrapper = (props: NonAuthLayoutWrapperProps) => {
   return (
-    <div className="auth-bg auth-page-full-white">
+    <div className="auth-bg auth-page-full-white" data-bs-theme="light">
       <Container fluid className="p-0 h-100">
         <Row className="g-0 justify-content-center min-vh-100">
           <Col xs={12} className="d-flex flex-column">
             <div className="authentication-page-content flex-grow-1 d-flex flex-column justify-content-center px-4 py-5">
               <div className="auth-page-logo text-start mb-4">
                 <Link to="/" className="d-inline-flex align-items-center text-decoration-none text-dark auth-logo-link">
-                  <LogoIcon />
+                  <Logo size={36} className="auth-logo-img me-2" />
                   <span className="fw-semibold fs-4 auth-logo-text">DevFlow</span>
                 </Link>
               </div>

@@ -19,7 +19,7 @@ import { useNotifications } from "../../contexts/NotificationsContext";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
 // Desktop navigation rail (icons from Omega - HR Chat Dashboard, 228:4257).
-import logo from "../../assets/login-icons/Devflow-Logo.png";
+import Logo from "../../components/Logo";
 import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
 import notificationIcon from "../../assets/images/omega/notification.svg";
@@ -140,7 +140,7 @@ const TopBar = () => {
         aria-label="DevFlow home"
         title="DevFlow"
       >
-        <img src={logo} alt="" width={36} height={36} className="om-brand__logo" />
+        <Logo size={36} className="om-brand__logo" />
       </Link>
 
       <nav className="om-nav" aria-label="Main">

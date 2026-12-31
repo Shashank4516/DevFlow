@@ -21,13 +21,13 @@ uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_cell;
 
-// Dark navy page and empty day, then four blues rising to the DevFlow logo blue.
-const vec3 BG = vec3(0.039, 0.059, 0.102);       // #0a0f1a
-const vec3 LEVEL0 = vec3(0.078, 0.106, 0.165);   // #141b2a
-const vec3 LEVEL1 = vec3(0.047, 0.176, 0.361);   // #0c2d5c
-const vec3 LEVEL2 = vec3(0.071, 0.290, 0.588);   // #124a96
-const vec3 LEVEL3 = vec3(0.114, 0.408, 0.824);   // #1d68d2
-const vec3 LEVEL4 = vec3(0.165, 0.522, 1.000);   // #2a85ff, the logo
+// Near-black page and empty day, then greys rising to white.
+const vec3 BG = vec3(0.039);       // #0a0a0a
+const vec3 LEVEL0 = vec3(0.090);   // #171717
+const vec3 LEVEL1 = vec3(0.180);   // #2e2e2e
+const vec3 LEVEL2 = vec3(0.330);   // #545454
+const vec3 LEVEL3 = vec3(0.600);   // #999999
+const vec3 LEVEL4 = vec3(0.960);   // #f5f5f5
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -54,7 +54,7 @@ vec3 paletteAt(float index) {
   return LEVEL4;
 }
 
-// A level between 0 and 4, faded softly from one blue to the next.
+// A level between 0 and 4, faded softly from one grey to the next.
 vec3 levelColour(float level) {
   float lower = floor(level);
   float blend = smoothstep(0.3, 0.7, fract(level));

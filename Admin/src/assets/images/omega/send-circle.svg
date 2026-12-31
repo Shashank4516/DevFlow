@@ -1,5 +1,5 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Ellipse 1" filter="url(#filter0_ii_0_50)">
+<g id="Ellipse 1">
 <circle cx="18" cy="18" r="18" fill="url(#paint0_linear_0_50)"/>
 </g>
 <defs>
@@ -21,10 +21,10 @@
 <feBlend mode="normal" in2="effect1_innerShadow_0_50" result="effect2_innerShadow_0_50"/>
 </filter>
 <linearGradient id="paint0_linear_0_50" x1="6" y1="5" x2="29" y2="32.5" gradientUnits="userSpaceOnUse">
-<stop stop-color="#69A9FF"/>
-<stop offset="0.342873" stop-color="#3F91FF"/>
-<stop offset="0.501247" stop-color="#338AFF"/>
-<stop offset="1" stop-color="#2A85FF"/>
+<stop stop-color="#1D1D1D"/>
+<stop offset="0.342873" stop-color="#1D1D1D"/>
+<stop offset="0.501247" stop-color="#1D1D1D"/>
+<stop offset="1" stop-color="#1D1D1D"/>
 </linearGradient>
 </defs>
 </svg>

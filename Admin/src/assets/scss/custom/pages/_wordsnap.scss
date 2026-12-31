@@ -6,23 +6,23 @@
 //
 
 body {
-    --ws-ink: #2f353d;          // Neutral/90: names, titles
-    --ws-title: #21262b;        // card headings
-    --ws-body: #2f353d;         // message text
-    --ws-muted: #8a97a6;        // Neutral/60: secondary text, icons
-    --ws-meta: #687787;         // times, unread previews
-    --ws-line: #eceff2;         // Neutral/30: borders, dividers
+    --ws-ink: #222222;          // Neutral/90: names, titles
+    --ws-title: #111111;        // card headings
+    --ws-body: #222222;         // message text
+    --ws-muted: #767676;        // Neutral/60: secondary text, icons
+    --ws-meta: #5f5f5f;         // times, unread previews
+    --ws-line: #ebebeb;         // Neutral/30: borders, dividers
     --ws-card: #ffffff;
-    --ws-hover: #f6f6f9;        // active chat row
+    --ws-hover: #f5f5f5;        // active chat row
     --ws-field: #f7f7f7;        // tabs and message box fill
-    --ws-field-line: #f0f2f5;   // Gray/100
-    --ws-blue: #2a85ff;         // sent bubbles, links, send button
-    --ws-blue-text: #2a85ff;    // active tab label
-    --ws-voice: #2a85ff;        // Primary/Main: played part of a voice note
+    --ws-field-line: #efefef;   // Gray/100
+    --ws-blue: var(--df-accent);         // sent bubbles, links, send button
+    --ws-blue-text: var(--df-accent);    // active tab label
+    --ws-voice: var(--df-accent);        // Primary/Main: played part of a voice note
     --ws-voice-rest: #d6d6d6;
     --ws-green: #23b34c;        // typing
     --ws-red: #f14242;          // unread badge
-    --ws-chip: #eef5ff;
+    --ws-chip: var(--df-accent-soft);
     --ws-tab-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
     --ws-fade: #ffffff;
 }
@@ -39,7 +39,7 @@ body[data-bs-theme="dark"] {
     --ws-field: #2c2c2f;
     --ws-field-line: rgba(255, 255, 255, 0.06);
     --ws-voice-rest: #55555c;
-    --ws-chip: rgba(58, 115, 251, 0.25);
+    --ws-chip: rgba(var(--df-accent-rgb), 0.25);
     --ws-tab-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     --ws-fade: #232325;
 }
@@ -518,19 +518,6 @@ $ws-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
 .user-chat .chat-content > .w-100 {
     background: var(--ws-card);
-
-    &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: url("../../../images/wordsnap/chat-pattern.svg") 0 0 / 348px 348px repeat;
-        pointer-events: none;
-    }
-}
-
-body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
-    opacity: 0.05;
 }
 
 // Header. Figma 22:1233: 83px tall, 16px 24px padding, bottom border.
@@ -821,7 +808,7 @@ body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
         border: 0;
         border-radius: 50%;
         background-color: var(--ws-blue);
-        color: #fff;
+        color: var(--df-on-accent);
         font-size: 18px;
     }
 
@@ -910,7 +897,7 @@ body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
     }
 
     &:focus-within &__field {
-        border-color: rgba(58, 115, 251, 0.45);
+        border-color: rgba(var(--df-accent-rgb), 0.45);
     }
 
     &__emoji {
@@ -969,7 +956,7 @@ body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
         background-color: var(--ws-blue);
 
         &:hover:not(:disabled) {
-            background-color: #2f63e0;
+            background-color: var(--df-accent-hover);
         }
 
         &:active:not(:disabled) {
@@ -1041,7 +1028,7 @@ body[data-bs-theme="dark"] .user-chat .chat-content > .w-100::before {
         font-size: 18px;
 
         &.is-photo {
-            background-color: rgba(58, 115, 251, 0.12);
+            background-color: rgba(var(--df-accent-rgb), 0.12);
             color: var(--ws-blue);
         }
 

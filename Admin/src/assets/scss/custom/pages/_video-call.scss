@@ -8,9 +8,10 @@
     inset: 0;
     z-index: 1060;
     overflow: hidden;
-    background-color: #eceff2;
+    background-color: #ebebeb;
     font-family: "Manrope", "Segoe UI", sans-serif;
-    color: #2f353d;
+    color: #222222;
+    --df-logo-back: #d9d9d9;
 
     button {
         padding: 0;
@@ -136,7 +137,7 @@
                 font-size: 16px;
                 font-weight: 600;
                 line-height: 22px;
-                color: #2a85ff;
+                color: #1d1d1d;
             }
         }
     }
@@ -146,7 +147,7 @@
         width: 211.316px;
         height: 55px;
         border-radius: 8px;
-        background-color: #eef5ff;
+        background-color: #f1f1f1;
 
         > * {
             position: absolute;
@@ -163,7 +164,7 @@
         left: 62.24px;
         width: 1.447px;
         height: 20.263px;
-        background-color: #2a85ff;
+        background-color: #1d1d1d;
     }
 
     &__room-code {
@@ -177,7 +178,7 @@
         text-align: left;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #2a85ff;
+        color: #1d1d1d;
     }
 
     &__me {
@@ -186,7 +187,7 @@
         width: 366px;
         height: 80px;
         border-radius: 12px;
-        background-color: #f8f9fc;
+        background-color: #fafafa;
 
         > * {
             position: absolute;
@@ -213,7 +214,7 @@
         line-height: 32.667px;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #2f353d;
+        color: #222222;
     }
 
     &__me-role {
@@ -342,7 +343,7 @@
         }
 
         .is-accept {
-            background-color: #2a85ff;
+            background-color: #1d1d1d;
         }
 
         .is-decline {
@@ -353,7 +354,7 @@
     &__waiting {
         font-size: 20px;
         font-weight: 500;
-        color: #687787;
+        color: #5f5f5f;
     }
 }
 
@@ -388,7 +389,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #21262b;
+    background-color: #111111;
 
     img {
         width: 96px;
@@ -469,7 +470,7 @@
     height: 181.29px;
     overflow: hidden;
     border-radius: 8px;
-    background-color: #21262b;
+    background-color: #111111;
 
     // Measured from the design's render, which is lighter than its layer properties say.
     &__fade {
@@ -489,7 +490,7 @@
         width: 40.064px;
         height: 40.064px;
         border-radius: 50%;
-        background-color: #2a85ff;
+        background-color: #1d1d1d;
         backdrop-filter: blur(3.876px);
 
         &.is-off {
@@ -520,7 +521,7 @@
         top: 0;
         height: 4px;
         border-radius: 8px;
-        background-color: #2a85ff;
+        background-color: #1d1d1d;
     }
 }
 
@@ -556,7 +557,7 @@ button.vc-control {
     height: 60px;
     margin-top: 5px;
     border-radius: 8px;
-    background-color: #eef5ff;
+    background-color: #f1f1f1;
     transition: transform 120ms ease;
 
     &:active {
@@ -564,7 +565,7 @@ button.vc-control {
     }
 
     &.is-primary {
-        background-color: #2a85ff;
+        background-color: #1d1d1d;
     }
 
     &.is-off {
@@ -666,7 +667,7 @@ button.vc-end-call {
     width: 422px;
     display: flex;
     flex-direction: column;
-    background-color: #f8f9fc;
+    background-color: #fafafa;
     border: 1.5px solid #eae9e9;
 }
 
@@ -696,7 +697,7 @@ button.vc-end-call {
 
     &--chats {
         margin-top: 0;
-        border-bottom: 1px solid #eceff2;
+        border-bottom: 1px solid #ebebeb;
 
         h2 {
             top: 20px;
@@ -733,12 +734,12 @@ button.vc-add-participant {
     align-items: flex-start;
     padding: 12px 20px;
     border-radius: 8px;
-    background-color: #eef5ff;
+    background-color: #f1f1f1;
     font-size: 14px;
     font-weight: 600;
     line-height: 22px;
     white-space: nowrap;
-    color: #2a85ff;
+    color: #1d1d1d;
 }
 
 .vc-participants {
@@ -767,14 +768,14 @@ button.vc-add-participant {
         width: 3px;
         height: 231px;
         border-radius: 8px;
-        background-color: #eef5ff;
+        background-color: #f1f1f1;
 
         span {
             position: absolute;
             left: 0;
             width: 3px;
             border-radius: 8px;
-            background-color: #2a85ff;
+            background-color: #1d1d1d;
         }
     }
 }
@@ -813,7 +814,7 @@ button.vc-add-participant {
         line-height: 32.667px;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: #2f353d;
+        color: #222222;
     }
 }
 
@@ -824,7 +825,7 @@ button.vc-add-participant {
     width: 248px;
     height: 50px;
     border-radius: 8px;
-    background-color: #eef5ff;
+    background-color: #f1f1f1;
 
     button {
         position: absolute;
@@ -832,11 +833,11 @@ button.vc-add-participant {
         font-size: 14px;
         font-weight: 600;
         line-height: 22px;
-        color: #2a85ff;
+        color: #1d1d1d;
         transition: background-color 150ms ease, color 150ms ease;
 
         &.is-active {
-            background-color: #2a85ff;
+            background-color: #1d1d1d;
             color: #fff;
         }
     }
@@ -878,7 +879,7 @@ button.vc-add-participant {
         font-size: 14px;
         font-weight: 500;
         text-align: center;
-        color: #8a97a6;
+        color: #767676;
     }
 
     &__typing {
@@ -942,11 +943,11 @@ button.vc-add-participant {
         font-weight: 500;
         line-height: 1.5;
         word-break: break-word;
-        color: #2f353d;
+        color: #222222;
     }
 
     &__file {
-        color: #2a85ff;
+        color: #1d1d1d;
     }
 
     &__time {
@@ -980,7 +981,7 @@ button.vc-add-participant {
         width: 365px;
         height: 60px;
         border-radius: 8px;
-        background-color: #f8f9fc;
+        background-color: #fafafa;
     }
 
     button.vc-chat-input__attach {
@@ -1005,10 +1006,10 @@ button.vc-add-participant {
         font-size: 16px;
         font-weight: 500;
         line-height: 22.15px;
-        color: #2f353d;
+        color: #222222;
 
         &::placeholder {
-            color: #8a97a6;
+            color: #767676;
             opacity: 1;
         }
     }
@@ -1020,7 +1021,7 @@ button.vc-add-participant {
         width: 50px;
         height: 50px;
         border-radius: 8px;
-        background-color: #2a85ff;
+        background-color: #1d1d1d;
 
         img {
             position: absolute;

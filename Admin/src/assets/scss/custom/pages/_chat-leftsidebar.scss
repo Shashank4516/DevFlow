@@ -399,15 +399,15 @@
             font-weight: 700;
             line-height: 18px;
             text-align: center;
-            color: #fff;
+            color: var(--df-on-accent);
         }
 
         &.is-active {
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
 
             span {
-                background-color: #fff;
+                background-color: var(--df-on-accent);
                 color: var(--imsg-blue);
             }
         }
@@ -516,14 +516,14 @@
         font-size: 11px;
         color: #fff;
 
-        &--friend_request { background-color: #2a85ff; }
+        &--friend_request { background-color: var(--df-accent); }
         &--message { background-color: #23b34c; }
-        &--mention { background-color: #7a5af8; }
+        &--mention { background-color: #525252; }
         &--task_assigned { background-color: #f79009; }
-        &--review_requested { background-color: #6172f3; }
+        &--review_requested { background-color: #525252; }
         &--missed_call { background-color: #f14242; }
         &--github_push { background-color: #24292f; }
-        &--channel_added { background-color: #0ba5ec; }
+        &--channel_added { background-color: #737373; }
     }
 
     &__content {
@@ -563,7 +563,7 @@
         display: -webkit-box;
         overflow: hidden;
         padding-left: 8px;
-        border-left: 2px solid #7a5af8;
+        border-left: 2px solid #525252;
         font-size: 13px;
         line-height: 18px;
         color: var(--#{$prefix}secondary-color);
@@ -641,7 +641,7 @@
 
         &.is-primary {
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
         }
 
         &:disabled {
@@ -774,7 +774,7 @@
         background-color: var(--imsg-blue);
         font-size: 18px;
         font-weight: 700;
-        color: #fff;
+        color: var(--df-on-accent);
     }
 
     &__field {
@@ -962,7 +962,7 @@
     &__member.is-selected &__check {
         border-color: var(--imsg-blue);
         background-color: var(--imsg-blue);
-        color: #fff;
+        color: var(--df-on-accent);
     }
 
     &__empty {
@@ -1004,7 +1004,7 @@
 
         &.is-primary {
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
 
             &:disabled {
                 background-color: var(--imsg-received-bg);
@@ -1089,7 +1089,7 @@ button.chat-section-add {
 
     &:hover {
         background-color: var(--imsg-blue);
-        color: #fff;
+        color: var(--df-on-accent);
     }
 }
 
@@ -1114,7 +1114,7 @@ button.chat-section-add {
 
     &.active a.chat-row__link {
         background-color: var(--imsg-blue);
-        color: #fff;
+        color: var(--df-on-accent);
     }
 
     // The menu takes the time's place on hover.
@@ -1170,7 +1170,7 @@ button.chat-section-add {
             background-color: var(--imsg-blue);
             font-size: 18px;
             font-weight: 700;
-            color: #fff;
+            color: var(--df-on-accent);
         }
     }
 
@@ -1251,7 +1251,7 @@ button.chat-section-add {
         border-radius: 50%;
         background-color: var(--imsg-blue);
         font-size: 13px;
-        color: #fff;
+        color: var(--df-on-accent);
         transition: transform 160ms ease;
     }
 
@@ -1289,7 +1289,7 @@ button.chat-section-add {
         font-weight: 700;
         line-height: 20px;
         text-align: center;
-        color: #fff;
+        color: var(--df-on-accent);
     }
 
     &.is-unread &__preview {
@@ -1390,7 +1390,7 @@ button.chat-archive-link {
         position: relative;
         height: 120px;
         overflow: hidden;
-        background-image: linear-gradient(135deg, #2a85ff, #6172f3);
+        background-image: linear-gradient(135deg, var(--df-accent), #525252);
 
         > img {
             width: 100%;
@@ -1486,7 +1486,7 @@ button.chat-archive-link {
             background-color: var(--imsg-blue);
             font-size: 28px;
             font-weight: 600;
-            color: #fff;
+            color: var(--df-on-accent);
         }
     }
 
@@ -1712,8 +1712,8 @@ button.chat-archive-link {
         color: var(--imsg-blue);
     }
 
-    &__row-icon--purple { background-color: color-mix(in srgb, #7a5af8 16%, transparent); color: #7a5af8; }
-    &__row-icon--teal   { background-color: color-mix(in srgb, #0ba5ec 16%, transparent); color: #0ba5ec; }
+    &__row-icon--purple { background-color: color-mix(in srgb, #525252 16%, transparent); color: #525252; }
+    &__row-icon--teal   { background-color: color-mix(in srgb, #737373 16%, transparent); color: #737373; }
     &__row-icon--green  { background-color: color-mix(in srgb, #23b34c 16%, transparent); color: #23b34c; }
     &__row-icon--pink   { background-color: color-mix(in srgb, #f14242 16%, transparent); color: #f14242; }
     &__row-icon--orange { background-color: color-mix(in srgb, #f79009 16%, transparent); color: #f79009; }
@@ -1922,10 +1922,10 @@ button.chat-archive-link {
             &.is-active {
                 background-color: var(--imsg-blue);
                 font-weight: 600;
-                color: #fff;
+                color: var(--df-on-accent);
 
                 span {
-                    background-color: #fff;
+                    background-color: var(--df-on-accent);
                     color: var(--imsg-blue);
                 }
             }
@@ -2152,7 +2152,7 @@ button.chat-archive-link {
 
         &:hover:not(:disabled) {
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
         }
 
         &:disabled {

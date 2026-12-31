@@ -1,6 +1,6 @@
 //
 // Dark theme, in the spirit of Linear: near-black page, panels one step lighter, hairline
-// borders in translucent white, quiet grey text and the DevFlow blue as the only colour.
+// borders in translucent white, quiet grey text and white as the accent.
 // Most screens just read the --om-* / --ws-* tokens below; the rules after them cover
 // the few places that use a fixed light colour.
 //
@@ -17,7 +17,7 @@ body[data-bs-theme="dark"] {
     --om-hover: rgba(255, 255, 255, 0.045);
     --om-ink-rgb: 255, 255, 255;
     --om-tone-red: #ff8a84;
-    --om-tone-blue: #6aa8ff;
+    --om-tone-blue: var(--df-accent);
     --om-tone-amber: #f5bd4f;
     --om-tone-green: #4ad48a;
 
@@ -27,15 +27,15 @@ body[data-bs-theme="dark"] {
     --om-dot: rgba(255, 255, 255, 0.05);
 
     // Text.
-    --om-400: #7a7f87;           // tertiary: times, placeholders
-    --om-500: #9097a0;           // secondary
-    --om-800: #d6d8dc;           // body
-    --om-900: #eeeff1;           // titles
-    --om-950: #f7f8f8;
+    --om-400: #7f7f84;           // tertiary: times, placeholders
+    --om-500: #98989d;           // secondary
+    --om-800: #d6d6d8;           // body
+    --om-900: #ededef;           // titles
+    --om-950: #fafafa;
 
     // Colour.
-    --om-violet: #3d8eff;
-    --om-violet-50: rgba(61, 142, 255, 0.14);
+    --om-violet: var(--df-accent);
+    --om-violet-50: var(--df-accent-soft);
     --om-green: #3ccf6e;
     --om-red: #f25c5c;
 
@@ -43,35 +43,35 @@ body[data-bs-theme="dark"] {
     --om-composer-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 
     // The older chat tokens, mapped onto the same scale.
-    --ws-ink: #eeeff1;
-    --ws-title: #f7f8f8;
-    --ws-body: #d6d8dc;
-    --ws-muted: #7a7f87;
-    --ws-meta: #9097a0;
+    --ws-ink: #ededef;
+    --ws-title: #fafafa;
+    --ws-body: #d6d6d8;
+    --ws-muted: #7f7f84;
+    --ws-meta: #98989d;
     --ws-line: rgba(255, 255, 255, 0.07);
     --ws-card: #0f1011;
     --ws-hover: rgba(255, 255, 255, 0.045);
     --ws-field: #16171a;
     --ws-field-line: rgba(255, 255, 255, 0.1);
-    --ws-blue: #3d8eff;
-    --ws-blue-text: #3d8eff;
-    --ws-voice: #3d8eff;
+    --ws-blue: var(--df-accent);
+    --ws-blue-text: var(--df-accent);
+    --ws-voice: var(--df-accent);
     --ws-voice-rest: #3a3d43;
-    --ws-chip: rgba(61, 142, 255, 0.14);
+    --ws-chip: rgba(var(--df-accent-rgb), 0.14);
     --ws-tab-shadow: none;
     --ws-fade: #0f1011;
 
-    --imsg-blue: #3d8eff;
+    --imsg-blue: var(--df-accent);
     --imsg-received-bg: #16171a;
-    --imsg-received-text: #eeeff1;
-    --imsg-meta: #7a7f87;
+    --imsg-received-text: #ededef;
+    --imsg-meta: #7f7f84;
     --imsg-input-border: rgba(255, 255, 255, 0.1);
 
     background-color: var(--om-page);
     color: var(--om-800);
 
     ::selection {
-        background-color: rgba(61, 142, 255, 0.35);
+        background-color: rgba(var(--df-accent-rgb), 0.35);
     }
 
     // ─── Shell ────────────────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ body[data-bs-theme="dark"] {
         background-color: var(--om-page);
     }
 
-    // Messages: raised bubbles on the darker message area; mine tinted blue.
+    // Messages: raised bubbles on the darker message area; mine a step lighter.
     .om-shell .chat-conversation {
         .conversation-list .ctext-wrap-content,
         .right .conversation-list .ctext-wrap .ctext-wrap-content {
@@ -88,8 +88,8 @@ body[data-bs-theme="dark"] {
         }
 
         .right .conversation-list .ctext-wrap .ctext-wrap-content {
-            border-color: rgba(61, 142, 255, 0.28);
-            background-color: rgba(61, 142, 255, 0.14);
+            border-color: transparent;
+            background-color: #2a2b2e;
         }
 
         .right .conversation-list .ctext-wrap .ctext-wrap-content.github-repo-msg {
@@ -106,11 +106,6 @@ body[data-bs-theme="dark"] {
             border-color: var(--om-line);
             background-color: rgba(255, 255, 255, 0.03);
         }
-    }
-
-    // The violet glow behind the messages is a light-mode touch; keep a faint hint.
-    .om-shell .user-chat .chat-content > .w-100::after {
-        opacity: 0.18;
     }
 
     .om-composer,
@@ -273,4 +268,35 @@ body[data-bs-theme="dark"] .om-theme__option.is-active {
 body.om-theme-switching,
 body.om-theme-switching * {
     transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}
+
+// Bootstrap's own primary (compiled as black) turns white here too.
+[data-bs-theme="dark"] {
+    --#{$prefix}primary: #f4f4f5;
+    --#{$prefix}primary-rgb: 244, 244, 245;
+
+    .btn-primary:not([data-bs-theme="light"] *) {
+        --#{$prefix}btn-color: #111;
+        --#{$prefix}btn-bg: #f4f4f5;
+        --#{$prefix}btn-border-color: #f4f4f5;
+        --#{$prefix}btn-hover-color: #111;
+        --#{$prefix}btn-hover-bg: #d4d4d8;
+        --#{$prefix}btn-hover-border-color: #d4d4d8;
+        --#{$prefix}btn-active-color: #111;
+        --#{$prefix}btn-active-bg: #d4d4d8;
+        --#{$prefix}btn-active-border-color: #d4d4d8;
+        --#{$prefix}btn-disabled-color: #111;
+        --#{$prefix}btn-disabled-bg: #f4f4f5;
+        --#{$prefix}btn-disabled-border-color: #f4f4f5;
+    }
+
+    .bg-primary:not([data-bs-theme="light"] *) {
+        color: #111;
+    }
+
+    .form-check-input:checked:not([data-bs-theme="light"] *) {
+        border-color: #f4f4f5;
+        background-color: #f4f4f5;
+        filter: none;
+    }
 }

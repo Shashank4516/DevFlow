@@ -83,19 +83,19 @@ const COLUMN_STYLES: Record<
     dotColor: "#FC736F",
     countBg: "rgba(252,115,111,0.14)",
     countText: "var(--om-tone-red)",
-    badgeBg: "rgba(252,115,111,0.14)",
-    badgeText: "var(--om-tone-red)",
+    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
+    badgeText: "var(--om-800)",
     barColor: "#FC736F",
   },
   inprogress: {
     id: "inprogress",
     label: "In Progress",
-    dotColor: "#2A85FF",
-    countBg: "rgba(42,133,255,0.12)",
+    dotColor: "var(--df-accent)",
+    countBg: "rgba(var(--df-accent-rgb), 0.08)",
     countText: "var(--om-tone-blue)",
-    badgeBg: "rgba(42,133,255,0.12)",
-    badgeText: "var(--om-tone-blue)",
-    barColor: "#2A85FF",
+    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
+    badgeText: "var(--om-800)",
+    barColor: "var(--df-accent)",
   },
   review: {
     id: "review",
@@ -103,8 +103,8 @@ const COLUMN_STYLES: Record<
     dotColor: "#F5BD4F",
     countBg: "rgba(245,189,79,0.16)",
     countText: "var(--om-tone-amber)",
-    badgeBg: "rgba(245,189,79,0.16)",
-    badgeText: "var(--om-tone-amber)",
+    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
+    badgeText: "var(--om-800)",
     barColor: "#F5BD4F",
   },
   complete: {
@@ -113,8 +113,8 @@ const COLUMN_STYLES: Record<
     dotColor: "#22BD73",
     countBg: "rgba(34,189,115,0.14)",
     countText: "var(--om-tone-green)",
-    badgeBg: "rgba(34,189,115,0.14)",
-    badgeText: "var(--om-tone-green)",
+    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
+    badgeText: "var(--om-800)",
     barColor: "#22BD73",
   },
 };
@@ -190,7 +190,7 @@ function patchTaskProgress(
 }
 
 /* ─── Avatar helpers ─────────────────────────────────────── */
-const AVATAR_COLORS = ["#2A85FF", "var(--om-tone-blue)", "#22BD73", "#F5BD4F"];
+const AVATAR_COLORS = ["#d4d4d4", "#bdbdbd", "#e5e5e5", "#a8a8a8"];
 
 function userInitials(u: { firstName?: string; lastName?: string; displayName?: string; email?: string }): string {
   const fn = (u.firstName || "").trim();
@@ -463,7 +463,7 @@ const KanbanCard = ({
               ) : (
                 <span
                   className="tm-card__avatar"
-                  style={{ background: AVATAR_COLORS[0] }}
+                  style={{ background: AVATAR_COLORS[0], color: "#222" }}
                   title={a.name}
                 >
                   {(a.initials || "?").slice(0, 2)}
@@ -1055,7 +1055,7 @@ const KanbanBoard = () => {
                 <span
                   key={m.user_id}
                   className="tm-avatar-group__item"
-                  style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], zIndex: 3 - i }}
+                  style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], color: "#222", zIndex: 3 - i }}
                   title={m.name}
                 >
                   {(m.initials || "?").slice(0, 2)}

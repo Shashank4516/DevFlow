@@ -5,28 +5,51 @@
 // with the bottom tab bar, so the wrappers below step out of the way there.
 //
 
+// Black and white. The accent is black on light and white on dark, so anything drawn on
+// it (button labels, badge numbers) uses --df-on-accent and flips with it.
+:root,
+[data-bs-theme="light"] {
+    --df-accent: #1d1d1d;       // logo black
+    --df-accent-hover: #3a3a3a;
+    --df-accent-rgb: 29, 29, 29;
+    --df-accent-soft: #f1f1f1;  // selected rows, tinted chips
+    --df-on-accent: #ffffff;
+    --df-logo-back: #d9d9d9;    // the lighter sail of the logo
+    --df-icon-filter: none;     // black icon files turn white in dark mode
+}
+
+[data-bs-theme="dark"] {
+    --df-accent: #f4f4f5;
+    --df-accent-hover: #d4d4d8;
+    --df-accent-rgb: 244, 244, 245;
+    --df-accent-soft: rgba(255, 255, 255, 0.09);
+    --df-on-accent: #111111;
+    --df-logo-back: #5c5c61;
+    --df-icon-filter: invert(1);
+}
+
 body {
-    --om-violet: #2a85ff;       // DevFlow logo blue
-    --om-violet-50: #eef5ff;
+    --om-violet: var(--df-accent);   // the accent (name kept from the old palette)
+    --om-violet-50: var(--df-accent-soft);
     --om-page: #ffffff;
-    --om-bar: #f8f9fc;
+    --om-bar: #fafafa;
     --om-card: #ffffff;
     --om-raised: #ffffff;
-    --om-ink-rgb: 15, 23, 42;   // for faint fills and lines: rgba(var(--om-ink-rgb), a)
+    --om-ink-rgb: 17, 17, 17;   // for faint fills and lines: rgba(var(--om-ink-rgb), a)
     --om-tone-red: #d92d20;     // status text on tinted chips (Kanban)
-    --om-tone-blue: #1f74e8;
+    --om-tone-blue: var(--df-accent);
     --om-tone-amber: #b54708;
     --om-tone-green: #15803d;
-    --om-line: #eceff2;
-    --om-field-line: #f0f2f5;
-    --om-chat-bg: #f6f6f9;
-    --om-hover: #f6f6f9;        // row and button hover, selected rows
+    --om-line: #ebebeb;
+    --om-field-line: #efefef;
+    --om-chat-bg: #fafafa;
+    --om-hover: #f5f5f5;        // row and button hover, selected rows
     --om-dot: #e6e6ea;
-    --om-400: #8a97a6;
-    --om-500: #687787;
-    --om-800: #3c4551;
-    --om-900: #2f353d;
-    --om-950: #21262b;
+    --om-400: #767676;
+    --om-500: #5f5f5f;
+    --om-800: #333333;
+    --om-900: #222222;
+    --om-950: #111111;
     --om-green: #23b34c;
     --om-red: #f14242;
     --om-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
@@ -191,6 +214,7 @@ $om-gap: 16px;
     margin-bottom: 20px;
     border-radius: 10px;
     text-decoration: none;
+    color: var(--df-accent);
 
     &__logo {
         display: block;

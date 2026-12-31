@@ -1,7 +1,7 @@
 import React from "react";
 
 import { OPEN_PEOPLE_SEARCH } from "../../../layouts/Default/TopBar";
-import logo from "../../../assets/login-icons/Devflow-Logo.png";
+import Logo from "../../../components/Logo";
 
 /**
  * Shown only when there is no chat to open, e.g. a new account with no conversations.
@@ -11,7 +11,7 @@ import logo from "../../../assets/login-icons/Devflow-Logo.png";
 const Welcome = () => (
   <div className="chat-welcome-section om-empty-chat">
     <div className="om-empty-chat__inner">
-      <img src={logo} alt="" width={48} height={48} />
+      <Logo size={48} />
       <h2 className="om-empty-chat__title">No conversation open</h2>
       <p className="om-empty-chat__text">
         Pick a chat from your inbox, or find someone to start a new one.

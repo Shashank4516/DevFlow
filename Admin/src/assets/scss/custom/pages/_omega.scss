@@ -69,12 +69,12 @@ $om-num: "Inter", $om-font;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
     background-color: var(--om-violet);
-    box-shadow: 0 1px 1px rgba(42, 133, 255, 0.3);
+    box-shadow: 0 1px 1px rgba(var(--df-accent-rgb), 0.3);
     font-family: $om-num;
     font-size: 10px;
     font-weight: 500;
     line-height: 1;
-    color: #fff;
+    color: var(--df-on-accent);
 }
 
 .om-empty {
@@ -158,8 +158,8 @@ $om-num: "Inter", $om-font;
     }
 
     &:focus-within {
-        border-color: rgba(42, 133, 255, 0.5);
-        box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
+        border-color: rgba(var(--df-accent-rgb), 0.5);
+        box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0.12);
     }
 }
 
@@ -176,7 +176,7 @@ $om-num: "Inter", $om-font;
 
     &:hover,
     &.is-active {
-        border-color: rgba(42, 133, 255, 0.4);
+        border-color: rgba(var(--df-accent-rgb), 0.4);
         background-color: var(--om-violet-50);
     }
 }
@@ -185,7 +185,7 @@ $om-num: "Inter", $om-font;
     padding-bottom: 8px;
 }
 
-// "Pinned" / "All messages". Figma: 12px, #687787, -3%.
+// "Pinned" / "All messages". Figma: 12px, #5f5f5f, -3%.
 .om-shell .ws-section {
     margin: 0 0 4px;
 
@@ -385,12 +385,12 @@ $om-num: "Inter", $om-font;
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 999px;
         background-color: var(--om-violet);
-        box-shadow: 0 1px 1px rgba(42, 133, 255, 0.3);
+        box-shadow: 0 1px 1px rgba(var(--df-accent-rgb), 0.3);
         font-family: $om-num;
         font-size: 10px;
         font-weight: 500;
         line-height: 1;
-        color: #fff;
+        color: var(--df-on-accent);
     }
 }
 
@@ -461,27 +461,6 @@ $om-num: "Inter", $om-font;
         border-radius: 0;
         background: var(--om-chat-bg);
     }
-
-    // The dot grid (3px dots, 19px apart) and the violet glow low on the left. Figma 228:1690.
-    .om-shell .user-chat .chat-content > .w-100::before {
-        inset: 55px 0 0;
-        opacity: 1;
-        background: radial-gradient(circle, var(--om-dot) 1.5px, transparent 1.6px) 0 0 / 19px 19px repeat;
-    }
-
-    .om-shell .user-chat .chat-content > .w-100::after {
-        content: "";
-        position: absolute;
-        left: -81px;
-        bottom: -329px;
-        z-index: -1;
-        width: 691px;
-        height: 691px;
-        background: url("../../../images/omega/glow.svg") 0 0 / 691px 691px no-repeat;
-        pointer-events: none;
-    }
-
-
 }
 
 // Header. Figma 228:2060: 55px, 8px 16px, 36px avatar, actions 20px apart.
@@ -659,8 +638,8 @@ $om-num: "Inter", $om-font;
         font-size: 12px;
 
         &:focus {
-            border-color: rgba(42, 133, 255, 0.5);
-            box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
+            border-color: rgba(var(--df-accent-rgb), 0.5);
+            box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0.12);
         }
     }
 
@@ -773,6 +752,44 @@ $om-num: "Inter", $om-font;
 
     .right .conversation-list .ctext-wrap .ctext-wrap-content {
         border-radius: 10px 2px 10px 10px;
+
+        // Mine: black with white text. The tokens are re-set here so everything inside
+        // (names, links, files, voice notes, replies) follows.
+        &:not(.github-repo-msg) {
+            --om-900: #ffffff;
+            --om-800: #f1f1f1;
+            --om-500: #c8c8c8;
+            --om-400: #b4b4b4;
+            --om-violet: #ffffff;
+            --om-violet-50: rgba(255, 255, 255, 0.12);
+            --df-icon-filter: invert(1);
+            border-color: transparent;
+            background-color: #1d1d1d;
+            box-shadow: none;
+            color: #fff;
+        }
+
+        .om-file {
+            border-color: rgba(255, 255, 255, 0.14);
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+    }
+
+    .ctext-content a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    // Icon files drawn in black.
+    .om-file__download img,
+    .om-voice__play > img,
+    .om-voice__wave img {
+        filter: var(--df-icon-filter);
+    }
+
+    .om-msg-time img:not(.is-sent) {
+        filter: var(--df-icon-filter);
     }
 
     .conversation-list .ctext-content,
@@ -785,7 +802,6 @@ $om-num: "Inter", $om-font;
         color: var(--om-900);
     }
 
-    // Mine used to be blue with white text; on the white bubble everything is dark.
     .right .conversation-list .ctext-wrap .ctext-wrap-content {
         .chat-repo-mention,
         .replymessage-block .conversation-name {
@@ -821,7 +837,7 @@ $om-num: "Inter", $om-font;
         box-shadow: 0 0 0 2px var(--om-violet), var(--om-shadow);
     }
 
-    // Time under each bubble; ticks on mine. Figma: Inter 12px, #8a97a6.
+    // Time under each bubble; ticks on mine. Figma: Inter 12px, #767676.
     .om-msg-time {
         display: flex;
         align-items: center;
@@ -956,6 +972,10 @@ $om-num: "Inter", $om-font;
         img {
             filter: brightness(0) invert(1);
         }
+    }
+
+    .right .om-voice__pause img {
+        filter: brightness(0);
     }
 
     .om-voice__wave {
@@ -1129,6 +1149,10 @@ $om-num: "Inter", $om-font;
         .card-body {
             padding: 8px !important;
         }
+
+        .replymessage-block {
+            background-color: var(--df-accent-soft);
+        }
     }
 }
 
@@ -1145,7 +1169,7 @@ $om-num: "Inter", $om-font;
     transition: border-color 120ms ease;
 
     &:focus-within {
-        border-color: rgba(42, 133, 255, 0.45);
+        border-color: rgba(var(--df-accent-rgb), 0.45);
     }
 
     &__icon {
@@ -1964,7 +1988,7 @@ $om-num: "Inter", $om-font;
         transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 
         &:hover:not(:disabled) {
-            border-color: rgba(42, 133, 255, 0.4);
+            border-color: rgba(var(--df-accent-rgb), 0.4);
             background-color: var(--om-violet-50);
             color: var(--om-violet);
         }
@@ -2027,11 +2051,11 @@ $om-num: "Inter", $om-font;
     background-color: var(--om-violet);
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: var(--df-on-accent);
     transition: background-color 120ms ease;
 
     &:hover {
-        background-color: #1f74e8;
+        background-color: var(--df-accent-hover);
     }
 }
 
@@ -2064,7 +2088,7 @@ $om-num: "Inter", $om-font;
     &:focus,
     &:focus-within {
         border-color: var(--om-violet);
-        box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.12);
+        box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0.12);
     }
 }
 
@@ -2092,11 +2116,11 @@ $om-num: "Inter", $om-font;
 @mixin om-btn-primary {
     border-color: var(--om-violet);
     background-color: var(--om-violet);
-    color: #fff;
+    color: var(--df-on-accent);
 
     &:hover:not(:disabled) {
-        border-color: #1f74e8;
-        background-color: #1f74e8;
+        border-color: var(--df-accent-hover);
+        background-color: var(--df-accent-hover);
     }
 }
 
@@ -2682,7 +2706,7 @@ $om-num: "Inter", $om-font;
     color: var(--om-900);
 
     .vc-tile__no-video {
-        background-color: #eef1f5;
+        background-color: #ededed;
     }
 
     .vc-float__top {
@@ -2739,7 +2763,7 @@ $om-num: "Inter", $om-font;
         margin: 8px;
         overflow: hidden;
         border-radius: 8px;
-        background-color: #eef1f5;
+        background-color: #ededed;
     }
 
     .vc-float__grid {
@@ -2749,7 +2773,7 @@ $om-num: "Inter", $om-font;
 
     .vc-float__grid-tile {
         border-radius: 6px;
-        background-color: #eef1f5;
+        background-color: #ededed;
     }
 
     .vc-float__self {
@@ -3165,8 +3189,8 @@ body .dropdown-menu.app-menu {
 }
 
 @keyframes om-pin-flash {
-    0%, 30% { box-shadow: 0 0 0 3px rgba(42, 133, 255, 0.35); }
-    100% { box-shadow: 0 0 0 3px rgba(42, 133, 255, 0); }
+    0%, 30% { box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0.35); }
+    100% { box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0); }
 }
 
 .om-pinned__glyph {
@@ -3177,7 +3201,7 @@ body .dropdown-menu.app-menu {
     mask: no-repeat center / contain;
 }
 
-// Small "Pinned" tag above a pinned message: blue text, no grey badge.
+// Small "Pinned" tag above a pinned message: accent text, no badge.
 .om-msg-pinned {
     display: inline-flex;
     align-items: center;
@@ -3230,4 +3254,11 @@ body .dropdown-menu.app-menu {
     .friend-search-scrim {
         transition: none;
     }
+}
+
+// Black icon files outside the messages.
+.om-composer__mic img,
+.om-composer__send img,
+.om-copy img {
+    filter: var(--df-icon-filter);
 }

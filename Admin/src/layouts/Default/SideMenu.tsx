@@ -23,7 +23,7 @@ import { TABS } from "../../constants/index";
 
 //images
 import avatar1 from "../../assets/images/users/avatar-1.jpg";
-import devflowLogo from "../../assets/login-icons/Devflow-Logo.png";
+import DevFlowLogo from "../../components/Logo";
 
 // menu
 import { MENU_ITEMS, MenuItemType } from "./menu";
@@ -73,13 +73,13 @@ const Logo = () => {
     <div className="navbar-brand-box">
       <Link to="#" className="logo logo-dark">
         <span className="logo-sm">
-          <img src={devflowLogo} alt="DevFlow" width={30} height={30} />
+          <DevFlowLogo size={30} title="DevFlow" />
         </span>
       </Link>
 
       <Link to="#" className="logo logo-light">
         <span className="logo-sm">
-          <img src={devflowLogo} alt="DevFlow" width={30} height={30} />
+          <DevFlowLogo size={30} title="DevFlow" />
         </span>
       </Link>
     </div>

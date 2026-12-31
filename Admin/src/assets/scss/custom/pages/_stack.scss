@@ -7,10 +7,10 @@ $tm-sidebar-bg: var(--om-bar);
 $tm-card-bg: var(--om-raised);
 $tm-border: var(--om-line);
 $tm-white: var(--om-900); // main text (the board was dark; the name is kept so rules stay readable in diffs)
-$tm-on-primary: #ffffff;
+$tm-on-primary: var(--df-on-accent);
 $tm-gray: var(--om-500);
 $tm-dark-gray: var(--om-400);
-$tm-primary: var(--om-violet); // DevFlow logo blue
+$tm-primary: var(--om-violet); // the accent
 $tm-input-bg: var(--om-card);
 $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
@@ -558,7 +558,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   cursor: pointer;
   transition: background 0.15s;
   &:hover {
-    background: darken(#2a85ff, 8%);
+    background: var(--df-accent-hover);
   }
 }
 
@@ -646,9 +646,9 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     background: rgba(var(--om-ink-rgb), 0.08);
   }
   &.is-active {
-    border-color: rgba(42, 133, 255, 0.5);
-    background: rgba(42, 133, 255, 0.12);
-    color: #1f74e8;
+    border-color: rgba(var(--df-accent-rgb), 0.5);
+    background: rgba(var(--df-accent-rgb), 0.12);
+    color: var(--df-accent);
   }
 }
 
@@ -822,7 +822,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   gap: 12px;
   transition: border-color 0.15s;
   &:hover {
-    border-color: rgba(42, 133, 255, 0.4);
+    border-color: rgba(var(--df-accent-rgb), 0.4);
   }
 
   &__header {
@@ -1001,7 +1001,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     overflow: hidden;
 
     &.is-active {
-      background: var(--tm-progress-color, #2a85ff);
+      background: var(--tm-progress-color, var(--df-accent));
     }
 
     &.is-partial::before {
@@ -1009,7 +1009,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
       position: absolute;
       inset: 0;
       width: var(--tm-progress-partial, 0%);
-      background: var(--tm-progress-color, #2a85ff);
+      background: var(--tm-progress-color, var(--df-accent));
       border-radius: inherit;
     }
   }
@@ -1125,13 +1125,13 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     gap: 10px;
     align-items: flex-start;
     padding: 10px 12px;
-    background: rgba(42, 133, 255, 0.08);
-    border: 1px solid rgba(42, 133, 255, 0.25);
+    background: rgba(var(--df-accent-rgb), 0.08);
+    border: 1px solid rgba(var(--df-accent-rgb), 0.25);
     border-radius: 8px;
     color: $tm-gray;
     font-size: 13px;
     a {
-      color: #2a85ff;
+      color: var(--df-accent);
     }
   }
 
@@ -1186,7 +1186,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     text-decoration: none;
     word-break: break-all;
     &:hover {
-      color: #1f74e8;
+      color: var(--df-accent);
     }
   }
 
@@ -1217,10 +1217,10 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     text-decoration: none;
     margin-bottom: 8px;
     padding: 6px 8px;
-    background: rgba(42, 133, 255, 0.08);
+    background: rgba(var(--df-accent-rgb), 0.08);
     border-radius: 6px;
     &:hover {
-      color: #2a85ff;
+      color: var(--df-accent);
     }
   }
 
@@ -1288,13 +1288,13 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &__pr-link {
     display: block;
     font-size: 12px;
-    color: #2a85ff;
+    color: var(--df-accent);
     text-decoration: none;
     line-height: 1.4;
     margin-bottom: 4px;
     word-break: break-word;
     &:hover {
-      color: #1f74e8;
+      color: var(--df-accent);
     }
   }
 }
@@ -1439,9 +1439,9 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: rgba(42, 133, 255, 0.2);
+    background: rgba(var(--df-accent-rgb), 0.2);
     font-size: 20px;
-    color: #1f74e8;
+    color: var(--df-accent);
   }
 
   &__heading {
@@ -1515,7 +1515,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 600;
-    color: #3c4551;
+    color: var(--om-800);
 
     span {
       font-weight: 400;
@@ -1533,7 +1533,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     gap: 4px;
     font-size: 12px;
     font-weight: 600;
-    color: #1f74e8;
+    color: var(--df-accent);
 
     &:hover {
       color: $tm-white;
@@ -1586,7 +1586,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
     &.is-selected {
       border-color: $tm-primary;
-      background: rgba(42, 133, 255, 0.18);
+      background: rgba(var(--df-accent-rgb), 0.18);
       color: $tm-white;
     }
   }
@@ -1635,7 +1635,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     }
 
     &.is-selected {
-      background: rgba(42, 133, 255, 0.18);
+      background: rgba(var(--df-accent-rgb), 0.18);
     }
 
     input {
@@ -1700,7 +1700,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
 
   &__person.is-selected &__radio {
-    border: 5px solid #7b70ff;
+    border: 5px solid var(--df-accent);
   }
 
   &__empty {
@@ -1748,7 +1748,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #3c4551;
+    color: var(--om-800);
     transition: background-color 120ms ease;
 
     &:hover {
@@ -1760,7 +1760,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
       color: $tm-on-primary;
 
       &:hover:not(:disabled) {
-        background: #1f74e8;
+        background: var(--df-accent-hover);
       }
 
       &:disabled {
@@ -1837,7 +1837,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     }
 
     &:focus-visible {
-      outline: 2px solid rgba(42, 133, 255, 0.6);
+      outline: 2px solid rgba(var(--df-accent-rgb), 0.6);
       outline-offset: -2px;
     }
   }
@@ -1858,7 +1858,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
 
   &__item:hover &__box {
-    border-color: #8a97a6;
+    border-color: #767676;
   }
 
   &__text {
@@ -1866,7 +1866,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     min-width: 0;
     font-size: 14px;
     line-height: 22px;
-    color: #2f353d;
+    color: var(--om-900);
     overflow-wrap: anywhere;
     transition: color 140ms ease;
   }

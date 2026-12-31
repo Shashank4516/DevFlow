@@ -87,7 +87,7 @@ export type PickerPerson = {
   note?: string;
 };
 
-const AVATAR_COLORS = ["#594ded", "#3b78f5", "#22bd73", "#f5bd4f", "#fc736f"];
+const AVATAR_COLORS = ["#262626", "#404040", "#525252", "#6b6b6b", "#737373"];
 
 const initialsOf = (name: string) =>
   name

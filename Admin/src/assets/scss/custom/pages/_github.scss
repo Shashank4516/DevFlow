@@ -5,22 +5,22 @@
 // ─────────────────────────────────────────────────────────
 
 .github-main-workspace {
-    --gh-accent: #2a85ff;
-    --gh-accent-hover: #1a72e8;
-    --gh-accent-rgb: 42, 133, 255;
+    --gh-accent: var(--df-accent);
+    --gh-accent-hover: var(--df-accent-hover);
+    --gh-accent-rgb: var(--df-accent-rgb);
     --gh-add: #1a7f37;
     --gh-del: #cf222e;
     --gh-mod: #9a6700;
 
     --gh-bg: #ffffff;
-    --gh-subtle: #f6f8fa;
-    --gh-hover: #f3f4f6;
-    --gh-border: #d8dee4;
-    --gh-border-muted: #e8ebef;
-    --gh-fg: #1f2328;
-    --gh-muted: #59636e;
-    --gh-faint: #8c959f;
-    --gh-folder: #54aeff;
+    --gh-subtle: #fafafa;
+    --gh-hover: #f5f5f5;
+    --gh-border: #e3e3e3;
+    --gh-border-muted: #ebebeb;
+    --gh-fg: #222222;
+    --gh-muted: #5f5f5f;
+    --gh-faint: #767676;
+    --gh-folder: #8a8a8a;
     --gh-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
     position: absolute;
@@ -57,17 +57,17 @@ body[data-bs-theme="dark"] .github-main-workspace {
     --gh-del: #f85149;
     --gh-mod: #d29922;
 
-    --gh-accent: #3d8eff;
-    --gh-accent-rgb: 61, 142, 255;
+    --gh-accent: var(--df-accent);
+    --gh-accent-rgb: var(--df-accent-rgb);
     --gh-bg: #0f1011;
     --gh-subtle: #121315;
     --gh-hover: rgba(255, 255, 255, 0.045);
     --gh-border: rgba(255, 255, 255, 0.08);
     --gh-border-muted: rgba(255, 255, 255, 0.06);
-    --gh-fg: #eeeff1;
-    --gh-muted: #9097a0;
-    --gh-faint: #7a7f87;
-    --gh-folder: #6cb6ff;
+    --gh-fg: #ededef;
+    --gh-muted: #98989d;
+    --gh-faint: #7f7f84;
+    --gh-folder: #98989d;
 }
 
 // ── Primitives ───────────────────────────────────────────
@@ -148,10 +148,10 @@ body[data-bs-theme="dark"] .github-main-workspace {
     &--primary {
         border-color: rgba(0, 0, 0, 0.08);
         background: var(--gh-accent);
-        color: #fff;
+        color: var(--df-on-accent);
 
-        i { color: #fff; }
-        &:hover:not(:disabled) { background: var(--gh-accent-hover); border-color: rgba(0, 0, 0, 0.08); color: #fff; }
+        i { color: var(--df-on-accent); }
+        &:hover:not(:disabled) { background: var(--gh-accent-hover); border-color: rgba(0, 0, 0, 0.08); color: var(--df-on-accent); }
         &:disabled:hover { background: var(--gh-accent); }
     }
 

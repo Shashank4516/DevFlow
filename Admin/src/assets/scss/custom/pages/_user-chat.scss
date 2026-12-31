@@ -882,13 +882,13 @@ body[data-bs-theme="dark"] {
 .call-row,
 .user-profile-sidebar.group-info-sidebar,
 .user-profile-sidebar.contact-info-sidebar {
-    --imsg-blue: #2a85ff;
-    --imsg-received-bg: #f6f6f9;
-    --imsg-received-text: #2f353d;
-    --imsg-meta: #8a97a6;
+    --imsg-blue: var(--df-accent);
+    --imsg-received-bg: #f5f5f5;
+    --imsg-received-text: #222222;
+    --imsg-meta: #767676;
     --imsg-card-mine: rgba(255, 255, 255, 0.2);
     --imsg-card-theirs: rgba(0, 0, 0, 0.06);
-    --imsg-input-border: #e4e7ec;
+    --imsg-input-border: #e5e5e5;
 }
 
 
@@ -929,7 +929,7 @@ body[data-bs-theme="dark"] {
         }
 
         .imsg-tick--seen {
-            color: #34b7f1;
+            color: #ffffff;
             animation: imsg-tick-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
         }
     }
@@ -1035,7 +1035,7 @@ body[data-bs-theme="dark"] {
 
             .avatar-title {
                 background-color: var(--imsg-blue) !important;
-                color: #fff !important;
+                color: var(--df-on-accent) !important;
             }
         }
 
@@ -1094,7 +1094,7 @@ body[data-bs-theme="dark"] {
                 background: var(--imsg-blue);
 
                 .voice-note__tick--seen {
-                    color: #a8ecff;
+                    color: var(--df-on-accent);
                 }
             }
 
@@ -1102,7 +1102,7 @@ body[data-bs-theme="dark"] {
             .chat-repo-mention,
             .replymessage-block,
             .replymessage-block .conversation-name {
-                color: #fff;
+                color: var(--df-on-accent);
             }
 
             .replymessage-block {
@@ -1112,16 +1112,16 @@ body[data-bs-theme="dark"] {
 
             .border-primary {
                 background-color: var(--imsg-card-mine);
-                color: #fff;
+                color: var(--df-on-accent);
             }
 
             .avatar-title {
-                background-color: #fff !important;
+                background-color: var(--df-on-accent) !important;
                 color: var(--imsg-blue) !important;
             }
 
             a.text-muted {
-                color: #fff !important;
+                color: var(--df-on-accent) !important;
             }
         }
 
@@ -1149,7 +1149,7 @@ body[data-bs-theme="dark"] {
             color: rgba(255, 255, 255, 0.72);
 
             .imsg-tick--seen {
-                color: #a8ecff;
+                color: #ffffff;
             }
         }
     }
@@ -1177,7 +1177,7 @@ body[data-bs-theme="dark"] {
         margin: 2px 0 0 4px;
         font-size: 24px;
         line-height: 1;
-        color: #fff;
+        color: var(--df-on-accent);
         border: 0;
         border-radius: 50%;
         background-color: var(--imsg-blue);
@@ -1286,7 +1286,7 @@ body[data-bs-theme="dark"] {
         border: 0;
         border-radius: 50%;
         background-color: var(--imsg-blue);
-        color: #fff;
+        color: var(--df-on-accent);
         font-size: 20px;
         line-height: 1;
     }
@@ -1607,7 +1607,7 @@ body[data-bs-theme="dark"] {
         background-color: var(--imsg-blue);
         font-size: 13px;
         font-weight: 600;
-        color: #fff;
+        color: var(--df-on-accent);
 
         &.is-quiet {
             background-color: var(--imsg-received-bg);
@@ -1804,7 +1804,7 @@ button.profile-search-trigger {
 
         &.is-active {
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
         }
 
         img,
@@ -1838,7 +1838,7 @@ button.profile-search-trigger {
             padding: 1px 5px;
             border-radius: 6px;
             background-color: var(--imsg-blue);
-            color: #fff;
+            color: var(--df-on-accent);
         }
     }
 
@@ -1896,8 +1896,8 @@ button.profile-search-trigger {
     pointer-events: none;
 
     &.is-armed {
-        background: #2a85ff;
-        color: #fff;
+        background: var(--df-accent);
+        color: var(--df-on-accent);
     }
 }
 
