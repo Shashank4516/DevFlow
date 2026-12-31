@@ -20,6 +20,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
     font-family: $auth-font;
     color: $auth-ink;
     --df-logo-back: #d9d9d9;
+    --df-logo-cut: none;
 
     &__frame {
         display: grid;
