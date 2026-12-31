@@ -43,7 +43,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         overflow: hidden;
 
         // Shown until the shader's first frame, and where WebGL is unavailable.
-        background-color: #0a0a0a;
+        background-color: $auth-page;
     }
 
     &__shader {

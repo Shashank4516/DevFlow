@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * An animated contribution grid, in the style of GitHub's, drawn by a WebGL fragment shader:
- * rounded squares in DevFlow blues, slowly changing like weeks of activity.
+ * The DevFlow logo drawn as a grid of light dots by a WebGL fragment shader. A band of light
+ * sweeps slowly across it, and faint waves drift through the dots around it.
  * Draws one still frame for people who prefer reduced motion, and falls back to the
  * plain background colour where WebGL is unavailable.
  */
@@ -19,15 +19,10 @@ precision highp float;
 
 uniform vec2 u_resolution;
 uniform float u_time;
-uniform float u_cell;
+uniform float u_dpr;
 
-// Near-black page and empty day, then greys rising to white.
-const vec3 BG = vec3(0.039);       // #0a0a0a
-const vec3 LEVEL0 = vec3(0.090);   // #171717
-const vec3 LEVEL1 = vec3(0.180);   // #2e2e2e
-const vec3 LEVEL2 = vec3(0.330);   // #545454
-const vec3 LEVEL3 = vec3(0.600);   // #999999
-const vec3 LEVEL4 = vec3(0.960);   // #f5f5f5
+const vec3 BG = vec3(0.031, 0.035, 0.039);  // #08090a, the page colour
+const float CELL = 9.0;                     // dot spacing, in CSS pixels
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -46,65 +41,66 @@ float noise(vec2 p) {
   );
 }
 
-vec3 paletteAt(float index) {
-  if (index < 0.5) return LEVEL0;
-  if (index < 1.5) return LEVEL1;
-  if (index < 2.5) return LEVEL2;
-  if (index < 3.5) return LEVEL3;
-  return LEVEL4;
+float layeredNoise(vec2 p) {
+  float sum = 0.0;
+  float amount = 0.5;
+  for (int i = 0; i < 3; i++) {
+    sum += amount * noise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
+    amount *= 0.5;
+  }
+  return sum;
 }
 
-// A level between 0 and 4, faded softly from one grey to the next.
-vec3 levelColour(float level) {
-  float lower = floor(level);
-  float blend = smoothstep(0.3, 0.7, fract(level));
-  return mix(paletteAt(lower), paletteAt(lower + 1.0), blend);
+// Distance to the two parts of the logo, in the units of Logo.tsx (492 wide); negative inside.
+float frontSail(vec2 q) {
+  return max(max(-q.x, -q.y), (q.x + q.y - 405.0) * 0.7071);
+}
+float backSail(vec2 q) {
+  return max(
+    max(max(110.0 - q.x, 57.0 - q.y), (q.x + q.y - 578.0) * 0.7071),
+    (445.0 - q.x - q.y) * 0.7071
+  );
 }
 
 void main() {
-  vec2 frag = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y);
-  vec2 cell = floor(frag / u_cell);
-  vec2 local = fract(frag / u_cell) - 0.5;
+  vec2 size = u_resolution / u_dpr;
+  vec2 frag = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_dpr;
+  vec2 centre = (floor(frag / CELL) + 0.5) * CELL;
   float t = u_time;
 
-  // The everyday pattern: clusters of busy weeks, crossfading slowly to a new pattern.
-  float clusters = noise(cell * vec2(0.13, 0.19) + vec2(t * 0.025, 0.0));
-  float epoch = t / 9.0 + hash(cell) * 0.6;
-  float days = mix(
-    hash(cell + floor(epoch) * 13.1),
-    hash(cell + (floor(epoch) + 1.0) * 13.1),
-    smoothstep(0.0, 1.0, fract(epoch))
-  );
-  float everyday = max(0.0, clusters * 0.55 + days * 0.6 - 0.42) / 0.73;
-  everyday = pow(everyday, 1.4) * 3.2;
-  // Weekends (the first and last row of each week) are quieter.
-  float weekday = mod(cell.y, 7.0);
-  if (weekday < 0.5 || weekday > 5.5) everyday *= 0.55;
+  // Everything below is worked out once per dot, at its centre.
+  float logoWidth = min(size.x, size.y) * 0.6;
+  vec2 q = (centre - (size - logoWidth * vec2(1.0, 0.892)) * 0.5) / logoWidth * 492.0;
+  float front = 1.0 - smoothstep(-6.0, 6.0, frontSail(q));
+  float back = 1.0 - smoothstep(-6.0, 6.0, backSail(q));
+  float backEdge = back * smoothstep(-26.0, -14.0, backSail(q));
 
-  float level = clamp(everyday, 0.0, 3.999);
-  vec3 colour = levelColour(level);
+  // Light travelling along the logo's own diagonal.
+  float diagonal = (q.x + q.y) / 492.0;
+  float sweep = pow(0.5 + 0.5 * sin(diagonal * 3.2 - t * 0.6), 2.0);
 
-  // Rounded square.
-  float radius = 0.16;
-  float half_size = 0.36;
-  vec2 d = abs(local) - vec2(half_size - radius);
-  float sdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
-  float pixel = 1.0 / u_cell;
-  float square = 1.0 - smoothstep(-pixel, pixel, sdf);
+  // Drifting waves around the logo, fading out next to it so it stays crisp.
+  vec2 p = centre / 330.0;
+  float field = layeredNoise(p + layeredNoise(p * 1.2 + t * 0.04) * 1.4 + vec2(t * 0.03, -t * 0.02));
+  float crest = pow(0.5 + 0.5 * sin(field * 17.0 - t * 0.45), 3.0);
+  float clear = smoothstep(0.0, 150.0, min(frontSail(q), backSail(q)));
+  float waves = 0.05 + crest * 0.36 * clear;
 
-  vec3 result = mix(BG, colour, square);
+  float light = waves * (1.0 - front) * (1.0 - back);
+  light += front * (0.5 + 0.5 * sweep);
+  light += back * (0.1 + 0.12 * sweep) + backEdge * (0.4 + 0.25 * sweep);
+  light = clamp(light, 0.0, 1.0);
 
-  // Fades into the background towards the edges.
-  vec2 uv = frag / u_resolution;
-  float edge = smoothstep(0.0, 0.14, uv.x) * smoothstep(0.0, 0.14, 1.0 - uv.x)
-             * smoothstep(0.0, 0.12, uv.y) * smoothstep(0.0, 0.12, 1.0 - uv.y);
-  result = mix(BG, result, 0.3 + 0.7 * edge);
-
-  gl_FragColor = vec4(result, 1.0);
+  // Brighter dots are also bigger.
+  float radius = mix(0.7, 3.6, light);
+  float dot = 1.0 - smoothstep(radius - 0.6, radius + 0.6, length(frag - centre));
+  gl_FragColor = vec4(BG + dot * mix(0.15, 0.93, light), 1.0);
 }
 `;
 
-const CELL_CSS_PX = 18;
+// Seconds in, where the light is on the front sail: the first frame is the only one with reduced motion.
+const START_AT = 10.3;
 
 const compile = (gl: WebGLRenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
@@ -112,18 +108,18 @@ const compile = (gl: WebGLRenderingContext, type: number, source: string) => {
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.warn("ContributionShader:", gl.getShaderInfoLog(shader));
+    console.warn("LogoShader:", gl.getShaderInfoLog(shader));
     gl.deleteShader(shader);
     return null;
   }
   return shader;
 };
 
-interface ContributionShaderProps {
+interface LogoShaderProps {
   className?: string;
 }
 
-const ContributionShader = ({ className }: ContributionShaderProps) => {
+const LogoShader = ({ className }: LogoShaderProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -141,7 +137,7 @@ const ContributionShader = ({ className }: ContributionShaderProps) => {
     gl.attachShader(program, fragment);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.warn("ContributionShader:", gl.getProgramInfoLog(program));
+      console.warn("LogoShader:", gl.getProgramInfoLog(program));
       return undefined;
     }
     gl.useProgram(program);
@@ -156,14 +152,14 @@ const ContributionShader = ({ className }: ContributionShaderProps) => {
 
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
     const timeLocation = gl.getUniformLocation(program, "u_time");
-    const cellLocation = gl.getUniformLocation(program, "u_cell");
+    const dprLocation = gl.getUniformLocation(program, "u_dpr");
 
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const startTime = performance.now();
     let frame = 0;
 
     const draw = (now: number) => {
-      gl.uniform1f(timeLocation, (now - startTime) / 1000);
+      gl.uniform1f(timeLocation, START_AT + (now - startTime) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -177,7 +173,7 @@ const ContributionShader = ({ className }: ContributionShaderProps) => {
       }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(resolutionLocation, width, height);
-      gl.uniform1f(cellLocation, CELL_CSS_PX * dpr);
+      gl.uniform1f(dprLocation, dpr);
       if (reduceMotion) draw(performance.now());
     };
 
@@ -208,4 +204,4 @@ const ContributionShader = ({ className }: ContributionShaderProps) => {
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 };
 
-export default ContributionShader;
+export default LogoShader;
