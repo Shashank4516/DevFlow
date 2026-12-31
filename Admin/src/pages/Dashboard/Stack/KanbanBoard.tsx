@@ -11,7 +11,6 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
 import {
   Button,
   Modal,
@@ -39,8 +38,9 @@ import {
   type TaskAssignee,
 } from "../../../api";
 import { showErrorNotification } from "../../../helpers/notifications";
-import { BoardModal, PersonPicker } from "./BoardModal";
+import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { NewTaskComposer } from "./NewTaskComposer";
+import { StatusIcon } from "./StatusIcon";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
@@ -60,74 +60,27 @@ interface Card {
   assignee: TaskAssignee | null;
 }
 interface Column {
-  id: string;
+  id: ColumnKey;
   label: string;
-  dotColor: string;
-  countBg: string;
-  countText: string;
-  badgeBg: string;
-  badgeText: string;
-  barColor: string;
   cards: Card[];
 }
 
 const COLUMN_ORDER = ["todo", "inprogress", "review", "complete"] as const;
 type ColumnKey = (typeof COLUMN_ORDER)[number];
 
-const COLUMN_STYLES: Record<
-  (typeof COLUMN_ORDER)[number],
-  Omit<Column, "cards">
-> = {
-  todo: {
-    id: "todo",
-    label: "To Do",
-    dotColor: "#FC736F",
-    countBg: "rgba(252,115,111,0.14)",
-    countText: "var(--om-tone-red)",
-    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
-    badgeText: "var(--om-800)",
-    barColor: "#FC736F",
-  },
-  inprogress: {
-    id: "inprogress",
-    label: "In Progress",
-    dotColor: "var(--df-accent)",
-    countBg: "rgba(var(--df-accent-rgb), 0.08)",
-    countText: "var(--om-tone-blue)",
-    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
-    badgeText: "var(--om-800)",
-    barColor: "var(--df-accent)",
-  },
-  review: {
-    id: "review",
-    label: "Review",
-    dotColor: "#F5BD4F",
-    countBg: "rgba(245,189,79,0.16)",
-    countText: "var(--om-tone-amber)",
-    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
-    badgeText: "var(--om-800)",
-    barColor: "#F5BD4F",
-  },
-  complete: {
-    id: "complete",
-    label: "Complete",
-    dotColor: "#22BD73",
-    countBg: "rgba(34,189,115,0.14)",
-    countText: "var(--om-tone-green)",
-    badgeBg: "rgba(var(--om-ink-rgb), 0.06)",
-    badgeText: "var(--om-800)",
-    barColor: "#22BD73",
-  },
+const COLUMN_LABELS: Record<ColumnKey, string> = {
+  todo: "To Do",
+  inprogress: "In Progress",
+  review: "Review",
+  complete: "Complete",
 };
 
 function taskToCard(t: StackBoardTask): Card {
-  const badges =
-    t.badges && t.badges.length > 0 ? t.badges : [{ label: "Task" }];
   return {
     id: t.id,
     title: t.title,
     description: t.description || "",
-    badges,
+    badges: t.badges ?? [],
     progress: {
       done: t.progress?.done ?? 0,
       total: t.progress?.total ?? 0,
@@ -138,33 +91,19 @@ function taskToCard(t: StackBoardTask): Card {
   };
 }
 
-function buildColumnsFromTasks(
-  tasks: StackBoardTask[],
-  filterByUserId: number | null
-): Column[] {
-  const list =
-    filterByUserId != null
-      ? tasks.filter(
-          t =>
-            t.assignee != null && Number(t.assignee.user_id) === filterByUserId
-        )
-      : tasks;
-  const byCol: Record<string, Card[]> = {
-    todo: [],
-    inprogress: [],
-    review: [],
-    complete: [],
-  };
-  for (const t of list) {
-    const key = t.column_key as keyof typeof byCol;
-    if (byCol[key]) {
-      byCol[key].push(taskToCard(t));
-    }
-  }
+function buildColumnsFromTasks(tasks: StackBoardTask[]): Column[] {
   return COLUMN_ORDER.map(id => ({
-    ...COLUMN_STYLES[id],
-    cards: byCol[id] || [],
+    id,
+    label: COLUMN_LABELS[id],
+    cards: tasks.filter(t => t.column_key === id).map(taskToCard),
   }));
+}
+
+/** Matches the title, the DF-12 id, labels and the assignee's name. */
+function taskMatches(task: StackBoardTask, term: string): boolean {
+  return [task.title, `DF-${task.id}`, task.assignee?.name, ...(task.badges ?? []).map(b => b.label)].some(
+    text => (text || "").toLowerCase().includes(term)
+  );
 }
 
 function findCardInColumns(
@@ -223,30 +162,6 @@ const PlusIcon = ({ size = 16 }: { size?: number }) => (
   </svg>
 );
 
-const KanbanIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-    <rect x="1" y="2" width="4" height="12" rx="1" fill="currentColor" />
-    <rect
-      x="6"
-      y="2"
-      width="4"
-      height="8"
-      rx="1"
-      fill="currentColor"
-      opacity="0.6"
-    />
-    <rect
-      x="11"
-      y="2"
-      width="4"
-      height="10"
-      rx="1"
-      fill="currentColor"
-      opacity="0.4"
-    />
-  </svg>
-);
-
 const SearchIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
     <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
@@ -256,17 +171,6 @@ const SearchIcon = () => (
       strokeWidth="1.4"
       strokeLinecap="round"
     />
-  </svg>
-);
-
-const BellIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-    <path
-      d="M10 2a6 6 0 0 0-6 6v3l-1.5 2.5h15L16 11V8a6 6 0 0 0-6-6z"
-      stroke="#9E9E9E"
-      strokeWidth="1.3"
-    />
-    <path d="M8.5 16.5a1.5 1.5 0 0 0 3 0" stroke="#9E9E9E" strokeWidth="1.3" />
   </svg>
 );
 
@@ -282,212 +186,92 @@ const ChevronRightSm = () => (
   </svg>
 );
 
-const DotsIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-    <circle cx="3" cy="8" r="1.5" fill="currentColor" />
-    <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-    <circle cx="13" cy="8" r="1.5" fill="currentColor" />
-  </svg>
-);
-
-const FolderSmIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-    <path
-      d="M2 4.5C2 3.7 2.7 3 3.5 3H6L7.5 4.5H11C11.8 4.5 12.5 5.2 12.5 6V10.5C12.5 11.3 11.8 12 11 12H3C2.2 12 1.5 11.3 1.5 10.5V4.5H2Z"
-      fill="#9E9E9E"
-      opacity="0.5"
-    />
-    <path
-      d="M1.5 6.5H12.5V10.5C12.5 11.3 11.8 12 11 12H3C2.2 12 1.5 11.3 1.5 10.5V6.5Z"
-      fill="#9E9E9E"
+/** Checklist progress as a small ring. */
+const ProgressRing = ({ done, total }: { done: number; total: number }) => (
+  <svg className="tm-ring" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+    <circle cx="6" cy="6" r="4.75" />
+    <circle
+      className="tm-ring__value"
+      cx="6"
+      cy="6"
+      r="4.75"
+      pathLength={1}
+      strokeDasharray={`${Math.min(1, done / total)} 1`}
+      transform="rotate(-90 6 6)"
     />
   </svg>
 );
-
-const ChatBubbleIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-    <path
-      d="M2 2h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8.5L6 12l-1-2H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
-      stroke="#9E9E9E"
-      strokeWidth="1.1"
-    />
-  </svg>
-);
-
-/* ─── Progress Bar ───────────────────────────────────────── */
-const ProgressBar = ({
-  done,
-  total,
-  color,
-}: {
-  done: number;
-  total: number;
-  color: string;
-}) => {
-  if (total <= 0) {
-    return (
-      <div
-        className="tm-progress tm-progress--empty"
-        title="Open the checklist on this card to add items. The bar reflects completed checklist items only."
-      >
-        <div className="tm-progress__header">
-          <span className="tm-progress__label">Checklist</span>
-        </div>
-        <p className="tm-progress__hint">No checklist items yet</p>
-      </div>
-    );
-  }
-
-  const pct = Math.round((done / total) * 100);
-  const safeTotal = Math.max(1, total);
-  const clampedPct = Math.max(0, Math.min(100, pct));
-  const activeSegments = Math.floor((clampedPct / 100) * safeTotal);
-  const remainderPct = ((clampedPct / 100) * safeTotal - activeSegments) * 100;
-  return (
-    <div
-      className="tm-progress"
-      title="Progress reflects completed checklist items for this task."
-    >
-      <div className="tm-progress__header">
-        <span className="tm-progress__label">Checklist progress</span>
-        <span className="tm-progress__count">
-          {done}/{total}
-        </span>
-      </div>
-      <div className="tm-progress__segments" aria-hidden>
-        {Array.from({ length: safeTotal }).map((_, i) => {
-          const isActive = i < activeSegments;
-          const isPartial = i === activeSegments && remainderPct > 0 && activeSegments < safeTotal;
-          return (
-            <span
-              key={i}
-              className={`tm-progress__segment${isActive ? " is-active" : ""}${isPartial ? " is-partial" : ""}`}
-              style={
-                isActive
-                  ? ({ ["--tm-progress-color" as any]: color } as React.CSSProperties)
-                  : isPartial
-                    ? ({ ["--tm-progress-color" as any]: color, ["--tm-progress-partial" as any]: `${remainderPct}%` } as React.CSSProperties)
-                    : undefined
-              }
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
-};
 
 /* ─── Kanban Card ─────────────────────────────────────────── */
 const KanbanCard = ({
   card,
-  col,
-  onOpenChecklist,
+  status,
   onOpenAssign,
 }: {
   card: Card;
-  col: Column;
-  onOpenChecklist: (card: Card) => void;
-  onOpenAssign: (card: Card) => void;
+  status: ColumnKey;
+  onOpenAssign?: (card: Card) => void;
 }) => {
-  const a = card.assignee;
+  const { assignee, progress } = card;
+  const assignLabel = assignee ? `Assigned to ${assignee.name}. Change` : "Assign someone";
   return (
     <div className="tm-card">
-      <div className="tm-card__header">
-        <div className="tm-card__badges">
+      <div className="tm-card__top">
+        <span
+          className="tm-card__id"
+          title={`Put DF-${card.id} in a commit message or PR title to move this card automatically`}
+        >
+          DF-{card.id}
+        </span>
+        <button
+          type="button"
+          className="tm-card__assignee"
+          aria-label={assignLabel}
+          title={assignLabel}
+          onPointerDown={e => e.stopPropagation()}
+          onClick={e => {
+            e.stopPropagation();
+            onOpenAssign?.(card);
+          }}
+        >
+          <PersonAvatar name={assignee?.name} image={assignee?.profileImage || undefined} />
+        </button>
+      </div>
+      <h4 className="tm-card__title">
+        <StatusIcon status={status} />
+        <span>{card.title}</span>
+      </h4>
+      {(progress.total > 0 || card.badges.length > 0 || card.files > 0 || card.comments > 0) && (
+        <div className="tm-card__chips">
+          {progress.total > 0 && (
+            <span className="tm-chip" title={`${progress.done} of ${progress.total} subtasks done`}>
+              <ProgressRing done={progress.done} total={progress.total} />
+              {progress.done}/{progress.total}
+            </span>
+          )}
           {card.badges.map(b => (
-            <span
-              key={b.label}
-              className="tm-card__badge"
-              style={{ background: col.badgeBg, color: col.badgeText }}
-            >
+            <span key={b.label} className="tm-chip">
               {b.label}
             </span>
           ))}
-          <span
-            className="tm-card__badge tm-card__badge--id"
-            title="Use this ID in commit messages or PR titles to automate task movement"
-            style={{
-              background: "rgba(var(--om-ink-rgb), 0.06)",
-              color: "var(--om-500)",
-              fontFamily: "monospace",
-              letterSpacing: "0.02em",
-            }}
-          >
-            DF-{card.id}
-          </span>
-        </div>
-        <div className="tm-card__header-actions">
-          <button
-            type="button"
-            className="tm-card__menu-btn"
-            aria-label="Assign or reassign"
-            title="Assign"
-            onPointerDown={e => e.stopPropagation()}
-            onClick={e => {
-              e.stopPropagation();
-              onOpenAssign(card);
-            }}
-          >
-            <i className="bx bx-user-plus" style={{ fontSize: 16 }} aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="tm-card__menu-btn"
-            aria-label="Open checklist editor"
-            title="Checklist"
-            onPointerDown={e => e.stopPropagation()}
-            onClick={() => onOpenChecklist(card)}
-          >
-            <DotsIcon />
-          </button>
-        </div>
-      </div>
-      <div className="tm-card__body">
-        <h4 className="tm-card__title">{card.title}</h4>
-        <p className="tm-card__desc">{card.description}</p>
-      </div>
-      <div className="tm-card__footer">
-        <ProgressBar
-          done={card.progress.done}
-          total={card.progress.total}
-          color={col.barColor}
-        />
-        <div className="tm-card__meta">
-          <div className="tm-card__avatars tm-card__avatars--assignee">
-            {a ? (
-              a.profileImage ? (
-                <img
-                  src={a.profileImage}
-                  alt=""
-                  className="tm-card__avatar tm-card__avatar--img"
-                />
-              ) : (
-                <span
-                  className="tm-card__avatar"
-                  style={{ background: AVATAR_COLORS[0], color: "#222" }}
-                  title={a.name}
-                >
-                  {(a.initials || "?").slice(0, 2)}
+          {(card.files > 0 || card.comments > 0) && (
+            <span className="tm-card__stats">
+              {card.files > 0 && (
+                <span className="tm-card__stat" title={`${card.files} files`}>
+                  <i className="bx bx-paperclip" aria-hidden />
+                  {card.files}
                 </span>
-              )
-            ) : (
-              <span className="tm-card__avatar tm-card__avatar--empty" title="Unassigned">
-                ?
-              </span>
-            )}
-          </div>
-          <div className="tm-card__tags">
-            <span className="tm-card__tag">
-              <FolderSmIcon />
-              <span>{card.files}</span>
+              )}
+              {card.comments > 0 && (
+                <span className="tm-card__stat" title={`${card.comments} comments`}>
+                  <i className="bx bx-message-rounded" aria-hidden />
+                  {card.comments}
+                </span>
+              )}
             </span>
-            <span className="tm-card__tag">
-              <ChatBubbleIcon />
-              <span>{card.comments}</span>
-            </span>
-          </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -495,40 +279,34 @@ const KanbanCard = ({
 /* ─── Draggable card ──────────────────────────────────────── */
 const DraggableKanbanCard = ({
   card,
-  col,
-  onOpenChecklist,
+  status,
+  onOpen,
   onOpenAssign,
 }: {
   card: Card;
-  col: Column;
-  onOpenChecklist: (card: Card) => void;
+  status: ColumnKey;
+  onOpen: (card: Card) => void;
   onOpenAssign: (card: Card) => void;
 }) => {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: card.id,
-    data: { columnId: col.id },
+    data: { columnId: status },
   });
-  const style: React.CSSProperties = {
-    transform: isDragging ? undefined : CSS.Translate.toString(transform),
-  };
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      className="tm-card-draggable"
+      className={classnames("tm-card-draggable", { "is-dragging": isDragging })}
       {...listeners}
       {...attributes}
+      onClick={() => onOpen(card)}
+      onKeyDown={e => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onOpen(card);
+        }
+      }}
     >
-      {isDragging ? (
-        <div className="tm-card tm-card--drop-placeholder" aria-hidden />
-      ) : (
-        <KanbanCard
-          card={card}
-          col={col}
-          onOpenChecklist={onOpenChecklist}
-          onOpenAssign={onOpenAssign}
-        />
-      )}
+      <KanbanCard card={card} status={status} onOpenAssign={onOpenAssign} />
     </div>
   );
 };
@@ -536,58 +314,58 @@ const DraggableKanbanCard = ({
 /* ─── Kanban Column ───────────────────────────────────────── */
 const KanbanColumn = ({
   col,
-  onOpenChecklist,
+  isLoading,
+  emptyText,
+  onOpen,
   onOpenAssign,
   onAddTask,
 }: {
   col: Column;
-  onOpenChecklist: (card: Card) => void;
+  isLoading: boolean;
+  emptyText: string;
+  onOpen: (card: Card) => void;
   onOpenAssign: (card: Card) => void;
   onAddTask: (columnId: ColumnKey) => void;
 }) => {
   const { setNodeRef, isOver } = useDroppable({ id: col.id });
   return (
-    <div className={`tm-column tm-column--${col.id}`}>
-      <div className="tm-column__header">
-        <div className="tm-column__title">
-          <div className="tm-column__title-left">
-            <span
-              className="tm-column__dot"
-              style={{ background: col.dotColor }}
+    <section
+      ref={setNodeRef}
+      className={classnames("tm-column", { "is-over": isOver })}
+      aria-label={col.label}
+    >
+      <header className="tm-column__header">
+        <StatusIcon status={col.id} />
+        <h3 className="tm-column__label">{col.label}</h3>
+        <span className="tm-column__count">{isLoading ? "" : col.cards.length}</span>
+        <button
+          type="button"
+          className="tm-column__add-btn"
+          aria-label={`Add task to ${col.label}`}
+          title={`Add task to ${col.label}`}
+          onClick={() => onAddTask(col.id)}
+        >
+          <PlusIcon size={14} />
+        </button>
+      </header>
+      <div className="tm-column__cards" aria-busy={isLoading}>
+        {isLoading ? (
+          [0, 1].map(i => <div key={i} className="tm-column__skeleton" />)
+        ) : col.cards.length === 0 ? (
+          <p className="tm-column__empty">{emptyText}</p>
+        ) : (
+          col.cards.map(card => (
+            <DraggableKanbanCard
+              key={card.id}
+              card={card}
+              status={col.id}
+              onOpen={onOpen}
+              onOpenAssign={onOpenAssign}
             />
-            <span className="tm-column__label">{col.label}</span>
-            <span
-              className="tm-column__count"
-              style={{ background: col.countBg, color: col.countText }}
-            >
-              {col.cards.length}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="tm-column__add-btn"
-            aria-label={`Add card to ${col.label}`}
-            onClick={() => onAddTask(col.id as ColumnKey)}
-          >
-            <PlusIcon size={14} />
-          </button>
-        </div>
+          ))
+        )}
       </div>
-      <div
-        ref={setNodeRef}
-        className={`tm-column__cards${isOver ? " is-over" : ""}`}
-      >
-        {col.cards.map(card => (
-          <DraggableKanbanCard
-            key={card.id}
-            card={card}
-            col={col}
-            onOpenChecklist={onOpenChecklist}
-            onOpenAssign={onOpenAssign}
-          />
-        ))}
-      </div>
-    </div>
+    </section>
   );
 };
 
@@ -602,9 +380,9 @@ const KanbanBoard = () => {
   );
   const { stackProjectId } = useAppSelector(layoutSel);
 
-  const [activeTab, setActiveTab] = useState<"Dashboard">("Dashboard");
   const [boardTasks, setBoardTasks] = useState<StackBoardTask[]>([]);
   const [filterMyTasks, setFilterMyTasks] = useState(false);
+  const [search, setSearch] = useState("");
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("");
   const [boardLoading, setBoardLoading] = useState(false);
@@ -642,13 +420,18 @@ const KanbanBoard = () => {
     return Number.isFinite(n) ? n : null;
   }, [userProfile]);
 
+  const searchTerm = search.trim().toLowerCase();
+  const onlyMine = filterMyTasks && myUserId != null;
   const columns = useMemo(
     () =>
       buildColumnsFromTasks(
-        boardTasks,
-        filterMyTasks && myUserId != null ? myUserId : null
+        boardTasks.filter(
+          t =>
+            (!onlyMine || Number(t.assignee?.user_id) === myUserId) &&
+            (!searchTerm || taskMatches(t, searchTerm))
+        )
       ),
-    [boardTasks, filterMyTasks, myUserId]
+    [boardTasks, onlyMine, myUserId, searchTerm]
   );
 
   /** `silent` reloads in place (live updates): no spinner, and a failed reload keeps the board. */
@@ -1031,105 +814,84 @@ const KanbanBoard = () => {
   return (
     <div className="tm-main">
       <div className="tm-topbar">
-        <nav className="tm-breadcrumb" aria-label="breadcrumb">
-          <span className="tm-breadcrumb__item tm-breadcrumb__item--muted">
-            Project
-          </span>
+        <nav className="tm-breadcrumb" aria-label="Breadcrumb">
+          <span className="tm-breadcrumb__item tm-breadcrumb__item--muted">Projects</span>
           <ChevronRightSm />
-          <span className="tm-breadcrumb__item">{projectName || "…"}</span>
+          <h1 className="tm-breadcrumb__item">{projectName || "…"}</h1>
         </nav>
         <div className="tm-topbar__right">
-          <button type="button" className="tm-topbar__icon-btn" aria-label="Notifications">
-            <BellIcon />
+          <div className="tm-avatar-group">
+            {members.slice(0, 3).map((m, i) => (
+              <span
+                key={m.user_id}
+                className="tm-avatar-group__item"
+                style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], color: "#222", zIndex: 3 - i }}
+                title={m.name}
+              >
+                {(m.initials || "?").slice(0, 2)}
+                {/* Covers the initials, which show again if the photo can't load. */}
+                {m.profileImage && (
+                  <img
+                    src={m.profileImage}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={e => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                )}
+              </span>
+            ))}
+            {members.length > 3 && (
+              <span
+                className="tm-avatar-group__item tm-avatar-group__item--overflow"
+                title={members.slice(3).map(m => m.name).join(", ")}
+              >
+                +{members.length - 3}
+              </span>
+            )}
+          </div>
+          <button type="button" className="tm-btn-primary" onClick={() => openNewTask()}>
+            <PlusIcon size={14} />
+            <span>New task</span>
           </button>
         </div>
       </div>
 
-      <div className="tm-subheader">
-        <div className="tm-subheader__top">
-          <div className="tm-subheader__left">
-            <h1 className="tm-subheader__title">{projectName || "Project"}</h1>
-          </div>
-          <div className="tm-subheader__actions">
-            <div className="tm-avatar-group">
-              {members.slice(0, 3).map((m, i) => (
-                <span
-                  key={m.user_id}
-                  className="tm-avatar-group__item"
-                  style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], color: "#222", zIndex: 3 - i }}
-                  title={m.name}
-                >
-                  {(m.initials || "?").slice(0, 2)}
-                  {/* Covers the initials, which show again if the photo can't load. */}
-                  {m.profileImage && (
-                    <img
-                      src={m.profileImage}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      onError={e => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  )}
-                </span>
-              ))}
-              {members.length > 3 && (
-                <span
-                  className="tm-avatar-group__item tm-avatar-group__item--overflow"
-                  style={{ background: "var(--om-violet-50)", color: "var(--om-violet)" }}
-                >
-                  +{members.length - 3}
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="tm-btn-primary"
-              onClick={() => openNewTask()}
-            >
-              <PlusIcon size={14} />
-              <span>New Task</span>
-            </button>
-          </div>
-        </div>
-
+      <div className="tm-toolbar">
         <ProjectWorkGraph projectId={stackProjectId} />
-
-        <div className="tm-subheader__bottom">
-          <div className="tm-tabs">
-            {(["Dashboard"] as const).map(t => (
-              <button
-                key={t}
-                type="button"
-                className={`tm-tabs__tab ${activeTab === t ? "is-active" : ""}`}
-                onClick={() => setActiveTab(t)}
-              >
-                {t === "Dashboard" && <KanbanIcon />}
-                {t}
+        <div className="tm-toolbar__filters">
+          <label className="tm-search">
+            <SearchIcon />
+            <input
+              type="text"
+              placeholder="Search tasks…"
+              aria-label="Search tasks"
+              autoComplete="off"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Escape") setSearch("");
+              }}
+            />
+            {search && (
+              <button type="button" aria-label="Clear search" onClick={() => setSearch("")}>
+                <i className="bx bx-x" aria-hidden />
               </button>
-            ))}
-          </div>
-          <div className="tm-filters">
-            <div className="tm-search">
-              <SearchIcon />
-              <span className="tm-search__placeholder">Search…</span>
-            </div>
-            <button
-              type="button"
-              className={`tm-filter-btn${filterMyTasks ? " is-active" : ""}`}
-              onClick={() => setFilterMyTasks(f => !f)}
-              title="Show only tasks assigned to you"
-            >
-              <i className="bx bx-user-check" aria-hidden />
-              <span>My tasks</span>
-            </button>
-          </div>
+            )}
+          </label>
+          <button
+            type="button"
+            className={classnames("tm-tool-btn", { "is-active": filterMyTasks })}
+            aria-pressed={filterMyTasks}
+            onClick={() => setFilterMyTasks(f => !f)}
+            title="Show only tasks assigned to you"
+          >
+            <i className="bx bx-user-check" aria-hidden />
+            <span>My tasks</span>
+          </button>
         </div>
       </div>
-
-      {boardLoading && (
-        <p className="px-4 py-2 small text-muted mb-0">Loading board…</p>
-      )}
 
       <DndContext
         sensors={sensors}
@@ -1143,7 +905,9 @@ const KanbanBoard = () => {
             <KanbanColumn
               key={col.id}
               col={col}
-              onOpenChecklist={onOpenChecklist}
+              isLoading={boardLoading}
+              emptyText={searchTerm || onlyMine ? "No matching tasks" : "No tasks"}
+              onOpen={onOpenChecklist}
               onOpenAssign={onOpenAssign}
               onAddTask={openNewTask}
             />
@@ -1152,12 +916,7 @@ const KanbanBoard = () => {
         <DragOverlay dropAnimation={null}>
           {activeDragPayload ? (
             <div className="tm-drag-overlay-card">
-              <KanbanCard
-                card={activeDragPayload.card}
-                col={activeDragPayload.col}
-                onOpenChecklist={onOpenChecklist}
-                onOpenAssign={() => {}}
-              />
+              <KanbanCard card={activeDragPayload.card} status={activeDragPayload.col.id} />
             </div>
           ) : null}
         </DragOverlay>
@@ -1173,8 +932,7 @@ const KanbanBoard = () => {
         onDescriptionChange={setNewTaskDesc}
         statuses={COLUMN_ORDER.map(id => ({
           id,
-          label: COLUMN_STYLES[id].label,
-          color: COLUMN_STYLES[id].dotColor,
+          label: COLUMN_LABELS[id],
         }))}
         status={newTaskColumn}
         onStatusChange={setNewTaskColumn}
@@ -1268,7 +1026,7 @@ const KanbanBoard = () => {
       >
         <div className="tm-modal__head">
           <div className="tm-modal__heading">
-            <h2 className="tm-modal__title text-truncate">{checklistCard?.title || "Checklist"}</h2>
+            <h2 className="tm-modal__title">{checklistCard?.title || "Checklist"}</h2>
             <p className="tm-modal__subtitle">
               {checklistCard ? `DF-${checklistCard.id} · ` : ""}
               {checklistTotal === 0
@@ -1285,6 +1043,10 @@ const KanbanBoard = () => {
             <i className="bx bx-x" />
           </button>
         </div>
+
+        {checklistCard?.description && (
+          <p className="tm-checklist__desc">{checklistCard.description}</p>
+        )}
 
         {checklistTotal > 0 && (
           <div className="tm-checklist__progress" aria-hidden="true">

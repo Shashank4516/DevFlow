@@ -390,155 +390,78 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   overflow: hidden;
 }
 
-// ── Top header bar ──────────────────────────────────────
+// ── Header row ──────────────────────────────────────────
 .tm-topbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid $tm-border;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 55px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid $tm-border;
 
   &__right {
     display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  &__icon-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    &:hover svg path {
-      stroke: $tm-white;
-    }
-  }
-
-  &__divider {
-    width: 0;
-    height: 32px;
-    border-left: 1px solid $tm-border;
-  }
-
-  &__profile {
-    display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    cursor: pointer;
-  }
-
-  &__avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    flex-shrink: 0;
-  }
-
-  &__profile-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  &__profile-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    letter-spacing: -0.02em;
-  }
-
-  &__profile-email {
-    font-size: 12px;
-    font-weight: 400;
-    color: $tm-gray;
-    letter-spacing: -0.02em;
   }
 }
 
-// ── Breadcrumb ──────────────────────────────────────────
 .tm-breadcrumb {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 
   &__item {
+    overflow: hidden;
+    margin: 0;
+    font-family: inherit;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: $tm-white;
-    letter-spacing: -0.02em;
+
     &--muted {
+      flex-shrink: 0;
+      font-weight: 500;
       color: $tm-gray;
     }
   }
-}
 
-// ── Sub-header ──────────────────────────────────────────
-.tm-subheader {
-  padding: 20px 20px 0;
-  border-bottom: 1px solid $tm-border;
-  flex-shrink: 0;
-
-  &__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-
-  &__title {
-    font-size: 28px;
-    font-weight: 600;
-    color: $tm-white;
-    letter-spacing: -0.02em;
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+  svg {
+    flex-shrink: 0;
   }
 }
 
-// ── Avatar group ─────────────────────────────────────────
 .tm-avatar-group {
   display: flex;
   align-items: center;
 
   &__item {
     position: relative;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    width: 26px;
+    height: 26px;
+    margin-left: -6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px $tm-bg;
+    font-size: 10px;
     font-weight: 600;
-    color: $tm-white;
-    border: 1px solid $tm-sidebar-bg;
-    margin-left: -8px;
+
     &:first-child {
       margin-left: 0;
     }
+
     &--overflow {
-      font-size: 10px;
+      background: var(--om-violet-50);
+      color: $tm-gray;
     }
 
     img {
@@ -552,114 +475,197 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
 }
 
-// ── Primary button ────────────────────────────────────────
 .tm-btn-primary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: $tm-primary;
-  border: none;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 0;
   border-radius: 8px;
+  background: $tm-primary;
   font-family: $tm-font;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: $tm-on-primary;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 120ms ease;
+
   &:hover {
     background: var(--df-accent-hover);
   }
 }
 
-// ── Tabs ──────────────────────────────────────────────────
-.tm-tabs {
+// ── Toolbar: linked repository, search, filter ───────────
+.tm-toolbar {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 6px 0 0;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px 0 12px;
 
-  &__tab {
+  &__filters {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 8px;
-    height: 25px;
-    background: none;
-    border: none;
-    font-family: $tm-font;
-    font-size: 14px;
-    font-weight: 500;
-    color: $tm-gray;
-    cursor: pointer;
-    letter-spacing: -0.006em;
-    border-bottom: 2px solid transparent;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-    margin-bottom: -1px;
-
-    &.is-active {
-      color: $tm-white;
-      font-weight: 600;
-      border-bottom-color: $tm-primary;
-    }
-    &:hover:not(.is-active) {
-      color: $tm-white;
-    }
+    margin-left: auto;
   }
 }
 
-// ── Filters / search ──────────────────────────────────────
-.tm-filters {
-  display: flex;
+.tm-repos {
+  min-width: 0;
+
+  &__more {
+    flex-shrink: 0;
+    color: $tm-dark-gray;
+  }
+}
+
+.tm-tool-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 6px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid $tm-border;
+  border-radius: 8px;
+  background: none;
+  font-family: $tm-font;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--om-800);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > i {
+    font-size: 16px;
+  }
+
+  > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(var(--om-ink-rgb), 0.06);
+    color: $tm-white;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.is-quiet {
+    border-color: transparent;
+    color: $tm-gray;
+  }
+
+  &.is-active {
+    border-color: transparent;
+    background: rgba(var(--om-ink-rgb), 0.1);
+    color: $tm-white;
+  }
 }
 
 .tm-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
-  width: 215px;
-  height: 34px;
-  background: $tm-input-bg;
+  width: 200px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px 0 10px;
   border: 1px solid $tm-border;
   border-radius: 8px;
-  color: $tm-gray;
+  color: $tm-dark-gray;
+  cursor: text;
+  transition: border-color 120ms ease;
 
-  &__placeholder {
+  &:focus-within {
+    border-color: rgba(var(--df-accent-rgb), 0.5);
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
     font-family: $tm-font;
-    font-size: 14px;
-    font-weight: 400;
+    font-size: 13px;
+    color: $tm-white;
+
+    &::placeholder {
+      color: $tm-dark-gray;
+    }
+  }
+
+  button {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 16px;
     color: $tm-gray;
+
+    &:hover {
+      color: $tm-white;
+    }
   }
 }
 
-.tm-filter-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: $tm-input-bg;
-  border: 1px solid $tm-border;
-  border-radius: 8px;
-  font-family: $tm-font;
-  font-size: 14px;
-  font-weight: 500;
-  color: $tm-white;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  &:hover {
-    background: rgba(var(--om-ink-rgb), 0.08);
+.tm-btn-primary,
+.tm-tool-btn,
+.tm-column__add-btn,
+.tm-card__assignee,
+.tm-search button {
+  &:focus-visible {
+    outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+    outline-offset: 1px;
   }
-  &.is-active {
-    border-color: rgba(var(--df-accent-rgb), 0.5);
-    background: rgba(var(--df-accent-rgb), 0.12);
-    color: var(--df-accent);
+}
+
+// ── Status circle ─────────────────────────────────────────
+.tm-status {
+  flex-shrink: 0;
+  color: $tm-dark-gray;
+
+  &--inprogress {
+    color: $tm-white;
   }
+
+  &--review {
+    color: #f5bd4f;
+  }
+
+  &--complete {
+    color: #22bd73;
+  }
+
+  &__tick {
+    stroke: #ffffff;
+  }
+}
+
+[data-bs-theme="light"] .tm-status--review {
+  color: #e0a11b;
 }
 
 // ─────────────────────────────────────────────────────────
@@ -667,678 +673,253 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 // ─────────────────────────────────────────────────────────
 .tm-board {
   display: flex;
-  gap: 16px;
-  padding: 20px;
-  overflow-x: auto;
-  overflow-y: hidden; // columns handle their own vertical scroll
   flex: 1;
+  align-items: stretch; // columns fill the board and scroll on their own
+  gap: 8px;
   min-height: 0;
-  align-items: stretch; // columns fill the full board height — no dead zone
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 12px 12px;
   scrollbar-width: thin;
-  scrollbar-color: $tm-border transparent;
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: $tm-border;
-    border-radius: 3px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
 }
 
-// ── Column ────────────────────────────────────────────────
 .tm-column {
   display: flex;
+  flex: 1 0 256px;
   flex-direction: column;
-  min-width: 260px;
-  // Allow columns to expand on wide screens (removes big empty right side),
-  // but still keep a minimum so the board can scroll on smaller screens.
-  flex: 1 0 260px;
-  min-height: 0; // allow shrinking in flex context
+  min-width: 256px;
+  min-height: 0;
+  border-radius: 10px;
+  background: rgba(var(--om-ink-rgb), 0.025);
+  transition: background-color 120ms ease;
+
+  &.is-over {
+    background: rgba(var(--om-ink-rgb), 0.06);
+  }
 
   &__header {
-    background: $tm-card-bg;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    padding: 8px 12px;
-    flex-shrink: 0; // header never scrolls away
-    margin-bottom: 12px;
-  }
-
-  &__title {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  &__title-left {
-    display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
-  }
-
-  &__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
+    height: 44px;
+    padding: 0 8px 0 14px;
   }
 
   &__label {
-    font-size: 14px;
-    font-weight: 500;
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
     color: $tm-white;
-    line-height: 1.26;
   }
 
   &__count {
-    font-size: 12px;
-    font-weight: 500;
-    border-radius: 4px;
-    padding: 4px 6px;
-    line-height: 1;
+    flex: 1 1 auto;
+    font-size: 13px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
   }
 
   &__add-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    color: $tm-gray;
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: $tm-gray;
+    cursor: pointer;
+
     &:hover {
+      background: rgba(var(--om-ink-rgb), 0.08);
       color: $tm-white;
     }
   }
 
+  // No scrollbar, so cards keep the same width in every column; a cut-off card shows there is more.
   &__cards {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 12px;
-    flex: 1; // fills remaining column height
+    gap: 8px;
     min-height: 0;
-    overflow-y: auto; // cards scroll inside column — no bottom dead zone
-    padding-bottom: 8px;
-    scrollbar-width: thin;
-    scrollbar-color: $tm-border transparent;
+    overflow-y: auto;
+    padding: 1px 8px 8px;
+    scrollbar-width: none;
+
     &::-webkit-scrollbar {
-      width: 4px;
+      display: none;
     }
-    &::-webkit-scrollbar-thumb {
-      background: $tm-border;
-      border-radius: 3px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 24px 0;
+    font-size: 13px;
+    text-align: center;
+    color: $tm-dark-gray;
+  }
+
+  &__skeleton {
+    flex-shrink: 0;
+    height: 96px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
+    background-size: 200% 100%;
+    animation: tm-checklist-shimmer 1.2s linear infinite;
   }
 }
 
-// Hide scrollbar ONLY for the "To Do" column (still scrollable)
-.tm-column--todo {
-  .tm-column__cards {
-    -ms-overflow-style: none; // old Edge/IE
-    scrollbar-width: none; // Firefox
-    &::-webkit-scrollbar {
-      width: 0;
-      height: 0;
-    }
-  }
-}
-
-// ── Kanban drag & drop ────────────────────────────────────
+// ── Drag & drop ───────────────────────────────────────────
 .tm-card-draggable {
-  cursor: grab;
-  touch-action: none;
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-.tm-card--drop-placeholder {
-  min-height: 188px;
-  border: 2px dashed rgba(var(--bs-primary-rgb), 0.55);
+  flex-shrink: 0;
   border-radius: 8px;
-  background: rgba(var(--bs-body-bg-rgb), 0.35);
-  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+  }
+
+  &.is-dragging {
+    opacity: 0.35;
+  }
 }
 
 .tm-drag-overlay-card {
   cursor: grabbing;
-  transform: rotate(2.5deg);
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.35));
+  transform: rotate(1.5deg);
+
   .tm-card {
+    border-color: rgba(var(--om-ink-rgb), 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
     pointer-events: none;
   }
 }
 
-.tm-column__cards.is-over {
-  border-radius: 8px;
-  background: rgba(var(--bs-primary-rgb), 0.06);
-  box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.25);
-}
-
 // ── Card ──────────────────────────────────────────────────
 .tm-card {
-  background: $tm-card-bg;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
   border: 1px solid $tm-border;
   border-radius: 8px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: border-color 0.15s;
+  background: $tm-card-bg;
+  transition: border-color 120ms ease;
+
   &:hover {
-    border-color: rgba(var(--df-accent-rgb), 0.4);
+    border-color: rgba(var(--om-ink-rgb), 0.18);
   }
 
-  &__header {
+  &__top {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
+    height: 22px;
+    margin-bottom: 4px;
   }
 
-  &__header-actions {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  &__badges {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  &__badge {
+  &__id {
     font-size: 12px;
-    font-weight: 500;
-    line-height: 2em;
-    padding: 0 8px;
-    border-radius: 4px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
   }
 
-  &__menu-btn {
-    background: none;
-    border: none;
-    padding: 4px;
-    cursor: pointer;
-    color: $tm-gray;
-    border-radius: 6px;
+  &__assignee {
     display: flex;
-    align-items: center;
-    &:hover {
-      background: rgba(var(--om-ink-rgb), 0.06);
-      color: $tm-white;
-    }
-  }
-
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__title {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    margin: 0;
-    line-height: 1.26;
-  }
-
-  &__desc {
-    font-size: 12px;
-    font-weight: 400;
-    color: $tm-gray;
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  &__footer {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  &__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__avatars {
-    display: flex;
-    align-items: center;
-  }
-
-  &__avatar {
-    width: 24px;
-    height: 24px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    font-weight: 600;
-    color: $tm-white;
-    border: 1.5px solid $tm-bg;
-    margin-left: -6px;
-    &:first-child {
-      margin-left: 0;
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 0 0 3px rgba(var(--om-ink-rgb), 0.1);
     }
-  }
-
-  &__avatar--img {
-    object-fit: cover;
-  }
-
-  &__avatar--empty {
-    background: rgba(var(--om-ink-rgb), 0.08);
-    color: $tm-dark-gray;
-    font-size: 10px;
-    font-weight: 600;
-  }
-
-  &__avatars--assignee {
-    .tm-card__avatar {
-      margin-left: 0;
-    }
-  }
-
-  &__tags {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__tag {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1;
-    color: $tm-gray;
-
-    svg {
-      display: block;
-      flex-shrink: 0;
-    }
-  }
-}
-
-// ── Progress ──────────────────────────────────────────────
-.tm-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  &__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__label,
-  &__count {
-    font-size: 12px;
-    font-weight: 500;
-    color: $tm-white;
-    line-height: 1;
-  }
-
-  // Segmented progress bar (matches Figma screenshot)
-  &__segments {
-    display: flex;
-    gap: 10px;
-    height: 4px;
-  }
-
-  &__segment {
-    flex: 1;
-    height: 100%;
-    border-radius: 999px;
-    background: rgba(var(--om-ink-rgb), 0.08);
-    position: relative;
-    overflow: hidden;
-
-    &.is-active {
-      background: var(--tm-progress-color, var(--df-accent));
-    }
-
-    &.is-partial::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: var(--tm-progress-partial, 0%);
-      background: var(--tm-progress-color, var(--df-accent));
-      border-radius: inherit;
-    }
-  }
-
-  &.tm-progress--empty {
-    gap: 4px;
-
-    .tm-progress__label {
-      color: var(--om-400);
-      font-weight: 400;
-    }
-
-    .tm-progress__hint {
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--om-400);
-      line-height: 1.35;
-      margin: 0;
-    }
-  }
-}
-
-// ── Work graph (project ↔ Git) ────────────────────────────
-.tm-workgraph {
-  margin: 0 0 16px;
-  padding: 12px 0 0;
-  border-top: 1px solid $tm-border;
-  font-family: $tm-font;
-
-  &__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  &__head-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
 
   &__title {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $tm-gray;
-  }
-
-  &__hint {
-    font-size: 12px;
-    color: $tm-dark-gray;
-  }
-
-  &__head-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 10px;
-    background: $tm-input-bg;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
+    line-height: 19px;
     color: $tm-white;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    &:hover {
-      background: rgba(var(--om-ink-rgb), 0.06);
-      border-color: rgba(var(--om-ink-rgb), 0.12);
+
+    .tm-status {
+      margin-top: 2.5px;
+    }
+
+    span {
+      display: -webkit-box;
+      overflow: hidden;
+      min-width: 0;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
     }
   }
 
-  &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    background: transparent;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    color: $tm-gray;
-    cursor: pointer;
-    &:hover:not(:disabled) {
-      color: $tm-white;
-      border-color: rgba(var(--om-ink-rgb), 0.2);
-    }
-    &:disabled {
-      opacity: 0.5;
-    }
-  }
-
-  &__err {
-    color: #d92d20;
-  }
-
-  &__loading {
-    color: $tm-gray;
-  }
-
-  &__callout {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 10px 12px;
-    background: rgba(var(--df-accent-rgb), 0.08);
-    border: 1px solid rgba(var(--df-accent-rgb), 0.25);
-    border-radius: 8px;
-    color: $tm-gray;
-    font-size: 13px;
-    a {
-      color: var(--df-accent);
-    }
-  }
-
-  &__a {
-    color: $tm-primary;
-    font-weight: 500;
-  }
-
-  &__empty {
-    color: $tm-gray;
-    font-size: 13px;
-  }
-
-  .tm-wg {
-    &__add {
-      color: #16a34a;
-    }
-    &__sub {
-      color: #d92d20;
-    }
-  }
-}
-
-.tm-workgraph__track {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 4px;
-}
-
-.tm-wg-card {
-  flex: 1 1 420px;
-  min-width: 320px;
-  max-width: 100%;
-  background: $tm-input-bg;
-  border: 1px solid $tm-border;
-  border-radius: 10px;
-  padding: 10px 12px;
-
-  &__row {
+  &__chips {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-top: 10px;
   }
 
-  &__name {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    text-decoration: none;
-    word-break: break-all;
-    &:hover {
-      color: var(--df-accent);
-    }
-  }
-
-  &__branch {
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(var(--om-ink-rgb), 0.06);
-    color: $tm-gray;
-    font-weight: 500;
-  }
-
-  &__err {
-    color: #d92d20;
-  }
-
-  &__meta {
-    color: $tm-dark-gray;
-    margin: 0 0 6px;
-  }
-
-  &__diff {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 12px;
-    color: $tm-primary;
-    text-decoration: none;
-    margin-bottom: 8px;
-    padding: 6px 8px;
-    background: rgba(var(--df-accent-rgb), 0.08);
-    border-radius: 6px;
-    &:hover {
-      color: var(--df-accent);
-    }
-  }
-
-  &__diff-stat {
-    color: $tm-gray;
-    font-size: 11px;
-  }
-
-  &__list {
-    list-style: none;
-    margin: 0 0 8px;
-    padding: 0;
-    li {
-      margin-bottom: 4px;
-    }
-  }
-
-  &__link {
-    display: flex;
+  // Kept together, so one count never wraps on its own
+  &__stats {
+    display: inline-flex;
     gap: 6px;
-    align-items: baseline;
+  }
+
+  &__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 2px;
     font-size: 12px;
+    line-height: 16px;
     color: $tm-gray;
-    text-decoration: none;
-    line-height: 1.3;
-    code {
-      color: $tm-white;
-      background: none;
-    }
-    span {
-      flex: 1;
-      min-width: 0;
-    }
-    &:hover {
-      color: $tm-white;
-    }
-  }
 
-  &__prs {
-    border-top: 1px solid $tm-border;
-    padding-top: 8px;
-  }
-
-  &__pr-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: $tm-gray;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-bottom: 4px;
-  }
-
-  &__pr-count {
-    color: #f5bd4f;
-    font-weight: 600;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  &__pr-link {
-    display: block;
-    font-size: 12px;
-    color: var(--df-accent);
-    text-decoration: none;
-    line-height: 1.4;
-    margin-bottom: 4px;
-    word-break: break-word;
-    &:hover {
-      color: var(--df-accent);
+    i {
+      font-size: 14px;
     }
   }
 }
 
-.tm-wg-pill {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 3px 7px;
-  border-radius: 4px;
-  text-decoration: none;
-  border: 1px solid transparent;
-  margin-left: auto;
+.tm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid $tm-border;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
-  &.is-success {
-    color: #16a34a;
-    background: rgba(34, 189, 115, 0.12);
-    border-color: rgba(34, 189, 115, 0.35);
-  }
-  &.is-danger {
-    color: #d92d20;
-    background: rgba(248, 113, 113, 0.1);
-    border-color: rgba(248, 113, 113, 0.35);
-  }
-  &.is-pending {
-    color: #b54708;
-    background: rgba(245, 189, 79, 0.12);
-    border-color: rgba(245, 189, 79, 0.35);
-  }
-  &.is-muted {
-    color: $tm-dark-gray;
-    background: rgba(var(--om-ink-rgb), 0.04);
-    border-color: $tm-border;
+  font-variant-numeric: tabular-nums;
+  color: $tm-gray;
+}
+
+.tm-ring circle {
+  stroke: rgba(var(--om-ink-rgb), 0.18);
+  stroke-width: 1.5;
+
+  &.tm-ring__value {
+    stroke: $tm-white;
   }
 }
 
@@ -1354,14 +935,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     max-height: 300px;
   }
 
-  .tm-subheader__title {
-    font-size: 20px;
-  }
-
-  .tm-board {
-    padding: 12px;
-  }
-
   .tm-column {
     min-width: 240px;
     flex-basis: 240px;
@@ -1372,6 +945,28 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 // ─────────────────────────────────────────────────────────
 //  Add cards: new project, new task, teammate, assign
 // ─────────────────────────────────────────────────────────
+// People photos, on cards and in the dialogs
+.tm-modal__avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+
+  &--none {
+    background: rgba(var(--om-ink-rgb), 0.08);
+    font-size: 13px;
+    color: $tm-gray;
+  }
+}
+
 .tm-modal {
   // Sizes follow shadcn's Dialog, Input, Select and Command.
   --tm-field-bg: transparent;
@@ -1606,13 +1201,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     white-space: nowrap;
   }
 
-  &__dot {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-
   &__popover {
     position: fixed;
     z-index: 10;
@@ -1729,27 +1317,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  &__avatar {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    object-fit: cover;
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1;
-    color: #ffffff;
-
-    &--none {
-      background: rgba(var(--om-ink-rgb), 0.08);
-      font-size: 13px;
-      color: $tm-gray;
-    }
   }
 
   &__person &__avatar {
@@ -2037,6 +1604,14 @@ body[data-bs-theme="dark"] .tm-modal {
 .tm-checklist {
   .tm-modal__head {
     padding-bottom: 14px;
+  }
+
+  &__desc {
+    margin: 0 24px 16px;
+    font-size: 14px;
+    line-height: 21px;
+    overflow-wrap: anywhere;
+    color: var(--om-800);
   }
 
   &__progress {

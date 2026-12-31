@@ -3,6 +3,7 @@ import { Modal } from "reactstrap";
 
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
 import { PillSelect } from "./PillSelect";
+import { StatusIcon } from "./StatusIcon";
 
 const SUBMIT_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵";
 
@@ -14,7 +15,7 @@ interface NewTaskComposerProps<S extends string> {
   onTitleChange: (value: string) => void;
   description: string;
   onDescriptionChange: (value: string) => void;
-  statuses: { id: S; label: string; color: string }[];
+  statuses: { id: S; label: string }[];
   status: S;
   onStatusChange: (value: S) => void;
   people: PickerPerson[];
@@ -141,7 +142,7 @@ export const NewTaskComposer = <S extends string>({
             options={statuses.map(s => ({
               value: s.id,
               label: s.label,
-              media: <span className="tm-modal__dot" style={{ background: s.color }} />,
+              media: <StatusIcon status={s.id} />,
             }))}
             value={status}
             onChange={onStatusChange}
@@ -166,8 +167,8 @@ export const NewTaskComposer = <S extends string>({
             title="Picks the teammate with the fewest open tasks"
             onClick={onSuggest}
           >
-            <i className="bx bxs-magic-wand" aria-hidden="true" />
-            Suggest
+            <i className="bx bx-user-plus" aria-hidden="true" />
+            Auto-assign
           </button>
         </div>
 
