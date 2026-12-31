@@ -11,7 +11,7 @@ import Logo from "../../../components/Logo";
 const Welcome = () => (
   <div className="chat-welcome-section om-empty-chat">
     <div className="om-empty-chat__inner">
-      <Logo size={58} />
+      <Logo size={48} />
       <h2 className="om-empty-chat__title">No conversation open</h2>
       <p className="om-empty-chat__text">
         Pick a chat from your inbox, or find someone to start a new one.
