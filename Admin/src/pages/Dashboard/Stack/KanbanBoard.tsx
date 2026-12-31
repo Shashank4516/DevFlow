@@ -39,8 +39,8 @@ import {
   type TaskAssignee,
 } from "../../../api";
 import { showErrorNotification } from "../../../helpers/notifications";
-import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
-import { SelectField } from "./SelectField";
+import { BoardModal, PersonPicker } from "./BoardModal";
+import { NewTaskComposer } from "./NewTaskComposer";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
@@ -981,8 +981,8 @@ const KanbanBoard = () => {
     setTaskModal(true);
   }, []);
 
-  const handleCreateTask = async () => {
-    if (!stackProjectId || !newTaskTitle.trim() || !hasBackend) return;
+  const handleCreateTask = async (): Promise<boolean> => {
+    if (!stackProjectId || !newTaskTitle.trim() || !hasBackend) return false;
     setIsSavingTask(true);
     try {
       const res = await createProjectTask({
@@ -998,11 +998,11 @@ const KanbanBoard = () => {
       }
       setNewTaskTitle("");
       setNewTaskDesc("");
-      setNewTaskAssignee("");
-      setTaskModal(false);
       window.dispatchEvent(new Event(STACK_COUNTS_REFRESH));
+      return true;
     } catch {
       showErrorNotification("Could not create the task. Please try again.");
+      return false;
     } finally {
       setIsSavingTask(false);
     }
@@ -1163,84 +1163,31 @@ const KanbanBoard = () => {
         </DragOverlay>
       </DndContext>
 
-      <BoardModal
+      <NewTaskComposer
         isOpen={taskModal}
         onClose={() => setTaskModal(false)}
-        title="New task"
-        subtitle={projectName ? `Add a task to ${projectName}.` : undefined}
-        submitLabel="Create task"
-        canSubmit={!!newTaskTitle.trim()}
+        projectName={projectName}
+        title={newTaskTitle}
+        onTitleChange={setNewTaskTitle}
+        description={newTaskDesc}
+        onDescriptionChange={setNewTaskDesc}
+        statuses={COLUMN_ORDER.map(id => ({
+          id,
+          label: COLUMN_STYLES[id].label,
+          color: COLUMN_STYLES[id].dotColor,
+        }))}
+        status={newTaskColumn}
+        onStatusChange={setNewTaskColumn}
+        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+        assignee={newTaskAssignee}
+        onAssigneeChange={setNewTaskAssignee}
+        onSuggest={() => void applySuggestedAssignee()}
+        suggestionReason={
+          suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
+        }
         isBusy={isSavingTask}
-        onSubmit={handleCreateTask}
-      >
-        <div className="tm-modal__field">
-          <label className="tm-modal__label" htmlFor="tm-task-title">
-            Title
-          </label>
-          <input
-            id="tm-task-title"
-            data-autofocus
-            type="text"
-            placeholder="e.g. Fix login redirect"
-            autoComplete="off"
-            value={newTaskTitle}
-            onChange={e => setNewTaskTitle(e.target.value)}
-          />
-        </div>
-        <div className="tm-modal__field">
-          <label className="tm-modal__label" htmlFor="tm-task-description">
-            Description <span>Optional</span>
-          </label>
-          <textarea
-            id="tm-task-description"
-            rows={4}
-            placeholder="Add more detail…"
-            value={newTaskDesc}
-            onChange={e => setNewTaskDesc(e.target.value)}
-          />
-        </div>
-        <div className="tm-modal__row">
-          <SelectField
-            label="Status"
-            options={COLUMN_ORDER.map(id => ({
-              value: id,
-              label: COLUMN_STYLES[id].label,
-              media: (
-                <span className="tm-modal__dot" style={{ background: COLUMN_STYLES[id].dotColor }} />
-              ),
-            }))}
-            value={newTaskColumn}
-            onChange={setNewTaskColumn}
-          />
-          <SelectField<number | "">
-            label="Assignee"
-            searchPlaceholder="Search people…"
-            options={[
-              { value: "", label: "Unassigned", media: <PersonAvatar /> },
-              ...members.map((m, index) => ({
-                value: m.user_id,
-                label: m.name,
-                media: <PersonAvatar name={m.name} image={m.profileImage} index={index} />,
-              })),
-            ]}
-            value={newTaskAssignee}
-            onChange={setNewTaskAssignee}
-            help={
-              suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
-            }
-            headerAction={
-              <button
-                type="button"
-                className="tm-modal__link"
-                title="Picks the teammate with the fewest open tasks"
-                onClick={() => void applySuggestedAssignee()}
-              >
-                Suggest
-              </button>
-            }
-          />
-        </div>
-      </BoardModal>
+        onCreate={handleCreateTask}
+      />
 
       <BoardModal
         isOpen={assignModal}

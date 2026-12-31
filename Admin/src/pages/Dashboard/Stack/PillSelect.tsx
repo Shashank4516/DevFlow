@@ -8,30 +8,27 @@ export type SelectOption<T extends string | number> = {
   media?: React.ReactNode;
 };
 
-interface SelectFieldProps<T extends string | number> {
+interface PillSelectProps<T extends string | number> {
   label: string;
   options: SelectOption<T>[];
   value: T;
   onChange: (value: T) => void;
   /** Placeholder for a search box above the options. Leave out for short lists. */
   searchPlaceholder?: string;
-  headerAction?: React.ReactNode;
-  help?: string;
 }
 
 const GAP = 4;
 const EDGE = 8;
+const WIDTH = 232;
 
-/** A labelled dropdown for the board dialogs, after shadcn's Select and Combobox. */
-export const SelectField = <T extends string | number>({
+/** A small pill that opens a dropdown, after shadcn's Select and Combobox. */
+export const PillSelect = <T extends string | number>({
   label,
   options,
   value,
   onChange,
   searchPlaceholder,
-  headerAction,
-  help,
-}: SelectFieldProps<T>) => {
+}: PillSelectProps<T>) => {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -73,8 +70,8 @@ export const SelectField = <T extends string | number>({
     const below = window.innerHeight - trigger.bottom - GAP - EDGE;
     const opensUp = height > below && trigger.top > window.innerHeight - trigger.bottom;
     setPosition({
-      left: trigger.left,
-      width: trigger.width,
+      left: Math.max(EDGE, Math.min(trigger.left, window.innerWidth - WIDTH - EDGE)),
+      width: WIDTH,
       ...(opensUp
         ? { bottom: window.innerHeight - trigger.top + GAP }
         : { top: trigger.bottom + GAP }),
@@ -129,7 +126,7 @@ export const SelectField = <T extends string | number>({
 
   return (
     <div
-      className="tm-modal__field"
+      className="tm-modal__pill-wrap"
       onKeyUp={event => {
         if (event.key === "Escape" && swallowEscape.current) {
           swallowEscape.current = false;
@@ -137,21 +134,13 @@ export const SelectField = <T extends string | number>({
         }
       }}
     >
-      <div className="tm-modal__label-row">
-        <span className="tm-modal__label" id={`${id}-label`}>
-          {label}
-        </span>
-        {headerAction}
-      </div>
       <button
         ref={triggerRef}
         type="button"
-        id={`${id}-trigger`}
-        className="tm-modal__select"
+        className="tm-modal__pill"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-labelledby={`${id}-label ${id}-trigger`}
-        aria-describedby={help ? `${id}-help` : undefined}
+        aria-label={`${label}: ${selected?.label ?? ""}`}
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={event => {
           if (!isOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
@@ -162,13 +151,7 @@ export const SelectField = <T extends string | number>({
       >
         {selected?.media}
         <span className="tm-modal__select-text">{selected?.label}</span>
-        <i className="bx bx-chevron-down" aria-hidden="true" />
       </button>
-      {help && (
-        <p className="tm-modal__help" id={`${id}-help`}>
-          {help}
-        </p>
-      )}
 
       {isOpen && (
         <div
@@ -204,7 +187,7 @@ export const SelectField = <T extends string | number>({
             className="tm-modal__options"
             role="listbox"
             tabIndex={-1}
-            aria-labelledby={`${id}-label`}
+            aria-label={label}
             aria-activedescendant={searchPlaceholder ? undefined : activeId}
           >
             {shown.map((option, index) => (
