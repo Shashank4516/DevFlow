@@ -1059,6 +1059,17 @@ const KanbanBoard = () => {
                   title={m.name}
                 >
                   {(m.initials || "?").slice(0, 2)}
+                  {/* Covers the initials, which show again if the photo can't load. */}
+                  {m.profileImage && (
+                    <img
+                      src={m.profileImage}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      onError={e => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
                 </span>
               ))}
               {members.length > 3 && (

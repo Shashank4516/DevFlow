@@ -522,6 +522,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   align-items: center;
 
   &__item {
+    position: relative;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -538,6 +539,15 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     }
     &--overflow {
       font-size: 10px;
+    }
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
     }
   }
 }
