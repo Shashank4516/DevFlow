@@ -6,7 +6,7 @@ import ContributionShader from "./ContributionShader";
 
 /** Sign-in and sign-up pages: the animated grid on the left, the form card on the right. */
 const AuthSplitLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className="auth-split">
+  <div className="auth-split" data-bs-theme="dark">
     <div className="auth-split__frame">
       <div className="auth-split__art" aria-hidden="true">
         <ContributionShader className="auth-split__shader" />
