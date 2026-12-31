@@ -204,7 +204,7 @@ $om-gap: 16px;
     font-family: $om-font;
 }
 
-// As wide as the section buttons, and centred on the card's header row next to it.
+// As wide as the account photo at the bottom, and centred on the card's header row next to it.
 .om-brand {
     display: inline-flex;
     flex: 0 0 auto;
@@ -219,8 +219,8 @@ $om-gap: 16px;
 
     &__logo {
         display: block;
-        width: 44px;
-        height: 44px;
+        width: 36px;
+        height: 36px;
     }
 
     &:focus-visible {
