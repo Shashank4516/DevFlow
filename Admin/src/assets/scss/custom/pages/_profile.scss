@@ -1,6 +1,6 @@
 //
-// My profile: one flat page. A band with the dots of the logo and the sign-in page, then a line
-// for each thing, split by hairlines. No cards.
+// My profile: a board of tiles on a four-column grid. The name tile is the biggest and carries
+// the dot pattern of the logo and the sign-in page. Tiles that can be clicked light up.
 //
 
 .om-me {
@@ -101,56 +101,54 @@
     }
 }
 
-// The page ────────────────────────────────────────────────────────────────────
+// The board ───────────────────────────────────────────────────────────────────
 
-.om-me {
-    &__hero {
-        position: relative;
-        overflow: hidden;
-        border-bottom: 1px solid var(--om-line);
+// Nearly square, on the cards and on everything in them.
+$om-bento-radius: 3px;
+
+.om-bento {
+    .om-set-btn {
+        border-radius: $om-bento-radius;
     }
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(152px, auto);
+    gap: 12px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px;
 
     &__dots {
         position: absolute !important;
         inset: 0;
         // Fades out before the name, so the text stays easy to read.
-        mask-image: linear-gradient(to right, transparent 45%, #000 95%);
+        mask-image: linear-gradient(to right, transparent 42%, #000 95%);
     }
 
-    // The band runs edge to edge; what is in it lines up with the rows below.
-    &__who,
-    &__rows {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 0 32px;
-    }
-
-    &__who {
+    &__top {
         position: relative;
         display: flex;
-        align-items: center;
-        gap: 20px;
-        padding-top: 40px;
-        padding-bottom: 40px;
+        align-items: flex-start;
+        justify-content: space-between;
     }
 
     &__photo {
         position: relative;
-        flex: 0 0 auto;
-        width: 88px;
-        height: 88px;
+        width: 96px;
+        height: 96px;
         margin: 0;
         border-radius: 50%;
         background-color: var(--om-raised);
         cursor: pointer;
 
         > img,
-        > .om-me__initials {
+        > .om-bento__initials {
             width: 100%;
             height: 100%;
             border-radius: 50%;
             object-fit: cover;
-            font-size: 28px;
+            font-size: 30px;
             transition: filter 140ms ease;
         }
 
@@ -171,7 +169,7 @@
         justify-content: center;
         width: 100%;
         height: 100%;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         color: var(--om-500);
     }
@@ -183,32 +181,32 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 30px;
-        height: 30px;
-        border: 3px solid var(--om-card);
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--om-tile);
         border-radius: 50%;
         background-color: var(--df-accent);
         color: var(--df-on-accent);
     }
 
     &__id {
-        flex: 1 1 0;
-        min-width: 0;
+        position: relative;
+        margin-top: auto;
 
         h1 {
             margin: 0;
             overflow-wrap: anywhere;
             font-family: $om-font;
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 600;
-            line-height: 34px;
+            line-height: 38px;
             letter-spacing: -0.025em;
             color: var(--om-900);
         }
 
         p {
-            margin: 2px 0 0;
-            font-size: 14px;
+            margin: 4px 0 0;
+            font-size: 15px;
             line-height: 22px;
             color: var(--om-500);
         }
@@ -217,8 +215,8 @@
     &__add {
         @include om-button-reset;
         @include chat-focus;
-        margin-top: 2px;
-        font-size: 14px;
+        margin-top: 4px;
+        font-size: 15px;
         line-height: 22px;
         color: var(--om-500);
 
@@ -227,120 +225,37 @@
         }
     }
 
-    &__rows {
-        padding-top: 8px;
-        padding-bottom: 40px;
-    }
-
-    &__row {
-        display: grid;
-        grid-template-columns: 180px minmax(0, 1fr);
-        gap: 24px;
-        padding: 14px 0;
-
-        & + & {
-            border-top: 1px solid var(--om-line);
-        }
-
-        > h3 {
-            margin: 0;
-            font-family: $om-font;
-            font-size: 13px;
-            font-weight: 500;
-            line-height: 32px;
-            color: var(--om-500);
-        }
-    }
-
-    &__value {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        min-width: 0;
-        min-height: 32px;
-        font-size: 14px;
-        line-height: 21px;
-        color: var(--om-900);
-
-        .is-empty {
-            color: var(--om-400);
-        }
-    }
-
-    &__text {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    // A value that opens something: its icon brightens with the pointer.
-    &__open {
-        @include om-button-reset;
-        @include chat-focus;
-        display: flex;
-        flex: 1 1 auto;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-        min-height: 32px;
-        border-radius: 4px;
-        font-size: 14px;
-        line-height: 21px;
-        text-align: left;
-        color: var(--om-900);
-
-        small {
-            font-size: 13px;
-            font-variant-numeric: tabular-nums;
-            color: var(--om-500);
-        }
-
-        > svg {
-            flex: 0 0 auto;
-            margin-left: auto;
-            color: var(--om-400);
-            transition: color 120ms ease;
-        }
-
-        &:hover > svg {
-            color: var(--om-900);
-        }
-    }
-
-    &__bio {
-        max-width: 560px;
-        overflow-wrap: anywhere;
-        white-space: pre-line;
-    }
-
     // One click changes the status; no menu to open.
     &__statuses {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-left: -10px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: auto;
 
         button {
             @include om-button-reset;
             @include chat-focus;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--om-line);
+            border-radius: $om-bento-radius;
             font-size: 13px;
-            font-weight: 500;
-            white-space: nowrap;
+            font-weight: 600;
+            line-height: 18px;
+            text-align: left;
             color: var(--om-500);
-            transition: background-color 120ms ease, color 120ms ease;
+            transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 
             &:hover {
+                background-color: var(--om-hover);
                 color: var(--om-900);
             }
 
             &[aria-checked="true"] {
-                background-color: rgba(var(--om-ink-rgb), 0.08);
+                border-color: rgba(var(--om-ink-rgb), 0.28);
+                background-color: rgba(var(--om-ink-rgb), 0.07);
                 color: var(--om-900);
             }
         }
@@ -352,19 +267,19 @@
 
         > span {
             flex: 0 0 auto;
-            width: 28px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
         }
     }
 
     &__faces > span {
         overflow: hidden;
-        border: 2px solid var(--om-card);
+        border: 2px solid var(--om-tile);
         border-radius: 50%;
         background-color: var(--om-raised);
 
         & + span {
-            margin-left: -8px;
+            margin-left: -10px;
         }
 
         img {
@@ -376,22 +291,77 @@
     }
 
     &__bots {
-        gap: 4px;
+        gap: 6px;
+    }
+
+    &__count {
+        margin-top: auto;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--om-500);
+
+        b {
+            display: block;
+            font-family: $om-num;
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 36px;
+            letter-spacing: -0.03em;
+            color: var(--om-900);
+        }
+    }
+
+    &__bio {
+        display: -webkit-box;
+        margin: 0;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+        font-size: 14px;
+        line-height: 21px;
+        color: var(--om-800);
+
+        &.is-empty {
+            color: var(--om-400);
+        }
+    }
+
+    &__clock {
+        margin-top: auto;
+        font-family: $om-num;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 34px;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: var(--om-900);
+
+        small {
+            display: block;
+            font-family: $om-font;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 20px;
+            letter-spacing: 0;
+            color: var(--om-500);
+        }
     }
 
     &__photos {
         display: grid;
         flex: 1 1 auto;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
+        gap: 8px;
 
         button {
             @include om-button-reset;
             @include chat-focus;
             position: relative;
-            aspect-ratio: 4 / 3;
+            min-height: 84px;
             overflow: hidden;
-            border-radius: 4px;
+            border-radius: $om-bento-radius;
             background-color: var(--om-raised);
         }
 
@@ -401,11 +371,11 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: opacity 140ms ease;
+            transition: transform 240ms ease;
         }
 
         button:hover img {
-            opacity: 0.85;
+            transform: scale(1.05);
         }
 
         span {
@@ -421,20 +391,66 @@
         }
     }
 
+    &__row {
+        display: flex;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 68px;
+        margin: 0;
+        padding: 10px 16px;
+
+        & + & {
+            border-top: 1px solid var(--om-line);
+        }
+
+        > span {
+            min-width: 0;
+        }
+
+        b,
+        small {
+            display: block;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            line-height: 19px;
+        }
+
+        b {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        small {
+            color: var(--om-500);
+        }
+    }
+
+    label#{&}__row {
+        cursor: pointer;
+    }
+
     &__files {
-        flex: 1 1 auto;
-        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
 
         a {
             @include chat-focus;
             display: flex;
             align-items: center;
             gap: 10px;
-            height: 32px;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--om-line);
+            border-radius: $om-bento-radius;
             text-decoration: none;
             color: var(--om-500);
+            transition: background-color 120ms ease, color 120ms ease;
 
             &:hover {
+                background-color: var(--om-hover);
                 color: var(--om-900);
             }
         }
@@ -447,7 +463,8 @@
             flex: 1 1 auto;
             min-width: 0;
             overflow: hidden;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 500;
             text-overflow: ellipsis;
             white-space: nowrap;
             color: var(--om-900);
@@ -457,6 +474,90 @@
             font-size: 12px;
             white-space: nowrap;
         }
+    }
+}
+
+.om-tile {
+    --om-tile: #161616;
+    @include om-button-reset;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid var(--om-line);
+    border-radius: $om-bento-radius;
+    background-color: var(--om-tile);
+    text-align: left;
+    animation: om-tile-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    @for $i from 2 through 9 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{($i - 1) * 30}ms;
+        }
+    }
+
+    > h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-family: $om-font;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
+        color: var(--om-500);
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &--me {
+        grid-column: span 2;
+        grid-row: span 2;
+        padding: 20px;
+    }
+
+    &--wide {
+        grid-column: span 2;
+    }
+
+    &--full {
+        grid-column: 1 / -1;
+        align-self: start;
+    }
+
+    &--rows {
+        gap: 0;
+        padding: 0;
+    }
+}
+
+button.om-tile {
+    @include chat-focus;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+
+    &:hover {
+        --om-tile: #1b1b1b;
+        border-color: rgba(var(--om-ink-rgb), 0.18);
+    }
+}
+
+@keyframes om-tile-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
     }
 }
 
@@ -531,48 +632,10 @@
 }
 
 @media (max-width: 991.98px) {
-    .om-me__who,
-    .om-me__rows {
-        padding-right: 16px;
-        padding-left: 16px;
+    .om-bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 16px 16px 32px;
     }
-
-    // Photo and name on one line, the button under them.
-    .om-me__who {
-        flex-wrap: wrap;
-        gap: 16px;
-        padding-top: 24px;
-        padding-bottom: 20px;
-
-        > .om-set-btn {
-            flex: 1 0 100%;
-        }
-    }
-
-    .om-me__photo {
-        width: 72px;
-        height: 72px;
-    }
-
-    .om-me__id h1 {
-        font-size: 24px;
-        line-height: 30px;
-    }
-
-    .om-me__dots {
-        mask-image: linear-gradient(to right, transparent 55%, #000 110%);
-    }
-
-    .om-me__row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-        padding: 14px 0;
-
-        > h3 {
-            line-height: 20px;
-        }
-    }
-
 
     .om-me .om-set-btn {
         height: 36px;
@@ -586,7 +649,30 @@
 }
 
 @media (max-width: 575.98px) {
+    .om-bento {
+        grid-auto-rows: minmax(140px, auto);
+
+        &__id h1 {
+            font-size: 28px;
+            line-height: 34px;
+        }
+
+        &__clock {
+            font-size: 24px;
+        }
+
+        &__files {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     .om-pform__grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-tile {
+        animation: none;
     }
 }
