@@ -101,7 +101,7 @@ const formatSize = bytes => {
  * The message shape the chat UI renders. `row` needs id, body, attachments, sender_id,
  * created_at, is_pinned, pinned_at, plus `receiver` and `read`.
  */
-export const toMessage = (row, { receiver, read }) => {
+export const toMessage = (row, { receiver, read, readAt }) => {
   const message = {
     mId: String(row.id),
     text: row.body || "",
@@ -110,6 +110,7 @@ export const toMessage = (row, { receiver, read }) => {
     isPinned: !!row.is_pinned,
     pinnedAt: row.pinned_at ? new Date(row.pinned_at).toISOString() : null,
   };
+  if (readAt) message.meta.readAt = new Date(readAt).toISOString();
   const list = Array.isArray(row.attachments) ? row.attachments : [];
   const images = list.filter(a => a.type === "image").map((a, i) => ({ id: i + 1, downloadLink: fileUrl(a.url) }));
   const files = list

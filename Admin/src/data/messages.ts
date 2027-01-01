@@ -30,6 +30,8 @@ export interface MessagesTypes {
     sent: boolean;
     received: boolean;
     read: boolean;
+    /** When a direct message was seen. Missing for messages seen before this was recorded. */
+    readAt?: string;
     isForwarded?: boolean;
   };
   attachments?: AttachmentTypes[];

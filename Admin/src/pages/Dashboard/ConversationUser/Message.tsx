@@ -1,6 +1,6 @@
 import React from "react";
 import classnames from "classnames";
-import { Check, CheckCheck, CornerUpLeft, Forward, Pin } from "lucide-react";
+import { CornerUpLeft, Forward, Pin } from "lucide-react";
 
 import GitHubMark from "../../../components/GitHubMark";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
@@ -10,6 +10,7 @@ import { formateDate } from "../../../utils";
 import MessageActions from "./MessageActions";
 import { Attachments, Images } from "./MessageMedia";
 import RepliedMessage from "./RepliedMessage";
+import SeenStatus from "./SeenStatus";
 import { useSwipeToReply } from "./useSwipeToReply";
 
 const escapeForRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -99,7 +100,6 @@ const Message = ({
   };
 
   const isPinned = !!message.isPinned;
-  const isSeen = !!message.meta.read;
   const time = formateDate(message.time, "h:mm a");
   const onReply = () => onSetReplyData(message);
   const { rowRef, iconRef } = useSwipeToReply<HTMLDivElement, HTMLSpanElement>(onReply);
@@ -151,10 +151,7 @@ const Message = ({
           {!!message.image?.length && <Images images={message.image} />}
           {!!message.attachments?.length && <Attachments attachments={message.attachments} />}
           {isLatestFromMe && !isChannel && (
-            <div className="om-msg__status">
-              {isSeen ? <CheckCheck size={13} aria-hidden /> : <Check size={13} aria-hidden />}
-              {isSeen ? "Seen" : "Sent"}
-            </div>
+            <SeenStatus isSeen={!!message.meta.read} readAt={message.meta.readAt} />
           )}
         </div>
 

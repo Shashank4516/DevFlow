@@ -7,7 +7,7 @@ import { onDirectMessage, typingIn } from "../lib/demoTeam.js";
 
 const router = Router();
 
-const MESSAGE_COLUMNS = "id, sender_id, receiver_id, body, attachments, is_read, is_pinned, pinned_at, created_at";
+const MESSAGE_COLUMNS = "id, sender_id, receiver_id, body, attachments, is_read, read_at, is_pinned, pinned_at, created_at";
 
 const pair = (a, b) => [Math.min(a, b), Math.max(a, b)];
 const conversationKey = (a, b) => {
@@ -24,7 +24,7 @@ const requireFriend = async (me, peer) => {
   if (!(await areFriends(me, peer))) throw new HttpError(403, "not_friends");
 };
 
-const dmMessage = row => toMessage(row, { receiver: row.receiver_id, read: row.is_read });
+const dmMessage = row => toMessage(row, { receiver: row.receiver_id, read: row.is_read, readAt: row.read_at });
 
 /* ─── Read ─────────────────────────────────────────────────── */
 
@@ -50,7 +50,7 @@ router.get("/api/messages/list.php", async (req, res) => {
   const page = rows.slice(0, limit).reverse();
 
   // Opening the chat reads everything sent to me.
-  await query("UPDATE messages SET is_read = true WHERE conversation_id = $1 AND receiver_id = $2 AND NOT is_read", [
+  await query("UPDATE messages SET is_read = true, read_at = now() WHERE conversation_id = $1 AND receiver_id = $2 AND NOT is_read", [
     conversation.id,
     me,
   ]);
@@ -126,7 +126,7 @@ router.put("/read-conversation/:id", async (req, res) => {
   const peer = idParam(req.params.id, "id");
   const conversation = await findConversation(req.userId, peer);
   if (conversation) {
-    await query("UPDATE messages SET is_read = true WHERE conversation_id = $1 AND receiver_id = $2 AND NOT is_read", [
+    await query("UPDATE messages SET is_read = true, read_at = now() WHERE conversation_id = $1 AND receiver_id = $2 AND NOT is_read", [
       conversation.id,
       req.userId,
     ]);

@@ -1,8 +1,9 @@
 import React from "react";
 import classnames from "classnames";
-import { Check, CheckCheck, Pin } from "lucide-react";
+import { Pin } from "lucide-react";
 
 import GroupBot from "../../../components/GroupBot";
+import SeenBot from "../../../components/SeenBot";
 import StatusBot from "../../../components/StatusBot";
 import TypingDots from "../../../components/TypingDots";
 import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
@@ -46,8 +47,6 @@ const ChatListItem = ({
   onSelect,
   menu,
 }: ChatListItemProps) => {
-  const ticks = lastMessage?.read ? "Seen" : "Sent";
-  const Ticks = lastMessage?.read ? CheckCheck : Check;
   return (
     <li
       className={classnames("om-chatrow", {
@@ -79,7 +78,15 @@ const ChatListItem = ({
                 </span>
               ) : (
                 lastMessage?.fromMe &&
-                !isChannel && <Ticks size={14} aria-label={ticks} />
+                !isChannel && (
+                  // Keyed by message, so a new one starts asleep again.
+                  <SeenBot
+                    key={lastMessage.time}
+                    isSeen={!!lastMessage.read}
+                    size={15}
+                    label={lastMessage.read ? "Seen" : "Sent"}
+                  />
+                )
               )}
             </span>
           </span>
