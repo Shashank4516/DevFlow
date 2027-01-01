@@ -218,11 +218,7 @@ const KanbanCard = ({
         </button>
       </div>
       <h4 className="tm-card__title">
-        <StatusIcon
-          status={status}
-          hasLanded={hasLanded}
-          progress={progress.total > 0 ? progress.done / progress.total : null}
-        />
+        <StatusIcon status={status} hasLanded={hasLanded} />
         <span>{card.title}</span>
       </h4>
       {(progress.total > 0 || card.badges.length > 0 || card.files > 0 || card.comments > 0) && (
