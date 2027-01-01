@@ -659,22 +659,26 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     color: #22bd73;
   }
 
-  // Unlit dots stay just visible, like a display that is switched on
-  &__dot.is-off {
-    opacity: 0.1;
+  // Cut out of the filled middle
+  &__tick {
+    fill: none;
+    stroke: #0a0a0a;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
 
-// Pointing at a card sweeps its symbol once, left to right.
+// Pointing at a card runs once around its ring.
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tm-card:hover .tm-status__dot {
-    animation: tm-status-sweep 320ms ease-out;
+    animation: tm-status-run 320ms ease-out;
   }
 }
 
-@keyframes tm-status-sweep {
+@keyframes tm-status-run {
   40% {
-    opacity: 0.5;
+    opacity: 0.2;
   }
 }
 

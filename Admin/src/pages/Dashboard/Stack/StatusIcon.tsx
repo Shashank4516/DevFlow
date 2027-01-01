@@ -1,18 +1,19 @@
 import React from "react";
 
-/** One 5×5 dot picture per status; "#" is a lit dot. */
-const SYMBOLS: Record<string, string[]> = {
-  // An empty box, waiting to be ticked
-  todo: ["#####", "#...#", "#...#", "#...#", "#####"],
-  // An arrow, moving forward
-  inprogress: ["..#..", "...#.", "#####", "...#.", "..#.."],
-  // An eye, being looked at
-  review: [".###.", "#...#", "#.#.#", "#...#", ".###."],
-  // A tick
-  complete: ["....#", "...##", "#.##.", "###..", ".#..."],
+/** Twelve dots in a ring, clockwise from the top, like the hours on a clock. */
+const DOTS = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i / 12) * Math.PI * 2;
+  return { x: +(10 + 8.6 * Math.sin(angle)).toFixed(2), y: +(10 - 8.6 * Math.cos(angle)).toFixed(2) };
+});
+
+/** What fills the middle of the ring: nothing, half, three quarters, then all of it. */
+const FILL: Record<string, string> = {
+  inprogress: "M10 4.6a5.4 5.4 0 0 1 0 10.8z",
+  review: "M10 10V4.6A5.4 5.4 0 1 1 4.6 10z",
+  complete: "M10 4.6a5.4 5.4 0 1 1 0 10.8a5.4 5.4 0 1 1 0-10.8z",
 };
 
-/** Status as a small dot-matrix symbol, like one cell of an LED display. */
+/** Status as a dotted ring whose middle fills up as the task moves across the board. */
 export const StatusIcon = ({ status, size = 18 }: { status: string; size?: number }) => (
   <svg
     className={`tm-status tm-status--${status}`}
@@ -22,18 +23,18 @@ export const StatusIcon = ({ status, size = 18 }: { status: string; size?: numbe
     fill="currentColor"
     aria-hidden="true"
   >
-    {(SYMBOLS[status] ?? SYMBOLS.todo).map((row, y) =>
-      Array.from(row, (dot, x) => (
-        <circle
-          key={`${x}-${y}`}
-          className={dot === "#" ? "tm-status__dot" : "tm-status__dot is-off"}
-          cx={2 + x * 4}
-          cy={2 + y * 4}
-          r="1.45"
-          style={{ animationDelay: `${x * 50}ms` }}
-        />
-      )),
-    )}
+    {DOTS.map(({ x, y }, i) => (
+      <circle
+        key={i}
+        className="tm-status__dot"
+        cx={x}
+        cy={y}
+        r="1.15"
+        style={{ animationDelay: `${i * 30}ms` }}
+      />
+    ))}
+    {FILL[status] && <path d={FILL[status]} />}
+    {status === "complete" && <path className="tm-status__tick" d="M7.6 10.2l1.7 1.7 3.1-3.5" />}
   </svg>
 );
 
