@@ -2243,7 +2243,7 @@ $om-num: "Inter", $om-font;
         &.is-unread::before {
             content: "";
             position: absolute;
-            top: 23px;
+            top: 25px;
             left: 0;
             width: 6px;
             height: 6px;
@@ -2277,44 +2277,42 @@ $om-num: "Inter", $om-font;
     .om-notif__avatar {
         position: relative;
         flex-shrink: 0;
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
 
         img,
-        > span {
+        .om-notif__initials {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             object-fit: cover;
             background-color: rgba(var(--om-ink-rgb), 0.1);
             font-size: 12px;
             font-weight: 600;
         }
+    }
 
-        // The kind of notification
-        i {
-            position: absolute;
-            right: -5px;
-            bottom: -3px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 18px;
-            height: 18px;
-            border: 2px solid var(--om-card);
-            border-radius: 50%;
-            background-color: var(--om-900);
-            font-size: 10px;
-            line-height: 1;
-            color: var(--om-card);
+    // The ring is the card's own colour, so the badge looks cut out of the photo.
+    .om-notif__type {
+        position: absolute;
+        right: -6px;
+        bottom: -5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--om-900) 16%, var(--om-card));
+        box-shadow: 0 0 0 2px var(--om-card);
+        color: var(--om-900);
 
-            &.is-missed {
-                background-color: var(--om-red);
-                color: #ffffff;
-            }
+        &.is-missed_call {
+            background-color: var(--om-red);
+            color: #ffffff;
         }
     }
 
@@ -2421,7 +2419,7 @@ $om-num: "Inter", $om-font;
     .om-notif__actions {
         display: flex;
         gap: 6px;
-        padding: 0 8px 12px 56px;
+        padding: 0 8px 12px 60px;
 
         button {
             @include om-btn;

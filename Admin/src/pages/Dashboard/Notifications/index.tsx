@@ -9,7 +9,6 @@ import { TABS } from "../../../constants";
 import { useFriendRequests } from "../../../contexts/FriendRequestsContext";
 import {
   NotificationItem,
-  NotificationType,
   useNotifications,
 } from "../../../contexts/NotificationsContext";
 import {
@@ -29,20 +28,9 @@ import {
 import { setStackProjectId } from "../../../redux/layout/actions";
 import { StatusIcon } from "../Stack/StatusIcon";
 import { requestOpenTask } from "../Stack/stackEvents";
+import { NotificationIcon } from "./NotificationIcon";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
-
-const TYPE_ICONS: Record<NotificationType, string> = {
-  friend_request: "bx bxs-user-plus",
-  message: "bx bxs-message-rounded-dots",
-  mention: "bx bx-at",
-  task_assigned: "bx bx-task",
-  review_requested: "bx bx-git-pull-request",
-  missed_call: "mdi mdi-phone-missed",
-  github_push: "bx bxl-github",
-  channel_added: "bx bx-hash",
-  project_added: "bx bx-briefcase",
-};
 
 type Filter = "all" | "unread" | "requests";
 
@@ -206,9 +194,9 @@ const Notifications = () => {
           {item.actor.image ? (
             <img src={item.actor.image} alt="" referrerPolicy="no-referrer" />
           ) : (
-            <span>{initialsOf(item.actor.name)}</span>
+            <span className="om-notif__initials">{initialsOf(item.actor.name)}</span>
           )}
-          <i className={classnames(TYPE_ICONS[item.type], { "is-missed": item.type === "missed_call" })} aria-hidden="true" />
+          <NotificationIcon type={item.type} />
         </span>
         <span className="om-notif__content">
           <span className="om-notif__line">
