@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { Camera, Check, Copy, Download, FileText, LoaderCircle, LogOut, MapPin, Pencil } from "lucide-react";
 
 import { useRedux } from "../../../hooks/index";
-import GroupBot from "../../../components/GroupBot";
+import GroupBot, { type BotMood } from "../../../components/GroupBot";
 import LightBox from "../../../components/LightBox";
 import Loader from "../../../components/Loader";
 import TwinkleGrid from "../../../components/TwinkleGrid";
@@ -47,10 +47,10 @@ function getBasicDetailsWithSaved(reduxBasicDetails: any) {
   return reduxBasicDetails || {};
 }
 
-const STATUSES = [
-  { value: STATUS_TYPES.ACTIVE, tone: "active" },
-  { value: STATUS_TYPES.AWAY, tone: "away" },
-  { value: STATUS_TYPES.DO_NOT_DISTURB, tone: "busy" },
+const STATUSES: { value: string; mood: BotMood }[] = [
+  { value: STATUS_TYPES.ACTIVE, mood: "active" },
+  { value: STATUS_TYPES.AWAY, mood: "away" },
+  { value: STATUS_TYPES.DO_NOT_DISTURB, mood: "busy" },
 ];
 const PHOTOS_SHOWN = 4;
 const FACES_SHOWN = 4;
@@ -293,7 +293,7 @@ const Index = () => {
           <section className="om-tile om-tile--wide">
             <h3>Status</h3>
             <div className="om-bento__statuses" role="radiogroup" aria-label="Status">
-              {STATUSES.map(({ value, tone }) => (
+              {STATUSES.map(({ value, mood }) => (
                 <button
                   key={value}
                   type="button"
@@ -301,7 +301,7 @@ const Index = () => {
                   aria-checked={value === currentStatus}
                   onClick={() => value !== currentStatus && save("status", value)}
                 >
-                  <span className={`om-status-dot is-${tone}`} aria-hidden />
+                  <GroupBot mood={mood} />
                   {value}
                 </button>
               ))}

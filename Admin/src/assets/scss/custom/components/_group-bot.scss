@@ -68,6 +68,117 @@ $bot-colors: (
     }
 }
 
+// The status bots. They react when any part of their button is pointed at.
+.om-bot--active {
+    --bot: var(--om-green);
+}
+
+.om-bot--away {
+    --bot: var(--om-tone-amber);
+
+    .om-bot__eye {
+        animation: none;
+        transition: transform 200ms ease;
+    }
+
+    .om-bot__body {
+        transform-origin: 24px 44px;
+        animation: om-bot-breathe 3.2s ease-in-out infinite;
+    }
+
+    .om-bot__zzz path {
+        fill: none;
+        stroke: var(--bot);
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation: om-bot-snore 3.2s ease-in-out infinite;
+
+        & + path {
+            animation-delay: 500ms;
+        }
+    }
+}
+
+.om-bot--busy {
+    --bot: var(--om-red);
+}
+
+@media (hover: hover) {
+    button:hover > .om-bot--active {
+        transform: scale(1.1) rotate(-5deg);
+
+        .om-bot__eye {
+            opacity: 0;
+        }
+
+        .om-bot__smile {
+            opacity: 1;
+        }
+    }
+
+    // Wakes up.
+    button:hover > .om-bot--away {
+        transform: scale(1.06);
+
+        .om-bot__eye {
+            opacity: 1;
+            transform: scale(0.85, 2.6);
+        }
+
+        .om-bot__smile,
+        .om-bot__zzz {
+            opacity: 0;
+        }
+    }
+
+    // Shakes its head.
+    button:hover > .om-bot--busy {
+        transform: none;
+
+        .om-bot__eye {
+            opacity: 1;
+        }
+
+        .om-bot__smile {
+            opacity: 0;
+        }
+
+        .om-bot__face {
+            animation: om-bot-no 420ms ease-in-out 2;
+        }
+    }
+}
+
+@keyframes om-bot-breathe {
+    50% {
+        transform: scale(1.03, 0.95);
+    }
+}
+
+@keyframes om-bot-snore {
+    0%,
+    100% {
+        opacity: 0.15;
+        transform: translate(-2px, 3px);
+    }
+
+    50% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes om-bot-no {
+    25% {
+        transform: translateX(-4px);
+    }
+
+    75% {
+        transform: translateX(4px);
+    }
+}
+
 @keyframes om-bot-blink {
     0%,
     94%,
@@ -93,7 +204,10 @@ $bot-colors: (
 @media (prefers-reduced-motion: reduce) {
     .om-bot,
     .om-bot__eye,
-    .om-bot.is-busy .om-bot__face {
+    .om-bot.is-busy .om-bot__face,
+    .om-bot--away .om-bot__body,
+    .om-bot--away .om-bot__zzz path,
+    button:hover > .om-bot--busy .om-bot__face {
         animation: none;
         transition: none;
     }

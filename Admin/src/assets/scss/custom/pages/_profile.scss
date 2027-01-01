@@ -84,23 +84,6 @@
     }
 }
 
-.om-status-dot {
-    display: inline-block;
-    flex: 0 0 auto;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: var(--om-green);
-
-    &.is-away {
-        background-color: var(--om-tone-amber);
-    }
-
-    &.is-busy {
-        background-color: var(--om-red);
-    }
-}
-
 // The board ───────────────────────────────────────────────────────────────────
 
 // Apple's corners: the curve eases in and out of the straight edge instead of starting at once.
@@ -262,6 +245,27 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
             &:hover {
                 background-color: var(--om-hover);
                 color: var(--om-900);
+            }
+
+            .om-bot {
+                width: 34px;
+                height: 34px;
+                opacity: 0.55;
+                transition: opacity 160ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            &:hover .om-bot,
+            &[aria-checked="true"] .om-bot {
+                opacity: 1;
+            }
+
+            // The one just picked hops.
+            &[aria-checked="true"] .om-bot {
+                animation: om-status-hop 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
+
+                @media (prefers-reduced-motion: reduce) {
+                    animation: none;
+                }
             }
 
             &[aria-checked="true"] {
@@ -562,6 +566,16 @@ button.om-tile {
     &:hover {
         --om-tile: #1b1b1b;
         border-color: rgba(var(--om-ink-rgb), 0.18);
+    }
+}
+
+@keyframes om-status-hop {
+    35% {
+        transform: translateY(-7px) scale(0.96, 1.06);
+    }
+
+    75% {
+        transform: translateY(0) scale(1.08, 0.9);
     }
 }
 

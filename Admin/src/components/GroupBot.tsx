@@ -61,6 +61,14 @@ const lookFor = (id: string | number) => {
   return { n, body: BODIES[n % 8], eyes: EYES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
 };
 
+/** Three more bots, one for each status: wide awake, asleep, and not to be bothered. */
+export type BotMood = "active" | "away" | "busy";
+const MOODS: Record<BotMood, { n: number; body: (typeof BODIES)[number]; eyes: [number, number][]; color: string }> = {
+  active: { n: 1, body: BODIES[0], eyes: EYES[0], color: "active" },
+  away: { n: 2, body: { ...BODIES[4], y: 2 }, eyes: [[9, 3.4], [9, 3.4]], color: "away" },
+  busy: { n: 3, body: BODIES[5], eyes: [[9.6, 5], [9.6, 5]], color: "busy" },
+};
+
 /* ─── Looking around: one loop moves every bot on the page ─── */
 
 type Bot = {
@@ -174,18 +182,20 @@ const join = (bot: Bot) => {
 
 interface GroupBotProps {
   /** The group's id. It decides the look, so a group has the same bot everywhere. */
-  id: string | number;
+  id?: string | number;
+  /** Shows a status instead of a group. */
+  mood?: BotMood;
   /** Someone is typing in the group: its eyes go back and forth. */
   isBusy?: boolean;
 }
 
 /** A group's icon: a small bot that watches the pointer, blinks, and smiles when pointed at. */
-const GroupBot = ({ id, isBusy }: GroupBotProps) => {
+const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const headRef = useRef<SVGGElement>(null);
   const leftRef = useRef<SVGGElement>(null);
   const rightRef = useRef<SVGGElement>(null);
-  const { n, body, eyes, color } = lookFor(id);
+  const { n, body, eyes, color } = mood ? MOODS[mood] : lookFor(id);
 
   useEffect(() => {
     if (!svgRef.current || !headRef.current || !leftRef.current || !rightRef.current) return undefined;
@@ -202,8 +212,9 @@ const GroupBot = ({ id, isBusy }: GroupBotProps) => {
     };
     place(bot);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (mood === "away") return undefined; // Asleep, so it does not look around.
     return join(bot);
-  }, [body]);
+  }, [body, mood]);
 
   return (
     <svg ref={svgRef} className={classnames("om-bot", `om-bot--${color}`, { "is-busy": isBusy })} viewBox="0 0 48 48" aria-hidden>
@@ -216,20 +227,29 @@ const GroupBot = ({ id, isBusy }: GroupBotProps) => {
               ref={i ? rightRef : leftRef}
               transform={`translate(${MID + (i ? 6.52 : -6.52)} ${MID + body.y}) scale(0.9 1)`}
             >
-              <rect
-                className="om-bot__eye"
-                style={{ animationDuration: `${4.2 + (n % 5) * 0.7}s`, animationDelay: `${-(n % 7) * 0.9}s` }}
-                x={-width / 2}
-                y={-height / 2}
-                width={width}
-                height={height}
-                rx={Math.min(width, height) / 2}
-              />
+              {/* A frown: both eyes slope down to the middle. */}
+              <g transform={mood === "busy" ? `rotate(${i ? -22 : 22})` : undefined}>
+                <rect
+                  className="om-bot__eye"
+                  style={{ animationDuration: `${4.2 + (n % 5) * 0.7}s`, animationDelay: `${-(n % 7) * 0.9}s` }}
+                  x={-width / 2}
+                  y={-height / 2}
+                  width={width}
+                  height={height}
+                  rx={Math.min(width, height) / 2}
+                />
+              </g>
               <path className="om-bot__smile" d="M-4.3 2.2Q0 -5.2 4.3 2.2" />
             </g>
           ))}
         </g>
       </g>
+      {mood === "away" && (
+        <g className="om-bot__zzz">
+          <path d="M42 8h6l-6 7h6" />
+          <path d="M52 -2h5l-5 6h5" />
+        </g>
+      )}
     </svg>
   );
 };
