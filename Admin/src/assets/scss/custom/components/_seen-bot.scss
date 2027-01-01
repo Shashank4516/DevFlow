@@ -1,28 +1,38 @@
-// Under a sent message and in the chat list: a bot hidden in the dark, only its eyes showing.
-// Closed until the message is seen.
+// Under a sent message and in the chat list: a bot holding the dark page up like a blanket.
+// Its eyes stay behind the edge until the message is seen.
 .om-seen-bot {
     flex: 0 0 auto;
     overflow: visible;
 
+    &__mask {
+        overflow: hidden;
+    }
+
+    &__hands {
+        fill: #5c5c5c;
+        transition: fill 240ms ease;
+    }
+
     &__lids {
         fill: none;
         stroke: #7a7a7a;
-        stroke-width: 1.6;
+        stroke-width: 1.5;
         stroke-linecap: round;
     }
 
+    // Below the edge, so the mask hides them.
     &__eyes {
         fill: #fff;
-        opacity: 0;
-        transform: scaleY(0.1);
-        transform-box: fill-box;
-        transform-origin: center;
-        transition: transform 240ms ease;
+        transform: translateY(9px);
+        transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms;
     }
 
     &.is-awake {
+        .om-seen-bot__hands {
+            fill: #9a9a9a;
+        }
+
         .om-seen-bot__eyes {
-            opacity: 1;
             transform: none;
         }
 
@@ -31,21 +41,37 @@
         }
     }
 
-    // Once, when the message is seen while you are looking: the eyes open, read the message above, blink.
+    // Once, when the message is seen while you are looking: the hands pull, the eyes come up,
+    // read the message above, then duck behind the edge for a blink.
     @media (prefers-reduced-motion: no-preference) {
+        &.just-woke &__hands {
+            animation: om-seen-bot-pull 460ms ease-out;
+        }
+
         &.just-woke &__gaze {
-            animation: om-seen-bot-read 1700ms ease-in-out 420ms;
+            animation: om-seen-bot-read 1700ms ease-in-out 560ms;
         }
 
         &.just-woke &__eyes {
-            animation: om-seen-bot-blink 220ms ease-in-out 2250ms;
+            animation: om-seen-bot-duck 300ms ease-in-out 2400ms;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
+        &__hands,
         &__eyes {
             transition: none;
         }
+    }
+}
+
+@keyframes om-seen-bot-pull {
+    35% {
+        transform: translateY(-2px);
+    }
+
+    70% {
+        transform: translateY(0.8px);
     }
 }
 
@@ -58,17 +84,17 @@
 
     18%,
     30% {
-        transform: translate(-1.6px, -1.6px);
+        transform: translate(-0.9px, -1.2px);
     }
 
     65%,
     80% {
-        transform: translate(1.6px, -1.6px);
+        transform: translate(0.9px, -1.2px);
     }
 }
 
-@keyframes om-seen-bot-blink {
+@keyframes om-seen-bot-duck {
     50% {
-        transform: scaleY(0.1);
+        transform: translateY(9px);
     }
 }
