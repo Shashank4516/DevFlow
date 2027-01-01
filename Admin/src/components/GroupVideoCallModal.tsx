@@ -92,6 +92,9 @@ const GroupVideoCallModal = ({
     return Array.from(ids);
   }, [channel?.members, incomingCall?.participants, myId]);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const closeModal = async () => {
     if (!sessionRef.current && direction === "incoming" && incomingCall?.id && myId) {
       // Declined: the card goes away at once, not after the network answers.
@@ -99,16 +102,12 @@ const GroupVideoCallModal = ({
       await declineGroupVideoCall(incomingCall.id, myId).catch(() => {});
       return;
     }
-    try {
-      if (sessionRef.current) {
-        await sessionRef.current.end();
-        sessionRef.current = null;
-      }
-    } finally {
-      startedRef.current = false;
-      setRemoteTiles([]);
-      onClose();
-    }
+    // The window closes at once; the others hear about it in the background.
+    void sessionRef.current?.end();
+    sessionRef.current = null;
+    startedRef.current = false;
+    setRemoteTiles([]);
+    onClose();
   };
 
   const upsertRemoteTile = (peerId: string, stream: MediaStream) => {
@@ -134,7 +133,9 @@ const GroupVideoCallModal = ({
       isCaller,
       onStatusChange: setStatus,
       onError: setError,
+      onRemoteEnd: () => onCloseRef.current(),
       onRemoteStream: update => upsertRemoteTile(update.peerId, update.stream),
+      onPeerLeft: peerId => setRemoteTiles(prev => prev.filter(tile => tile.peerId !== peerId)),
     });
   };
 
@@ -160,6 +161,11 @@ const GroupVideoCallModal = ({
         participants: participantIds,
       });
       const session = createSession(callId, channelId, true);
+      if (!startedRef.current) {
+        // Hung up before the call was created: don't leave the others ringing.
+        await session.end();
+        return;
+      }
       sessionRef.current = session;
       await session.join();
     } catch (e: any) {
@@ -203,7 +209,7 @@ const GroupVideoCallModal = ({
       startOutgoingCall();
     }
     return () => {
-      sessionRef.current?.cleanup(false);
+      void sessionRef.current?.end();
       sessionRef.current = null;
       startedRef.current = false;
       setRemoteTiles([]);
@@ -229,8 +235,6 @@ const GroupVideoCallModal = ({
     direction === "incoming" && status === "ringing" && !startedRef.current;
 
   // Goes away by itself when the caller hangs up, or when it was answered elsewhere.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const ringingId = isIncomingPrompt ? incomingCall?.id : undefined;
   useEffect(() => {
     if (!ringingId) return undefined;

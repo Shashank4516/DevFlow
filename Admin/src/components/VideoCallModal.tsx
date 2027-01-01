@@ -68,9 +68,13 @@ const VideoCallModal = ({
     [peer?.firstName, peer?.lastName].filter(Boolean).join(" ") ||
     "Video call";
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const closeModal = async () => {
     if (sessionRef.current) {
-      await sessionRef.current.end();
+      // The window closes at once; the other side closes when it hears about it.
+      void sessionRef.current.end();
       sessionRef.current = null;
     } else if (direction === "incoming" && incomingCall?.id) {
       // Declined: the card goes away at once, not after the network answers.
@@ -99,6 +103,7 @@ const VideoCallModal = ({
       remoteVideo: remoteVideoRef.current,
       onStatusChange: setStatus,
       onError: setError,
+      onRemoteEnd: () => onCloseRef.current(),
     });
   };
 
@@ -125,6 +130,11 @@ const VideoCallModal = ({
         receiver: peer,
       });
       const session = createSession(callId, receiver.id, "caller");
+      if (!startedRef.current) {
+        // Hung up before the call was created: don't leave the other side ringing.
+        await session.end();
+        return;
+      }
       sessionRef.current = session;
       await session.startOutgoing();
     } catch (e: any) {
@@ -163,10 +173,10 @@ const VideoCallModal = ({
   };
 
   useEffect(() => {
-    if (!isOpen || direction !== "outgoing") return;
-    startOutgoingCall();
+    if (!isOpen) return;
+    if (direction === "outgoing") startOutgoingCall();
     return () => {
-      sessionRef.current?.cleanup(false);
+      void sessionRef.current?.end();
       sessionRef.current = null;
       startedRef.current = false;
     };
@@ -192,8 +202,6 @@ const VideoCallModal = ({
     direction === "incoming" && status === "ringing" && !startedRef.current;
 
   // Goes away by itself when the caller hangs up, or when it was answered elsewhere.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const ringingId = isIncomingPrompt ? incomingCall?.id : undefined;
   useEffect(() => {
     if (!ringingId) return undefined;
