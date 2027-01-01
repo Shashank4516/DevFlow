@@ -284,6 +284,10 @@
             border-radius: 8px;
         }
 
+        &.is-bot {
+            background: none;
+        }
+
         img {
             width: 100%;
             height: 100%;
@@ -478,6 +482,12 @@
 
         &.is-channel {
             border-radius: 8px;
+        }
+
+        // The bot hops a little outside its box.
+        &.is-bot {
+            overflow: visible;
+            background: none;
         }
 
         img {

@@ -15,9 +15,9 @@ import {
 import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import GroupBot from "../../../components/GroupBot";
 import VideoCallModal from "../../../components/VideoCallModal";
 import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
-import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
 
 interface GroupInfoProps {
   chatUserDetails: any;
@@ -91,7 +91,13 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
         <DetailProfile
           name={name}
           subtitle={`Group · ${members.length} member${members.length === 1 ? "" : "s"}`}
-          avatar={<img src={chatUserDetails.profileImage || groupAvatar} alt="" />}
+          avatar={
+            chatUserDetails.profileImage ? (
+              <img src={chatUserDetails.profileImage} alt="" />
+            ) : (
+              <GroupBot id={chatUserDetails.id} />
+            )
+          }
         />
 
         <DetailSection title="Group detail" defaultOpen>

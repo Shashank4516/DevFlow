@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronDown,
   Ellipsis,
-  Hash,
   Info,
   Pin,
   Search,
@@ -25,6 +24,7 @@ import {
 } from "lucide-react";
 
 // hooks
+import GroupBot from "../../../components/GroupBot";
 import { useRedux } from "../../../hooks/index";
 
 // components
@@ -84,11 +84,11 @@ const ProfileImage = ({
       >
         <ChevronLeft size={20} />
       </Link>
-      <button type="button" className={classnames("om-chat-who__avatar user-profile-show", { "is-channel": isChannel })} onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
+      <button type="button" className={classnames("om-chat-who__avatar user-profile-show", { "is-channel": isChannel, "is-bot": isChannel && !chatUserDetails.profileImage })} onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
         {chatUserDetails.profileImage ? (
           <img src={chatUserDetails.profileImage} alt="" />
         ) : isChannel ? (
-          <Hash size={16} aria-hidden />
+          <GroupBot id={chatUserDetails.id} isBusy={!!typing} />
         ) : (
           initials || "?"
         )}

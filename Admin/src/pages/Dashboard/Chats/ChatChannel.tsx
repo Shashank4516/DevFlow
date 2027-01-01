@@ -14,6 +14,7 @@ interface ChannelProps {
 const ChatChannel = ({ channel, selectedChat, onSelectChat }: ChannelProps) => (
   <ChatListItem
     isChannel
+    channelId={channel.id}
     name={channel.name}
     image={(channel as any).profileImage}
     isSelected={!!selectedChat && selectedChat === channel.id}

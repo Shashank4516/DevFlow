@@ -1,7 +1,8 @@
 import React from "react";
 import classnames from "classnames";
-import { Check, CheckCheck, Hash, Pin } from "lucide-react";
+import { Check, CheckCheck, Pin } from "lucide-react";
 
+import GroupBot from "../../../components/GroupBot";
 import TypingDots from "../../../components/TypingDots";
 import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
 
@@ -10,6 +11,8 @@ interface ChatListItemProps {
   image?: string | null;
   initials?: string;
   isChannel?: boolean;
+  /** A group's id, for its bot. */
+  channelId?: string | number;
   isOnline?: boolean;
   isPinned?: boolean;
   isSelected: boolean;
@@ -30,6 +33,7 @@ const ChatListItem = ({
   image,
   initials,
   isChannel,
+  channelId,
   isOnline,
   isPinned,
   isSelected,
@@ -51,8 +55,8 @@ const ChatListItem = ({
       })}
     >
       <button type="button" className="om-chatrow__main" onClick={onSelect} aria-current={isSelected || undefined}>
-        <span className={classnames("om-chatrow__avatar", { "is-channel": isChannel })}>
-          {image ? <img src={image} alt="" /> : isChannel ? <Hash size={16} aria-hidden /> : initials}
+        <span className={classnames("om-chatrow__avatar", { "is-channel": isChannel, "is-bot": !image && channelId != null })}>
+          {image ? <img src={image} alt="" /> : channelId != null ? <GroupBot id={channelId} isBusy={!!typing} /> : initials}
           {isOnline && <i className="om-presence" role="img" aria-label="Online" />}
         </span>
         <span className="om-chatrow__text">
