@@ -184,10 +184,12 @@ const ChevronRightSm = () => (
 const KanbanCard = ({
   card,
   status,
+  hasLanded,
   onOpenAssign,
 }: {
   card: Card;
   status: ColumnKey;
+  hasLanded?: boolean;
   onOpenAssign?: (card: Card) => void;
 }) => {
   const { assignee, progress } = card;
@@ -216,7 +218,7 @@ const KanbanCard = ({
         </button>
       </div>
       <h4 className="tm-card__title">
-        <StatusIcon status={status} />
+        <StatusIcon status={status} seed={Number(card.id) || 0} hasLanded={hasLanded} />
         <span>{card.title}</span>
       </h4>
       {(progress.total > 0 || card.badges.length > 0 || card.files > 0 || card.comments > 0) && (
@@ -255,6 +257,9 @@ const KanbanCard = ({
 };
 
 /* ─── Draggable card ──────────────────────────────────────── */
+/** The column each card was last shown in. A card that turns up in another one was just moved. */
+const lastColumn = new Map<string, ColumnKey>();
+
 const DraggableKanbanCard = ({
   card,
   status,
@@ -270,6 +275,11 @@ const DraggableKanbanCard = ({
     id: card.id,
     data: { columnId: status },
   });
+  // A move mounts the card again in its new column.
+  const [hasLanded] = useState(() => (lastColumn.get(card.id) ?? status) !== status);
+  useEffect(() => {
+    lastColumn.set(card.id, status);
+  }, [card.id, status]);
   return (
     <div
       ref={setNodeRef}
@@ -284,7 +294,7 @@ const DraggableKanbanCard = ({
         }
       }}
     >
-      <KanbanCard card={card} status={status} onOpenAssign={onOpenAssign} />
+      <KanbanCard card={card} status={status} hasLanded={hasLanded} onOpenAssign={onOpenAssign} />
     </div>
   );
 };

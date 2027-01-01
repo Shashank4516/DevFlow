@@ -658,30 +658,334 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &--complete {
     color: #22bd73;
   }
+}
 
-  // Cut out of the filled middle
-  &__tick {
+// The status bots. Each one keeps doing what its column means, and reacts once when
+// its card is moved there.
+.tm-bot {
+  overflow: visible;
+  fill: currentColor;
+
+  &__face {
+    fill: #0a0a0a;
+  }
+
+  &__line,
+  &__z {
     fill: none;
     stroke: #0a0a0a;
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-}
 
-// Pointing at a card runs once around its ring.
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tm-card:hover .tm-status__dot {
-    animation: tm-status-run 320ms ease-out;
+  &__z {
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+
+  &__pupil {
+    fill: currentColor;
+  }
+
+  &__sparks circle {
+    opacity: 0;
+  }
+
+  &__react,
+  &__body,
+  &__face,
+  &__blink {
+    transform-box: fill-box;
+    transform-origin: center;
   }
 }
 
-@keyframes tm-status-run {
+@media (prefers-reduced-motion: no-preference) {
+  .tm-bot:not(.is-still) {
+    .tm-bot__body,
+    .tm-bot__face,
+    .tm-bot__blink,
+    .tm-bot__pupil,
+    .tm-bot__z,
+    .tm-bot__sparks circle {
+      animation-delay: var(--bot-delay, 0s);
+      animation-iteration-count: infinite;
+      animation-timing-function: ease-in-out;
+    }
+
+    // To Do: sleeps. Slow breaths, and a "z" drifts off.
+    &.tm-status--todo {
+      .tm-bot__body {
+        transform-origin: 50% 100%;
+        animation-name: tm-bot-breathe;
+        animation-duration: 3.4s;
+      }
+
+      .tm-bot__z {
+        animation-name: tm-bot-snore;
+        animation-duration: 3.4s;
+      }
+    }
+
+    // In Progress: works. Reads along line by line, nodding and blinking.
+    &.tm-status--inprogress {
+      .tm-bot__body {
+        animation-name: tm-bot-nod;
+        animation-duration: 0.7s;
+      }
+
+      .tm-bot__face {
+        animation-name: tm-bot-read;
+        animation-duration: 2.1s;
+      }
+
+      .tm-bot__blink {
+        animation-name: tm-bot-blink;
+        animation-duration: 3.7s;
+      }
+    }
+
+    // Review: inspects. Leans from side to side while the big eye looks around.
+    &.tm-status--review {
+      .tm-bot__body {
+        animation-name: tm-bot-lean;
+        animation-duration: 4.2s;
+      }
+
+      .tm-bot__pupil {
+        animation-name: tm-bot-inspect;
+        animation-duration: 4.2s;
+      }
+    }
+
+    // Complete: celebrates. Two hops and a few sparks, then a rest.
+    &.tm-status--complete {
+      .tm-bot__body {
+        transform-origin: 50% 100%;
+        animation-name: tm-bot-hop;
+        animation-duration: 3.6s;
+      }
+
+      .tm-bot__sparks circle {
+        animation-name: tm-bot-spark;
+        animation-duration: 3.6s;
+      }
+    }
+
+    &.has-landed .tm-bot__react {
+      animation: 700ms ease-out both;
+    }
+
+    // Flops down and dozes off
+    &.has-landed.tm-status--todo .tm-bot__react {
+      transform-origin: 50% 100%;
+      animation-name: tm-bot-flop;
+    }
+
+    // Jumps up, ready to go
+    &.has-landed.tm-status--inprogress .tm-bot__react {
+      transform-origin: 50% 100%;
+      animation-name: tm-bot-wake;
+    }
+
+    // Comes close for a good look
+    &.has-landed.tm-status--review .tm-bot__react {
+      animation-name: tm-bot-zoom;
+      animation-duration: 900ms;
+    }
+
+    // Somersault
+    &.has-landed.tm-status--complete .tm-bot__react {
+      animation-name: tm-bot-flip;
+      animation-duration: 800ms;
+    }
+  }
+
+  // A card is held over the column: its bot jumps for it.
+  .tm-column.is-over .tm-column__header .tm-bot__react {
+    transform-origin: 50% 100%;
+    animation: tm-bot-wake 600ms ease-out infinite;
+  }
+}
+
+@keyframes tm-bot-breathe {
+  50% {
+    transform: scale(1.05, 0.9);
+  }
+}
+
+@keyframes tm-bot-snore {
+  0% {
+    opacity: 0;
+    transform: translate(-1px, 2px);
+  }
+
+  40%,
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(1.5px, -2.5px);
+  }
+}
+
+@keyframes tm-bot-nod {
+  50% {
+    transform: translateY(0.7px);
+  }
+}
+
+@keyframes tm-bot-read {
+  0%,
+  100% {
+    transform: translate(-2.4px, 0.6px);
+  }
+
+  75% {
+    transform: translate(2.4px, 0.6px);
+  }
+}
+
+@keyframes tm-bot-blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes tm-bot-lean {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  40%,
+  60% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes tm-bot-inspect {
+  0%,
+  100% {
+    transform: translate(-1.3px, 0);
+  }
+
+  25% {
+    transform: translate(0, -1.3px);
+  }
+
+  50% {
+    transform: translate(1.3px, 0);
+  }
+
+  75% {
+    transform: translate(0, 1.3px);
+  }
+}
+
+@keyframes tm-bot-hop {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+
+  5%,
+  25% {
+    transform: scale(1.1, 0.84);
+  }
+
+  14% {
+    transform: translateY(-3.5px) rotate(-10deg);
+  }
+
+  34% {
+    transform: translateY(-3.5px) rotate(10deg);
+  }
+
   40% {
-    opacity: 0.2;
+    transform: scale(1.07, 0.9);
   }
 }
 
+@keyframes tm-bot-spark {
+  0%,
+  10%,
+  32%,
+  100% {
+    opacity: 0;
+  }
+
+  10% {
+    transform: translateY(3px);
+  }
+
+  16% {
+    opacity: 1;
+  }
+
+  32% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes tm-bot-flop {
+  0% {
+    transform: translateY(-6px);
+  }
+
+  40% {
+    transform: scale(1.3, 0.55);
+  }
+
+  70% {
+    transform: scale(0.94, 1.08);
+  }
+}
+
+@keyframes tm-bot-wake {
+  0% {
+    transform: scale(1.15, 0.75);
+  }
+
+  40% {
+    transform: translateY(-5px) scale(0.92, 1.12);
+  }
+
+  75% {
+    transform: scale(1.1, 0.88);
+  }
+}
+
+@keyframes tm-bot-zoom {
+  30%,
+  65% {
+    transform: scale(1.45) rotate(8deg);
+  }
+}
+
+@keyframes tm-bot-flip {
+  0% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(-6px) rotate(200deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
 
 // ─────────────────────────────────────────────────────────
 //  KANBAN BOARD
@@ -872,7 +1176,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     color: $tm-white;
 
     .tm-status {
-      margin-top: 0.5px;
+      margin-top: -0.5px;
     }
 
     span {
