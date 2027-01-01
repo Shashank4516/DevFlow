@@ -18,16 +18,6 @@ const fullNameOf = (person: any, fallback = "Unknown") =>
   [person?.firstName, person?.lastName].filter(Boolean).join(" ") ||
   fallback;
 
-const roomCodeFrom = (seed: string) => {
-  // Always the same code for the same call, in the design's xxx-xxxx-xxx form.
-  let hash = 0;
-  const letters = Array.from({ length: 10 }, (_, index) => {
-    for (const char of `${seed}${index}`) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return String.fromCharCode(97 + (hash % 26));
-  }).join("");
-  return `${letters.slice(0, 3)}-${letters.slice(3, 7)}-${letters.slice(7)}`;
-};
-
 interface VideoCallModalProps {
   user: any | null;
   currentUser?: any | null;
@@ -59,7 +49,6 @@ const VideoCallModal = ({
   const [error, setError] = useState<string | null>(null);
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
-  const [startedAt] = useState(() => new Date());
   const [demoFeeds, setDemoFeeds] = useState<{ peer: any; me: any } | null>(null);
 
   const peer = user || incomingCall?.caller || null;
@@ -218,7 +207,6 @@ const VideoCallModal = ({
         avatar: peer.profileImage,
         videoElement: remoteVideoRef.current,
         sampleImage: demoFeeds?.peer?.image,
-        sampleCrop: demoFeeds?.peer?.crop,
         sampleZoom: demoFeeds?.peer?.zoom,
         micOn: true,
         cameraOn: !isDemoMode || !!demoFeeds?.peer,
@@ -232,7 +220,6 @@ const VideoCallModal = ({
       avatar: currentUser?.profileImage,
       videoElement: localVideoRef.current,
       sampleImage: demoFeeds?.me?.image,
-      sampleCrop: demoFeeds?.me?.crop,
       isLocal: true,
       micOn: micEnabled,
       cameraOn: cameraEnabled,
@@ -257,17 +244,14 @@ const VideoCallModal = ({
 
   return (
     <VideoCallScreen
-      title={`Video call with ${displayName}`}
-      startedAt={startedAt}
-      roomCode={roomCodeFrom(`${myTile.id}${peer?.id ?? peer?.uid ?? ""}${incomingCall?.id ?? ""}`)}
-      meName={myTile.name}
-      meRole={direction === "incoming" ? "Participant" : "Moderator"}
-      meAvatar={currentUser?.profileImage}
+      title={displayName}
+      photo={peer?.profileImage}
       mainTile={mainTile}
       stripTiles={[myTile]}
       micEnabled={micEnabled}
       cameraEnabled={cameraEnabled}
       isConnected={status === "connected"}
+      isFailed={!!error || status === "failed"}
       statusText={status === "connected" ? undefined : statusText}
       chat={{ personalUserId: peer?.id ?? peer?.uid }}
       onToggleMic={toggleMic}

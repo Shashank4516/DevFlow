@@ -2,12 +2,26 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import classnames from "classnames";
 import { format } from "date-fns";
+import {
+  ArrowUp,
+  FileText,
+  Maximize2,
+  MessageSquare,
+  Mic,
+  MicOff,
+  Minimize2,
+  Paperclip,
+  PhoneOff,
+  Pin,
+  PinOff,
+  Users,
+  Video,
+  VideoOff,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { toast } from "react-toastify";
-
-// Bundled so that the screen keeps its exact font without an internet connection.
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
 
 import {
   getChannelMessages,
@@ -16,43 +30,10 @@ import {
   sendMessage,
   uploadMessageAttachment,
 } from "../api/chats";
+import GroupBot from "./GroupBot";
 
-import Logo from "./Logo";
-import placeholderAvatar from "../assets/images/users/user-dummy-img.jpg";
-import chevronIcon from "../assets/images/video-call/chevron.svg";
-import headerLine from "../assets/images/video-call/header-line.svg";
-import kebabIcon from "../assets/images/video-call/kebab.svg";
-import linkIcon from "../assets/images/video-call/link.svg";
-import maximizeIcon from "../assets/images/video-call/maximize.svg";
-import messageIcon from "../assets/images/video-call/message.svg";
-import micIcon from "../assets/images/video-call/mic.svg";
-import micPartIcon from "../assets/images/video-call/mic-part.svg";
-import micSlashSmallIcon from "../assets/images/video-call/mic-slash-small.svg";
-import micSmallIcon from "../assets/images/video-call/mic-small.svg";
-import moreIcon from "../assets/images/video-call/more.svg";
-import paperclipIcon from "../assets/images/video-call/paperclip.svg";
-import plusCircle from "../assets/images/video-call/plus-circle.svg";
-import recDot from "../assets/images/video-call/rec-dot.svg";
-import recordCircleIcon from "../assets/images/video-call/record-circle.svg";
-import recordDotIcon from "../assets/images/video-call/record-dot.svg";
-import ringInner from "../assets/images/video-call/ring-inner.svg";
-import ringOuter from "../assets/images/video-call/ring-outer.svg";
-import rowMicIcon from "../assets/images/video-call/row-mic.svg";
-import rowMicOffIcon from "../assets/images/video-call/row-mic-off.svg";
-import rowVideoIcon from "../assets/images/video-call/row-video.svg";
-import rowVideoOffIcon from "../assets/images/video-call/row-video-off.svg";
-import sendIcon from "../assets/images/video-call/send.svg";
-import shareIcon from "../assets/images/video-call/share.svg";
-import soundIcon from "../assets/images/video-call/sound.svg";
-import typingDots from "../assets/images/video-call/typing.svg";
-import userAddIcon from "../assets/images/video-call/user-add.svg";
-import videoIcon from "../assets/images/video-call/video.svg";
-
-const DESIGN_WIDTH = 1728;
-const DESIGN_HEIGHT = 1117;
-const COMPACT_BELOW = 992;
-
-export type VideoCallCrop = { left: number; top: number; width: number; height: number };
+/** Below this width the side panel covers the call instead of sitting next to it. */
+const PANEL_BESIDE_FROM = 992;
 
 export type VideoCallTile = {
   id: string;
@@ -65,9 +46,7 @@ export type VideoCallTile = {
   stream?: MediaStream;
   /** A still sample feed, used in demo mode. */
   sampleImage?: string;
-  /** Position of the sample feed, in percent of the tile. */
-  sampleCrop?: VideoCallCrop;
-  /** Zoom for the small window, for a sample whose edges shouldn't show. */
+  /** Zoom for a sample whose edges shouldn't show. */
   sampleZoom?: number;
   isLocal?: boolean;
   micOn: boolean;
@@ -80,18 +59,18 @@ export type VideoCallChat = {
 };
 
 interface VideoCallScreenProps {
+  /** Who the call is with: a person, or a group. */
   title: string;
-  startedAt: Date;
-  roomCode: string;
-  meName: string;
-  meRole: string;
-  meAvatar?: string;
+  /** Shown while there is nobody on screen yet. A group shows its bot instead. */
+  photo?: string;
   mainTile: VideoCallTile | null;
   stripTiles: VideoCallTile[];
   micEnabled: boolean;
   cameraEnabled: boolean;
   isConnected: boolean;
-  /** Shown over the main video while the call is not connected yet. */
+  /** The call could not go on; `statusText` says why. */
+  isFailed?: boolean;
+  /** Shown while the call is not connected. */
   statusText?: string;
   chat: VideoCallChat;
   onToggleMic: () => void;
@@ -99,43 +78,25 @@ interface VideoCallScreenProps {
   onEnd: () => void;
 }
 
-const useScreenFit = () => {
-  const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
-  useEffect(() => {
-    const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  const isCompact = size.width < COMPACT_BELOW;
-  const scale = isCompact
-    ? 1
-    : Math.min(size.width / DESIGN_WIDTH, size.height / DESIGN_HEIGHT);
-  return {
-    isCompact,
-    canvasStyle: isCompact
-      ? undefined
-      : {
-          // The canvas fills the window, in design pixels, and is scaled down to fit.
-          width: size.width / scale,
-          height: size.height / scale,
-          transform: `scale(${scale})`,
-        },
-  };
-};
-
-const useElapsedTime = (from: Date, isRunning: boolean) => {
+/** Counts from the moment the call connected, not from the first ring. */
+const CallTime = ({ since }: { since: number }) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!isRunning) return undefined;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, [isRunning]);
-  if (!isRunning) return "00:00:00";
-  const seconds = Math.max(0, Math.floor((now - from.getTime()) / 1000));
-  return [seconds / 3600, (seconds % 3600) / 60, seconds % 60]
-    .map(part => String(Math.floor(part)).padStart(2, "0"))
-    .join(":");
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - since) / 1000));
+  const two = (n: number) => String(Math.floor(n)).padStart(2, "0");
+  const hours = Math.floor(seconds / 3600);
+  return (
+    <span className="vc-time">
+      {hours > 0 && `${hours}:`}
+      {two((seconds % 3600) / 60)}:{two(seconds % 60)}
+    </span>
+  );
 };
+
+/* ─── Pictures ─────────────────────────────────────────────── */
 
 /**
  * The session holds on to its video element for the whole call, so the element is made
@@ -172,7 +133,7 @@ const VideoSlot = ({
     video.classList.toggle("is-hidden", hidden);
     video.classList.toggle("is-mirrored", mirrored);
   }, [video, muted, hidden, mirrored]);
-  return <div ref={hostRef} className="vc-tile__video-slot" />;
+  return <div ref={hostRef} className="vc-tile__slot" />;
 };
 
 const StreamVideo = ({ stream, muted }: { stream: MediaStream; muted: boolean }) => {
@@ -183,80 +144,354 @@ const StreamVideo = ({ stream, muted }: { stream: MediaStream; muted: boolean })
   return <video ref={ref} autoPlay playsInline muted={muted} className="vc-tile__video" />;
 };
 
-const TileMedia = ({
-  tile,
-  speakerMuted,
-  useCrop = true,
-}: {
-  tile: VideoCallTile;
-  speakerMuted: boolean;
-  /** Sample feeds are framed for the full screen. The window just fills its tile. */
-  useCrop?: boolean;
-}) => {
+const Avatar = ({ name, photo }: { name: string; photo?: string }) => {
+  const [isBroken, setIsBroken] = useState(false);
+  return photo && !isBroken ? (
+    <img
+      className="vc-avatar"
+      src={photo}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setIsBroken(true)}
+    />
+  ) : (
+    <span className="vc-avatar" aria-hidden>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+};
+
+const TileMedia = ({ tile, speakerMuted }: { tile: VideoCallTile; speakerMuted: boolean }) => {
   const muted = !!tile.isLocal || speakerMuted;
-  const showVideo = tile.cameraOn;
-  const hasSample = !!tile.sampleImage && showVideo;
-  const crop = useCrop ? tile.sampleCrop : undefined;
+  const hasPicture = tile.cameraOn && !!(tile.videoElement || tile.stream || tile.sampleImage);
   return (
     <>
       {tile.videoElement && (
         <VideoSlot
           video={tile.videoElement}
           muted={muted}
-          hidden={!showVideo}
+          hidden={!tile.cameraOn}
           mirrored={!!tile.isLocal}
         />
       )}
-      {tile.stream && showVideo && <StreamVideo stream={tile.stream} muted={muted} />}
-      {hasSample && (
+      {tile.stream && tile.cameraOn && <StreamVideo stream={tile.stream} muted={muted} />}
+      {tile.sampleImage && tile.cameraOn && (
         <img
           src={tile.sampleImage}
           alt=""
+          draggable={false}
           className="vc-tile__sample"
-          style={
-            crop
-              ? {
-                  left: `${crop.left}%`,
-                  top: `${crop.top}%`,
-                  width: `${crop.width}%`,
-                  height: `${crop.height}%`,
-                }
-              : tile.sampleZoom
-                ? { transform: `scale(${tile.sampleZoom})` }
-                : undefined
-          }
+          style={tile.sampleZoom ? { transform: `scale(${tile.sampleZoom})` } : undefined}
         />
       )}
-      {((!tile.videoElement && !tile.stream && !hasSample) ||
-        (!showVideo && (tile.videoElement || tile.stream))) && (
-        <div className="vc-tile__no-video">
-          <img src={tile.avatar || placeholderAvatar} alt="" />
+      {!hasPicture && (
+        <div className="vc-tile__off">
+          <Avatar name={tile.name} photo={tile.avatar} />
         </div>
       )}
     </>
   );
 };
 
-type ChatTab = "group" | "personal";
+/* ─── The stage: where everybody's picture goes ────────────── */
 
-const useCallChat = (chat: VideoCallChat, tab: ChatTab) => {
-  const [messages, setMessages] = useState<any[]>([]);
-  const channelId = tab === "group" ? chat.channelId : undefined;
-  const userId = tab === "personal" ? chat.personalUserId : undefined;
+type Box = { left: number; top: number; width: number; height: number };
+const PICTURE_SHAPE = 16 / 10;
+
+/** Equal boxes that fill the space, in the number of columns that makes the pictures largest. */
+const gridBoxes = (count: number, width: number, height: number, gap: number): Box[] => {
+  const sizeFor = (columns: number) => {
+    const rows = Math.ceil(count / columns);
+    return {
+      columns,
+      w: (width - gap * (columns - 1)) / columns,
+      h: (height - gap * (rows - 1)) / rows,
+    };
+  };
+  const best = Array.from({ length: count }, (_, i) => sizeFor(i + 1)).reduce((a, b) =>
+    Math.min(b.w, b.h * PICTURE_SHAPE) > Math.min(a.w, a.h * PICTURE_SHAPE) ? b : a,
+  );
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / best.columns);
+    // The last row may be shorter, so it is centred.
+    const inRow = Math.min(best.columns, count - row * best.columns);
+    const indent = ((best.columns - inRow) * (best.w + gap)) / 2;
+    return {
+      left: indent + (i % best.columns) * (best.w + gap),
+      top: row * (best.h + gap),
+      width: best.w,
+      height: best.h,
+    };
+  });
+};
+
+/** One picture large, the others in a row under it. */
+const pinnedBoxes = (count: number, pinned: number, width: number, height: number, gap: number): Box[] => {
+  const others = count - 1;
+  const rowHeight = Math.min(132, Math.max(64, height * 0.2));
+  const w = Math.min(rowHeight * PICTURE_SHAPE, (width - gap * (others - 1)) / others);
+  const start = (width - others * w - gap * (others - 1)) / 2;
+  return Array.from({ length: count }, (_, i) =>
+    i === pinned
+      ? { left: 0, top: 0, width, height: height - rowHeight - gap }
+      : {
+          left: start + (i < pinned ? i : i - 1) * (w + gap),
+          top: height - rowHeight,
+          width: w,
+          height: rowHeight,
+        },
+  );
+};
+
+/** One picture fills the space, with the other small in its corner. */
+const cornerBox = (width: number, height: number): Box => {
+  const isUpright = height > width;
+  const w = isUpright ? Math.max(92, width * 0.26) : Math.min(232, Math.max(104, width * 0.22));
+  const h = isUpright ? (w * 4) / 3 : w / PICTURE_SHAPE;
+  const margin = width > 700 ? 16 : 10;
+  return { left: width - w - margin, top: height - h - margin, width: w, height: h };
+};
+
+/** Nobody is on screen yet: who you are calling, in the same field of dots as an incoming call. */
+const Waiting = ({
+  title,
+  photo,
+  groupId,
+  text,
+  isFailed,
+}: {
+  title: string;
+  photo?: string;
+  groupId?: string | number;
+  text: string;
+  isFailed?: boolean;
+}) => (
+  <div className={classnames("vc-wait", { "is-failed": isFailed })}>
+    <span className="vc-wait__wave" aria-hidden />
+    <span className="vc-wait__wave" aria-hidden />
+    <div className="vc-wait__who">
+      {groupId != null ? (
+        <span className="vc-wait__bot">
+          <GroupBot id={groupId} isBusy={!isFailed} />
+        </span>
+      ) : (
+        <Avatar name={title} photo={photo} />
+      )}
+      <strong>{title}</strong>
+      <p role="status">{text}</p>
+    </div>
+  </div>
+);
+
+type StageProps = Pick<
+  VideoCallScreenProps,
+  "title" | "photo" | "isFailed" | "statusText" | "chat"
+> & {
+  connectedAt: number | null;
+  people: VideoCallTile[];
+  speakerMuted: boolean;
+  /** At most this many pictures; the last one says how many more there are. */
+  max?: number;
+  /** Lets you click a picture to make it large. */
+  canPin?: boolean;
+};
+
+const CallStage = ({
+  people,
+  title,
+  photo,
+  connectedAt,
+  isFailed,
+  statusText,
+  chat,
+  speakerMuted,
+  max = Infinity,
+  canPin,
+}: StageProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const stage = ref.current;
+    if (!stage) return undefined;
+    const measure = () => setSize({ width: stage.clientWidth, height: stage.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  const isGroup = chat.channelId != null;
+  const others = people.filter(person => !person.isLocal);
+  // Your camera is off once the call has failed.
+  const me = isFailed ? undefined : people.find(person => person.isLocal);
+  // Once connected, a short drop keeps the picture, with the status on top of it.
+  const isWaiting = others.length === 0 || (!isGroup && (connectedAt === null || !!isFailed));
+  const isPair = others.length < 2;
+
+  const shownOthers = others.slice(0, others.length + 1 > max ? max - 1 : undefined);
+  const hiddenCount = others.length - shownOthers.length;
+  const tiles = me ? [...shownOthers, me] : shownOthers;
+  const pinned = canPin ? tiles.findIndex(tile => tile.id === pinnedId) : -1;
+
+  const { width, height } = size;
+  const gap = width > 700 ? 12 : 4;
+  const full: Box = { left: 0, top: 0, width, height };
+  // With two people, the small picture is yours, unless you swapped them.
+  const isSwapped = !isWaiting && !!tiles[pinned]?.isLocal;
+  const isSmall = (tile: VideoCallTile) => isPair && !!tile.isLocal !== isSwapped;
+  const boxes = isPair
+    ? tiles.map(tile => (isSmall(tile) ? cornerBox(width, height) : full))
+    : pinned >= 0
+      ? pinnedBoxes(tiles.length, pinned, width, height, gap)
+      : gridBoxes(tiles.length, width, height, gap);
+
+  return (
+    <div ref={ref} className="vc-stage">
+      {width > 0 &&
+        tiles.map((tile, index) => {
+          const isPinned = index === pinned && !isPair;
+          const canClick = canPin && !isWaiting && (!isPair || isSmall(tile));
+          const name = tile.isLocal ? "You" : tile.name;
+          return (
+            <article
+              key={tile.id}
+              className={classnames("vc-tile", {
+                "is-small": isSmall(tile),
+                "is-tiny": boxes[index].width < 150,
+              })}
+              style={boxes[index]}
+            >
+              <TileMedia tile={tile} speakerMuted={speakerMuted} />
+              <span className="vc-tile__name">
+                {!tile.micOn && <MicOff size={12} aria-label="Muted" />}
+                <span>{name}</span>
+              </span>
+              {hiddenCount > 0 && index === shownOthers.length - 1 && (
+                <span className="vc-tile__more">+{hiddenCount + 1}</span>
+              )}
+              {canClick && (
+                <button
+                  type="button"
+                  className="vc-tile__pin"
+                  aria-label={isPinned ? "Show everyone the same size" : `Make ${name} large`}
+                  onClick={() =>
+                    setPinnedId(isPinned || (isPair && !tile.isLocal) ? null : tile.id)
+                  }
+                >
+                  <span>
+                    {isPinned ? <PinOff size={14} /> : isPair ? <Maximize2 size={14} /> : <Pin size={14} />}
+                  </span>
+                </button>
+              )}
+            </article>
+          );
+        })}
+      {isWaiting ? (
+        <Waiting
+          title={title}
+          photo={photo}
+          groupId={chat.channelId}
+          text={statusText || "Waiting for others to join"}
+          isFailed={isFailed}
+        />
+      ) : (
+        statusText && (
+          <p className="vc-stage__status" role="status">
+            {statusText}
+          </p>
+        )
+      )}
+    </div>
+  );
+};
+
+/* ─── Controls, the same in both views ─────────────────────── */
+
+type ControlsProps = Pick<
+  VideoCallScreenProps,
+  "micEnabled" | "cameraEnabled" | "onToggleMic" | "onToggleCamera" | "onEnd"
+> & {
+  speakerMuted: boolean;
+  onToggleSpeaker: () => void;
+  /** The full screen has keyboard shortcuts, which the labels mention. */
+  hasKeys?: boolean;
+  children?: React.ReactNode;
+};
+
+const Controls = ({
+  micEnabled,
+  cameraEnabled,
+  speakerMuted,
+  onToggleMic,
+  onToggleCamera,
+  onToggleSpeaker,
+  onEnd,
+  hasKeys,
+  children,
+}: ControlsProps) => {
+  const toggle = (label: string, key: string, isOff: boolean, onClick: () => void, icon: React.ReactNode) => (
+    <button
+      type="button"
+      className={classnames("vc-btn", { "is-off": isOff })}
+      aria-label={label}
+      data-tip={label}
+      data-key={hasKeys ? key : undefined}
+      onClick={onClick}
+    >
+      {icon}
+    </button>
+  );
+  return (
+    <div className="vc-controls">
+      {toggle(
+        micEnabled ? "Mute" : "Unmute",
+        "M",
+        !micEnabled,
+        onToggleMic,
+        micEnabled ? <Mic size={18} aria-hidden /> : <MicOff size={18} aria-hidden />,
+      )}
+      {toggle(
+        cameraEnabled ? "Turn camera off" : "Turn camera on",
+        "V",
+        !cameraEnabled,
+        onToggleCamera,
+        cameraEnabled ? <Video size={18} aria-hidden /> : <VideoOff size={18} aria-hidden />,
+      )}
+      {toggle(
+        speakerMuted ? "Turn sound on" : "Turn sound off",
+        "S",
+        speakerMuted,
+        onToggleSpeaker,
+        speakerMuted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />,
+      )}
+      {children}
+      <button type="button" className="vc-btn is-end" aria-label="End call" onClick={onEnd}>
+        <PhoneOff size={17} aria-hidden /> End
+      </button>
+    </div>
+  );
+};
+
+/* ─── Side panel: chat and people ──────────────────────────── */
+
+const useCallChat = ({ channelId, personalUserId }: VideoCallChat) => {
+  const [messages, setMessages] = useState<any[] | null>(null);
 
   const load = useCallback(async () => {
     try {
       let data: any = null;
       if (channelId != null) data = await getChannelMessages(channelId);
-      else if (userId != null) data = await getChatUserConversations(userId);
+      else if (personalUserId != null) data = await getChatUserConversations(personalUserId);
       setMessages(Array.isArray(data?.messages) ? data.messages : []);
     } catch {
       // The next poll tries again. The call itself must not be affected.
     }
-  }, [channelId, userId]);
+  }, [channelId, personalUserId]);
 
   useEffect(() => {
-    setMessages([]);
+    setMessages(null);
     load();
     const id = window.setInterval(load, 2500);
     return () => window.clearInterval(id);
@@ -266,131 +501,39 @@ const useCallChat = (chat: VideoCallChat, tab: ChatTab) => {
     async (text: string, attachments: any[] = []) => {
       if (channelId != null) {
         await sendChannelMessage({ channel_id: channelId, text, attachments });
-      } else if (userId != null) {
-        await sendMessage({ to_user_id: userId, text, attachments });
+      } else if (personalUserId != null) {
+        await sendMessage({ to_user_id: personalUserId, text, attachments });
       }
       await load();
     },
-    [channelId, userId, load],
+    [channelId, personalUserId, load],
   );
 
-  return { messages, send, canChat: channelId != null || userId != null };
+  return { messages, send };
 };
 
-type FullScreenProps = VideoCallScreenProps & {
-  speakerMuted: boolean;
-  onToggleSpeaker: () => void;
-  onMinimize: () => void;
-};
-
-const VideoCallFullScreen = ({
+const ChatPanel = ({
+  messages,
+  send,
+  people,
   title,
-  startedAt,
-  roomCode,
-  meName,
-  meRole,
-  meAvatar,
-  mainTile,
-  stripTiles,
-  micEnabled,
-  cameraEnabled,
-  isConnected,
-  statusText,
-  chat,
-  onToggleMic,
-  onToggleCamera,
-  onEnd,
-  speakerMuted,
-  onToggleSpeaker,
-  onMinimize,
-}: FullScreenProps) => {
-  const { isCompact, canvasStyle } = useScreenFit();
-  const elapsed = useElapsedTime(startedAt, isConnected);
-
-  const [participantsOpen, setParticipantsOpen] = useState(true);
-  const [chatsOpen, setChatsOpen] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [isRecording] = useState(false);
-
-  const [chatTab, setChatTab] = useState<ChatTab>(chat.channelId != null ? "group" : "personal");
-  const { messages, send, canChat } = useCallChat(chat, chatTab);
+}: ReturnType<typeof useCallChat> & { people: VideoCallTile[]; title: string }) => {
   const [draft, setDraft] = useState("");
-  const [awaitingReply, setAwaitingReply] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const chatListRef = useRef<HTMLDivElement>(null);
-  const previousCount = useRef(0);
-
-  const participants = useMemo(
-    () => [...(mainTile ? [mainTile] : []), ...stripTiles],
-    [mainTile, stripTiles],
-  );
-  const peopleById = useMemo(() => {
-    const byId = new Map<string, VideoCallTile>();
-    participants.forEach(person => byId.set(String(person.id), person));
-    return byId;
-  }, [participants]);
-
-  // Participant strip: the bar under it shows how far it has been scrolled.
-  const stripRef = useRef<HTMLDivElement>(null);
-  const [stripBar, setStripBar] = useState({ show: false, left: 0, width: 100 });
-  const updateStripBar = useCallback(() => {
-    const strip = stripRef.current;
-    if (!strip) return;
-    const { scrollWidth, clientWidth, scrollLeft } = strip;
-    setStripBar({
-      show: scrollWidth > clientWidth + 1,
-      left: (scrollLeft / scrollWidth) * 100,
-      width: (clientWidth / scrollWidth) * 100,
-    });
-  }, []);
-  useEffect(updateStripBar, [updateStripBar, stripTiles.length, canvasStyle?.width]);
-
-  // Participants list: same idea, with the vertical bar beside it.
   const listRef = useRef<HTMLDivElement>(null);
-  const [listBar, setListBar] = useState({ show: false, top: 0, height: 100 });
-  const updateListBar = useCallback(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const { scrollHeight, clientHeight, scrollTop } = list;
-    setListBar({
-      show: scrollHeight > clientHeight + 1,
-      top: (scrollTop / scrollHeight) * 100,
-      height: (clientHeight / scrollHeight) * 100,
-    });
-  }, []);
-  useEffect(updateListBar, [updateListBar, participants.length, participantsOpen]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const count = messages?.length ?? 0;
 
-  useEffect(() => {
-    if (chatListRef.current && messages.length !== previousCount.current) {
-      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
-    }
-    if (messages.length > previousCount.current) {
-      const newest = messages[messages.length - 1];
-      if (newest && !peopleById.get(String(newest.meta.sender))?.isLocal) setAwaitingReply(false);
-    }
-    previousCount.current = messages.length;
-  }, [messages, peopleById]);
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [count]);
 
-  const notAvailable = (feature: string) => toast.info(`${feature} is not available yet.`);
-
-  const onCopyRoomCode = async () => {
-    try {
-      await navigator.clipboard.writeText(roomCode);
-      toast.success("Room code copied.");
-    } catch {
-      toast.info(`Room code: ${roomCode}`);
-    }
-  };
-
-  const onSubmitChat = async (event: React.FormEvent) => {
+  const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || !canChat) return;
+    if (!text) return;
     setDraft("");
     try {
       await send(text);
-      setAwaitingReply(true);
-      window.setTimeout(() => setAwaitingReply(false), 8000);
     } catch {
       setDraft(text);
       toast.error("Could not send your message.");
@@ -400,7 +543,7 @@ const VideoCallFullScreen = ({
   const onAttachFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || !canChat) return;
+    if (!file) return;
     try {
       const kind = file.type.startsWith("image/") ? "image" : "file";
       const uploaded: any = await uploadMessageAttachment({ file, kind, name: file.name });
@@ -410,366 +553,253 @@ const VideoCallFullScreen = ({
     }
   };
 
-  const headerAvatars = participants.slice(0, 4);
-  const hiddenCount = participants.length - headerAvatars.length;
+  return (
+    <>
+      <div className="vc-chat" ref={listRef}>
+        {messages && !count && <p className="vc-chat__empty">No messages yet.</p>}
+        {(messages || []).map((message, index) => {
+          const senderId = String(message.meta.sender);
+          const isSame = index > 0 && String(messages![index - 1].meta.sender) === senderId;
+          const person = people.find(one => String(one.id) === senderId);
+          const data = message.meta.userData;
+          const name = person?.isLocal
+            ? "You"
+            : person?.name || (data ? `${data.firstName} ${data.lastName}`.trim() : "Member");
+          return (
+            <div key={message.mId} className={classnames("vc-message", { "is-same": isSame })}>
+              {!isSame && (
+                <>
+                  <Avatar name={name} photo={person?.avatar || data?.profileImage} />
+                  <div className="vc-message__head">
+                    <strong>{name}</strong>
+                    <time>{format(new Date(message.time), "h:mm a")}</time>
+                  </div>
+                </>
+              )}
+              {message.text && <p>{message.text}</p>}
+              {(message.image || []).map((image: any) => (
+                <img key={image.id} className="vc-message__image" src={image.downloadLink} alt="" />
+              ))}
+              {(message.attachments || []).map((file: any) => (
+                <span key={file.id ?? file.name} className="vc-message__file">
+                  <FileText size={14} aria-hidden /> <span>{file.name}</span>
+                </span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <form className="vc-composer" onSubmit={onSubmit}>
+        <button type="button" aria-label="Attach a file" onClick={() => fileRef.current?.click()}>
+          <Paperclip size={16} aria-hidden />
+        </button>
+        <input
+          type="text"
+          value={draft}
+          placeholder={`Message ${title}`}
+          aria-label="Message"
+          onChange={event => setDraft(event.target.value)}
+        />
+        <button type="submit" className="is-send" aria-label="Send message" disabled={!draft.trim()}>
+          <ArrowUp size={16} aria-hidden />
+        </button>
+        <input ref={fileRef} type="file" hidden onChange={onAttachFile} />
+      </form>
+    </>
+  );
+};
+
+const PeoplePanel = ({ people }: { people: VideoCallTile[] }) => (
+  <ul className="vc-people">
+    {people.map(person => (
+      <li key={person.id}>
+        <Avatar name={person.name} photo={person.avatar} />
+        <span className="vc-people__name">
+          {person.name}
+          {person.isLocal && <small>You</small>}
+        </span>
+        {person.micOn ? (
+          <Mic size={15} aria-label="Microphone on" />
+        ) : (
+          <MicOff size={15} className="is-off" aria-label="Muted" />
+        )}
+        {person.cameraOn ? (
+          <Video size={16} aria-label="Camera on" />
+        ) : (
+          <VideoOff size={16} className="is-off" aria-label="Camera off" />
+        )}
+      </li>
+    ))}
+  </ul>
+);
+
+/* ─── The two views ────────────────────────────────────────── */
+
+type ViewProps = VideoCallScreenProps & {
+  people: VideoCallTile[];
+  connectedAt: number | null;
+  speakerMuted: boolean;
+  onToggleSpeaker: () => void;
+  /** Switches to the other view. */
+  onSwitch: () => void;
+};
+
+/** A dot that is lit while the call is on, and how long it has been. */
+const CallState = ({ isConnected, connectedAt, text }: { isConnected: boolean; connectedAt: number | null; text: string }) => (
+  <span className={classnames("vc-state", { "is-on": isConnected })}>
+    {connectedAt ? <CallTime since={connectedAt} /> : text}
+  </span>
+);
+
+type Panel = "chat" | "people";
+
+const VideoCallFullScreen = (props: ViewProps) => {
+  const { title, photo, people, chat, connectedAt, isConnected, onToggleMic, onToggleCamera, onToggleSpeaker, onSwitch } =
+    props;
+  const [panel, setPanel] = useState<Panel | null>(() =>
+    window.innerWidth >= PANEL_BESIDE_FROM ? "chat" : null,
+  );
+  const togglePanel = (name: Panel) => setPanel(current => (current === name ? null : name));
+  const callChat = useCallChat(chat);
+
+  // A dot on the chat button when something arrived while the chat was closed.
+  const count = callChat.messages?.length ?? null;
+  const [seenCount, setSeenCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (count !== null && (panel === "chat" || seenCount === null)) setSeenCount(count);
+  }, [count, panel, seenCount]);
+  const hasUnread = count !== null && seenCount !== null && count > seenCount;
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => rootRef.current?.focus(), []);
+
+  const keys: Record<string, () => void> = {
+    m: onToggleMic,
+    v: onToggleCamera,
+    s: onToggleSpeaker,
+    c: () => togglePanel("chat"),
+    p: () => togglePanel("people"),
+    escape: onSwitch,
+  };
+  const keysRef = useRef(keys);
+  keysRef.current = keys;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const key = event.key.toLowerCase();
+      if (event.target instanceof HTMLInputElement) {
+        // Typing a message: only Esc does something, and that is to stop typing.
+        if (key === "escape") event.target.blur();
+        return;
+      }
+      if (!keysRef.current[key]) return;
+      event.preventDefault();
+      keysRef.current[key]();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const panelButton = (name: Panel, label: string, key: string, icon: React.ReactNode, extra?: React.ReactNode) => (
+    <button
+      type="button"
+      className={classnames("vc-btn", { "is-open": panel === name })}
+      aria-label={label}
+      aria-pressed={panel === name}
+      data-tip={label}
+      data-key={key}
+      onClick={() => togglePanel(name)}
+    >
+      {icon}
+      {extra}
+    </button>
+  );
 
   return createPortal(
     <div
-      className={classnames("vc-screen", { "is-compact": isCompact })}
+      ref={rootRef}
+      className={classnames("vc-screen", { "has-panel": panel })}
       role="dialog"
       aria-modal="true"
       aria-label={`Video call: ${title}`}
+      tabIndex={-1}
     >
-      <div className="vc-canvas" style={canvasStyle}>
-        <header className="vc-header">
-          <Logo size={48} title="DevFlow" className="vc-header__logo" />
-          <img src={headerLine} alt="" className="vc-header__line" />
-          <div className="vc-header__meeting">
-            <h1 className="vc-header__title">{title}</h1>
-            <p className="vc-header__date">{format(startedAt, "MMMM do, yyyy | h:mm a")}</p>
-          </div>
-          <div className="vc-header__people">
-            <div className="vc-header__avatars">
-              {headerAvatars.map(person => (
-                <img key={person.id} src={person.avatar || placeholderAvatar} alt={person.name} />
-              ))}
-              {hiddenCount > 0 && (
-                <span className="vc-header__more">
-                  <img src={plusCircle} alt="" />
-                  <span>+{hiddenCount}</span>
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="vc-header__room"
-              onClick={onCopyRoomCode}
-              title="Copy room code"
-            >
-              <img src={linkIcon} alt="" />
-              <span className="vc-header__room-divider" />
-              <span className="vc-header__room-code">{roomCode}</span>
-            </button>
-          </div>
-          <div className="vc-header__me">
-            <img src={meAvatar || placeholderAvatar} alt="" className="vc-header__me-avatar" />
-            <div className="vc-header__me-name">{meName}</div>
-            <div className="vc-header__me-role">{meRole}</div>
-            <button
-              type="button"
-              className="vc-header__kebab"
-              aria-label="More options"
-              onClick={() => notAvailable("More options")}
-            >
-              <img src={kebabIcon} alt="" />
-            </button>
-          </div>
-        </header>
-
-        <main className={classnames("vc-stage", { "is-full": !sidebarOpen })}>
-          <section className="vc-main-tile">
-            {mainTile ? (
-              <TileMedia tile={mainTile} speakerMuted={speakerMuted} />
-            ) : (
-              <div className="vc-tile__no-video">
-                <span className="vc-main-tile__waiting">Waiting for others to join</span>
-              </div>
-            )}
-
-            <div className="vc-main-tile__timer">
-              <img src={recDot} alt="" />
-              <span>{elapsed}</span>
-            </div>
-            <button
-              type="button"
-              className="vc-round-glass vc-main-tile__maximize"
-              aria-label="Back to the small window"
-              onClick={onMinimize}
-            >
-              <img src={maximizeIcon} alt="" />
-            </button>
-            {mainTile && <div className="vc-name-pill vc-name-pill--main">{mainTile.name}</div>}
-            <button
-              type="button"
-              className={classnames("vc-round-glass vc-main-tile__sound", {
-                "is-off": speakerMuted,
-              })}
-              aria-label={speakerMuted ? "Turn sound on" : "Turn sound off"}
-              aria-pressed={speakerMuted}
-              onClick={onToggleSpeaker}
-            >
-              <img src={soundIcon} alt="" />
-            </button>
-
-            {statusText && (
-              <div className="vc-main-tile__status">
-                <p>{statusText}</p>
-              </div>
-            )}
-          </section>
-
-          <div className="vc-strip" ref={stripRef} onScroll={updateStripBar}>
-            {stripTiles.map(tile => (
-              <article key={tile.id} className="vc-thumb">
-                <TileMedia tile={tile} speakerMuted={speakerMuted} />
-                <div className="vc-thumb__fade" />
-                <div className="vc-name-pill">{tile.isLocal ? `${tile.name} (You)` : tile.name}</div>
-                <div className={classnames("vc-thumb__mic", { "is-off": !tile.micOn })}>
-                  <img src={tile.micOn ? micSmallIcon : micSlashSmallIcon} alt={tile.micOn ? "Microphone on" : "Muted"} />
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className={classnames("vc-strip-bar", { "is-hidden": !stripBar.show })}>
-            <span style={{ left: `${stripBar.left}%`, width: `${stripBar.width}%` }} />
-          </div>
-        </main>
-
-        <footer className={classnames("vc-controls", { "is-full": !sidebarOpen })}>
-          <div className="vc-controls__group">
-            <button
-              type="button"
-              className={classnames("vc-control is-primary", { "is-off": !micEnabled })}
-              aria-label={micEnabled ? "Mute microphone" : "Unmute microphone"}
-              aria-pressed={!micEnabled}
-              onClick={onToggleMic}
-            >
-              <span className="vc-control__icon">
-                <img src={micEnabled ? micIcon : micSlashSmallIcon} alt="" />
-                {micEnabled && <img src={micPartIcon} alt="" className="vc-control__mic-part" />}
-              </span>
-            </button>
-            <button
-              type="button"
-              className={classnames("vc-control is-primary", { "is-off": !cameraEnabled })}
-              aria-label={cameraEnabled ? "Turn camera off" : "Turn camera on"}
-              aria-pressed={!cameraEnabled}
-              onClick={onToggleCamera}
-            >
-              <span className="vc-control__icon">
-                <img src={videoIcon} alt="" />
-                {!cameraEnabled && <span className="vc-control__slash" />}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="vc-control"
-              aria-label="Share screen"
-              onClick={() => notAvailable("Screen sharing")}
-            >
-              <span className="vc-control__icon">
-                <img src={shareIcon} alt="" />
-              </span>
-            </button>
-            <div className={classnames("vc-record", { "is-recording": isRecording })}>
-              <img src={ringOuter} alt="" className="vc-record__ring-outer" />
-              <button
-                type="button"
-                className="vc-control is-record"
-                aria-label="Record call"
-                onClick={() => notAvailable("Call recording")}
-              >
-                <span className="vc-control__icon">
-                  <img src={recordCircleIcon} alt="" />
-                  <img src={recordDotIcon} alt="" className="vc-control__record-dot" />
-                </span>
-              </button>
-              <img src={ringInner} alt="" className="vc-record__ring-inner" />
-            </div>
-            <button
-              type="button"
-              className={classnames("vc-control", { "is-active": !sidebarOpen })}
-              aria-label={sidebarOpen ? "Hide chat and participants" : "Show chat and participants"}
-              aria-pressed={sidebarOpen}
-              onClick={() => setSidebarOpen(value => !value)}
-            >
-              <span className="vc-control__icon">
-                <img src={messageIcon} alt="" />
-              </span>
-            </button>
-            <button
-              type="button"
-              className="vc-control"
-              aria-label="More"
-              onClick={() => notAvailable("More options")}
-            >
-              <span className="vc-control__icon">
-                <img src={moreIcon} alt="" />
-              </span>
-            </button>
-          </div>
-          <button type="button" className="vc-end-call" onClick={onEnd}>
-            End Call
-          </button>
-        </footer>
-
-        {sidebarOpen && (
-          <aside className="vc-sidebar">
-            <div className="vc-panel-head vc-panel-head--participants">
-              <h2>Participants</h2>
-              <button
-                type="button"
-                className="vc-add-participant"
-                onClick={() => notAvailable("Adding people to a call")}
-              >
-                Add Participant
-                <img src={userAddIcon} alt="" />
-              </button>
-              <button
-                type="button"
-                className={classnames("vc-panel-head__chevron", { "is-closed": !participantsOpen })}
-                aria-label={participantsOpen ? "Collapse participants" : "Expand participants"}
-                aria-expanded={participantsOpen}
-                onClick={() => setParticipantsOpen(value => !value)}
-              >
-                <img src={chevronIcon} alt="" />
-              </button>
-            </div>
-            {participantsOpen && (
-              <div className="vc-participants">
-                <div className="vc-participants__list" ref={listRef} onScroll={updateListBar}>
-                  {participants.map(person => (
-                    <div key={person.id} className="vc-participant">
-                      <img src={person.avatar || placeholderAvatar} alt="" className="vc-participant__avatar" />
-                      <span className="vc-participant__name">
-                        {person.isLocal ? `${person.name} (You)` : person.name}
-                      </span>
-                      <img
-                        src={person.micOn ? rowMicIcon : rowMicOffIcon}
-                        alt={person.micOn ? "Microphone on" : "Muted"}
-                      />
-                      <img
-                        src={person.cameraOn ? rowVideoIcon : rowVideoOffIcon}
-                        alt={person.cameraOn ? "Camera on" : "Camera off"}
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className={classnames("vc-participants__bar", { "is-hidden": !listBar.show })}>
-                  <span style={{ top: `${listBar.top}%`, height: `${listBar.height}%` }} />
-                </div>
-              </div>
-            )}
-
-            <div className="vc-panel-head vc-panel-head--chats">
-              <h2>Chats</h2>
-              <div className="vc-chat-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={chatTab === "group"}
-                  className={classnames("vc-chat-tabs__group", { "is-active": chatTab === "group" })}
-                  onClick={() => setChatTab("group")}
-                >
-                  Group
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={chatTab === "personal"}
-                  className={classnames("vc-chat-tabs__personal", { "is-active": chatTab === "personal" })}
-                  onClick={() => setChatTab("personal")}
-                >
-                  Personal
-                </button>
-              </div>
-              <button
-                type="button"
-                className={classnames("vc-panel-head__chevron", { "is-closed": !chatsOpen })}
-                aria-label={chatsOpen ? "Collapse chats" : "Expand chats"}
-                aria-expanded={chatsOpen}
-                onClick={() => setChatsOpen(value => !value)}
-              >
-                <img src={chevronIcon} alt="" />
-              </button>
-            </div>
-            <div className={classnames("vc-chat", { "is-hidden": !chatsOpen })}>
-              <div className="vc-chat__list" ref={chatListRef}>
-                {!canChat && (
-                  <p className="vc-chat__empty">
-                    {chatTab === "group" ? "This call has no group chat." : "This call has no personal chat."}
-                  </p>
-                )}
-                {canChat && messages.length === 0 && <p className="vc-chat__empty">No messages yet.</p>}
-                {messages.map((message, index) => {
-                  const previous = messages[index - 1];
-                  const next = messages[index + 1];
-                  const senderId = String(message.meta.sender);
-                  const continues = previous && String(previous.meta.sender) === senderId;
-                  const continuesNext = next && String(next.meta.sender) === senderId;
-                  const person = peopleById.get(senderId);
-                  const data = message.meta.userData;
-                  const name = person?.isLocal
-                    ? "You"
-                    : person?.name ||
-                      (data ? `${data.firstName} ${data.lastName}`.trim() : "Member");
-                  const avatar = person?.avatar || data?.profileImage || placeholderAvatar;
-                  const files = [
-                    ...(message.attachments || []).map((file: any) => file.name),
-                    ...(message.image || []).map(() => "Image"),
-                  ];
-                  return (
-                    <div
-                      key={message.mId}
-                      className={classnames("vc-message", {
-                        "is-continued": continues,
-                        "has-more": continuesNext,
-                      })}
-                    >
-                      {!continues && <img src={avatar} alt="" className="vc-message__avatar" />}
-                      <div className="vc-message__bubble">
-                        {!continues && <div className="vc-message__sender">{name}</div>}
-                        {message.text && <div className="vc-message__text">{message.text}</div>}
-                        {files.map((file: string, fileIndex: number) => (
-                          <div key={fileIndex} className="vc-message__text vc-message__file">
-                            {file}
-                          </div>
-                        ))}
-                      </div>
-                      {!continues && (
-                        <time className="vc-message__time">
-                          {format(new Date(message.time), "hh:mm a")}
-                        </time>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {awaitingReply && <img src={typingDots} alt="Typing" className="vc-chat__typing" />}
-            </div>
-            <form className="vc-chat-input" onSubmit={onSubmitChat}>
-              <div className="vc-chat-input__pill">
-                <button
-                  type="button"
-                  className="vc-chat-input__attach"
-                  aria-label="Attach a file"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <img src={paperclipIcon} alt="" />
-                </button>
-                <input
-                  type="text"
-                  value={draft}
-                  placeholder="Type Something..."
-                  aria-label="Message"
-                  onChange={event => setDraft(event.target.value)}
-                />
-                <button type="submit" className="vc-chat-input__send" aria-label="Send message">
-                  <img src={sendIcon} alt="" />
-                </button>
-              </div>
-              <input ref={fileInputRef} type="file" hidden onChange={onAttachFile} />
-            </form>
-          </aside>
+      <header className="vc-head">
+        {chat.channelId != null ? (
+          <span className="vc-head__bot">
+            <GroupBot id={chat.channelId} />
+          </span>
+        ) : (
+          <Avatar name={title} photo={photo} />
         )}
-      </div>
+        <h1>{title}</h1>
+        <CallState isConnected={isConnected} connectedAt={connectedAt} text="Video call" />
+        <button
+          type="button"
+          className="vc-icon-btn"
+          aria-label="Back to the small window"
+          title="Back to the small window (Esc)"
+          onClick={onSwitch}
+        >
+          <Minimize2 size={16} aria-hidden />
+        </button>
+      </header>
+
+      <main className="vc-main">
+        <CallStage {...props} canPin />
+      </main>
+
+      <footer className="vc-foot">
+        <Controls {...props} hasKeys>
+          <span className="vc-controls__line" aria-hidden />
+          {panelButton(
+            "chat",
+            "Chat",
+            "C",
+            <MessageSquare size={18} aria-hidden />,
+            hasUnread && <span className="vc-btn__dot" aria-label="New messages" />,
+          )}
+          {panelButton(
+            "people",
+            "People",
+            "P",
+            <Users size={18} aria-hidden />,
+            <span className="vc-btn__count">{people.length}</span>,
+          )}
+        </Controls>
+      </footer>
+
+      {panel && (
+        <aside className="vc-panel" aria-label={panel === "chat" ? "Chat" : "People"}>
+          <div className="vc-panel__tabs">
+            {(["chat", "people"] as const).map(name => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={panel === name}
+                className={classnames({ "is-active": panel === name })}
+                onClick={() => setPanel(name)}
+              >
+                {name === "chat" ? "Chat" : `People ${people.length}`}
+              </button>
+            ))}
+            <button type="button" className="vc-icon-btn" aria-label="Close panel" onClick={() => setPanel(null)}>
+              <X size={16} aria-hidden />
+            </button>
+          </div>
+          {panel === "chat" ? (
+            <ChatPanel {...callChat} people={people} title={title} />
+          ) : (
+            <PeoplePanel people={people} />
+          )}
+        </aside>
+      )}
     </div>,
     document.body,
   );
 };
 
 const WINDOW_MARGIN = 24;
-const MAX_GRID_PEOPLE = 6;
 
 /** Keeps the window fully on screen, however it was dragged or the browser was resized. */
 const clampToWindow = (x: number, y: number, box: DOMRect) => {
@@ -781,45 +811,13 @@ const clampToWindow = (x: number, y: number, box: DOMRect) => {
   };
 };
 
-type WindowProps = VideoCallScreenProps & {
-  speakerMuted: boolean;
-  onToggleSpeaker: () => void;
-  onExpand: () => void;
-};
-
-/**
- * The default call view, modelled on WhatsApp: a small window that floats over the app,
- * with the other person filling it and your own mirrored video in the corner.
- */
-const VideoCallWindow = ({
-  title,
-  startedAt,
-  mainTile,
-  stripTiles,
-  micEnabled,
-  cameraEnabled,
-  isConnected,
-  statusText,
-  onToggleMic,
-  onToggleCamera,
-  onEnd,
-  speakerMuted,
-  onToggleSpeaker,
-  onExpand,
-}: WindowProps) => {
+/** The view a call opens in: a small window over the app, which can be dragged anywhere. */
+const VideoCallWindow = (props: ViewProps) => {
+  const { title, people, isConnected, connectedAt, onSwitch } = props;
   const rootRef = useRef<HTMLDivElement>(null);
-  const elapsed = useElapsedTime(startedAt, isConnected);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const drag = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null);
-
-  const everyone = [...(mainTile ? [mainTile] : []), ...stripTiles];
-  const me = everyone.find(person => person.isLocal);
-  const others = everyone.filter(person => !person.isLocal);
-  const isGroup = others.length > 1;
-  const shownOthers = others.slice(0, MAX_GRID_PEOPLE - 1);
-  const hiddenCount = others.length - shownOthers.length;
-  const gridPeople = me ? [...shownOthers, me] : shownOthers;
-  const heading = others.length === 1 ? others[0].name : title.replace(/^Video call with /, "");
+  const isGroup = people.filter(person => !person.isLocal).length > 1;
 
   useEffect(() => {
     const onResize = () => {
@@ -828,8 +826,14 @@ const VideoCallWindow = ({
         setOffset(current => clampToWindow(current.x, current.y, box));
       }
     };
+    // Also when the window itself grows, such as when a second person joins.
+    const observer = new ResizeObserver(onResize);
+    if (rootRef.current) observer.observe(rootRef.current);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -859,98 +863,27 @@ const VideoCallWindow = ({
       className={classnames("vc-float", { "is-group": isGroup })}
       style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
       role="dialog"
-      aria-label={`Video call: ${heading}`}
+      aria-label={`Video call: ${title}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      {isGroup ? (
-        <div className={classnames("vc-float__grid", { "is-single-column": gridPeople.length <= 2 })}>
-          {gridPeople.map((person, index) => (
-            <div key={person.id} className="vc-float__grid-tile">
-              <TileMedia tile={person} speakerMuted={speakerMuted} useCrop={false} />
-              <span className="vc-float__label">
-                {!person.micOn && <i className="bx bx-microphone-off" aria-label="Muted" />}
-                {person.isLocal ? "You" : person.name}
-              </span>
-              {hiddenCount > 0 && index === shownOthers.length - 1 && (
-                <span className="vc-float__more">+{hiddenCount}</span>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <>
-          <div className="vc-float__main">
-            {others[0] ? (
-              <TileMedia tile={others[0]} speakerMuted={speakerMuted} useCrop={false} />
-            ) : (
-              <div className="vc-tile__no-video" />
-            )}
-          </div>
-          {me && (
-            <div className="vc-float__self">
-              <TileMedia tile={me} speakerMuted={speakerMuted} useCrop={false} />
-            </div>
-          )}
-        </>
-      )}
-
-      <div className="vc-float__top">
-        <div className="vc-float__heading">
-          <div className="vc-float__name">{heading}</div>
-          <div className="vc-float__time">{isConnected ? elapsed : "Video call"}</div>
-        </div>
+      <div className="vc-float__head">
+        <strong>{title}</strong>
+        <CallState isConnected={isConnected} connectedAt={connectedAt} text="Video call" />
         <button
           type="button"
-          className="vc-float__expand"
+          className="vc-icon-btn"
           aria-label="Open full screen"
           title="Open full screen"
-          onClick={onExpand}
+          onClick={onSwitch}
         >
-          <img src={maximizeIcon} alt="" />
+          <Maximize2 size={15} aria-hidden />
         </button>
       </div>
-
-      {statusText && (
-        <div className="vc-float__status">
-          <p>{statusText}</p>
-        </div>
-      )}
-
-      <div className="vc-float__controls">
-        <button
-          type="button"
-          className={classnames("vc-float__btn", { "is-off": !cameraEnabled })}
-          aria-label={cameraEnabled ? "Turn camera off" : "Turn camera on"}
-          aria-pressed={!cameraEnabled}
-          onClick={onToggleCamera}
-        >
-          <i className={cameraEnabled ? "bx bx-video" : "bx bx-video-off"} />
-        </button>
-        <button
-          type="button"
-          className={classnames("vc-float__btn", { "is-off": !micEnabled })}
-          aria-label={micEnabled ? "Mute microphone" : "Unmute microphone"}
-          aria-pressed={!micEnabled}
-          onClick={onToggleMic}
-        >
-          <i className={micEnabled ? "bx bx-microphone" : "bx bx-microphone-off"} />
-        </button>
-        <button
-          type="button"
-          className={classnames("vc-float__btn", { "is-off": speakerMuted })}
-          aria-label={speakerMuted ? "Turn sound on" : "Turn sound off"}
-          aria-pressed={speakerMuted}
-          onClick={onToggleSpeaker}
-        >
-          <i className={speakerMuted ? "bx bx-volume-mute" : "bx bx-volume-full"} />
-        </button>
-        <button type="button" className="vc-float__btn is-end" aria-label="End call" onClick={onEnd}>
-          <i className="mdi mdi-phone-hangup" />
-        </button>
-      </div>
+      <CallStage {...props} max={6} />
+      <Controls {...props} />
     </div>,
     document.body,
   );
@@ -958,23 +891,27 @@ const VideoCallWindow = ({
 
 /** A call opens in the small window. The full screen is one click away. */
 const VideoCallScreen = (props: VideoCallScreenProps) => {
+  const { mainTile, stripTiles, isConnected } = props;
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [speakerMuted, setSpeakerMuted] = useState(false);
-  const onToggleSpeaker = () => setSpeakerMuted(value => !value);
+  const [connectedAt, setConnectedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (isConnected) setConnectedAt(current => current ?? Date.now());
+  }, [isConnected]);
 
-  return isFullScreen ? (
-    <VideoCallFullScreen
+  const people = useMemo(
+    () => [...(mainTile ? [mainTile] : []), ...stripTiles],
+    [mainTile, stripTiles],
+  );
+  const View = isFullScreen ? VideoCallFullScreen : VideoCallWindow;
+  return (
+    <View
       {...props}
+      people={people}
+      connectedAt={connectedAt}
       speakerMuted={speakerMuted}
-      onToggleSpeaker={onToggleSpeaker}
-      onMinimize={() => setIsFullScreen(false)}
-    />
-  ) : (
-    <VideoCallWindow
-      {...props}
-      speakerMuted={speakerMuted}
-      onToggleSpeaker={onToggleSpeaker}
-      onExpand={() => setIsFullScreen(true)}
+      onToggleSpeaker={() => setSpeakerMuted(value => !value)}
+      onSwitch={() => setIsFullScreen(value => !value)}
     />
   );
 };

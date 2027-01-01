@@ -25,16 +25,6 @@ const fullNameOf = (person: any, fallback = "Unknown") =>
   [person?.firstName, person?.lastName].filter(Boolean).join(" ") ||
   fallback;
 
-const roomCodeFrom = (seed: string) => {
-  // Always the same code for the same call, in the design's xxx-xxxx-xxx form.
-  let hash = 0;
-  const letters = Array.from({ length: 10 }, (_, index) => {
-    for (const char of `${seed}${index}`) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return String.fromCharCode(97 + (hash % 26));
-  }).join("");
-  return `${letters.slice(0, 3)}-${letters.slice(3, 7)}-${letters.slice(7)}`;
-};
-
 interface GroupVideoCallModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -66,7 +56,6 @@ const GroupVideoCallModal = ({
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [remoteTiles, setRemoteTiles] = useState<RemoteTile[]>([]);
-  const [startedAt] = useState(() => new Date());
   const [demoFeedFor, setDemoFeedFor] = useState<((id: string | number) => any) | null>(null);
 
   const { useAppSelector } = useRedux();
@@ -261,7 +250,6 @@ const GroupVideoCallModal = ({
       avatar: friend?.profileImage || member?.profileImage,
       stream,
       sampleImage: feed?.image,
-      sampleCrop: feed?.crop,
       sampleZoom: feed?.zoom,
       // Live calls only announce a stream, so these two show as on by default.
       micOn: isDemoMode ? (Number(id) + 1) % 3 !== 0 : true,
@@ -276,14 +264,12 @@ const GroupVideoCallModal = ({
     avatar: currentUser?.profileImage,
     videoElement: localVideoRef.current,
     sampleImage: myFeed?.image,
-    sampleCrop: myFeed?.crop,
     isLocal: true,
     micOn: micEnabled,
     cameraOn: cameraEnabled,
   };
 
   // Everyone else in the channel: those with a stream first, then the rest of the group.
-  const remoteIds = remoteTiles.map(tile => tile.peerId);
   const otherTiles: VideoCallTile[] = isDemoMode
     ? participantIds
         .filter(id => id !== myId)
@@ -304,18 +290,17 @@ const GroupVideoCallModal = ({
       // Someone else matched to the big feed joins with their camera off, not as a double.
       .map(tile =>
         demoFeedFor?.(tile.id)?.isMainFeed
-          ? { ...tile, sampleImage: undefined, sampleCrop: undefined, cameraOn: false }
+          ? { ...tile, sampleImage: undefined, cameraOn: false }
           : tile,
       ),
   ];
 
-  const title = channelName;
   const statusLine =
-    status === "connected"
-      ? remoteIds.length === 0 && !isDemoMode
-        ? "Waiting for others to join"
-        : undefined
-      : statusText;
+    !error && !isDemoMode && remoteTiles.length === 0
+      ? "Waiting for others to join"
+      : status === "connected"
+        ? undefined
+        : statusText;
 
   if (!isOpen) return null;
 
@@ -334,22 +319,15 @@ const GroupVideoCallModal = ({
 
   return (
     <VideoCallScreen
-      title={title}
-      startedAt={startedAt}
-      roomCode={roomCodeFrom(`${channel?.id ?? incomingCall?.channelId ?? ""}${channelName}`)}
-      meName={myTile.name}
-      meRole={direction === "incoming" ? "Participant" : "Moderator"}
-      meAvatar={currentUser?.profileImage}
+      title={channelName}
       mainTile={mainTile}
       stripTiles={stripTiles}
       micEnabled={micEnabled}
       cameraEnabled={cameraEnabled}
       isConnected={status === "connected"}
-      statusText={mainTile ? statusLine : status === "connected" ? undefined : statusText}
-      chat={{
-        channelId: channel?.id ?? incomingCall?.channelId,
-        personalUserId: mainTile?.id,
-      }}
+      isFailed={!!error || status === "failed"}
+      statusText={statusLine}
+      chat={{ channelId: channel?.id ?? incomingCall?.channelId }}
       onToggleMic={toggleMic}
       onToggleCamera={toggleCamera}
       onEnd={closeModal}
