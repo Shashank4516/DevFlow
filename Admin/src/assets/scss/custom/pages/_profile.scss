@@ -1,0 +1,575 @@
+//
+// My profile: one centred page. Cover, photo and status on top, then cards for the details,
+// the account, preferences and shared files. Same 55px header, hairlines and buttons as Chats.
+//
+
+.om-profile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: $om-font;
+    color: var(--om-900);
+
+    &__scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(var(--om-ink-rgb), 0.14) transparent;
+    }
+
+    &__page {
+        width: 100%;
+        max-width: 728px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+    }
+
+    &__logout {
+        margin-top: 28px;
+    }
+}
+
+// Shared pieces ───────────────────────────────────────────────────────────────
+
+.om-set {
+    margin-top: 28px;
+
+    > h3 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--om-500);
+    }
+}
+
+.om-set-card {
+    overflow: hidden;
+    border: 1px solid var(--om-line);
+    border-radius: 10px;
+    background-color: rgba(var(--om-ink-rgb), 0.02);
+}
+
+.om-set-btn {
+    @include om-button-reset;
+    @include om-btn;
+    @include chat-focus;
+    flex: 0 0 auto;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        color: var(--om-900);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+
+    &.is-primary {
+        @include om-btn-primary;
+
+        &:hover {
+            color: var(--df-on-accent);
+        }
+    }
+}
+
+// A name and its value on the left, one action on the right.
+.om-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    margin: 0;
+    padding: 10px 16px;
+
+    & + & {
+        border-top: 1px solid var(--om-line);
+    }
+
+    > :first-child:not(svg) {
+        min-width: 0;
+    }
+
+    b {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 19px;
+        color: var(--om-900);
+    }
+
+    p,
+    &__hint {
+        display: block;
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 19px;
+        color: var(--om-500);
+    }
+}
+
+label.om-set-row {
+    cursor: pointer;
+}
+
+.om-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    appearance: none;
+    border-radius: 10px;
+    background-color: rgba(var(--om-ink-rgb), 0.18);
+    cursor: pointer;
+    transition: background-color 140ms ease;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    &:checked {
+        background-color: var(--df-accent);
+
+        &::after {
+            background-color: var(--df-on-accent);
+            transform: translateX(14px);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+        outline-offset: 2px;
+    }
+}
+
+.om-status-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--om-green);
+
+    &.is-away {
+        background-color: var(--om-tone-amber);
+    }
+
+    &.is-busy {
+        background-color: var(--om-red);
+    }
+}
+
+// Cover, photo, name, status ──────────────────────────────────────────────────
+
+.om-hero {
+    &__cover {
+        position: relative;
+        height: 168px;
+        overflow: hidden;
+        border: 1px solid var(--om-line);
+        border-radius: 12px;
+        background-color: var(--om-raised);
+
+        > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    // On top of any picture, so it brings its own dark background.
+    &__cover-btn {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        margin: 0;
+        padding: 0 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        background-color: rgba(10, 10, 10, 0.72);
+        font-size: 12px;
+        font-weight: 600;
+        color: #ededed;
+        cursor: pointer;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: rgba(10, 10, 10, 0.9);
+        }
+    }
+
+    &__cover-btn:focus-within,
+    &__photo:focus-within {
+        outline: 2px solid rgba(var(--df-accent-rgb), 0.6);
+        outline-offset: 2px;
+    }
+
+    &__body {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 0 20px;
+    }
+
+    &__photo {
+        position: relative;
+        flex: 0 0 96px;
+        width: 96px;
+        height: 96px;
+        margin: -36px 0 0;
+        border: 4px solid var(--om-card);
+        border-radius: 50%;
+        background-color: var(--om-raised);
+        cursor: pointer;
+
+        > img,
+        > .om-hero__initials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--om-500);
+            transition: filter 140ms ease;
+        }
+
+        &:hover > img,
+        &.is-saving > img {
+            filter: brightness(0.7);
+        }
+    }
+
+    &__photo-btn {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 3px solid var(--om-card);
+        border-radius: 50%;
+        background-color: var(--df-accent);
+        color: var(--df-on-accent);
+    }
+
+    &__text {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-top: 12px;
+    }
+
+    &__name {
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-family: $om-font;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 28px;
+        letter-spacing: -0.01em;
+        color: var(--om-900);
+    }
+
+    &__summary,
+    &__counts {
+        margin: 0;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--om-500);
+    }
+
+    &__counts {
+        display: flex;
+        gap: 5px;
+        margin-top: 4px;
+
+        b {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+    }
+
+    &__status {
+        flex: 0 0 auto;
+        padding-top: 14px;
+    }
+
+    &__check {
+        margin-left: auto;
+    }
+}
+
+// Details form ────────────────────────────────────────────────────────────────
+
+.om-pform {
+    overflow: visible; // lets the save bar stick to the bottom of the page
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    &__field {
+        min-width: 0;
+
+        &--wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            margin: 0 0 6px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 18px;
+            color: var(--om-800);
+
+            span {
+                font-weight: 400;
+                font-variant-numeric: tabular-nums;
+                color: var(--om-400);
+            }
+        }
+
+        input,
+        textarea {
+            @include om-field;
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            outline: none;
+            font-size: 13px;
+            line-height: 20px;
+
+            &::placeholder {
+                color: var(--om-400);
+            }
+
+            &[aria-invalid="true"] {
+                border-color: var(--om-red);
+            }
+        }
+
+        textarea {
+            min-height: 78px;
+            resize: vertical;
+        }
+    }
+
+    &__error {
+        margin: 6px 0 0;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--om-tone-red);
+    }
+
+    &__bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--om-line);
+        border-radius: 0 0 9px 9px;
+        background-color: var(--om-raised);
+        animation: om-pform-bar 160ms ease both;
+
+        > span {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-size: 13px;
+            color: var(--om-500);
+        }
+    }
+}
+
+@keyframes om-pform-bar {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+// Photos and files ────────────────────────────────────────────────────────────
+
+.om-shared {
+    &__empty {
+        margin: 0;
+        padding: 18px 16px;
+        font-size: 13px;
+        color: var(--om-500);
+    }
+
+    &__images {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        padding: 16px;
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background-color: var(--om-raised);
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 140ms ease;
+        }
+
+        button:hover img {
+            filter: brightness(0.8);
+        }
+    }
+
+    &__file {
+        min-height: 48px;
+        gap: 10px;
+        border-top: 1px solid var(--om-line);
+        text-decoration: none;
+        color: var(--om-500);
+        transition: background-color 120ms ease;
+
+        &:first-child {
+            border-top: 0;
+        }
+
+        &:hover {
+            background-color: var(--om-hover);
+            color: var(--om-900);
+        }
+
+        svg {
+            flex: 0 0 auto;
+        }
+    }
+
+    &__name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--om-900);
+    }
+
+    &__size {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__more {
+        @include om-button-reset;
+        @include chat-focus;
+        width: 100%;
+        height: 40px;
+        border-top: 1px solid var(--om-line);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--om-500);
+
+        &:hover {
+            color: var(--om-900);
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .om-profile__page {
+        padding: 16px 16px 32px;
+    }
+
+    .om-set-btn {
+        height: 36px;
+    }
+
+    // 16px stops phones from zooming in on the field.
+    .om-pform__field input,
+    .om-pform__field textarea {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .om-hero__cover {
+        height: 120px;
+    }
+
+    .om-hero__body {
+        flex-wrap: wrap;
+        gap: 0 12px;
+        padding: 0 8px;
+    }
+
+    .om-hero__photo {
+        flex-basis: 84px;
+        width: 84px;
+        height: 84px;
+    }
+
+    .om-hero__status {
+        margin-left: auto;
+        padding-top: 12px;
+    }
+
+    .om-hero__text {
+        flex-basis: 100%;
+        padding-top: 8px;
+    }
+
+    .om-hero__text {
+        order: 1;
+    }
+
+    .om-pform__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .om-shared__images {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-pform__bar {
+        animation: none;
+    }
+}

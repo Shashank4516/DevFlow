@@ -62,6 +62,9 @@ const Index = (props: IndexProps) => {
     isMobile && (storeTab === TABS.STACK || storeTab === TABS.GITHUB) ? TABS.CHAT : storeTab;
 
 
+  // Profile fills the card on desktop, so no chat is open (and marked as read) behind it.
+  const isProfilePage = activeTab === TABS.USERS && !isMobile;
+
   const { isChannel } = useConversationUserType();
   const currentUserId = userProfile?.id || userProfile?.uid || "";
 
@@ -128,11 +131,12 @@ const Index = (props: IndexProps) => {
           "user-chat-show": selectedChat || activeTab === TABS.GITHUB,
           "user-chat--github": activeTab === TABS.GITHUB,
           "is-search-open": isSearchOpen,
+          "d-none": isProfilePage,
         })}
         id="user-chat"
       >
         <div className="user-chat-overlay" id="user-chat-overlay"></div>
-        {activeTab === TABS.STACK ? (
+        {isProfilePage ? null : activeTab === TABS.STACK ? (
           <div className="tm-main-wrapper">
             <KanbanBoard />
           </div>

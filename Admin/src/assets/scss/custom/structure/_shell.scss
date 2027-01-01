@@ -86,6 +86,13 @@ $om-gap: 16px;
         border-radius: 0;
         background-color: var(--om-card);
         box-shadow: none;
+
+        &.is-page {
+            flex: 1 1 0;
+            width: auto;
+            max-width: none;
+            border-right: 0;
+        }
     }
 
     // The main column: a conversation (plus details), Kanban, GitHub or the welcome screen.

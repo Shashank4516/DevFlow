@@ -134,6 +134,8 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
         ref={sidebarRef}
         className={classnames("chat-leftsidebar", hideSidebar && "d-none", {
           "is-resizing": isDragging,
+          // Profile is a page of its own; on phones every tab already is.
+          "is-page": activeTab === TABS.USERS,
         })}
         aria-hidden={hideSidebar}
         style={isResizable ? { width, minWidth: width, maxWidth: width } : undefined}
@@ -157,7 +159,7 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             onKeyDown={onHandleKeyDown}
           />
         )}
-        {activeTab !== TABS.STACK && <ProfileSearch onOpen={onOpenSearch} />}
+        {activeTab !== TABS.STACK && activeTab !== TABS.USERS && <ProfileSearch onOpen={onOpenSearch} />}
         <TabContent activeTab={activeTab}>
           {/* Start Profile tab-pane */}
           <TabPane
