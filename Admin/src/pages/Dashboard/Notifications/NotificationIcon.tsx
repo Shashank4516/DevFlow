@@ -6,7 +6,7 @@ import {
   Hash,
   MessageCircle,
   PhoneMissed,
-  SquareCheck,
+  CircleCheck,
   SquareKanban,
   UserPlus,
   type LucideIcon,
@@ -17,7 +17,7 @@ import type { NotificationType } from "../../../contexts/NotificationsContext";
 const ICONS: Record<NotificationType, LucideIcon> = {
   message: MessageCircle,
   mention: AtSign,
-  task_assigned: SquareCheck,
+  task_assigned: CircleCheck,
   review_requested: Eye,
   missed_call: PhoneMissed,
   github_push: GitBranch,
@@ -30,8 +30,8 @@ const ICONS: Record<NotificationType, LucideIcon> = {
 export const NotificationIcon = ({ type }: { type: NotificationType }) => {
   const Icon = ICONS[type];
   return (
-    <span className="om-notif__type" aria-hidden="true">
-      <Icon size={13} strokeWidth={2} />
+    <span className={`om-notif__type is-${type}`} aria-hidden="true">
+      <Icon size={14} strokeWidth={2.25} />
     </span>
   );
 };

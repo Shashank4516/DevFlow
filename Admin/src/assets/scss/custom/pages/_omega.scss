@@ -1111,19 +1111,42 @@ $om-num: "Inter", $om-font;
         }
     }
 
-    // Black on a white tile in both themes; the outline only shows on the light one.
+    // One colour for each kind of news, from the same set as the group bots:
+    // blue talk, purple work, yellow review, orange code, green people, red missed.
     .om-notif__type {
+        --tone: #4d9fff;
         display: flex;
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        width: 20px;
-        height: 20px;
-        margin: 2px -5px 2px 0;
-        border-radius: 6px;
-        background-color: #ffffff;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
-        color: #0a0a0a;
+        width: 22px;
+        height: 22px;
+        margin: 1px -4px 1px 0;
+        border-radius: 7px;
+        background-color: color-mix(in srgb, var(--tone) 16%, transparent);
+        color: var(--tone);
+
+        &.is-task_assigned,
+        &.is-project_added {
+            --tone: #a98bff;
+        }
+
+        &.is-review_requested {
+            --tone: #ffd84d;
+        }
+
+        &.is-github_push {
+            --tone: #ff9838;
+        }
+
+        &.is-friend_request,
+        &.is-channel_added {
+            --tone: #4fe0b5;
+        }
+
+        &.is-missed_call {
+            --tone: #ff6259;
+        }
     }
 
     .om-notif__content {

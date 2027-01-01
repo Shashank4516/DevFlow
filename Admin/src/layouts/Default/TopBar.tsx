@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import classnames from "classnames";
 import { Dropdown, DropdownToggle } from "reactstrap";
 import { createSelector } from "reselect";
+import { Bell } from "lucide-react";
 
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
@@ -23,7 +24,6 @@ import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 import Logo from "../../components/Logo";
 import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
 import peopleIcon from "../../assets/images/omega/nav-users.svg";
-import notificationIcon from "../../assets/images/omega/notification.svg";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
 
 /** Ask the dashboard to open the people search panel (it owns that panel). */
@@ -170,11 +170,7 @@ const TopBar = () => {
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
           title="Notifications"
         >
-          <span
-            className="om-round-btn__mask"
-            style={{ WebkitMaskImage: `url("${notificationIcon}")`, maskImage: `url("${notificationIcon}")` } as React.CSSProperties}
-            aria-hidden
-          />
+          <Bell size={20} strokeWidth={1.5} aria-hidden />
           {unreadCount > 0 && <span className="om-round-btn__dot" />}
         </button>
 

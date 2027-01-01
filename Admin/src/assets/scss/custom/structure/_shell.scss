@@ -317,15 +317,6 @@ $om-gap: 16px;
         outline-offset: 1px;
     }
 
-    &__mask {
-        display: block;
-        width: 18px;
-        height: 18px;
-        background-color: currentColor;
-        -webkit-mask: no-repeat center / contain;
-        mask: no-repeat center / contain;
-    }
-
     // Unread notifications: a small red dot.
     &__dot {
         position: absolute;
