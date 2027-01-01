@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -.5 7 7">
+  <!-- The logo with fewer, larger dots than Logo.tsx, so they still show at 16px. -->
+  <style>g{fill:#1d1d1d}@media (prefers-color-scheme:dark){g{fill:#fff}}</style>
+  <g><circle cx="0.5" cy="0.5" r="0.45"/><circle cx="1.5" cy="0.5" r="0.45"/><circle cx="2.5" cy="0.5" r="0.45"/><circle cx="3.5" cy="0.5" r="0.45"/><circle cx="4.5" cy="0.5" r="0.45"/><circle cx="0.5" cy="1.5" r="0.45"/><circle cx="1.5" cy="1.5" r="0.45"/><circle cx="2.5" cy="1.5" r="0.45"/><circle cx="3.5" cy="1.5" r="0.45"/><circle cx="5.5" cy="1.5" r="0.34"/><circle cx="6.5" cy="1.5" r="0.34"/><circle cx="0.5" cy="2.5" r="0.45"/><circle cx="1.5" cy="2.5" r="0.45"/><circle cx="2.5" cy="2.5" r="0.45"/><circle cx="4.5" cy="2.5" r="0.34"/><circle cx="5.5" cy="2.5" r="0.34"/><circle cx="0.5" cy="3.5" r="0.45"/><circle cx="1.5" cy="3.5" r="0.45"/><circle cx="3.5" cy="3.5" r="0.34"/><circle cx="4.5" cy="3.5" r="0.34"/><circle cx="0.5" cy="4.5" r="0.45"/><circle cx="2.5" cy="4.5" r="0.34"/><circle cx="3.5" cy="4.5" r="0.34"/><circle cx="2.5" cy="5.5" r="0.34"/></g>
+</svg>

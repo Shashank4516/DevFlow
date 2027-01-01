@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
-import { Button } from "reactstrap";
+
+import { ArrowUp, Loader2, Pause, Play, Square, Trash2 } from "lucide-react";
 
 export const formatVoiceClock = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -82,7 +83,7 @@ const VoiceRecorderBar = ({
         title="Delete recording"
         aria-label="Delete recording"
       >
-        <i className="bx bx-trash" />
+        <Trash2 size={16} />
       </button>
 
       <div className="voice-recorder__track">
@@ -95,7 +96,7 @@ const VoiceRecorderBar = ({
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause recording" : "Play recording"}
           >
-            <i className={isPlaying ? "bx bx-pause" : "bx bx-play"} />
+            {isPlaying ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
           </button>
         )}
 
@@ -137,29 +138,20 @@ const VoiceRecorderBar = ({
           title="Stop and listen"
           aria-label="Stop recording and listen"
         >
-          <i className="bx bx-stop" />
+          <Square size={12} fill="currentColor" />
         </button>
       ) : null}
 
-      <div className="chat-input-links">
-        <div className="links-list-item">
-          <Button
-            color="primary"
-            type="button"
-            disabled={!!sendDisabled || !!sending}
-            className="btn btn-primary btn-lg chat-send waves-effect waves-light"
-            onClick={onSend}
-            title="Send voice message"
-            aria-label="Send voice message"
-          >
-            {sending ? (
-              <span className="spinner-border spinner-border-sm" role="status" />
-            ) : (
-              <i className="bx bx-up-arrow-alt align-middle"></i>
-            )}
-          </Button>
-        </div>
-      </div>
+      <button
+        type="button"
+        className="om-composer__send"
+        disabled={!!sendDisabled || !!sending}
+        onClick={onSend}
+        title="Send voice message"
+        aria-label="Send voice message"
+      >
+        {sending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+      </button>
     </div>
   );
 };

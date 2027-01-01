@@ -1,0 +1,184 @@
+//
+// Dark theme, in the spirit of Vercel: neutral near-black page (no blue tint), panels one step lighter, hairline
+// borders in translucent white, quiet grey text and white as the accent.
+// Most screens just read the --om-* / --ws-* tokens below; the rules after them cover
+// the few places that use a fixed light colour.
+//
+
+$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+body[data-bs-theme="dark"] {
+    // Surfaces, darkest to lightest.
+    --om-page: #0a0a0a;          // behind everything, top bar
+    --om-bar: #0a0a0a;
+    --om-chat-bg: #0a0a0a;       // the message area, a step below the panels
+    --om-card: #111111;          // panels, popups
+    --om-raised: #1a1a1a;        // bubbles, inputs on panels, menus
+    --om-hover: rgba(255, 255, 255, 0.045);
+    --om-ink-rgb: 255, 255, 255;
+    --om-tone-red: #ff8a84;
+    --om-tone-blue: var(--df-accent);
+    --om-tone-amber: #f5bd4f;
+    --om-tone-green: #4ad48a;
+
+    // Lines: translucent, so they read the same on every surface.
+    --om-line: rgba(255, 255, 255, 0.07);
+    --om-field-line: rgba(255, 255, 255, 0.1);
+    --om-dot: rgba(255, 255, 255, 0.05);
+
+    // Text.
+    --om-400: #8f8f8f;           // tertiary: times, placeholders
+    --om-500: #a1a1a1;           // secondary
+    --om-800: #d4d4d4;           // body
+    --om-900: #ededed;           // titles
+    --om-950: #ededed;
+
+    // Colour.
+    --om-violet: var(--df-accent);
+    --om-violet-50: var(--df-accent-soft);
+    --om-green: #3ccf6e;
+    --om-red: #f25c5c;
+
+    --om-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --om-composer-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+    // The older chat tokens, mapped onto the same scale.
+    --ws-ink: #ededed;
+    --ws-title: #ededed;
+    --ws-body: #d4d4d4;
+    --ws-muted: #8f8f8f;
+    --ws-meta: #a1a1a1;
+    --ws-line: rgba(255, 255, 255, 0.07);
+    --ws-card: #111111;
+    --ws-hover: rgba(255, 255, 255, 0.045);
+    --ws-field: #1a1a1a;
+    --ws-field-line: rgba(255, 255, 255, 0.1);
+    --ws-blue: var(--df-accent);
+    --ws-blue-text: var(--df-accent);
+    --ws-voice: var(--df-accent);
+    --ws-voice-rest: #3d3d3d;
+    --ws-chip: rgba(var(--df-accent-rgb), 0.14);
+    --ws-tab-shadow: none;
+    --ws-fade: #111111;
+
+    --imsg-blue: var(--df-accent);
+    --imsg-received-bg: #1a1a1a;
+    --imsg-received-text: #ededed;
+    --imsg-meta: #8f8f8f;
+    --imsg-input-border: rgba(255, 255, 255, 0.1);
+
+    background-color: var(--om-page);
+    color: var(--om-800);
+
+    ::selection {
+        background-color: rgba(var(--df-accent-rgb), 0.35);
+    }
+
+    // ─── Shell ────────────────────────────────────────────────────────────────
+    .om-shell {
+        background-color: var(--om-page);
+    }
+
+    // Fields on panels sit one step up, like Linear's inputs.
+    .friend-search__field {
+        background-color: var(--om-raised);
+    }
+
+    .om-segmented {
+        background-color: rgba(255, 255, 255, 0.03);
+
+        &__tab.is-active {
+            background-color: var(--om-raised);
+        }
+    }
+
+    // Menus and popups float above the panels.
+    .dropdown-menu.app-menu,
+    .om-shell .dropdown-menu.app-menu {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-raised);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+        .dropdown-item.app-menu__item:hover,
+        .dropdown-item.app-menu__item:focus-visible {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .dropdown-item.app-menu__item--danger:hover {
+            background-color: rgba(242, 92, 92, 0.12);
+        }
+    }
+
+    .modal-content {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-card);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-backdrop.show {
+        opacity: 0.7;
+    }
+
+    // Call windows.
+    .vc-float {
+        border-color: rgba(255, 255, 255, 0.09);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+
+        .vc-float__main,
+        .vc-float__grid-tile,
+        .vc-tile__no-video {
+            background-color: #1a1a1a;
+        }
+
+        button.vc-float__expand img {
+            filter: brightness(0) invert(0.72);
+        }
+    }
+
+    .Toastify .Toastify__toast-container .Toastify__toast {
+        border-color: rgba(255, 255, 255, 0.09);
+        background-color: var(--om-raised);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        color: var(--om-900);
+    }
+
+    // Phones: the panels fill the screen.
+    @media (max-width: 991.98px) {
+        .layout-wrapper,
+        .chat-leftsidebar,
+        .user-chat {
+            background-color: var(--om-card);
+        }
+    }
+}
+
+// Bootstrap's own primary (compiled as black) turns white here too.
+[data-bs-theme="dark"] {
+    --#{$prefix}primary: #ededed;
+    --#{$prefix}primary-rgb: 237, 237, 237;
+
+    .btn-primary:not([data-bs-theme="light"] *) {
+        --#{$prefix}btn-color: #111;
+        --#{$prefix}btn-bg: #ededed;
+        --#{$prefix}btn-border-color: #ededed;
+        --#{$prefix}btn-hover-color: #111;
+        --#{$prefix}btn-hover-bg: #cccccc;
+        --#{$prefix}btn-hover-border-color: #cccccc;
+        --#{$prefix}btn-active-color: #111;
+        --#{$prefix}btn-active-bg: #cccccc;
+        --#{$prefix}btn-active-border-color: #cccccc;
+        --#{$prefix}btn-disabled-color: #111;
+        --#{$prefix}btn-disabled-bg: #ededed;
+        --#{$prefix}btn-disabled-border-color: #ededed;
+    }
+
+    .bg-primary:not([data-bs-theme="light"] *) {
+        color: #111;
+    }
+
+    .form-check-input:checked:not([data-bs-theme="light"] *) {
+        border-color: #ededed;
+        background-color: #ededed;
+        filter: none;
+    }
+}

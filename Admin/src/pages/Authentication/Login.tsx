@@ -9,7 +9,7 @@ import {
 import { createSelector } from "reselect";
 
 // assets
-import logo from "../../assets/login-icons/Devflow-Logo.png";
+import Logo from "../../components/Logo";
 import googleLogo from "../../assets/images/auth-login/google-logo.svg";
 
 // hooks
@@ -155,7 +155,7 @@ const Login = () => {
   return (
     <AuthSplitLayout>
       <div className="auth-card__header">
-        <img src={logo} alt="DevFlow" className="auth-card__logo" />
+        <Logo size={48} title="DevFlow" className="auth-card__logo" />
         <h1 className="auth-card__title">Log into your account</h1>
       </div>
 

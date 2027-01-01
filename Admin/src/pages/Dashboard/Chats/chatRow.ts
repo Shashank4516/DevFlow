@@ -5,6 +5,8 @@ export type ChatLastMessage = {
   text?: string;
   time?: string;
   fromMe?: boolean;
+  /** Direct messages: the other person has seen my last message. */
+  read?: boolean;
   senderName?: string;
   /** Set when the message was only an attachment. */
   kind?: "image" | "file" | "voice";

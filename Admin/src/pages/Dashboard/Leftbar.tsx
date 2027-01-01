@@ -16,9 +16,10 @@ import Calls from "./Calls/index";
 import Notifications from "./Notifications/index";
 import Stack from "./Stack/index";
 
-const DEFAULT_WIDTH = 300;
+const DEFAULT_WIDTH = 345;
 const MAX_WIDTH = 520;
-const SIDE_MENU_WIDTH = 75;
+// The card sits 16px from each edge of the window.
+const SIDE_MENU_WIDTH = 32;
 // The chat next to it always keeps at least this much room.
 const MIN_CHAT_WIDTH = 480;
 const KEY_STEP = 20;
@@ -133,6 +134,8 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
         ref={sidebarRef}
         className={classnames("chat-leftsidebar", hideSidebar && "d-none", {
           "is-resizing": isDragging,
+          // Profile is a page of its own; on phones every tab already is.
+          "is-page": activeTab === TABS.USERS,
         })}
         aria-hidden={hideSidebar}
         style={isResizable ? { width, minWidth: width, maxWidth: width } : undefined}
@@ -156,7 +159,7 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             onKeyDown={onHandleKeyDown}
           />
         )}
-        {activeTab !== TABS.STACK && <ProfileSearch onOpen={onOpenSearch} />}
+        {activeTab !== TABS.STACK && activeTab !== TABS.USERS && <ProfileSearch onOpen={onOpenSearch} />}
         <TabContent activeTab={activeTab}>
           {/* Start Profile tab-pane */}
           <TabPane

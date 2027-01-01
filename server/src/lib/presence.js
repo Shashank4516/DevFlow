@@ -5,7 +5,7 @@
  */
 import { one, query } from "../db.js";
 import { hasStream, publish, streamHandler } from "./events.js";
-import { FRIEND_IDS_SQL, presenceStatus } from "./social.js";
+import { CHOSEN_STATUS_SQL, FRIEND_IDS_SQL, presenceStatus, shownStatus } from "./social.js";
 
 /**
  * How long after the last tab closes before someone counts as offline. Visible tabs ping every
@@ -24,6 +24,15 @@ const tellFriends = async (userId, status) => {
   }
 };
 
+/** Tells friends what to show for this user now: on coming online, or after picking a status. */
+export const tellFriendsStatus = async userId => {
+  const row = await one(
+    `SELECT u.last_seen_at, u.last_offline_at, ${CHOSEN_STATUS_SQL} AS chosen_status FROM users u WHERE u.id = $1`,
+    [userId],
+  );
+  if (row) await tellFriends(userId, shownStatus(row.last_seen_at, row.last_offline_at, row.chosen_status));
+};
+
 /** Records that the user is here now; tells their friends if they had been away. */
 export const markOnline = async userId => {
   const row = await one(
@@ -32,7 +41,7 @@ export const markOnline = async userId => {
      RETURNING (SELECT last_seen_at FROM prev) AS before, (SELECT last_offline_at FROM prev) AS offline_before`,
     [userId],
   );
-  if (row && presenceStatus(row.before, row.offline_before) !== "Active") await tellFriends(userId, "Active");
+  if (row && presenceStatus(row.before, row.offline_before) !== "Active") await tellFriendsStatus(userId);
 };
 
 /** userId -> pending offline check, so a quick reconnect cancels it. */

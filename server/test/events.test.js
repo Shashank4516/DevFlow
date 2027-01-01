@@ -213,6 +213,38 @@ describe("live presence", () => {
     assert.equal(await annStatusFor(ben), "Active");
     benStream.close();
   });
+
+  const pick = value => ann.c.post("/update-user-settings.php", { field: "status", value });
+
+  it("shows friends the status someone picks, straight away and in every list", async () => {
+    await ann.c.post("/api/presence/ping.php");
+    await ann.c.post("/api/channels/create.php", { name: "status-team", members: [ben.id] });
+    const benStream = await openStream(ben);
+    await pick("Do not disturb");
+    await benStream.next(e => e.type === "presence" && e.userId === ann.id && e.status === "Do not disturb");
+    assert.equal(await annStatusFor(ben), "Do not disturb");
+    assert.equal((await ben.c.get(`/get-user-details/${ann.id}`)).data.status, "Do not disturb");
+    const { id } = (await ben.c.get("/api/channels/list.php")).data.find(c => c.name === "status-team");
+    const details = (await ben.c.get(`/api/channels/details.php?id=${id}`)).data;
+    assert.equal(details.members.find(m => Number(m.id) === ann.id).status, "Do not disturb");
+    benStream.close();
+  });
+
+  it("shows someone who left as away, and their picked status again when they return", async () => {
+    const benStream = await openStream(ben);
+    await setAway(ann);
+    assert.equal(await annStatusFor(ben), "Away");
+    await ann.c.post("/api/presence/ping.php");
+    await benStream.next(e => e.type === "presence" && e.userId === ann.id && e.status === "Do not disturb");
+    benStream.close();
+  });
+
+  it("ignores a status it does not know, and goes back to active", async () => {
+    await pick("Hacked");
+    assert.equal(await annStatusFor(ben), "Active");
+    await pick("Active");
+    assert.equal(await annStatusFor(ben), "Active");
+  });
 });
 
 describe("typing indicators", () => {

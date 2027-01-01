@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import { useDispatch } from "react-redux";
+import React from "react";
 
 // scss
 import "./assets/scss/theme.scss";
@@ -15,8 +14,6 @@ import { firebaseConfig } from "./config/firebase";
 
 import fakeBackend from "./helpers/fakeBackend";
 import { isDemoMode } from "./demo";
-import { changelayoutMode } from "./redux/actions";
-import { LAYOUT_MODES } from "./constants";
 
 // Disable axios mock backend for real data sources.
 // If you still need it for other pages, gate it behind an env flag.
@@ -32,20 +29,6 @@ if (!isDemoMode) {
 
 const App = () => {
   document.title = "DevFlow";
-  const dispatch = useDispatch();
-
-  // Apply device light/dark preference on load and when it changes
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      dispatch(
-        changelayoutMode(media.matches ? LAYOUT_MODES.DARK : LAYOUT_MODES.LIGHT)
-      );
-    };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [dispatch]);
 
   return (
     <SessionRestoreProvider>

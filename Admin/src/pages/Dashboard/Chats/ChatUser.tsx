@@ -1,17 +1,10 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import classnames from "classnames";
-import {
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
-} from "reactstrap";
+import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "reactstrap";
+import { Archive, ArchiveRestore, Ellipsis, Pin, PinOff } from "lucide-react";
 
 // interface
 import { UserTypes } from "../../../data/chat";
-import { STATUS_TYPES } from "../../../constants";
-import { ChatLastMessage, chatPreviewText, shortChatTime } from "./chatRow";
+import ChatListItem from "./ChatListItem";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
 interface ChatUserProps {
@@ -20,6 +13,8 @@ interface ChatUserProps {
   onSelectChat: (id: number | string) => void;
   onToggleFavourite?: (id: number | string) => void;
   isFavourite?: boolean;
+  onToggleArchive?: (id: number | string) => void;
+  isArchived?: boolean;
 }
 
 const ChatUser = ({
@@ -28,75 +23,49 @@ const ChatUser = ({
   onSelectChat,
   onToggleFavourite,
   isFavourite = false,
+  onToggleArchive,
+  isArchived = false,
 }: ChatUserProps) => {
   const fullName = `${user.firstName} ${user.lastName}`;
-  const shortName = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
-
-  const isOnline = user.status === STATUS_TYPES.ACTIVE;
-  const unRead = Number(user.meta?.unRead || 0);
-  const isSelectedChat = !!selectedChat && selectedChat === user.id;
-
-  const lastMessage: ChatLastMessage | undefined = (user as any).lastMessage;
   const typing = typingLabel(useTyping(typingKey(false, user.id)), false);
-  const subtitle = typing || chatPreviewText(lastMessage) || user.status || "Offline";
 
   return (
-    <li
-      className={classnames("chat-user-item chat-row", {
-        active: isSelectedChat,
-        "is-unread": unRead > 0,
-      })}
-    >
-      <Link to="#" className="chat-row__link" onClick={() => onSelectChat(user.id)}>
-        <span className="chat-row__avatar">
-          {user.profileImage ? (
-            <img src={user.profileImage} alt="" />
-          ) : (
-            <span className="chat-row__initials">{shortName.toUpperCase()}</span>
-          )}
-          {isOnline && <span className="chat-row__online" aria-label="Online" />}
-        </span>
-        <span className="chat-row__body">
-          <span className="chat-row__top">
-            <span className="chat-row__name">{fullName}</span>
-            <span className="chat-row__time">{shortChatTime(lastMessage?.time)}</span>
-          </span>
-          <span className="chat-row__bottom">
-            <span className={classnames("chat-row__preview", { "is-typing": !!typing })}>{subtitle}</span>
-            {unRead > 0 && <span className="chat-row__unread">{unRead}</span>}
-          </span>
-        </span>
-      </Link>
-
-      {/* 3-dot context menu — only rendered when a favourite handler is provided */}
-      {onToggleFavourite && (
-        <UncontrolledDropdown className="chat-user-menu">
-          <DropdownToggle
-            tag="button"
-            className="btn btn-ghost-secondary btn-icon btn-sm"
-            onClick={e => e.stopPropagation()}
-          >
-            <i className="bx bx-dots-vertical-rounded" />
-          </DropdownToggle>
-          <DropdownMenu end>
-            <DropdownItem
-              onClick={e => {
-                e.stopPropagation();
-                onToggleFavourite(user.id);
-              }}
-            >
-              <i
-                className={classnames(
-                  "me-2",
-                  isFavourite ? "bx bxs-star text-warning" : "bx bx-star"
-                )}
-              />
-              {isFavourite ? "Remove from Favourites" : "Add to Favourites"}
-            </DropdownItem>
-          </DropdownMenu>
-        </UncontrolledDropdown>
-      )}
-    </li>
+    <ChatListItem
+      name={fullName}
+      image={user.profileImage}
+      initials={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
+      status={user.status}
+      isPinned={isFavourite}
+      isSelected={!!selectedChat && selectedChat === user.id}
+      unRead={Number(user.meta?.unRead || 0)}
+      lastMessage={(user as any).lastMessage}
+      typing={typing}
+      fallback={(user as any).about || user.status || "Offline"}
+      onSelect={() => onSelectChat(user.id)}
+      menu={
+        (onToggleFavourite || onToggleArchive) && (
+          <UncontrolledDropdown className="om-chatrow__menu">
+            <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label={`Options for ${fullName}`}>
+              <Ellipsis size={15} />
+            </DropdownToggle>
+            <DropdownMenu end className="app-menu">
+              {onToggleFavourite && (
+                <DropdownItem className="app-menu__item" onClick={() => onToggleFavourite(user.id)}>
+                  {isFavourite ? <PinOff size={15} /> : <Pin size={15} />}
+                  {isFavourite ? "Unpin chat" : "Pin chat"}
+                </DropdownItem>
+              )}
+              {onToggleArchive && (
+                <DropdownItem className="app-menu__item" onClick={() => onToggleArchive(user.id)}>
+                  {isArchived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+                  {isArchived ? "Unarchive chat" : "Archive chat"}
+                </DropdownItem>
+              )}
+            </DropdownMenu>
+          </UncontrolledDropdown>
+        )
+      }
+    />
   );
 };
 

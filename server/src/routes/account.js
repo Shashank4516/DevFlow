@@ -4,7 +4,7 @@ import { config } from "../config.js";
 import { one, query } from "../db.js";
 import { HttpError, badRequest, idParam, notFound, text } from "../lib/http.js";
 import { DEFAULT_SETTINGS, findUserById, getSettings, toBasicDetails } from "../lib/users.js";
-import { markOnline } from "../lib/presence.js";
+import { markOnline, tellFriendsStatus } from "../lib/presence.js";
 import { detectMime, imageUpload, storeUpload } from "./uploads.js";
 import { toNotification } from "../lib/notifications.js";
 
@@ -70,6 +70,7 @@ router.all("/update-user-settings.php", async (req, res) => {
      ON CONFLICT (user_id) DO UPDATE SET settings = user_settings.settings || EXCLUDED.settings, updated_at = now()`,
     [req.userId, field, json],
   );
+  if (field === "status") await tellFriendsStatus(req.userId);
   res.json("Settings updated");
 });
 

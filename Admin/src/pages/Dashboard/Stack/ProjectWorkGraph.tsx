@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Form, Input, Modal, ModalBody, ModalHeader, Spinner } from "reactstrap";
+import { Button, Form, Input, Modal, ModalBody, ModalHeader } from "reactstrap";
 import { useSelector } from "react-redux";
+import GitHubMark from "../../../components/GitHubMark";
 import { createSelector } from "reselect";
 
 import config from "../../../config";
@@ -19,19 +20,6 @@ const githubSel = createSelector(
   (g) => ({ connected: g?.connected, username: g?.username })
 );
 
-const GitIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-    <path
-      fillRule="evenodd"
-      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-    />
-  </svg>
-);
-
-const RefreshIcon = () => (
-  <i className="bx bx-refresh" style={{ fontSize: 16 }} aria-hidden />
-);
-
 type GhRepo = { full_name: string; default_branch: string };
 
 type Props = { projectId: number | null };
@@ -44,7 +32,6 @@ type RepoBarData = {
 
 const ProjectWorkGraph = ({ projectId }: Props) => {
   const { connected: reduxGitHub } = useSelector(githubSel);
-  const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [data, setData] = useState<RepoBarData | null>(null);
 
@@ -53,7 +40,6 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
       setData(null);
       return;
     }
-    setLoading(true);
     setErr(null);
     try {
       const w = await getProjectReposConfig(projectId);
@@ -65,8 +51,6 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
     } catch (e) {
       setData(null);
       setErr("Couldn’t load repository links.");
-    } finally {
-      setLoading(false);
     }
   }, [projectId]);
 
@@ -202,70 +186,42 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
   }
 
   return (
-    <div className="tm-workgraph">
-      <div className="tm-workgraph__head">
-        <div className="tm-workgraph__head-left">
-          <span className="tm-workgraph__title">Repositories</span>
-          <span className="tm-workgraph__hint">Link repos for GitHub automation (DF-… in commits / PRs)</span>
-        </div>
-        <div className="tm-workgraph__head-actions">
-          {canEdit && (
-            <button type="button" className="tm-workgraph__btn" onClick={() => openModal()}>
-              {repos.length ? "Manage repositories" : "Link repositories"}
-            </button>
-          )}
-          <button
-            type="button"
-            className="tm-workgraph__icon"
-            onClick={() => void load()}
-            title="Refresh"
-            disabled={loading}
-            aria-label="Refresh linked repositories"
-          >
-            {loading ? <Spinner size="sm" /> : <RefreshIcon />}
-          </button>
-        </div>
-      </div>
-
-      {err && <p className="tm-workgraph__err small mb-0">{err}</p>}
-
-      {loading && !data && <p className="tm-workgraph__loading small">Loading…</p>}
-
-      {!githubOk && !loading && data && (
-        <div className="tm-workgraph__callout">
-          <GitIcon />
-          <div>
-            <p className="mb-1">Connect GitHub to pick repos from your account or add them manually.</p>
-            <a className="tm-workgraph__a" href={GITHUB_OAUTH}>
-              Connect GitHub
-            </a>
-          </div>
-        </div>
-      )}
-
-      {githubOk && !repos.length && !loading && canEdit && (
-        <div className="tm-workgraph__empty">
-          <p className="mb-2">Link one or more repositories and a default branch so webhooks can move tasks on this board.</p>
-          <button type="button" className="tm-btn-primary" onClick={() => openModal()}>
-            Add repositories
-          </button>
-        </div>
-      )}
-
-      {githubOk && !repos.length && !loading && !canEdit && (
-        <p className="tm-workgraph__empty small">No repositories linked yet. Ask a project owner to add them.</p>
-      )}
-
-      {githubOk && repos.length > 0 && (
-        <p className="tm-workgraph__empty small mb-0">
-          Linked:{" "}
-          {repos.map(r => r.repo_full_name).join(", ")}
-        </p>
-      )}
+    <div className="tm-repos">
+      {err ? (
+        <button type="button" className="tm-tool-btn is-quiet" onClick={() => void load()}>
+          <GitHubMark />
+          <span>{err} Try again</span>
+        </button>
+      ) : data && !githubOk ? (
+        <a className="tm-tool-btn is-quiet" href={GITHUB_OAUTH}>
+          <GitHubMark />
+          <span>Connect GitHub</span>
+        </a>
+      ) : repos.length > 0 ? (
+        <button
+          type="button"
+          className="tm-tool-btn is-quiet"
+          title={repos.map(r => r.repo_full_name).join("\n")}
+          disabled={!canEdit}
+          onClick={openModal}
+        >
+          <GitHubMark />
+          <span>{repos[0].repo_full_name}</span>
+          {repos.length > 1 && <span className="tm-repos__more">+{repos.length - 1}</span>}
+        </button>
+      ) : data && canEdit ? (
+        <button type="button" className="tm-tool-btn is-quiet" onClick={openModal}>
+          <GitHubMark />
+          <span>Link a repository</span>
+        </button>
+      ) : null}
 
       <Modal isOpen={modal} toggle={() => setModal(false)} size="lg" centered>
         <ModalHeader toggle={() => setModal(false)}>Repositories for this project</ModalHeader>
         <ModalBody>
+          <p className="text-muted small">
+            Put a task ID such as DF-12 in a commit message or PR title and the card moves by itself.
+          </p>
           {!githubLinked && (
             <p className="text-muted small">
               Connect{" "}

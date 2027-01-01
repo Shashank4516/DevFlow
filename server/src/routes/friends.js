@@ -3,7 +3,7 @@ import { Router } from "express";
 import { one, query, tx } from "../db.js";
 import { HttpError, badRequest, forbidden, idParam, notFound, text } from "../lib/http.js";
 import { fileUrl } from "../lib/files.js";
-import { FRIEND_IDS_SQL, areFriends, presenceStatus, toLastMessage } from "../lib/social.js";
+import { CHOSEN_STATUS_SQL, FRIEND_IDS_SQL, areFriends, shownStatus, toLastMessage } from "../lib/social.js";
 import { fullName } from "../lib/users.js";
 
 const router = Router();
@@ -23,11 +23,12 @@ const listFriends = async (me, filter) => {
   const rows = await query(
     `WITH f AS (${FRIEND_IDS_SQL})
      SELECT u.id, u.first_name, u.last_name, u.profile_image, u.title, u.location, u.last_seen_at, u.last_offline_at,
+            ${CHOSEN_STATUS_SQL} AS chosen_status,
             fav.user_id IS NOT NULL AS is_favourite,
             arc.user_id IS NOT NULL AS is_archived,
             COALESCE(unread.n, 0)   AS unread,
             lm.body AS last_body, lm.attachments AS last_attachments,
-            lm.created_at AS last_created_at, lm.sender_id AS last_sender_id
+            lm.created_at AS last_created_at, lm.sender_id AS last_sender_id, lm.is_read AS last_is_read
        FROM f
        JOIN users u ON u.id = f.friend_id
        LEFT JOIN friend_favorites fav  ON fav.user_id = $1 AND fav.friend_id = u.id
@@ -38,7 +39,7 @@ const listFriends = async (me, filter) => {
           WHERE m.conversation_id = c.id AND m.receiver_id = $1 AND NOT m.is_read
        ) unread ON true
        LEFT JOIN LATERAL (
-         SELECT body, attachments, created_at, sender_id FROM messages m
+         SELECT body, attachments, created_at, sender_id, is_read FROM messages m
           WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1
        ) lm ON true
       WHERE ${where}
@@ -51,7 +52,7 @@ const listFriends = async (me, filter) => {
     firstName: r.first_name,
     lastName: r.last_name,
     profileImage: fileUrl(r.profile_image) || "",
-    status: presenceStatus(r.last_seen_at, r.last_offline_at),
+    status: shownStatus(r.last_seen_at, r.last_offline_at, r.chosen_status),
     about: r.title || "",
     location: r.location || "",
     meta: { unRead: r.unread },
@@ -261,7 +262,9 @@ router.get("/get-user-details/:id", async (req, res) => {
   const id = idParam(req.params.id, "id");
   if (id !== req.userId) await requireFriend(req.userId, id);
   const u = await one(
-    "SELECT id, first_name, last_name, profile_image, title, location, last_seen_at, last_offline_at FROM users WHERE id = $1",
+    `SELECT u.id, u.first_name, u.last_name, u.profile_image, u.title, u.location, u.last_seen_at, u.last_offline_at,
+            ${CHOSEN_STATUS_SQL} AS chosen_status
+       FROM users u WHERE u.id = $1`,
     [id],
   );
   if (!u) throw notFound("user_not_found");
@@ -271,7 +274,7 @@ router.get("/get-user-details/:id", async (req, res) => {
     firstName: u.first_name,
     lastName: u.last_name,
     profileImage: fileUrl(u.profile_image) || "",
-    status: presenceStatus(u.last_seen_at, u.last_offline_at),
+    status: shownStatus(u.last_seen_at, u.last_offline_at, u.chosen_status),
     about: u.title || "",
     location: u.location || "",
   });

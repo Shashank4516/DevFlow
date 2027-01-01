@@ -18,7 +18,8 @@ import Github from "./Github/index";
 import VideoCallModal from "../../components/VideoCallModal";
 import GroupVideoCallModal from "../../components/GroupVideoCallModal";
 import FriendSearchPanel from "../../components/FriendSearchPanel";
-import { toggleUserDetailsTab } from "../../redux/actions";
+import { changeTab, toggleUserDetailsTab } from "../../redux/actions";
+import { OPEN_PEOPLE_SEARCH } from "../../layouts/Default/TopBar";
 import { useProfile, useIsMobile } from "../../hooks";
 import {
   IncomingVideoCall,
@@ -61,6 +62,9 @@ const Index = (props: IndexProps) => {
     isMobile && (storeTab === TABS.STACK || storeTab === TABS.GITHUB) ? TABS.CHAT : storeTab;
 
 
+  // Profile fills the card on desktop, so no chat is open (and marked as read) behind it.
+  const isProfilePage = activeTab === TABS.USERS && !isMobile;
+
   const { isChannel } = useConversationUserType();
   const currentUserId = userProfile?.id || userProfile?.uid || "";
 
@@ -70,6 +74,16 @@ const Index = (props: IndexProps) => {
     dispatch(toggleUserDetailsTab(false));
     setIsSearchOpen(true);
   };
+  // "People" in the top bar opens the search panel, over the chats.
+  useEffect(() => {
+    const open = () => {
+      if (activeTab === TABS.STACK || activeTab === TABS.GITHUB) dispatch(changeTab(TABS.CHAT));
+      dispatch(toggleUserDetailsTab(false));
+      setIsSearchOpen(true);
+    };
+    window.addEventListener(OPEN_PEOPLE_SEARCH, open);
+    return () => window.removeEventListener(OPEN_PEOPLE_SEARCH, open);
+  }, [activeTab, dispatch]);
   useEffect(() => {
     if (isOpenUserDetails) setIsSearchOpen(false);
   }, [isOpenUserDetails]);
@@ -117,11 +131,12 @@ const Index = (props: IndexProps) => {
           "user-chat-show": selectedChat || activeTab === TABS.GITHUB,
           "user-chat--github": activeTab === TABS.GITHUB,
           "is-search-open": isSearchOpen,
+          "d-none": isProfilePage,
         })}
         id="user-chat"
       >
         <div className="user-chat-overlay" id="user-chat-overlay"></div>
-        {activeTab === TABS.STACK ? (
+        {isProfilePage ? null : activeTab === TABS.STACK ? (
           <div className="tm-main-wrapper">
             <KanbanBoard />
           </div>

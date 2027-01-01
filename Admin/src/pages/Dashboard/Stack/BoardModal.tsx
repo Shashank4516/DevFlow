@@ -7,27 +7,22 @@ interface BoardModalProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
-  icon: string;
   submitLabel: string;
   canSubmit: boolean;
   isBusy?: boolean;
-  /** Says what is still missing while the submit button is disabled. */
-  hint?: string;
   onSubmit: () => void;
   children: React.ReactNode;
 }
 
-/** The shared card for adding things on the Stack board, in the board's own dark style. */
+/** The shared card for adding things on the Stack board, after shadcn's Dialog. */
 export const BoardModal = ({
   isOpen,
   onClose,
   title,
   subtitle,
-  icon,
   submitLabel,
   canSubmit,
   isBusy,
-  hint,
   onSubmit,
   children,
 }: BoardModalProps) => {
@@ -54,9 +49,6 @@ export const BoardModal = ({
         }}
       >
         <div className="tm-modal__head">
-          <span className="tm-modal__icon" aria-hidden="true">
-            <i className={icon} />
-          </span>
           <div className="tm-modal__heading">
             <h2 className="tm-modal__title">{title}</h2>
             {subtitle && <p className="tm-modal__subtitle">{subtitle}</p>}
@@ -67,7 +59,6 @@ export const BoardModal = ({
         </div>
         <div className="tm-modal__body">{children}</div>
         <div className="tm-modal__foot">
-          <span className="tm-modal__hint">{canSubmit ? "" : hint}</span>
           <button type="button" className="tm-modal__btn" onClick={onClose}>
             Cancel
           </button>
@@ -84,10 +75,9 @@ export type PickerPerson = {
   id: number;
   name: string;
   image?: string;
-  note?: string;
 };
 
-const AVATAR_COLORS = ["#594ded", "#3b78f5", "#22bd73", "#f5bd4f", "#fc736f"];
+const AVATAR_COLORS = ["#262626", "#404040", "#525252", "#6b6b6b", "#737373"];
 
 const initialsOf = (name: string) =>
   name
@@ -97,6 +87,27 @@ const initialsOf = (name: string) =>
     .map(part => part.charAt(0).toUpperCase())
     .join("") || "?";
 
+/** Photo, initials, or a person outline for "Unassigned" (no name). */
+export const PersonAvatar = ({ name, image, index = 0 }: { name?: string; image?: string; index?: number }) => {
+  if (image) return <img src={image} alt="" className="tm-modal__avatar" />;
+  if (!name) {
+    return (
+      <span className="tm-modal__avatar tm-modal__avatar--none" aria-hidden="true">
+        <i className="bx bx-user" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="tm-modal__avatar"
+      style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
+      aria-hidden="true"
+    >
+      {initialsOf(name)}
+    </span>
+  );
+};
+
 interface PersonPickerProps {
   label: string;
   people: PickerPerson[];
@@ -105,7 +116,6 @@ interface PersonPickerProps {
   /** Adds an "Unassigned" row. */
   allowNone?: boolean;
   emptyText?: string;
-  headerAction?: React.ReactNode;
 }
 
 export const PersonPicker = ({
@@ -115,7 +125,6 @@ export const PersonPicker = ({
   onChange,
   allowNone,
   emptyText,
-  headerAction,
 }: PersonPickerProps) => {
   const [search, setSearch] = useState("");
   const term = search.trim().toLowerCase();
@@ -126,72 +135,59 @@ export const PersonPicker = ({
     <div className="tm-modal__field">
       <div className="tm-modal__label-row">
         <span className="tm-modal__label">{label}</span>
-        {headerAction}
       </div>
-      {people.length > 5 && (
-        <div className="tm-modal__search">
-          <i className="bx bx-search" />
-          <input
-            type="text"
-            placeholder="Search"
-            aria-label={`Search ${label.toLowerCase()}`}
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-          />
-        </div>
-      )}
-      <ul className="tm-modal__people" role="radiogroup" aria-label={label}>
-        {allowNone && !term && (
-          <li>
-            <label className={classnames("tm-modal__person", { "is-selected": value === "" })}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={value === ""}
-                onChange={() => onChange("")}
-              />
-              <span className="tm-modal__avatar tm-modal__avatar--none">
-                <i className="bx bx-user" />
-              </span>
-              <span className="tm-modal__person-name">Unassigned</span>
-              <span className="tm-modal__radio" aria-hidden="true" />
-            </label>
-          </li>
+      <div className="tm-modal__command">
+        {people.length > 5 && (
+          <div className="tm-modal__search">
+            <i className="bx bx-search" />
+            <input
+              type="text"
+              placeholder="Search people…"
+              aria-label={`Search ${label.toLowerCase()}`}
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+            />
+          </div>
         )}
-        {shown.map((person, index) => (
-          <li key={person.id}>
-            <label className={classnames("tm-modal__person", { "is-selected": value === person.id })}>
-              <input
-                type="radio"
-                name={radioName}
-                checked={value === person.id}
-                onChange={() => onChange(person.id)}
-              />
-              {person.image ? (
-                <img src={person.image} alt="" className="tm-modal__avatar" />
-              ) : (
-                <span
-                  className="tm-modal__avatar"
-                  style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
-                >
-                  {initialsOf(person.name)}
-                </span>
-              )}
-              <span className="tm-modal__person-text">
+        <ul className="tm-modal__people" role="radiogroup" aria-label={label}>
+          {allowNone && !term && (
+            <li>
+              <label className={classnames("tm-modal__person", { "is-selected": value === "" })}>
+                <input
+                  type="radio"
+                  name={radioName}
+                  checked={value === ""}
+                  onChange={() => onChange("")}
+                />
+                <PersonAvatar />
+                <span className="tm-modal__person-name">Unassigned</span>
+                <i className="bx bx-check" aria-hidden="true" />
+              </label>
+            </li>
+          )}
+          {shown.map((person, index) => (
+            <li key={person.id}>
+              <label className={classnames("tm-modal__person", { "is-selected": value === person.id })}>
+                <input
+                  type="radio"
+                  name={radioName}
+                  checked={value === person.id}
+                  onChange={() => onChange(person.id)}
+                />
+                <PersonAvatar name={person.name} image={person.image} index={index} />
                 <span className="tm-modal__person-name">{person.name}</span>
-                {person.note && <span className="tm-modal__person-note">{person.note}</span>}
-              </span>
-              <span className="tm-modal__radio" aria-hidden="true" />
-            </label>
-          </li>
-        ))}
-        {people.length === 0 && !allowNone && emptyText && (
-          <li className="tm-modal__empty">{emptyText}</li>
-        )}
-        {people.length > 0 && term && shown.length === 0 && (
-          <li className="tm-modal__empty">Nobody matches “{search.trim()}”.</li>
-        )}
-      </ul>
+                <i className="bx bx-check" aria-hidden="true" />
+              </label>
+            </li>
+          ))}
+          {people.length === 0 && !allowNone && emptyText && (
+            <li className="tm-modal__empty">{emptyText}</li>
+          )}
+          {people.length > 0 && term && shown.length === 0 && (
+            <li className="tm-modal__empty">Nobody matches “{search.trim()}”.</li>
+          )}
+        </ul>
+      </div>
     </div>
   );
 };

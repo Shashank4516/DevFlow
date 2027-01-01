@@ -17,7 +17,7 @@ import {
   uploadMessageAttachment,
 } from "../api/chats";
 
-import logo from "../assets/login-icons/Devflow-Logo.png";
+import Logo from "./Logo";
 import placeholderAvatar from "../assets/images/users/user-dummy-img.jpg";
 import chevronIcon from "../assets/images/video-call/chevron.svg";
 import headerLine from "../assets/images/video-call/header-line.svg";
@@ -424,7 +424,7 @@ const VideoCallFullScreen = ({
     >
       <div className="vc-canvas" style={canvasStyle}>
         <header className="vc-header">
-          <img src={logo} alt="DevFlow" className="vc-header__logo" />
+          <Logo size={48} title="DevFlow" className="vc-header__logo" />
           <img src={headerLine} alt="" className="vc-header__line" />
           <div className="vc-header__meeting">
             <h1 className="vc-header__title">{title}</h1>

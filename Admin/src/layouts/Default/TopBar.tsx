@@ -1,0 +1,207 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import classnames from "classnames";
+import { Dropdown, DropdownToggle } from "reactstrap";
+import { createSelector } from "reselect";
+import { Bell } from "lucide-react";
+
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/lexend/500.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+
+import { useProfile, useRedux } from "../../hooks/index";
+import { changeTab } from "../../redux/actions";
+import { TABS } from "../../constants/index";
+import { useNotifications } from "../../contexts/NotificationsContext";
+import AccountMenu from "./AccountMenu";
+import ConnectGitHubModal from "../../components/ConnectGitHubModal";
+
+// Desktop navigation rail (icons from Omega - HR Chat Dashboard, 228:4257).
+import Logo from "../../components/Logo";
+import projectsIcon from "../../assets/images/omega/nav-dashboard.svg";
+import peopleIcon from "../../assets/images/omega/nav-users.svg";
+import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
+
+/** Ask the dashboard to open the people search panel (it owns that panel). */
+export const OPEN_PEOPLE_SEARCH = "devflow:open-people-search";
+
+/* Icons with no counterpart in the design, drawn in the same 20px, 1.5px-stroke line style. */
+const ChatsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <path
+      d="M8.5 19H8c-4 0-6-1-6-6V8c0-4 2-6 6-6h8c4 0 6 2 6 6v5c0 4-2 6-6 6h-.5c-.31 0-.61.15-.8.4l-1.5 2c-.66.88-1.74.88-2.4 0l-1.5-2c-.16-.22-.53-.4-.8-.4Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeMiterlimit="10"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M7 8h10M7 13h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const CallsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <path
+      d="M21.97 18.33c0 .36-.08.73-.25 1.09-.17.36-.39.7-.68 1.02-.49.54-1.03.93-1.64 1.18-.6.25-1.25.38-1.95.38-1.02 0-2.11-.24-3.26-.73s-2.3-1.15-3.44-1.98a28.75 28.75 0 0 1-3.28-2.8 28.42 28.42 0 0 1-2.79-3.27c-.82-1.14-1.48-2.28-1.96-3.41C2.24 8.67 2 7.58 2 6.54c0-.68.12-1.33.36-1.93.24-.61.62-1.17 1.15-1.67C4.15 2.31 4.85 2 5.59 2c.28 0 .56.06.81.18.26.12.49.3.67.56l2.32 3.27c.18.25.31.48.4.7.09.21.14.42.14.61 0 .24-.07.48-.21.71-.13.23-.32.47-.56.71l-.76.79c-.11.11-.16.24-.16.4 0 .08.01.15.03.23.03.08.06.14.08.2.18.33.49.76.93 1.28.45.52.93 1.05 1.45 1.58.54.53 1.06 1.02 1.59 1.47.52.44.95.74 1.29.92.05.02.11.05.18.08.08.03.16.04.25.04.17 0 .3-.06.41-.17l.76-.75c.25-.25.49-.44.72-.56.23-.14.46-.21.71-.21.19 0 .39.04.61.13.22.09.45.22.7.39l3.31 2.35c.26.18.44.39.55.64.1.25.16.5.16.78Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeMiterlimit="10"
+    />
+  </svg>
+);
+
+/** One of the design's line icons, drawn in the text colour so the active tab can turn blue. */
+const MaskIcon = ({ src }: { src: string }) => (
+  <span
+    className="om-nav__mask"
+    style={{ WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")` } as React.CSSProperties}
+    aria-hidden
+  />
+);
+
+const GithubIcon = () => <i className="bx bxl-github om-nav__bx" aria-hidden />;
+
+type NavEntry = {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  tab?: string;
+  onClick?: () => void;
+  desktopOnly?: boolean;
+};
+
+const TopBar = () => {
+  const { dispatch, useAppSelector } = useRedux();
+  const { userProfile } = useProfile();
+  const { unreadCount } = useNotifications();
+
+  const state = useAppSelector(
+    createSelector(
+      (s: any) => s.Layout,
+      (s: any) => s.Github,
+      (layout, github) => ({
+        activeTab: layout.activeTab,
+        githubConnected: github.connected,
+      }),
+    ),
+  );
+  const { activeTab, githubConnected } = state;
+
+
+  const [githubModalOpen, setGithubModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const goTo = (tab: string) => {
+    if (tab === TABS.GITHUB && !githubConnected) {
+      setGithubModalOpen(true);
+      return;
+    }
+    dispatch(changeTab(tab as any));
+  };
+
+  const name =
+    [userProfile?.firstName, userProfile?.lastName].filter(Boolean).join(" ") ||
+    userProfile?.displayName ||
+    userProfile?.email ||
+    "You";
+  const resolvedPhoto = typeof userProfile?.profileImage === "string" ? userProfile.profileImage.trim() : "";
+  const [photo, setPhoto] = useState(resolvedPhoto || avatarFallback);
+  useEffect(() => setPhoto(resolvedPhoto || avatarFallback), [resolvedPhoto]);
+
+  const nav: NavEntry[] = [
+    { id: "chats", label: "Chats", icon: <ChatsIcon />, tab: TABS.CHAT },
+    {
+      id: "people",
+      label: "People",
+      icon: <MaskIcon src={peopleIcon} />,
+      onClick: () => window.dispatchEvent(new Event(OPEN_PEOPLE_SEARCH)),
+    },
+    {
+      id: "projects",
+      label: "Projects",
+      icon: <MaskIcon src={projectsIcon} />,
+      tab: TABS.STACK,
+    },
+    { id: "calls", label: "Calls", icon: <CallsIcon />, tab: TABS.CALLS },
+    { id: "github", label: "GitHub", icon: <GithubIcon />, tab: TABS.GITHUB },
+  ];
+
+  return (
+    <header className="om-rail">
+      <Link
+        to="/dashboard"
+        className="om-brand"
+        onClick={() => goTo(TABS.CHAT)}
+        aria-label="DevFlow home"
+        title="DevFlow"
+      >
+        <Logo size={36} className="om-brand__logo" />
+      </Link>
+
+      <nav className="om-nav" aria-label="Main">
+        {nav.map(item => {
+          const isActive = !!item.tab && activeTab === item.tab;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={classnames("om-nav__item", { "is-active": isActive })}
+              aria-current={isActive ? "page" : undefined}
+              title={item.label}
+              onClick={item.onClick || (() => goTo(item.tab!))}
+            >
+              <span className="om-nav__icon">{item.icon}</span>
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="om-rail__foot">
+        <button
+          type="button"
+          className={classnames("om-round-btn", { "is-active": activeTab === TABS.NOTIFICATIONS })}
+          onClick={() => goTo(TABS.NOTIFICATIONS)}
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+          title="Notifications"
+        >
+          <Bell size={20} strokeWidth={1.5} aria-hidden />
+          {unreadCount > 0 && <span className="om-round-btn__dot" />}
+        </button>
+
+        <Dropdown
+          isOpen={menuOpen}
+          toggle={() => setMenuOpen(open => !open)}
+          direction="end"
+          className="om-profile"
+        >
+          <DropdownToggle
+            tag="button"
+            type="button"
+            className="om-profile__toggle"
+            aria-label={`Account menu, ${name}`}
+            title={name}
+          >
+            <img
+              src={photo}
+              alt=""
+              className="om-profile__avatar"
+              onError={() => setPhoto(avatarFallback)}
+              referrerPolicy="no-referrer"
+            />
+          </DropdownToggle>
+          <AccountMenu isOpen={menuOpen} onOpenProfile={() => goTo(TABS.USERS)} />
+        </Dropdown>
+      </div>
+
+      <ConnectGitHubModal isOpen={githubModalOpen} toggle={() => setGithubModalOpen(false)} />
+    </header>
+  );
+};
+
+export default TopBar;

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useCallback, useState } from "react";
-import { differenceInCalendarDays, format, isToday, isYesterday } from "date-fns";
+import { Pin, X } from "lucide-react";
+import { differenceInCalendarDays, format, isSameDay, isToday, isYesterday } from "date-fns";
 
 // hooks
 import { useRedux } from "../../../hooks/index";
@@ -14,37 +15,40 @@ import Message from "./Message";
 import { isChatPeerMuted } from "../../../helpers/chatMute";
 import { playReceiveSound, playSendSound } from "../../../helpers/chatSounds";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
+import TypingDots from "../../../components/TypingDots";
 import {
   animateMessageIn,
   animateTypingIn,
   settleList,
   slideListUp,
 } from "./messageAnimations";
-// import Day from "./Day";
+import { messageSummary } from "./RepliedMessage";
 
 // interface
 import { MessagesTypes } from "../../../data/messages";
 import ForwardModal from "../../../components/ForwardModal";
 
 // actions
-import { forwardMessage, deleteImage } from "../../../redux/actions";
-/** Like iMessage: a new time label and bubble group after an hour of silence. */
-const TIME_LABEL_GAP_MS = 60 * 60 * 1000;
+import { forwardMessage } from "../../../redux/actions";
+/** After this much silence the same person gets their photo, name and time again. */
+const GROUP_GAP_MS = 10 * 60 * 1000;
 
 const formatTimeLabel = (time: string | number | Date) => {
   const date = new Date(time);
-  if (isToday(date)) return `Today ${format(date, "h:mm a")}`;
-  if (isYesterday(date)) return `Yesterday ${format(date, "h:mm a")}`;
-  if (differenceInCalendarDays(new Date(), date) < 7) {
-    return format(date, "EEEE h:mm a");
-  }
-  return format(date, "MMM d, h:mm a");
+  // Each run of messages carries its own time, so this label only names the day.
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  if (differenceInCalendarDays(new Date(), date) < 7) return format(date, "EEEE");
+  return format(date, "MMM d, yyyy");
 };
+
+const isNewDay = (earlier?: MessagesTypes, later?: MessagesTypes) =>
+  !earlier || !later || !isSameDay(new Date(earlier.time), new Date(later.time));
 
 const gapIsLong = (earlier?: MessagesTypes, later?: MessagesTypes) =>
   !earlier ||
   !later ||
-  new Date(later.time).getTime() - new Date(earlier.time).getTime() >= TIME_LABEL_GAP_MS;
+  new Date(later.time).getTime() - new Date(earlier.time).getTime() >= GROUP_GAP_MS;
 
 export type TypingUser = {
   id: string | number;
@@ -53,31 +57,94 @@ export type TypingUser = {
   profileImage?: string | null;
 };
 
-/** The three pulsing dots, in a bubble with iMessage's two little tail circles. */
-const TypingIndicator = ({ user, showSender }: { user: TypingUser; showSender: boolean }) => {
-  const bubbleRef = useRef<HTMLDivElement>(null);
+/** "Rohan is typing", laid out like the message that is about to arrive: under their last one if it `continues` it. */
+const TypingIndicator = ({ user, continues }: { user: TypingUser; continues: boolean }) => {
+  const rowRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (bubbleRef.current) animateTypingIn(bubbleRef.current);
+    if (rowRef.current) animateTypingIn(rowRef.current);
   }, []);
   const name = `${user.firstName} ${user.lastName}`.trim();
   return (
-    <li className="imsg-typing-row" aria-live="polite">
-      <div className="conversation-list">
-        {showSender && (
-          <div className="chat-avatar">
-            <img src={user.profileImage || imagePlaceholder} alt="" />
-          </div>
-        )}
-        <div className="user-chat-content">
-          {showSender && <div className="imsg-sender">{name}</div>}
-          <div ref={bubbleRef} className="imsg-typing" role="status" aria-label={`${name} is typing`}>
-            <span />
-            <span />
-            <span />
+    <li className={continues ? "om-msg" : "om-msg is-start"} aria-live="polite">
+      <div className="om-msg__row" ref={rowRef}>
+        <div className="om-msg__gutter">
+          {!continues && <img src={user.profileImage || imagePlaceholder} alt="" />}
+        </div>
+        <div className="om-msg__body" role="status" aria-label={`${name} is typing`}>
+          {!continues && (
+            <div className="om-msg__head">
+              <span className="om-msg__name">{name}</span>
+            </div>
+          )}
+          <div className="om-msg__typing">
+            <TypingDots variant="bubble" />
           </div>
         </div>
       </div>
     </li>
+  );
+};
+
+/**
+ * One pinned message at a time, above the chat. Clicking it scrolls to that message and
+ * moves on to the next pin, so several pins cycle in place instead of stacking up.
+ */
+const PinnedBar = ({
+  messages,
+  senderName,
+  onUnpin,
+  listRef,
+}: {
+  messages: MessagesTypes[];
+  senderName: (message: MessagesTypes) => string;
+  onUnpin: (messageId: string | number) => void;
+  listRef: React.RefObject<HTMLUListElement>;
+}) => {
+  const [index, setIndex] = useState(0);
+  const current = messages[Math.min(index, messages.length - 1)];
+  const total = messages.length;
+  const position = Math.min(index, total - 1) + 1;
+  const name = senderName(current);
+
+  const jump = () => {
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `li[data-mid="${CSS.escape(String(current.mId))}"]`,
+    );
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      const bubble = row.querySelector<HTMLElement>(".om-msg__row");
+      if (bubble) {
+        bubble.classList.remove("om-pin-flash");
+        void bubble.offsetWidth;
+        bubble.classList.add("om-pin-flash");
+      }
+    }
+    setIndex(i => (i + 1) % total);
+  };
+
+  return (
+    <div className="om-pinned">
+      <button type="button" className="om-pinned__main" onClick={jump} title="Go to pinned message">
+        <Pin size={14} aria-hidden />
+        <span className="om-pinned__preview">
+          {name && <strong>{name}</strong>}
+          {messageSummary(current)}
+        </span>
+        {total > 1 && <span className="om-pinned__count">{position} of {total}</span>}
+      </button>
+      <button
+        type="button"
+        className="om-pinned__close"
+        aria-label="Unpin message"
+        title="Unpin"
+        onClick={() => {
+          onUnpin(current.mId);
+          setIndex(0);
+        }}
+      >
+        <X size={15} />
+      </button>
+    </div>
   );
 };
 
@@ -118,7 +185,16 @@ const Conversation = ({
     chatUserConversations.messages && chatUserConversations.messages.length
       ? chatUserConversations.messages
       : [];
+  const lastMessage: MessagesTypes = messages[messages.length - 1];
   const pinnedMessages = messages.filter((message: MessagesTypes) => message.isPinned);
+  const pinnedSenderName = (message: MessagesTypes): string => {
+    if (isMine(message)) return "You";
+    if (!isChannel) return chatUserDetails?.firstName || "";
+    const member = (chatUserDetails?.members || []).find(
+      (m: any) => String(m.id ?? m.userId) === String(message.meta.sender),
+    );
+    return member?.firstName || member?.name || "";
+  };
 
   // Only messages that arrive while a chat is open animate. Everything present when
   // the chat first loads (or when switching chats) is marked as already seen.
@@ -147,7 +223,7 @@ const Conversation = ({
     );
     if (arrived.length) {
       arrived.forEach((m: MessagesTypes) => seenMessagesRef.current.ids.add(m.mId));
-      const anchor = listRef.current?.querySelector("li.chat-list:last-of-type") ?? null;
+      const anchor = Array.from(listRef.current?.querySelectorAll("li[data-mid]") ?? []).pop() ?? null;
       pendingEntranceRef.current = {
         messages: arrived,
         anchor,
@@ -232,7 +308,7 @@ const Conversation = ({
       const row = list.querySelector<HTMLElement>(
         `li[data-mid="${CSS.escape(String(message.mId))}"]`,
       );
-      if (row) animateMessageIn(row, isMine(message));
+      if (row) animateMessageIn(row);
     });
     entranceHandledRef.current = true;
     slideListUp(list, anchorMoved, () => {
@@ -331,52 +407,34 @@ const Conversation = ({
     }
   }, [isMessageForwarded]);
 
-  /*
-  image delete
-  */
-  const onDeleteImage = (
-    messageId: string | number,
-    imageId: string | number
-  ) => {
-    dispatch(deleteImage(chatUserDetails.id, messageId, imageId));
-  };
   return (
-    <AppSimpleBar
+    <>
+      {/* Under the chat header, outside the scrolling messages. */}
+      {pinnedMessages.length > 0 && (
+        <PinnedBar
+          messages={pinnedMessages}
+          senderName={pinnedSenderName}
+          onUnpin={onTogglePin}
+          listRef={listRef}
+        />
+      )}
+      <AppSimpleBar
       scrollRef={ref}
-      className="chat-conversation p-3 p-lg-4 positin-relative"
+      className="chat-conversation om-thread"
     >
       {getUserConversationsLoading && <Loader />}
-      {pinnedMessages.length > 0 && (
-        <div className="mb-3 pinned-messages-wrap">
-          <h6 className="text-uppercase text-muted font-size-11 mb-2">
-            <i className="ri-pushpin-2-line me-1"></i>
-            Pinned Messages
-          </h6>
-          <div className="d-flex flex-column gap-2">
-            {pinnedMessages.map((message: MessagesTypes) => (
-              <div key={`pin-${message.mId}`} className="border rounded px-3 py-2 bg-light-subtle">
-                <div className="font-size-13 text-muted">#{message.mId}</div>
-                <div className="font-size-13 text-truncate">
-                  {message.text || (message.image?.length ? "Image message" : "Attachment message")}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
       <ul
         ref={listRef}
-        className="list-unstyled chat-conversation-list"
+        className="om-thread__list"
         id="chat-conversation-list"
       >
         {(messages || []).map((message: MessagesTypes, index: number) => {
           const previous: MessagesTypes | undefined = messages[index - 1];
-          const next: MessagesTypes | undefined = messages[index + 1];
-          const showTimeLabel = gapIsLong(previous, message);
+          const showTimeLabel = isNewDay(previous, message);
           return (
             <React.Fragment key={message.mId}>
               {showTimeLabel && (
-                <li className="imsg-time-label">{formatTimeLabel(message.time)}</li>
+                <li className="om-thread__day"><span>{formatTimeLabel(message.time)}</span></li>
               )}
               <Message
                 message={message}
@@ -387,22 +445,23 @@ const Conversation = ({
                 isFromMe={isMine(message)}
                 onOpenForward={onOpenForward}
                 isChannel={isChannel}
-                onDeleteImage={onDeleteImage}
                 isGroupStart={
-                  showTimeLabel || previous?.meta.sender !== message.meta.sender
-                }
-                isGroupEnd={
-                  !next ||
-                  next.meta.sender !== message.meta.sender ||
-                  gapIsLong(message, next)
+                  showTimeLabel ||
+                  previous?.meta.sender !== message.meta.sender ||
+                  gapIsLong(previous, message)
                 }
                 isLatestFromMe={index === lastMineIndex}
               />
             </React.Fragment>
           );
         })}
-        {typingUsers[0] && <TypingIndicator user={typingUsers[0]} showSender={isChannel} />}
-        {/*  <Day /> */}
+        {typingUsers[0] && <TypingIndicator
+            user={typingUsers[0]}
+            continues={
+              String(lastMessage?.meta.sender) === String(typingUsers[0].id) &&
+              Date.now() - new Date(lastMessage.time).getTime() < GROUP_GAP_MS
+            }
+          />}
       </ul>
       {isOpenForward && (
         <ForwardModal
@@ -413,7 +472,8 @@ const Conversation = ({
           onForward={onForwardMessage}
         />
       )}
-    </AppSimpleBar>
+      </AppSimpleBar>
+    </>
   );
 };
 

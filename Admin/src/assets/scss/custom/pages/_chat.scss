@@ -1,0 +1,1915 @@
+//
+// Chats: the list, the chat header, the message thread and the message box.
+// One flat thread, as in Linear and Slack: a photo, a name and a time start each run of
+// messages, and the actions appear on the row you point at. Same 55px header, hairlines
+// and 28px buttons as Projects and GitHub. Colours come from the --om-* tokens, so dark
+// mode needs no rules of its own.
+//
+
+@mixin chat-focus {
+    &:focus-visible {
+        outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+        outline-offset: 1px;
+    }
+}
+
+// Icon buttons in the list and chat headers.
+.om-head-btn {
+    @include om-button-reset;
+    @include chat-focus;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--om-500);
+    transition: background-color 120ms ease, color 120ms ease;
+
+    &:hover,
+    &.is-active,
+    &[aria-expanded="true"] {
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        color: var(--om-900);
+    }
+}
+
+// Lucide icons in the small menus.
+.om-shell .dropdown-menu.app-menu .app-menu__item {
+    svg {
+        flex: 0 0 auto;
+        color: var(--om-500);
+    }
+
+    &:hover svg,
+    &:focus-visible svg {
+        color: var(--om-900);
+    }
+
+    &--danger svg,
+    &--danger:hover svg {
+        color: inherit;
+    }
+}
+
+// ─── Account menu ────────────────────────────────────────────────────────────
+// Opens from my photo. The top carries the same dots as the name tile on the profile page.
+
+body .dropdown-menu.app-menu.account-menu {
+    width: 256px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+
+    .dropdown-item.app-menu__item {
+        gap: 10px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    // Red only when about to be used, so it does not shout from a menu opened for other things.
+    .account-menu__logout:hover,
+    .account-menu__logout:focus-visible {
+        background-color: rgba(242, 92, 92, 0.12);
+        color: var(--om-red);
+
+        svg {
+            color: inherit;
+        }
+    }
+}
+
+.account-menu {
+    &__head {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    &__dots {
+        position: absolute !important;
+        inset: 0;
+        mask-image: linear-gradient(to right, transparent 35%, #000 95%), linear-gradient(to top, transparent 30%, #000 65%);
+        mask-composite: intersect;
+    }
+
+    &__avatar {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__name,
+    &__email {
+        position: relative;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__name {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 20px;
+        color: var(--om-900);
+    }
+
+    &__email {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--om-500);
+    }
+
+    &__items {
+        padding: 6px;
+        border-top: 1px solid var(--om-line);
+    }
+}
+
+.om-presence {
+    display: block;
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--om-green);
+}
+
+.om-spin {
+    animation: om-spin 800ms linear infinite;
+}
+
+@keyframes om-spin {
+    to { transform: rotate(360deg); }
+}
+
+// ─── Chat list ───────────────────────────────────────────────────────────────
+
+.om-chats {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    font-family: $om-font;
+
+    &__tools {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 12px 0;
+    }
+
+    // The tabs, with New group at the far end.
+    &__bar {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 8px 12px 6px;
+    }
+
+    &__new {
+        flex: 0 0 auto;
+        color: var(--om-900);
+    }
+
+    // All, Direct, Groups, Archived: the same filters as Notifications.
+    &__tabs {
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--om-500);
+            transition: background-color 120ms ease, color 120ms ease;
+
+            &:hover {
+                color: var(--om-900);
+            }
+
+            &[aria-pressed="true"] {
+                background-color: rgba(var(--om-ink-rgb), 0.08);
+                color: var(--om-900);
+            }
+
+            span {
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+                color: var(--om-500);
+            }
+        }
+    }
+
+    &__search {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 8px;
+        height: 30px;
+        margin: 0;
+        padding: 0 8px 0 10px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        color: var(--om-400);
+        cursor: text;
+        transition: border-color 120ms ease;
+
+        &:focus-within {
+            border-color: rgba(var(--df-accent-rgb), 0.5);
+        }
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        input {
+            @include om-button-reset;
+            flex: 1 1 auto;
+            min-width: 0;
+            outline: 0;
+            font-size: 13px;
+            color: var(--om-900);
+
+            &::placeholder {
+                color: var(--om-400);
+            }
+
+            &::-webkit-search-cancel-button {
+                display: none;
+            }
+        }
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            border-radius: 4px;
+
+            &:hover {
+                color: var(--om-900);
+            }
+        }
+    }
+
+    &__scroll {
+        flex: 1 1 0;
+        min-height: 0;
+        padding-bottom: 12px;
+    }
+
+    &__section {
+        padding: 0 8px;
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+        margin: 4px 0 0;
+        padding: 0 4px 0 8px;
+        font-family: $om-font;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--om-400);
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__create {
+        @include om-button-reset;
+        @include chat-focus;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        margin: 4px 8px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--om-500);
+
+        &:hover {
+            background-color: var(--om-hover);
+            color: var(--om-900);
+        }
+    }
+}
+
+.om-chatrow {
+    position: relative;
+    margin-bottom: 1px;
+
+    &__main {
+        @include om-button-reset;
+        @include chat-focus;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 54px;
+        padding: 0 8px;
+        border-radius: 8px;
+        text-align: left;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+    }
+
+    &.is-active &__main {
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+    }
+
+    &__avatar {
+        position: relative;
+        display: flex;
+        flex: 0 0 34px;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-500);
+
+        &.is-channel {
+            border-radius: 8px;
+        }
+
+        &.is-bot {
+            background: none;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+        }
+
+        .om-presence {
+            position: absolute;
+            right: -1px;
+            bottom: -1px;
+            width: 11px;
+            height: 11px;
+            border: 2px solid var(--om-card);
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        height: 18px;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--om-900);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__pin {
+        flex: 0 0 auto;
+        color: var(--om-400);
+    }
+
+    &__time {
+        flex: 0 0 auto;
+        margin-left: auto;
+        font-family: $om-num;
+        font-size: 11px;
+        color: var(--om-400);
+    }
+
+    &__preview {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12px;
+        color: var(--om-400);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &.is-typing {
+            color: var(--om-900);
+        }
+    }
+
+    &__status {
+        display: inline-flex;
+        flex: 0 0 auto;
+        color: var(--om-400);
+    }
+
+    &__badge {
+        min-width: 16px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background-color: var(--df-accent);
+        font-family: $om-num;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 16px;
+        text-align: center;
+        color: var(--df-on-accent);
+    }
+
+    &.is-unread &__preview {
+        font-weight: 500;
+        color: var(--om-800);
+    }
+
+    &.is-unread &__time {
+        color: var(--om-900);
+    }
+
+    // ⋯ takes the place of the tick or the unread count.
+    &__menu {
+        position: absolute;
+        right: 6px;
+        bottom: 5px;
+
+        .om-head-btn {
+            width: 24px;
+            height: 22px;
+            opacity: 0;
+        }
+
+        // An open menu sits above the rows after it.
+        &.show {
+            z-index: 5;
+        }
+    }
+
+    &:hover &__menu .om-head-btn,
+    &__menu .om-head-btn:focus-visible,
+    &__menu .om-head-btn[aria-expanded="true"] {
+        opacity: 1;
+    }
+
+    &.has-menu:hover &__status,
+    &.has-menu:has(.om-head-btn:focus-visible) &__status,
+    &.has-menu:has(.om-head-btn[aria-expanded="true"]) &__status {
+        visibility: hidden;
+    }
+}
+
+// ─── Calls ───────────────────────────────────────────────────────────────────
+// The chat list's search, tabs and rows, with a call button on each row.
+
+.om-callrow {
+    .om-chatrow__main {
+        padding-right: 48px;
+    }
+
+    &__detail {
+        overflow: hidden;
+        font-size: 12px;
+        color: var(--om-400);
+        white-space: nowrap;
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        span::before {
+            content: "·";
+            margin-right: 6px;
+        }
+    }
+
+    &__duration {
+        font-family: $om-num;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Missed: what happened turns red, the name stays as it is.
+    &.is-missed &__detail {
+        color: var(--om-tone-red);
+    }
+
+    &__call {
+        position: absolute;
+        top: 12px;
+        right: 8px;
+        width: 30px;
+        height: 30px;
+    }
+}
+
+.om-calls {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    font-family: $om-font;
+
+    &__now {
+        padding: 0 8px;
+
+        ul {
+            display: flex;
+            gap: 4px;
+            margin: 0;
+            padding: 4px 0 8px;
+            overflow-x: auto;
+            list-style: none;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    }
+
+    &__face {
+        @include om-button-reset;
+        @include chat-focus;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 64px;
+        padding: 6px 0 4px;
+        border-radius: 8px;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+    }
+
+    &__photo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--om-500);
+
+        img {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+        }
+    }
+
+    // Pointing at a face says what a click does.
+    &__cam {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: rgba(10, 10, 10, 0.6);
+        color: #ffffff;
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
+
+    &__face:hover &__cam,
+    &__face:focus-visible &__cam {
+        opacity: 1;
+    }
+
+    &__first {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        color: var(--om-800);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__skeleton {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 54px;
+        padding: 0 16px;
+
+        i {
+            flex: 0 0 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: var(--om-line);
+        }
+
+        span {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        b {
+            width: 50%;
+            height: 9px;
+            border-radius: 4px;
+            background-color: var(--om-line);
+
+            & + b {
+                width: 32%;
+            }
+        }
+    }
+
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 56px 24px;
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+        color: var(--om-500);
+
+        svg {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        &.is-error svg {
+            color: var(--om-tone-red);
+        }
+    }
+}
+
+// ─── Chat header ─────────────────────────────────────────────────────────────
+
+.om-shell .user-chat-topbar.om-chat-head {
+    position: relative;
+    z-index: 3;
+    display: block;
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0 12px 0 16px !important;
+    border-bottom: 1px solid var(--om-line);
+    background-color: var(--om-card);
+    backdrop-filter: none;
+    font-family: $om-font;
+}
+
+.om-chat-head__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 54px;
+}
+
+.om-chat-head__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+
+    .dropdown {
+        display: inline-flex;
+    }
+}
+
+.om-chat-who {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+
+    .user-chat-back {
+        display: inline-flex;
+        margin: 0 -4px 0 -8px;
+        padding: 6px 2px;
+        color: var(--om-500);
+    }
+
+    &__avatar {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 32px;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        overflow: hidden;
+        border-radius: 50%;
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-500);
+
+        &.is-channel {
+            border-radius: 8px;
+        }
+
+        // The bot hops a little outside its box.
+        &.is-bot {
+            overflow: visible;
+            background: none;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__text {
+        min-width: 0;
+    }
+
+    &__line {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        margin: 0;
+        line-height: 18px;
+    }
+
+    &__name {
+        flex: 0 1 auto;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--om-900) !important;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__role {
+        flex: 0 100 auto;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--om-400);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--om-400);
+
+        .om-presence {
+            width: 6px;
+            height: 6px;
+        }
+
+        &:not(.is-online) .om-presence {
+            background-color: var(--om-400);
+        }
+
+        &.is-typing,
+        .user-chat-typing {
+            font-weight: 400;
+            color: var(--om-800);
+        }
+    }
+}
+
+.om-find {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin-right: 4px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    color: var(--om-400);
+
+    &:focus-within {
+        border-color: rgba(var(--df-accent-rgb), 0.5);
+    }
+
+    input {
+        @include om-button-reset;
+        width: 150px;
+        min-width: 0;
+        outline: 0;
+        font-size: 13px;
+        color: var(--om-900);
+
+        &::placeholder {
+            color: var(--om-400);
+        }
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+    }
+
+    button {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        padding: 4px;
+        border-radius: 5px;
+
+        &:hover:not(:disabled) {
+            background-color: var(--om-hover);
+            color: var(--om-900);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+    }
+
+    &__count {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
+
+// Pinned messages: one quiet line under the header.
+.om-pinned {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--om-line);
+    background-color: var(--om-card);
+    font-family: $om-font;
+
+    &__main {
+        @include om-button-reset;
+        @include chat-focus;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        height: 100%;
+        padding-left: 9px; // the pin lines up with the middle of the photos
+        text-align: left;
+        color: var(--om-400);
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        &:hover .om-pinned__preview {
+            color: var(--om-900);
+        }
+    }
+
+    &__preview {
+        min-width: 0;
+        margin-left: 9px;
+        overflow: hidden;
+        font-size: 12px;
+        color: var(--om-500);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: color 120ms ease;
+
+        strong {
+            margin-right: 8px;
+            font-weight: 600;
+            color: var(--om-900);
+        }
+    }
+
+    &__count {
+        flex: 0 0 auto;
+        font-size: 12px;
+    }
+
+    &__close {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin-left: 8px;
+        border-radius: 6px;
+        color: var(--om-400);
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+            color: var(--om-900);
+        }
+    }
+}
+
+// ─── Messages ────────────────────────────────────────────────────────────────
+
+.om-thread {
+    font-family: $om-font;
+
+    &__list {
+        margin: 0;
+        padding: 16px 0 20px;
+        list-style: none;
+    }
+
+    // The day, on a hairline.
+    &__day {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 16px 8px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--om-400);
+
+        &::before,
+        &::after {
+            content: "";
+            flex: 1 1 0;
+            height: 1px;
+            background-color: var(--om-line);
+        }
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+}
+
+.om-msg {
+    position: relative;
+
+    &.is-start {
+        margin-top: 12px;
+    }
+
+    .om-thread__day + &.is-start {
+        margin-top: 0;
+    }
+
+    // An open menu sits above the messages after it.
+    &:has(.dropdown-menu.show) {
+        z-index: 5;
+    }
+
+    &__row {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        padding: 3px 16px;
+        touch-action: pan-y; // sideways drags reach swipe to reply
+        transition: background-color 80ms ease;
+    }
+
+    &:hover &__row,
+    &:has(.dropdown-menu.show) &__row {
+        background-color: rgba(var(--om-ink-rgb), 0.025);
+    }
+
+    &__gutter {
+        flex: 0 0 32px;
+        width: 32px;
+
+        img {
+            width: 32px;
+            height: 32px;
+            margin-top: 2px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        time {
+            display: block;
+            font-family: $om-num;
+            font-size: 10px;
+            line-height: 21px;
+            text-align: center;
+            white-space: nowrap;
+            color: var(--om-400);
+            opacity: 0;
+        }
+    }
+
+    &:hover &__gutter time {
+        opacity: 1;
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 720px;
+    }
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        line-height: 18px;
+
+        time {
+            font-family: $om-num;
+            font-size: 11px;
+            color: var(--om-400);
+        }
+    }
+
+    &__name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    &__tags {
+        display: flex;
+        gap: 12px;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--om-400);
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 21px;
+        color: var(--om-800);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &__mention {
+        font-weight: 600;
+        color: var(--om-900);
+
+        // Someone mentioned you: this one should catch your eye.
+        &.is-me {
+            padding: 1px 5px;
+            border-radius: 5px;
+            background-color: var(--df-accent);
+            color: var(--df-on-accent);
+        }
+    }
+
+    &__repo {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 7px;
+        border: 1px solid var(--om-line);
+        border-radius: 6px;
+        background-color: rgba(var(--om-ink-rgb), 0.04);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--om-900);
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.08);
+            color: var(--om-900);
+        }
+    }
+
+    &__images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px 0 4px;
+
+        > button {
+            @include om-button-reset;
+            @include chat-focus;
+            max-width: 100%;
+            overflow: hidden;
+            border: 1px solid var(--om-line);
+            border-radius: 8px;
+            cursor: zoom-in;
+        }
+
+        > button img {
+            display: block;
+            max-width: 100%;
+            max-height: 240px;
+        }
+    }
+
+    &__files {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 6px 0 4px;
+    }
+
+    &__status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        line-height: 18px;
+        color: var(--om-400);
+    }
+
+    &__typing {
+        display: flex;
+        align-items: center;
+        height: 21px;
+
+        .om-dots i {
+            width: 5px;
+            height: 5px;
+            background-color: var(--om-500);
+        }
+    }
+
+    // Reply, copy, pin and more: a small bar on the row's top edge.
+    &__actions {
+        position: absolute;
+        top: -14px;
+        right: 16px;
+        z-index: 1;
+        display: flex;
+        padding: 2px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-raised);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        opacity: 0;
+        pointer-events: none;
+
+        > button,
+        .dropdown > button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 24px;
+            border-radius: 6px;
+            color: var(--om-500);
+
+            &:hover,
+            &[aria-expanded="true"] {
+                background-color: rgba(var(--om-ink-rgb), 0.07);
+                color: var(--om-900);
+            }
+        }
+    }
+
+    &:hover &__actions,
+    &__actions:focus-within,
+    &__actions:has(.show) {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    // The row's first line is close to the header's edge on the very first message.
+    .om-thread__list > &:first-child &__actions {
+        top: 2px;
+    }
+
+    // Touch: swipe to reply, and a plain ⋯ for the rest.
+    @media (hover: none) {
+        &__body {
+            padding-right: 28px;
+        }
+
+        &__actions,
+        .om-thread__list > &:first-child &__actions {
+            top: 0;
+            right: 8px;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+            opacity: 1;
+            pointer-events: auto;
+
+            > .is-quick {
+                display: none;
+            }
+
+            .dropdown > button {
+                width: 32px;
+                height: 28px;
+                color: var(--om-400);
+            }
+        }
+    }
+
+    &__swipe {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        color: var(--om-500);
+        opacity: 0;
+        transform: translateY(-50%) scale(0.6);
+        pointer-events: none;
+
+        &.is-armed {
+            background-color: var(--df-accent);
+            color: var(--df-on-accent);
+        }
+    }
+
+    // Found by search, or jumped to from a pin. Above the hover colour.
+    &__row.om-find-hit,
+    &:hover &__row.om-find-hit {
+        background-color: rgba(var(--df-accent-rgb), 0.1);
+    }
+
+    &__row.om-pin-flash {
+        animation: om-pin-flash 1.4s ease-out;
+    }
+}
+
+@keyframes om-pin-flash {
+    0%, 30% { background-color: rgba(var(--df-accent-rgb), 0.12); }
+    100% { background-color: rgba(var(--df-accent-rgb), 0); }
+}
+
+// The message being answered.
+.om-quote {
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    margin: 2px 0 4px;
+    padding-left: 10px;
+    border-left: 2px solid rgba(var(--om-ink-rgb), 0.2);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--om-400);
+
+    &__name {
+        flex: 0 0 auto;
+        font-weight: 600;
+        color: var(--om-500);
+    }
+
+    &__text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.om-msg-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 300px;
+    max-width: 100%;
+    padding: 8px 12px 8px 8px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    color: var(--om-500);
+    transition: background-color 120ms ease;
+    @include chat-focus;
+
+    &:hover {
+        background-color: var(--om-hover);
+        color: var(--om-900);
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 34px;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        border-radius: 6px;
+        background-color: rgba(var(--om-ink-rgb), 0.06);
+        color: var(--om-800);
+    }
+
+    &__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+        color: var(--om-900);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__meta {
+        font-size: 11px;
+        line-height: 16px;
+        color: var(--om-400);
+    }
+
+    &__download {
+        flex: 0 0 auto;
+    }
+}
+
+.om-msg-voice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 320px;
+    max-width: 100%;
+    height: 44px;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+
+    button {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 28px;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        border-radius: 6px;
+        background-color: var(--df-accent);
+        color: var(--df-on-accent);
+    }
+
+    &__wave {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 28px;
+        border-radius: 4px;
+
+        &:has(input:focus-visible) {
+            outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+            outline-offset: 2px;
+        }
+
+        input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
+
+    // Two copies of the wave: grey underneath, and the played part on top.
+    &__bars {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        i {
+            flex: 0 0 2px;
+            border-radius: 1px;
+            background-color: rgba(var(--om-ink-rgb), 0.28);
+            transition: height 240ms ease-out;
+        }
+
+        & + & {
+            clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
+
+            i {
+                background-color: var(--df-accent);
+            }
+        }
+    }
+
+    &__time {
+        flex: 0 0 auto;
+        font-family: $om-num;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--om-500);
+    }
+}
+
+// ─── Message box ─────────────────────────────────────────────────────────────
+// The text on top, tools and Send below; a reply and picked files sit above the text.
+
+.om-shell .chat-input-section.om-composer-wrap {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: 0 16px 16px !important;
+    border-top: 0;
+    background: none;
+    font-family: $om-font;
+
+    @media (max-width: 991.98px) {
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+        background-color: var(--om-chat-bg);
+    }
+}
+
+@mixin chat-send {
+    @include om-button-reset;
+    @include chat-focus;
+    display: inline-flex;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background-color: var(--df-accent);
+    color: var(--df-on-accent);
+    transition: background-color 120ms ease, color 120ms ease;
+
+    &:hover:not(:disabled) {
+        background-color: var(--df-accent-hover);
+    }
+
+    &:disabled {
+        background-color: rgba(var(--om-ink-rgb), 0.07);
+        color: var(--om-400);
+    }
+}
+
+.om-composer__send {
+    @include chat-send;
+}
+
+.om-composer {
+    position: relative;
+    border: 1px solid var(--om-field-line);
+    border-radius: 10px;
+    background-color: var(--om-card);
+    transition: border-color 120ms ease;
+
+    &:focus-within {
+        border-color: rgba(var(--om-ink-rgb), 0.24);
+    }
+
+    &__input {
+        display: block;
+        width: 100%;
+        max-height: 180px;
+        padding: 11px 14px 4px;
+        overflow-y: auto;
+        border: 0;
+        outline: 0;
+        background: none;
+        font-family: $om-font;
+        font-size: 14px;
+        line-height: 21px;
+        color: var(--om-900);
+        resize: none;
+
+        &::placeholder {
+            color: var(--om-400);
+        }
+
+        // iOS zooms into inputs under 16px.
+        @media (max-width: 991.98px) {
+            font-size: 16px;
+        }
+    }
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 8px 8px;
+    }
+
+    &__tool {
+        @include om-button-reset;
+        @include chat-focus;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        border-radius: 6px;
+        color: var(--om-500);
+        cursor: pointer;
+        transition: background-color 120ms ease, color 120ms ease;
+
+        &:hover:not(:disabled) {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+            color: var(--om-900);
+        }
+
+        &:has(input:focus-visible) {
+            outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+        }
+
+        &:disabled,
+        &:has(input:disabled) {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    }
+
+    // Only while writing, so the resting box stays quiet.
+    &__hint {
+        margin: 0 10px 0 auto;
+        font-size: 11px;
+        color: var(--om-400);
+        opacity: 0;
+        transition: opacity 120ms ease;
+
+        kbd {
+            padding: 1px 5px;
+            border: 1px solid var(--om-line);
+            border-radius: 4px;
+            background: none;
+            font-family: inherit;
+            font-size: 10px;
+            color: var(--om-500);
+        }
+
+        @media (max-width: 991.98px) {
+            visibility: hidden;
+        }
+    }
+
+    &:has(.om-composer__input:focus:not(:placeholder-shown)) &__hint {
+        opacity: 1;
+    }
+
+    &__reply {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 34px;
+        padding: 0 8px 0 14px;
+        border-bottom: 1px solid var(--om-line);
+        font-size: 12px;
+        color: var(--om-400);
+
+        > svg {
+            flex: 0 0 auto;
+        }
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            padding: 5px;
+            border-radius: 5px;
+
+            &:hover {
+                background-color: rgba(var(--om-ink-rgb), 0.07);
+                color: var(--om-900);
+            }
+        }
+    }
+
+    &__reply-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        strong {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        span {
+            margin-left: 8px;
+        }
+    }
+
+    &__files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 10px 10px 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 220px;
+            height: 32px;
+            padding: 0 4px 0 8px;
+            border: 1px solid var(--om-line);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--om-800);
+        }
+
+        img {
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            margin-left: -3px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            padding: 4px;
+            border-radius: 4px;
+            color: var(--om-400);
+
+            &:hover:not(:disabled) {
+                color: var(--om-900);
+            }
+        }
+    }
+
+    &__error {
+        margin: 0 0 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(242, 92, 92, 0.3);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        font-size: 12px;
+        color: var(--om-red);
+    }
+
+    // People and repositories after "@".
+    .member-mention-menu,
+    .repo-mention-menu {
+        right: auto;
+        left: 0;
+        width: 280px;
+        max-width: 100%;
+        padding: 4px;
+        border: 1px solid var(--om-line);
+        border-radius: 8px;
+        background-color: var(--om-raised);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .member-mention-menu__title {
+        padding: 4px 8px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--om-400);
+    }
+
+    .member-mention-menu button.member-mention-menu__item,
+    .repo-mention-item {
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 13px;
+        color: var(--om-900);
+
+        &.is-active,
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+            color: var(--om-900);
+        }
+
+        img,
+        .member-mention-menu__initials {
+            width: 22px;
+            height: 22px;
+        }
+    }
+}
+
+// Recording or reviewing a voice message: takes the message box's place.
+.om-composer-wrap .voice-recorder {
+    gap: 8px;
+    min-height: 46px;
+    padding: 8px;
+    border: 1px solid var(--om-field-line);
+    border-radius: 10px;
+    background-color: var(--om-card);
+
+    &__icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        color: var(--om-500);
+
+        &:hover:not(:disabled) {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+        }
+
+        &:active:not(:disabled) {
+            transform: none;
+        }
+    }
+
+    &__discard:hover:not(:disabled),
+    &__stop {
+        color: var(--om-red);
+    }
+
+    &__stop {
+        border: 1px solid var(--om-line);
+    }
+
+    &__track,
+    &.voice-recorder--recording .voice-recorder__track {
+        height: 28px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: 0;
+        background: none;
+    }
+
+    &__dot {
+        width: 7px;
+        height: 7px;
+        background-color: var(--om-red);
+    }
+
+    &__play {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background-color: var(--df-accent);
+    }
+
+    &__clock {
+        font-family: $om-num;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--om-800);
+    }
+
+    &__wave span {
+        background-color: var(--om-400);
+    }
+
+    &__wave span.is-played,
+    &__wave.is-live span {
+        background-color: var(--df-accent);
+        opacity: 1;
+    }
+}
+
+// ─── Phones ──────────────────────────────────────────────────────────────────
+
+@media (max-width: 991.98px) {
+    .om-shell .user-chat-topbar.om-chat-head {
+        padding-top: env(safe-area-inset-top) !important;
+    }
+
+    .om-head-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .om-chatrow__main {
+        height: 60px;
+    }
+
+    .om-chats__tabs button {
+        height: 34px;
+    }
+
+    .om-chats__search {
+        height: 36px;
+
+        input {
+            font-size: 16px;
+        }
+    }
+
+    // The name needs the room; the role is in the details.
+    .om-chat-who__role {
+        display: none;
+    }
+
+    // Search takes the header's width.
+    .om-chat-head__row:has(.om-find) {
+        .om-chat-who__text {
+            display: none;
+        }
+
+        .om-chat-who {
+            flex: 0 0 auto;
+        }
+
+        .om-chat-head__actions {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            > .om-head-btn,
+            > .dropdown {
+                display: none;
+            }
+        }
+
+        .om-find {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin-right: 0;
+        }
+
+        .om-find input {
+            flex: 1 1 auto;
+            width: 0;
+            font-size: 16px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-spin {
+        animation-duration: 2.4s;
+    }
+
+    .om-msg__row.om-pin-flash {
+        animation-duration: 1ms;
+    }
+}

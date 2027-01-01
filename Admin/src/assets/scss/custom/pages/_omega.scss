@@ -1,0 +1,1580 @@
+//
+// Inbox, chat and details panels. Figma: Omega - HR Chat Dashboard (JwjA6gXggcNMrZmvRGRqnA, 228:1668).
+// Loaded after _wordsnap.scss: the components keep their ws-* hooks, and these rules restyle them.
+//
+
+$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$om-num: "Inter", $om-font;
+
+@mixin om-button-reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+}
+
+// ─── Shared pieces ───────────────────────────────────────────────────────────
+
+// "Inbox message" / "Details": 55px tall, line below. Figma 228:1672.
+.om-panel-head {
+    display: flex;
+    flex: 0 0 55px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 55px;
+    padding: 12px 12px 12px 16px;
+    border-bottom: 1px solid var(--om-line);
+    font-family: $om-font;
+
+    &__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+}
+
+.om-square-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background-color: var(--om-card);
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &:hover {
+        background-color: var(--om-hover);
+    }
+
+    &--outline {
+        border-color: var(--om-field-line);
+    }
+}
+
+.om-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background-color: var(--om-violet);
+    box-shadow: 0 1px 1px rgba(var(--df-accent-rgb), 0.3);
+    font-family: $om-num;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--df-on-accent);
+}
+
+.om-empty {
+    margin: 0;
+    padding: 12px 16px;
+    font-family: $om-font;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--om-400);
+}
+
+// Dropdowns opened from these panels use the brand blue.
+.om-shell .app-menu .dropdown-item.app-menu__item.active {
+    background-color: var(--om-violet-50);
+    color: var(--om-violet);
+
+    i {
+        color: var(--om-violet);
+    }
+}
+
+// ─── Inbox ───────────────────────────────────────────────────────────────────
+
+@media (min-width: 992px) {
+    // The signed-in user is in the top bar on desktop.
+    .om-shell .chat-leftsidebar > .ws-account {
+        display: none;
+    }
+}
+
+// ─── Chat column ─────────────────────────────────────────────────────────────
+
+// Header, messages, message box: a column, at every width. The messages take what is left.
+.om-shell .user-chat .chat-content {
+    height: 100%;
+}
+
+.om-shell .user-chat .chat-content > .w-100 {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.om-shell .chat-conversation {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
+}
+
+@media (min-width: 992px) {
+    .om-shell .user-chat .chat-content > .w-100 {
+        border: 0;
+        border-radius: 0;
+        background: var(--om-chat-bg);
+    }
+}
+
+// Typing dots ─────────────────────────────────────────────────────────────────
+// Each dot rises 3px and brightens in turn, 160ms apart, then rests: a calm wave, not a blink.
+
+.om-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    i {
+        display: block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--om-violet);
+        opacity: 0.35;
+        animation: om-dot-wave 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+        &:nth-child(2) {
+            animation-delay: 0.16s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.32s;
+        }
+    }
+
+    // Small, before "typing…" in the chat header and the inbox rows. Takes the text colour.
+    &--inline {
+        gap: 2px;
+        height: 1em;
+        margin-right: 6px;
+        vertical-align: middle;
+
+        i {
+            width: 4px;
+            height: 4px;
+            background-color: currentColor;
+            animation-name: om-dot-wave-sm;
+        }
+    }
+}
+
+@keyframes om-dot-wave {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0) scale(0.9);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1);
+    }
+}
+
+@keyframes om-dot-wave-sm {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-dots i {
+        animation: om-dot-fade 1.2s ease-in-out infinite;
+    }
+}
+
+@keyframes om-dot-fade {
+    0%, 60%, 100% { opacity: 0.35; }
+    30% { opacity: 1; }
+}
+
+// The header line and the inbox preview line keep the dots and text on one baseline.
+.om-chat-who__status .user-chat-typing {
+    display: inline-flex;
+    align-items: center;
+}
+
+// ─── Details column. Figma 228:4176 ──────────────────────────────────────────
+
+.om-detail {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: $om-font;
+    background-color: var(--om-card);
+
+    &__scroll.ws-detail-panel {
+        flex: 1 1 0;
+        min-height: 0;
+        height: auto;
+    }
+
+    &__footer {
+        padding: 16px;
+    }
+}
+
+.om-detail-head .om-panel-head__title {
+    color: var(--om-950);
+}
+
+.om-detail-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    text-align: center;
+
+    &__avatar {
+        position: relative;
+        width: 64px;
+        height: 64px;
+
+        > img:first-child {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__online {
+        position: absolute;
+        right: 1px;
+        bottom: 0;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    &__name {
+        margin: 0;
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-950);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__sub {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--om-400);
+    }
+}
+
+.om-section {
+    &__head {
+        @include om-button-reset;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 12px 12px 12px 16px;
+        border-top: 1px solid var(--om-line);
+        border-bottom: 1px solid var(--om-line);
+        margin-top: -1px;
+        text-align: left;
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: -2px;
+        }
+    }
+
+    &__title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--om-950);
+    }
+
+    &__body {
+        padding: 4px 0;
+    }
+}
+
+// Contact detail rows. Figma: 16px padding, 20px gap, 32px icon box.
+.om-info-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px;
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 32px;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #f5f5f5;
+        border-radius: 6px;
+        background-color: var(--om-card);
+        box-shadow: 0 1px 1px rgba(78, 78, 78, 0.1);
+        font-size: 16px;
+        color: var(--om-500);
+    }
+
+    &__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-400);
+    }
+
+    &__value {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-900);
+
+        &.is-link,
+        &.is-link a {
+            color: var(--om-violet);
+        }
+
+        &.is-muted {
+            color: var(--om-400);
+        }
+    }
+
+    &__content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        a {
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+}
+
+
+.om-copy {
+    @include om-button-reset;
+    display: inline-flex;
+    flex: 0 0 14px;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: var(--om-green);
+    font-size: 14px;
+}
+
+.om-pinned-list {
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+
+    &__item {
+        @include om-button-reset;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--om-900);
+        text-align: left;
+
+        i {
+            margin-top: 2px;
+            color: var(--om-violet);
+        }
+
+        span {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+    }
+}
+
+.om-chip-row {
+    padding: 8px 16px;
+}
+
+.om-member-list.ws-member-list {
+    margin: 0;
+    padding: 4px 0;
+}
+
+// Image / Document / Link. Figma: #fafafa track, white active segment.
+.om-segmented {
+    display: flex;
+    gap: 0;
+    margin: 12px 16px;
+    padding: 3.87px;
+    border: 0.967px solid var(--om-line);
+    border-radius: 6px;
+    background-color: #fafafa;
+
+    &__tab {
+        @include om-button-reset;
+        flex: 1 1 0;
+        padding: 3px 8px;
+        border: 0.967px solid transparent;
+        border-radius: 4px;
+        font-size: 11.6px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--om-400);
+        text-align: center;
+
+        &.is-active {
+            border-color: var(--om-line);
+            background-color: var(--om-card);
+            font-weight: 600;
+            color: var(--om-800);
+        }
+    }
+}
+
+
+.om-media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 16px 16px;
+
+    &__tile {
+        position: relative;
+        display: block;
+        height: 103px;
+        overflow: hidden;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background-color: var(--om-line);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &.is-more span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(47, 53, 61, 0.55);
+            font-family: $om-num;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+    }
+}
+
+.om-shared-list {
+    padding: 0 8px 12px;
+}
+
+.om-link-btn {
+    @include om-button-reset;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--om-violet);
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// ─── Phones ──────────────────────────────────────────────────────────────────
+
+@media (max-width: 991.98px) {
+    .om-shell .user-chat .chat-content > .w-100 {
+        background: var(--om-chat-bg);
+    }
+
+    .om-shell .user-profile-sidebar .om-detail {
+        min-height: 100%;
+    }
+}
+
+// ─── No chat open ────────────────────────────────────────────────────────────
+
+.om-shell .chat-welcome-section.om-empty-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    background: var(--om-chat-bg) radial-gradient(circle, var(--om-dot) 1.5px, transparent 1.6px) 0 0 / 19px 19px;
+    font-family: $om-font;
+}
+
+.om-empty-chat__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+    text-align: center;
+    opacity: 0;
+    animation: om-fade-in 240ms ease 1.2s forwards;
+
+    img {
+        margin-bottom: 8px;
+    }
+}
+
+.om-empty-chat__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--om-950);
+}
+
+.om-empty-chat__text {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--om-400);
+}
+
+.om-empty-chat__btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--om-violet);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--df-on-accent);
+    transition: background-color 120ms ease;
+
+    &:hover {
+        background-color: var(--df-accent-hover);
+    }
+}
+
+@keyframes om-fade-in {
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-empty-chat__inner {
+        animation-duration: 1ms;
+    }
+}
+
+// ─── Everything else: no iOS look ────────────────────────────────────────────
+// Notifications, People, New group, My profile, the call windows: same card, 8px
+// corners, outlined fields, square buttons and Manrope as the chat panels.
+
+// Fields: white, 1px outline, 8px corners. Shared by the panels and popups below.
+@mixin om-field {
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    font-family: $om-font;
+    color: var(--om-900);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    &:focus,
+    &:focus-within {
+        border-color: var(--om-violet);
+        box-shadow: 0 0 0 3px rgba(var(--df-accent-rgb), 0.12);
+    }
+}
+
+@mixin om-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    font-family: $om-font;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--om-800);
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &:hover:not(:disabled) {
+        background-color: var(--om-hover);
+    }
+}
+
+@mixin om-btn-primary {
+    border-color: var(--om-violet);
+    background-color: var(--om-violet);
+    color: var(--df-on-accent);
+
+    &:hover:not(:disabled) {
+        border-color: var(--df-accent-hover);
+        background-color: var(--df-accent-hover);
+    }
+}
+
+// Notifications: an inbox of compact rows ─────────────────────────────────────
+
+.om-shell .om-notif {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-family: $om-font;
+    color: var(--om-900);
+
+    ul {
+        margin: 0;
+        padding: 0 8px;
+        list-style: none;
+    }
+
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+            outline-offset: -2px;
+        }
+    }
+
+    button.om-notif__mark-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--om-500);
+
+        &:hover:not(:disabled) {
+            background-color: var(--om-hover);
+            color: var(--om-900);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    }
+
+    .om-notif__filters {
+        display: flex;
+        flex-shrink: 0;
+        gap: 4px;
+        padding: 10px 12px 6px;
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--om-500);
+            transition: background-color 120ms ease, color 120ms ease;
+
+            &:hover {
+                color: var(--om-900);
+            }
+
+            &[aria-pressed="true"] {
+                background-color: rgba(var(--om-ink-rgb), 0.08);
+                color: var(--om-900);
+            }
+
+            span {
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+                color: var(--om-500);
+            }
+        }
+    }
+
+    .om-notif__list {
+        flex: 1 1 0;
+        min-height: 0;
+        padding-bottom: 8px;
+    }
+
+    .om-notif__day {
+        margin: 0;
+        padding: 10px 16px 6px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        color: var(--om-500);
+    }
+
+    .om-notif__item {
+        position: relative;
+        border-radius: 8px;
+        transition: background-color 120ms ease;
+
+        &:hover,
+        &:focus-within {
+            background-color: var(--om-hover);
+        }
+
+        // Read rows step back; unread ones carry a dot and a brighter title.
+        &.is-unread::before {
+            content: "";
+            position: absolute;
+            top: 25px;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--om-violet);
+        }
+
+        &:not(.is-unread) .om-notif__title {
+            font-weight: 500;
+            color: var(--om-500);
+        }
+
+        &:not(.is-unread) .om-notif__detail {
+            color: var(--om-500);
+        }
+
+        &:not(.is-unread) .om-notif__type,
+        &:not(.is-unread) .om-notif__avatar img {
+            opacity: 0.7;
+        }
+    }
+
+    .om-notif__row {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 8px 10px 12px;
+        border-radius: 8px;
+        text-align: left;
+    }
+
+    .om-notif__avatar {
+        position: relative;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+
+        img,
+        .om-notif__initials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: rgba(var(--om-ink-rgb), 0.1);
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    // One colour for each kind of news, from the same set as the group bots:
+    // blue talk, purple work, yellow review, orange code, green people, red missed.
+    .om-notif__type {
+        --tone: #4d9fff;
+        display: flex;
+        flex-shrink: 0;
+        margin-right: -5px;
+        color: var(--tone);
+
+        &.is-task_assigned,
+        &.is-project_added {
+            --tone: #a98bff;
+        }
+
+        &.is-review_requested {
+            --tone: #ffd84d;
+        }
+
+        &.is-github_push {
+            --tone: #ff9838;
+        }
+
+        &.is-friend_request,
+        &.is-channel_added {
+            --tone: #4fe0b5;
+        }
+
+        &.is-missed_call {
+            --tone: #ff6259;
+        }
+    }
+
+    .om-notif__content {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .om-notif__line {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+
+        &.is-centered {
+            align-items: center;
+        }
+
+        time {
+            flex-shrink: 0;
+            margin-left: auto;
+            font-size: 12px;
+            line-height: 18px;
+            font-variant-numeric: tabular-nums;
+            color: var(--om-400);
+        }
+    }
+
+    .om-notif__title,
+    .om-notif__meta,
+    .om-notif__detail {
+        display: block;
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+        line-height: 18px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .om-notif__title {
+        font-weight: 600;
+    }
+
+    .om-notif__meta {
+        flex: 1 1 auto;
+        color: var(--om-500);
+    }
+
+    .om-notif__detail {
+        margin-top: 2px;
+        color: var(--om-800);
+    }
+
+    .om-notif__task {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+        color: var(--om-400);
+    }
+
+    // Takes the time's place while the row is pointed at or focused.
+    button.om-notif__read {
+        position: absolute;
+        top: 7px;
+        right: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        color: var(--om-500);
+        opacity: 0;
+        pointer-events: none;
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.1);
+            color: var(--om-900);
+        }
+
+        &:focus-visible {
+            opacity: 1;
+        }
+    }
+
+    @media (hover: hover) {
+        .om-notif__item.is-unread:hover {
+            button.om-notif__read {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            time {
+                visibility: hidden;
+            }
+        }
+    }
+
+    .om-notif__item.is-unread:has(.om-notif__read:focus-visible) time {
+        visibility: hidden;
+    }
+
+    .om-notif__actions {
+        display: flex;
+        gap: 6px;
+        padding: 0 8px 12px 60px;
+
+        button {
+            @include om-btn;
+            height: 28px;
+            padding: 0 10px;
+
+            &.is-primary {
+                @include om-btn-primary;
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+        }
+    }
+
+    .om-notif__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 72px 32px;
+        font-size: 13px;
+        text-align: center;
+        color: var(--om-500);
+
+        svg {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--om-900);
+        }
+    }
+}
+
+// People search panel ─────────────────────────────────────────────────────────
+
+.om-shell .friend-search {
+    width: 360px;
+    border-left: 1px solid var(--om-line);
+    background-color: var(--om-card);
+    box-shadow: -12px 0 32px rgba(15, 23, 42, 0.06);
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .friend-search__head {
+        height: 55px;
+        padding: 12px 12px 12px 16px;
+        border-bottom: 1px solid var(--om-line);
+    }
+
+    .friend-search__title {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+
+    button.friend-search__close {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        font-size: 20px;
+        color: var(--om-500);
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+    }
+
+    .friend-search__field {
+        @include om-field;
+        height: 36px;
+        margin: 16px;
+        padding: 0 12px;
+        font-size: 16px;
+        color: var(--om-400);
+
+        input {
+            font-size: 12px;
+            color: var(--om-900);
+
+            &::placeholder {
+                color: var(--om-400);
+            }
+        }
+    }
+
+    .friend-search__divider {
+        display: none;
+    }
+
+    .friend-search__section {
+        padding: 4px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        color: var(--om-500);
+
+        button {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--om-violet);
+        }
+    }
+
+    .friend-search__row {
+        padding: 8px 16px;
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+    }
+
+    .friend-search__avatar {
+        width: 40px;
+        height: 40px;
+
+        &--initials {
+            background-color: var(--om-violet-50);
+            color: var(--om-violet);
+        }
+    }
+
+    .friend-search__name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    .friend-search__subtitle {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    button.friend-search__action {
+        @include om-btn;
+        @include om-btn-primary;
+
+        &.is-quiet {
+            border-color: var(--om-field-line);
+            background-color: var(--om-card);
+            color: var(--om-800);
+
+            &:hover:not(:disabled) {
+                border-color: var(--om-field-line);
+                background-color: var(--om-hover);
+            }
+        }
+    }
+
+    .friend-search__message {
+        font-size: 12px;
+        color: var(--om-400);
+    }
+}
+
+// Calls: the small window ─────────────────────────────────────────────────────
+// A white card: header (name, time, full screen), the video, and a bar of square buttons.
+
+.vc-float {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--om-line);
+    border-radius: 12px;
+    background-color: var(--om-card);
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16);
+    font-family: $om-font;
+    color: var(--om-900);
+
+    .vc-tile__no-video {
+        background-color: #ededed;
+    }
+
+    .vc-float__top {
+        position: relative;
+        order: 0;
+        flex: 0 0 auto;
+        align-items: center;
+        padding: 10px 12px 10px 16px;
+        border-bottom: 1px solid var(--om-line);
+        background: var(--om-card);
+    }
+
+    .vc-float__name {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--om-900);
+    }
+
+    .vc-float__time {
+        font-family: $om-num;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--om-green);
+        opacity: 1;
+    }
+
+    button.vc-float__expand {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+
+        img {
+            width: 16px;
+            height: 16px;
+            filter: brightness(0) saturate(100%) invert(47%) sepia(9%) saturate(780%) hue-rotate(172deg);
+        }
+    }
+
+    // The video sits inside the card with 8px around it.
+    .vc-float__main,
+    .vc-float__grid {
+        position: relative;
+        inset: auto;
+        order: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 8px;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #ededed;
+    }
+
+    .vc-float__grid {
+        gap: 4px;
+        background-color: transparent;
+    }
+
+    .vc-float__grid-tile {
+        border-radius: 6px;
+        background-color: #ededed;
+    }
+
+    .vc-float__self {
+        right: 20px;
+        bottom: 80px;
+        width: 88px;
+        height: 120px;
+        border: 2px solid var(--om-card);
+        border-radius: 8px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .vc-float__label {
+        border-radius: 6px;
+        background-color: rgba(15, 23, 42, 0.55);
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .vc-float__more {
+        background-color: rgba(15, 23, 42, 0.55);
+        color: #fff;
+    }
+
+    .vc-float__status {
+        inset: 57px 8px 64px;
+        border-radius: 8px;
+        background-color: rgba(15, 23, 42, 0.45);
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .vc-float__controls {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        order: 2;
+        flex: 0 0 auto;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 8px 8px;
+        border-radius: 0;
+        background-color: transparent;
+        transform: none;
+    }
+
+    button.vc-float__btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+        background-color: var(--om-card);
+        font-size: 20px;
+        color: var(--om-800);
+
+        &:hover {
+            background-color: var(--om-hover);
+        }
+
+        &.is-off {
+            border-color: var(--om-violet-50);
+            background-color: var(--om-violet-50);
+            color: var(--om-violet);
+        }
+
+        &.is-end,
+        &.is-decline {
+            width: 56px;
+            border-color: var(--om-red);
+            background-color: var(--om-red);
+            color: #fff;
+
+            &:hover {
+                background-color: #d93636;
+            }
+        }
+
+        &.is-accept {
+            width: 56px;
+            border-color: var(--om-green);
+            background-color: var(--om-green);
+            color: #fff;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+// Calls: the voice call card ──────────────────────────────────────────────────
+
+.om-voice-call {
+    max-width: 360px;
+    font-family: $om-font;
+
+    .om-voice-call__card {
+        overflow: hidden;
+        border: 1px solid var(--om-line);
+        border-radius: 12px;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 55px;
+        padding: 12px 12px 12px 16px;
+        border-bottom: 1px solid var(--om-line);
+
+        .om-square-btn {
+            font-size: 20px;
+            color: var(--om-500);
+        }
+    }
+
+    &__label {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--om-800);
+    }
+
+    &__who {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 32px 16px 24px;
+    }
+
+    &__avatar {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 4px var(--om-violet-50);
+    }
+
+    &__name {
+        max-width: 100%;
+        margin: 0;
+        overflow: hidden;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--om-900);
+    }
+
+    &__status {
+        font-size: 12px;
+        color: var(--om-500);
+    }
+
+    &__controls {
+        display: flex;
+        gap: 8px;
+        padding: 16px;
+        border-top: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+    }
+}
+
+.om-call-btn {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid var(--om-field-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    font-family: $om-font;
+    color: var(--om-800);
+    transition: background-color 120ms ease;
+
+    i {
+        font-size: 20px;
+    }
+
+    span {
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    &:hover {
+        background-color: var(--om-hover);
+    }
+
+    &.is-off {
+        border-color: var(--om-violet-50);
+        background-color: var(--om-violet-50);
+        color: var(--om-violet);
+    }
+
+    &.is-end {
+        border-color: var(--om-red);
+        background-color: var(--om-red);
+        color: #fff;
+
+        &:hover {
+            background-color: #d93636;
+        }
+    }
+}
+
+// The 360px People panel covers the card's right edge (16px from the window). On wide
+// screens the chat gives up 360 - 16 = 344px and ends exactly where the panel starts.
+// Below 1280px (laptops, monitors turned vertical) that would leave the messages a sliver,
+// so there the panel slides over the chat instead, which keeps its full width.
+@media (min-width: 992px) {
+    .om-shell .user-chat.is-search-open {
+        padding-right: 344px;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .om-shell .user-chat.is-search-open {
+        padding-right: 0;
+    }
+}
+
+// Small menus (row ⋯, chat ⋯, inbox ⋯, profile): a compact white card, not an iOS sheet.
+.om-shell .dropdown-menu.app-menu,
+body .dropdown-menu.app-menu {
+    min-width: 168px;
+    padding: 6px;
+    border: 1px solid var(--om-line);
+    border-radius: 8px;
+    background-color: var(--om-card);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    font-family: $om-font;
+
+    .dropdown-divider {
+        margin: 4px 0;
+        border-color: var(--om-line);
+    }
+
+    // 2px between rows, so a hovered row and the selected row never touch.
+    .dropdown-item.app-menu__item + .dropdown-item.app-menu__item {
+        margin-top: 2px;
+    }
+
+    .dropdown-item.app-menu__item {
+        gap: 8px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--om-800);
+
+        i {
+            flex: 0 0 16px;
+            width: 16px;
+            margin: 0 !important; // the gap spaces the icon; drop old me-2
+            font-size: 16px;
+            text-align: center;
+            color: var(--om-500);
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--om-hover);
+            color: var(--om-900);
+
+            i {
+                color: var(--om-violet);
+            }
+        }
+
+        &:active {
+            background-color: var(--om-violet-50);
+        }
+    }
+
+    .dropdown-item.app-menu__item--danger {
+        &,
+        i {
+            color: var(--om-red);
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: #fef3f2;
+
+            i {
+                color: var(--om-red);
+            }
+        }
+    }
+}
+
+// Behind the People panel on narrower screens (992–1279px), where it slides over the chat:
+// the app dims, so the cut-off messages read as "underneath", and a click closes the panel.
+.friend-search-scrim {
+    display: none;
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+    .friend-search-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 99; // just under the panel (100)
+        display: block;
+        background-color: rgba(15, 23, 42, 0.28);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 260ms ease, visibility 260ms;
+
+        &.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    body[data-bs-theme="dark"] .friend-search-scrim {
+        background-color: rgba(0, 0, 0, 0.55);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .friend-search-scrim {
+        transition: none;
+    }
+}
+
+// Black icon files outside the messages.
+.om-copy img {
+    filter: var(--df-icon-filter);
+}

@@ -1,21 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dropdown,
   DropdownToggle,
   DropdownMenu,
   DropdownItem,
-  Input,
-  Button,
-  UncontrolledTooltip,
 } from "reactstrap";
 import { Link } from "react-router-dom";
 import classnames from "classnames";
+import {
+  Archive,
+  ArchiveRestore,
+  Bell,
+  BellOff,
+  ChevronLeft,
+  ChevronDown,
+  Ellipsis,
+  Info,
+  Pin,
+  Search,
+  Trash2,
+  Video,
+  X,
+} from "lucide-react";
 
 // hooks
+import GroupBot from "../../../components/GroupBot";
+import StatusBot, { statusLook } from "../../../components/StatusBot";
 import { useRedux } from "../../../hooks/index";
 
 // components
-import AudioCallModal from "../../../components/AudioCallModal";
 import VideoCallModal from "../../../components/VideoCallModal";
 import GroupVideoCallModal from "../../../components/GroupVideoCallModal";
 import AddPinnedTabModal from "../../../components/AddPinnedTabModal";
@@ -25,9 +38,9 @@ import { MessagesTypes } from "../../../data/messages";
 // actions
 import { changeSelectedChat } from "../../../redux/actions";
 
-// constants
-import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
+import TypingDots from "../../../components/TypingDots";
+
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
@@ -40,159 +53,67 @@ const ProfileImage = ({
   onOpenUserDetails,
   isChannel,
 }: ProfileImageProps) => {
-  // const fullName = !isChannel
-  //   ? chatUserDetails.firstName
-  //     ? `${chatUserDetails.firstName} ${chatUserDetails.lastName}`
-  //     : "-"
-  //   : chatUserDetails.name;
-  const fullName = !isChannel 
-  ? 
-  chatUserDetails.firstName ? `${chatUserDetails.firstName} ${chatUserDetails.lastName}` : "-"
-  : 
-  chatUserDetails.name;
-  const shortName = !isChannel
-  ? chatUserDetails.firstName
-  ? `${chatUserDetails.firstName.charAt(
-    0
-    )}${chatUserDetails.lastName.charAt(0)}`
-    : "-"
-    : "#";
-
-  const colors = [
-    "bg-primary",
-    "bg-danger",
-    "bg-info",
-    "bg-warning",
-    "bg-secondary",
-    "bg-pink",
-    "bg-purple",
-  ];
-  const [color] = useState(Math.floor(Math.random() * colors.length));
-
-  const isOnline =
-    chatUserDetails.status && chatUserDetails.status === STATUS_TYPES.ACTIVE;
+  const fullName = isChannel
+    ? chatUserDetails.name
+    : `${chatUserDetails.firstName || ""} ${chatUserDetails.lastName || ""}`.trim() || "-";
+  const initials = `${chatUserDetails.firstName?.charAt(0) || ""}${chatUserDetails.lastName?.charAt(0) || ""}`;
 
   const members = (chatUserDetails.members || []).length;
   const typing = typingLabel(
     useTyping(chatUserDetails.id != null ? typingKey(isChannel, chatUserDetails.id) : null),
     isChannel,
   );
+  const role = !isChannel ? chatUserDetails.about : chatUserDetails.description;
   return (
-    <div className="d-flex align-items-center">
-      <div className="flex-shrink-0 d-block d-lg-none me-1">
-        <Link
-          to="#"
-          onClick={onCloseConversation}
-          className="user-chat-back"
-          aria-label="Back to chats"
-        >
-          <i className="bx bx-chevron-left align-middle"></i>
-        </Link>
-      </div>
-      <div className="flex-grow-1 overflow-hidden">
-        <div className="d-flex align-items-center">
-          <div
-            className={classnames(
-              "flex-shrink-0",
-              "chat-user-img",
-              "align-self-center",
-              "me-3",
-              "ms-0",
-              { online: isOnline }
-            )}
-          >
-            {chatUserDetails.profileImage ? (
-              <>
-                <img
-                  src={chatUserDetails.profileImage}
-                  className="rounded-circle avatar-sm"
-                  alt=""
-                />
-                <span
-                  className={classnames(
-                    "user-status",
-                    {
-                      "bg-success":
-                        chatUserDetails.status === STATUS_TYPES.ACTIVE,
-                    },
-                    {
-                      "bg-warning":
-                        chatUserDetails.status === STATUS_TYPES.AWAY,
-                    },
-                    {
-                      "bg-danger":
-                        chatUserDetails.status === STATUS_TYPES.DO_NOT_DISTURB,
-                    }
-                  )}
-                ></span>
-              </>
-            ) : (
-              <div className="avatar-sm align-self-center">
-                <span
-                  className={classnames(
-                    "avatar-title",
-                    "rounded-circle",
-                    "text-uppercase",
-                    "text-white",
-                    isChannel ? "imsg-channel-avatar" : colors[color]
-                  )}
-                >
-                  <span className="username"> {shortName}</span>
-                  <span className="user-status"></span>
-                </span>
-              </div>
-            )}
-          </div>
-          <div className="flex-grow-1 overflow-hidden">
-            <h6 className="text-truncate mb-0 font-size-18">
-              <Link
-                to="#"
-                onClick={onOpenUserDetails}
-                className="user-profile-show text-reset"
-              >
-                {fullName}
-              </Link>
-            </h6>
-            <p className="text-truncate text-muted mb-0">
-              {typing ? (
-                <small className="user-chat-typing">{typing}</small>
-              ) : isChannel ? (
-                <small>{members} Members</small>
-              ) : (
-                <small>{chatUserDetails.status}</small>
-              )}
-            </p>
-          </div>
-        </div>
+    <div className="om-chat-who">
+      <Link
+        to="#"
+        onClick={onCloseConversation}
+        className="user-chat-back d-lg-none"
+        aria-label="Back to chats"
+      >
+        <ChevronLeft size={20} />
+      </Link>
+      <button type="button" className={classnames("om-chat-who__avatar user-profile-show", { "is-channel": isChannel, "is-bot": isChannel && !chatUserDetails.profileImage })} onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
+        {chatUserDetails.profileImage ? (
+          <img src={chatUserDetails.profileImage} alt="" />
+        ) : isChannel ? (
+          <GroupBot id={chatUserDetails.id} isBusy={!!typing} />
+        ) : (
+          initials || "?"
+        )}
+      </button>
+      <div className="om-chat-who__text">
+        <h6 className="om-chat-who__line">
+          <Link to="#" onClick={onOpenUserDetails} className="om-chat-who__name user-profile-show">
+            {fullName}
+          </Link>
+          {role && <span className="om-chat-who__role">{role}</span>}
+        </h6>
+        <p className={classnames("om-chat-who__status", { "is-typing": !!typing })}>
+          {typing ? (
+            <span className="user-chat-typing">
+              <TypingDots />
+              {typing}
+            </span>
+          ) : isChannel ? (
+            <span>{members} {members === 1 ? "member" : "members"}</span>
+          ) : (
+            <>
+              <StatusBot status={chatUserDetails.status} isDecorative />
+              <span>{statusLook(chatUserDetails.status).label}</span>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );
 };
 
-const Search = () => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const toggle = () => setDropdownOpen(!dropdownOpen);
-
-  return (
-    <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle
-        color="none"
-        className="btn nav-btn dropdown-toggle"
-        type="button"
-      >
-        <i className="bx bx-search"></i>
-      </DropdownToggle>
-      <DropdownMenu className="dropdown-menu p-0 dropdown-menu-end dropdown-menu-lg">
-        <div className="search-box p-2">
-          <Input type="text" className="form-control" placeholder="Search.." />
-        </div>
-      </DropdownMenu>
-    </Dropdown>
-  );
-};
 interface MoreProps {
   onOpenUserDetails: () => void;
   onOpenPinnedTab: () => void;
+  pinnedCount: number;
   onDelete: () => void;
   isArchive: boolean;
   onToggleArchive: () => void;
@@ -203,6 +124,7 @@ interface MoreProps {
 const More = ({
   onOpenUserDetails,
   onOpenPinnedTab,
+  pinnedCount,
   onDelete,
   isArchive,
   onToggleArchive,
@@ -216,29 +138,34 @@ const More = ({
 
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle color="none" className="btn nav-btn" type="button">
-        <i className="bx bx-dots-vertical-rounded"></i>
+      <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label="More options">
+        <Ellipsis size={16} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
-        <DropdownItem className="app-menu__item d-lg-none user-profile-show" onClick={onOpenUserDetails}>
-          <i className={isChannel ? "bx bx-info-circle" : "bx bx-user-circle"}></i>
+        <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
+          <Info size={15} />
           {isChannel ? "Channel info" : "Contact info"}
         </DropdownItem>
-        <DropdownItem className="app-menu__item d-lg-none" onClick={onOpenPinnedTab}>
-          <i className="bx bx-pin"></i>
+        <DropdownItem className="app-menu__item" onClick={onOpenPinnedTab}>
+          <Pin size={15} />
           Pinned messages
+          {pinnedCount > 0 && <span className="app-menu__count">{pinnedCount}</span>}
         </DropdownItem>
-        <DropdownItem divider className="d-lg-none" />
-        <DropdownItem
-          className="app-menu__item"
-          onClick={() => {
-            onToggleArchive();
-            closeMenu();
-          }}
-        >
-          <i className={isArchive ? "bx bx-archive-out" : "bx bx-archive"}></i>
-          {isArchive ? "Unarchive chat" : "Archive chat"}
-        </DropdownItem>
+        <DropdownItem divider />
+        {/* Direct chats only. The server reads these ids as people, so for a group they would
+            archive or erase the private chat with whoever has the same number. */}
+        {!isChannel && (
+          <DropdownItem
+            className="app-menu__item"
+            onClick={() => {
+              onToggleArchive();
+              closeMenu();
+            }}
+          >
+            {isArchive ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+            {isArchive ? "Unarchive chat" : "Archive chat"}
+          </DropdownItem>
+        )}
         <DropdownItem
           className="app-menu__item"
           onClick={() => {
@@ -246,20 +173,24 @@ const More = ({
             closeMenu();
           }}
         >
-          <i className={isMuted ? "bx bx-bell" : "bx bx-bell-off"}></i>
+          {isMuted ? <Bell size={15} /> : <BellOff size={15} />}
           {isMuted ? "Unmute notifications" : "Mute notifications"}
         </DropdownItem>
-        <DropdownItem divider />
-        <DropdownItem
-          className="app-menu__item app-menu__item--danger"
-          onClick={() => {
-            onDelete();
-            closeMenu();
-          }}
-        >
-          <i className="bx bx-trash"></i>
-          Delete chat
-        </DropdownItem>
+        {!isChannel && (
+          <>
+            <DropdownItem divider />
+            <DropdownItem
+              className="app-menu__item app-menu__item--danger"
+              onClick={() => {
+                onDelete();
+                closeMenu();
+              }}
+            >
+              <Trash2 size={15} />
+              Delete chat
+            </DropdownItem>
+          </>
+        )}
       </DropdownMenu>
     </Dropdown>
   );
@@ -307,17 +238,6 @@ const UserHead = ({
   const onCloseGroupVideo = () => setIsOpenGroupVideoModal(false);
 
   /*
-        audio call modal
-    */
-  const [isOpenAudioModal, setIsOpenAudioModal] = useState<boolean>(false);
-  const onOpenAudio = () => {
-    setIsOpenAudioModal(true);
-  };
-  const onCloseAudio = () => {
-    setIsOpenAudioModal(false);
-  };
-
-  /*
   pinned tab modal
   */
   const [isOpenPinnedTabModal, setIsOpenPinnedTabModal] =
@@ -336,114 +256,123 @@ const UserHead = ({
     dispatch(changeSelectedChat(null));
   };
 
+  /*
+  find in chat: jumps between messages that contain the text, newest first
+  */
+  const [isFinding, setIsFinding] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [findStatus, setFindStatus] = useState("");
+  const findIndex = React.useRef(-1);
+  const clearHighlight = () =>
+    document.querySelectorAll(".om-find-hit").forEach(el => el.classList.remove("om-find-hit"));
+  const onFindNext = () => {
+    const q = findText.trim().toLowerCase();
+    clearHighlight();
+    if (!q) return;
+    const hits = Array.from(
+      document.querySelectorAll<HTMLElement>("#chat-conversation-list .om-msg__text"),
+    )
+      .filter(el => (el.textContent || "").toLowerCase().includes(q))
+      .reverse();
+    if (!hits.length) {
+      setFindStatus("No results");
+      return;
+    }
+    findIndex.current = (findIndex.current + 1) % hits.length;
+    const hit = hits[findIndex.current];
+    hit.closest(".om-msg__row")?.classList.add("om-find-hit");
+    hit.scrollIntoView({ block: "center", behavior: "smooth" });
+    setFindStatus(`${findIndex.current + 1} of ${hits.length}`);
+  };
+  const onCloseFind = () => {
+    clearHighlight();
+    setIsFinding(false);
+    setFindText("");
+    setFindStatus("");
+    findIndex.current = -1;
+  };
+  // A different chat: start over.
+  useEffect(() => {
+    onCloseFind();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatUserDetails.id]);
+
   return (
-    <div className="p-3 p-lg-4 user-chat-topbar">
-      <div className="d-flex align-items-center gap-2">
-        <div className="flex-grow-1 overflow-hidden">
-          <ProfileImage
-            chatUserDetails={chatUserDetails}
-            onCloseConversation={onCloseConversation}
+    <div className="user-chat-topbar om-chat-head">
+      <div className="om-chat-head__row">
+        <ProfileImage
+          chatUserDetails={chatUserDetails}
+          onCloseConversation={onCloseConversation}
+          onOpenUserDetails={onOpenUserDetails}
+          isChannel={isChannel}
+        />
+        <div className="om-chat-head__actions">
+          {isFinding && (
+            <form
+              className="om-find"
+              role="search"
+              onSubmit={e => {
+                e.preventDefault();
+                onFindNext();
+              }}
+            >
+              <Search size={14} aria-hidden />
+              <input
+                type="search"
+                autoFocus
+                placeholder="Find in chat…"
+                value={findText}
+                onChange={e => {
+                  setFindText(e.target.value);
+                  setFindStatus("");
+                  findIndex.current = -1;
+                }}
+                onKeyDown={e => e.key === "Escape" && onCloseFind()}
+                aria-label="Find in this chat"
+              />
+              <span className="om-find__count" aria-live="polite">
+                {findStatus}
+              </span>
+              <button type="submit" disabled={!findText.trim()} title="Next result" aria-label="Next result">
+                <ChevronDown size={14} />
+              </button>
+              <button type="button" onClick={onCloseFind} title="Close" aria-label="Close search">
+                <X size={14} />
+              </button>
+            </form>
+          )}
+          <button
+            type="button"
+            className="om-head-btn"
+            onClick={isChannel ? onOpenGroupVideo : onOpenVideo}
+            aria-label={isChannel ? "Group video call" : "Video call"}
+            title={isChannel ? "Group video call" : "Video call"}
+          >
+            <Video size={17} />
+          </button>
+          <button
+            type="button"
+            className={classnames("om-head-btn", { "is-active": isFinding })}
+            onClick={() => (isFinding ? onCloseFind() : setIsFinding(true))}
+            aria-label="Find in chat"
+            aria-pressed={isFinding}
+            title="Find in chat"
+          >
+            <Search size={16} />
+          </button>
+          <More
             onOpenUserDetails={onOpenUserDetails}
+            onOpenPinnedTab={onOpenPinnedTab}
+            pinnedCount={pinnedMessages.length}
+            onDelete={onDelete}
+            isArchive={chatUserDetails.isArchived}
+            onToggleArchive={onToggleArchive}
+            isMuted={isMuted}
+            onToggleMute={onToggleMute}
             isChannel={isChannel}
           />
         </div>
-        <div className="flex-shrink-0">
-          <ul className="list-inline user-chat-nav text-end mb-0">
-            <li className="list-inline-item d-none d-lg-inline-block">
-              <Search />
-            </li>
-
-            {!isChannel && (
-              <>
-                <li className="list-inline-item me-0 me-lg-2 ms-0">
-                  <Button
-                    type="button"
-                    color="none"
-                    className="btn nav-btn"
-                    onClick={onOpenAudio}
-                    aria-label="Audio call"
-                  >
-                    <i className="bx bxs-phone-call"></i>
-                  </Button>
-                </li>
-
-                <li className="list-inline-item me-0 me-lg-2 ms-0">
-                  <Button
-                    type="button"
-                    color="none"
-                    className="btn nav-btn"
-                    onClick={onOpenVideo}
-                    aria-label="Video call"
-                  >
-                    <i className="bx bx-video"></i>
-                  </Button>
-                </li>
-              </>
-            )}
-
-            {isChannel && (
-              <li className="list-inline-item me-0 me-lg-2 ms-0">
-                <Button
-                  type="button"
-                  color="none"
-                  className="btn nav-btn"
-                  onClick={onOpenGroupVideo}
-                  aria-label="Group video call"
-                  title="Group video call"
-                >
-                  <i className="bx bx-video"></i>
-                </Button>
-              </li>
-            )}
-
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
-              <button
-                onClick={onOpenUserDetails}
-                type="button"
-                className="btn nav-btn user-profile-show"
-              >
-                <i className="bx bxs-info-circle"></i>
-              </button>
-            </li>
-
-            <li className="list-inline-item d-none d-lg-inline-block me-2 ms-0">
-              <Button
-                type="button"
-                color="none"
-                className="btn nav-btn"
-                onClick={onOpenPinnedTab}
-                title={
-                  pinnedMessages.length > 0
-                    ? `Pinned in this chat (${pinnedMessages.length})`
-                    : "Pinned messages"
-                }
-              >
-                <i className="ri-pushpin-fill"></i>
-              </Button>
-            </li>
-
-            <li className="list-inline-item me-0 ms-0">
-              <More
-                onOpenUserDetails={onOpenUserDetails}
-                onOpenPinnedTab={onOpenPinnedTab}
-                onDelete={onDelete}
-                isArchive={chatUserDetails.isArchived}
-                onToggleArchive={onToggleArchive}
-                isMuted={isMuted}
-                onToggleMute={onToggleMute}
-                isChannel={isChannel}
-              />
-            </li>
-          </ul>
-        </div>
       </div>
-      {isOpenAudioModal && (
-        <AudioCallModal
-          isOpen={isOpenAudioModal}
-          onClose={onCloseAudio}
-          user={chatUserDetails}
-        />
-      )}
       {isOpenVideoModal && (
         <VideoCallModal
           isOpen={isOpenVideoModal}

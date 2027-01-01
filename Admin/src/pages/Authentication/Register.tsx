@@ -4,7 +4,7 @@ import { Link, Navigate } from "react-router-dom";
 import { createSelector } from "reselect";
 
 // assets
-import logo from "../../assets/login-icons/Devflow-Logo.png";
+import Logo from "../../components/Logo";
 import eyeIcon from "../../assets/images/auth-login/eye.svg";
 
 // hooks
@@ -65,7 +65,7 @@ const Register = () => {
   return (
     <AuthSplitLayout>
       <div className="auth-card__header">
-        <img src={logo} alt="DevFlow" className="auth-card__logo" />
+        <Logo size={48} title="DevFlow" className="auth-card__logo" />
         <h1 className="auth-card__title">Create an account</h1>
       </div>
 

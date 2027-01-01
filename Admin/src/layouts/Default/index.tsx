@@ -4,11 +4,12 @@ import { cssTransition, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 // actions
-import { changelayoutMode, setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages, getChannels } from "../../redux/actions";
+import { setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages, getChannels } from "../../redux/actions";
 import { pingPresence } from "../../api/presence";
 
 // components
 import SideMenu from "./SideMenu";
+import TopBar from "./TopBar";
 import { FriendRequestsProvider } from "../../contexts/FriendRequestsContext";
 import { NotificationsProvider } from "../../contexts/NotificationsContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,8 +26,8 @@ const toastTransition = cssTransition({
 });
 
 const TOAST_ICONS: Record<string, string> = {
-  success: "bx bx-check",
-  error: "bx bx-x",
+  success: "bx bxs-check-circle",
+  error: "bx bxs-error-circle",
   warning: "bx bx-error",
   info: "bx bx-info-circle",
   default: "bx bx-bell",
@@ -40,17 +41,10 @@ const Index = (props: IndexProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const layoutData = createSelector(
-    (state: any) => state.Layout,
-    (state: any) => ({
-      layoutMode: state.layoutMode,
-    })
-  );
   const settingsData = createSelector(
     (state: any) => state.Settings,
     (state: any) => ({ settings: state.settings })
   );
-  const { layoutMode } = useSelector(layoutData);
   const { activeTab } = useSelector(
     createSelector(
       (state: any) => state.Layout,
@@ -98,14 +92,6 @@ const Index = (props: IndexProps) => {
       }
     } catch (_) {}
   }, [dispatch]);
-
-  /*
-  call dark/light mode
-  */
-
-  useEffect(() => {
-    dispatch(changelayoutMode(layoutMode));
-  }, [dispatch, layoutMode]);
 
   // Live updates from the server (new channels, notifications) without a refresh.
   useLiveEvents();
@@ -166,20 +152,18 @@ const Index = (props: IndexProps) => {
       });
   }, [location.search, location.pathname, dispatch, navigate]);
 
-  const onChangeLayoutMode = (value: any) => {
-    if (changelayoutMode) {
-      dispatch(changelayoutMode(value));
-    }
-  };
 
   return (
     <FriendRequestsProvider>
       <NotificationsProvider>
-      <div className="layout-wrapper d-lg-flex">
-        {/* side menu */}
-        <SideMenu onChangeLayoutMode={onChangeLayoutMode} />
+      <div className="layout-wrapper om-shell">
+        {/* Desktop: top bar. Phones: the side menu, shown as a bottom tab bar. */}
+        <TopBar />
+        <SideMenu />
 
-        {props.children}
+        <main className="om-body">
+          <div className="om-card">{props.children}</div>
+        </main>
         <ToastContainer
           position="top-center"
           autoClose={3000}

@@ -1,5 +1,5 @@
 //
-// Popup notifications across the app: a soft banner, in the style of iOS.
+// Popup notifications across the app: a small white card, like the panels.
 // The doubled-up selectors outrank the library's own stylesheet, whatever its load order.
 //
 
@@ -22,15 +22,14 @@
     max-width: min(440px, 100%);
     min-height: 0;
     margin: 0 auto 8px;
-    padding: 10px 16px 10px 12px;
+    padding: 10px 14px 10px 10px;
     overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 14px;
-    background-color: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-    font-family: inherit;
-    color: #1c1c1e;
+    border: 1px solid #ebebeb;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    color: #222222;
     cursor: pointer;
     pointer-events: auto;
 
@@ -38,7 +37,7 @@
         align-items: center;
         margin: 0;
         padding: 0;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
         line-height: 20px;
 
@@ -48,45 +47,28 @@
     }
 
     .Toastify__toast-icon {
-        width: 22px;
-        margin-inline-end: 10px;
+        width: 18px;
+        margin-inline-end: 8px;
     }
 }
 
-body[data-bs-theme="dark"] .Toastify .Toastify__toast-container .Toastify__toast {
-    border-color: rgba(255, 255, 255, 0.08);
-    background-color: rgba(58, 58, 60, 0.92);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    color: #fff;
-}
-
+// Only the icon is coloured; the card stays plain.
 .app-toast-icon {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    font-size: 16px;
-    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--df-accent);
 
     &--success {
-        background-color: #34c759;
+        color: #22bd73;
     }
 
     &--error {
-        background-color: #ff3b30;
+        color: #f14242;
     }
 
     &--warning {
-        background-color: #ff9500;
-        font-size: 14px;
-    }
-
-    &--info,
-    &--default {
-        background-color: #007aff;
-        font-size: 15px;
+        color: #f79009;
     }
 }
 

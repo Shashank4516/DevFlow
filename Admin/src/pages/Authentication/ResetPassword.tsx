@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import { Alert, Row, Col, Form, Button, Input, Label } from "reactstrap";
 import { Link, useSearchParams } from "react-router-dom";
 
-import NonAuthLayoutWrapper from "../../components/NonAutnLayoutWrapper";
-import AuthHeader from "../../components/AuthHeader";
-import Loader from "../../components/Loader";
+import AuthSplitLayout from "../../components/AuthSplitLayout";
+import AuthField from "../../components/AuthField";
+import Logo from "../../components/Logo";
 
 const BACKEND_URL = String(import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 const MIN_PASSWORD = 8;
@@ -46,62 +45,66 @@ const ResetPassword = () => {
   };
 
   return (
-    <NonAuthLayoutWrapper>
-      <Row className="justify-content-center my-auto">
-        <Col sm={8} lg={6} xl={5} className="col-xxl-4">
-          <div className="py-md-5 py-4">
-            <AuthHeader title="Choose a new password" subtitle="Set a new password for your DevFlow account." />
+    <AuthSplitLayout>
+      <div className="auth-card__header auth-card__header--tight">
+        <Logo size={48} title="DevFlow" className="auth-card__logo" />
+        <h1 className="auth-card__title">Choose a new password</h1>
+        <p className="auth-card__subtitle">Set a new password for your DevFlow account.</p>
+      </div>
 
-            {!token && <Alert color="danger">This reset link is incomplete. Request a new one.</Alert>}
-            {error && <Alert color="danger">{error}</Alert>}
-            {done ? (
-              <Alert color="success" className="text-center my-4">
-                Your password has been changed. <Link to="/auth-login">Sign in</Link>
-              </Alert>
-            ) : (
-              <Form onSubmit={onSubmit} className="position-relative">
-                {loading && <Loader />}
-                <div className="mb-3">
-                  <Label htmlFor="new-password" className="form-label">
-                    New password
-                  </Label>
-                  <Input
-                    id="new-password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder={`At least ${MIN_PASSWORD} characters`}
-                  />
-                </div>
-                <div className="mb-3">
-                  <Label htmlFor="confirm-password" className="form-label">
-                    Confirm new password
-                  </Label>
-                  <Input
-                    id="confirm-password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirm}
-                    onChange={e => setConfirm(e.target.value)}
-                  />
-                </div>
-                <div className="text-center mt-4">
-                  <Button color="primary" className="w-100" type="submit" disabled={!token || loading}>
-                    Save new password
-                  </Button>
-                </div>
-              </Form>
-            )}
-            <div className="mt-5 text-center text-muted">
-              <p>
-                Link expired? <Link to="/auth-recoverpw" className="fw-medium text-decoration-underline">Send a new one</Link>
-              </p>
-            </div>
+      {!token && (
+        <p className="auth-card__notice auth-card__notice--error" role="alert">
+          This reset link is incomplete. Request a new one.
+        </p>
+      )}
+      {error && (
+        <p className="auth-card__notice auth-card__notice--error" role="alert">
+          {error}
+        </p>
+      )}
+      {done ? (
+        <>
+          <p className="auth-card__notice auth-card__notice--success" role="status">
+            Your password has been changed.
+          </p>
+          <Link to="/auth-login" className="auth-pill auth-pill--primary">
+            Sign in
+          </Link>
+        </>
+      ) : (
+        <form className="auth-card__form" onSubmit={onSubmit} noValidate>
+          <div className="auth-card__fields">
+            <AuthField
+              id="new-password"
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              placeholder={`New password, at least ${MIN_PASSWORD} characters`}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+            />
+            <AuthField
+              id="confirm-password"
+              label="Confirm new password"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={e => setConfirm(e.target.value)}
+            />
           </div>
-        </Col>
-      </Row>
-    </NonAuthLayoutWrapper>
+          <button type="submit" className="auth-pill auth-pill--primary auth-card__submit" disabled={!token || loading}>
+            {loading ? "Saving..." : "Save new password"}
+          </button>
+        </form>
+      )}
+
+      <p className="auth-card__footer">
+        Link expired?
+        <Link to="/auth-recoverpw" className="auth-card__footer-link">
+          Send a new one
+        </Link>
+      </p>
+    </AuthSplitLayout>
   );
 };
 

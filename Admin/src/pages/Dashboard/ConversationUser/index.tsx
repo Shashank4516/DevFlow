@@ -302,11 +302,11 @@ const Index = ({ isChannel }: IndexProps) => {
   };
 
   const onDeleteUserMessages = () => {
-    if (chatUserDetails?.id == null) return;
+    if (chatUserDetails?.id == null || isChannel) return;
     // eslint-disable-next-line no-alert
     if (
       !window.confirm(
-        "Delete all messages in this chat from your device? This cannot be undone.",
+        "Delete every message in this chat, for both of you? This cannot be undone.",
       )
     ) {
       return;
@@ -315,6 +315,7 @@ const Index = ({ isChannel }: IndexProps) => {
   };
 
   const onToggleArchive = () => {
+    if (isChannel) return;
     dispatch(toggleArchiveContact(chatUserDetails.id));
   };
 

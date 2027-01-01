@@ -1,78 +1,38 @@
-import React, { useEffect, useState } from "react";
-
-import { Collapse, Card, CardBody } from "reactstrap";
+import React from "react";
+import { CornerUpLeft, X } from "lucide-react";
 
 // interface
 import { MessagesTypes } from "../../../../data/messages";
 
 // hooks
 import { useProfile } from "../../../../hooks";
+import { messageSummary } from "../RepliedMessage";
 
 interface ReplyProps {
   reply: null | MessagesTypes | undefined;
   onSetReplyData: (reply: null | MessagesTypes | undefined) => void;
   chatUserDetails: any;
 }
+
+/** The message you are answering, on top of the text in the message box. */
 const Reply = ({ reply, onSetReplyData, chatUserDetails }: ReplyProps) => {
-  /*
-  collapse handeling
-  */
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const onClose = () => {
-    setIsOpen(false);
-    onSetReplyData(null);
-  };
-  useEffect(() => {
-    setIsOpen(reply ? true : false);
-  }, [reply]);
-
   const { userProfile } = useProfile();
-
-  const replyUserName = chatUserDetails.firstName
-    ? `${chatUserDetails.firstName} ${chatUserDetails.lastName}`
-    :reply && reply.meta.userData?.firstName;
-  const myId = userProfile?.id ?? userProfile?.uid;
-  const isReplyFromMe =
-    reply && reply.meta.sender + "" === myId + "";
+  if (!reply) return null;
+  const isMine = String(reply.meta.sender) === String(userProfile?.id ?? userProfile?.uid);
+  const person = chatUserDetails?.firstName ? chatUserDetails : reply.meta.userData;
+  const name = isMine ? "yourself" : `${person?.firstName || ""} ${person?.lastName || ""}`.trim();
 
   return (
-    <Collapse isOpen={isOpen} className="chat-input-collapse replyCollapse">
-      <Card className="mb-0">
-        <CardBody className="py-3">
-          <div className="replymessage-block mb-0 d-flex align-items-start">
-            <div className="flex-grow-1">
-              <h5 className="conversation-name">
-                {isReplyFromMe ? "You" : replyUserName}
-              </h5>
-              {reply?.text && <p className="mb-0">{reply?.text}</p>}
-
-              {(reply?.image || reply?.attachments) && (
-                <p className="mb-0">
-                  {reply?.attachments &&
-                    !reply?.newimage &&
-                    `${reply?.attachments.length} Files`}
-                  {reply?.newimage &&
-                    !reply?.attachments &&
-                    `${reply?.newimage.length} Images`}
-                  {reply?.newimage &&
-                    reply?.attachments &&
-                    `${reply?.attachments.length} Files & ${reply?.newimage.length} Images`}
-                </p>
-              )}
-            </div>
-            <div className="flex-shrink-0">
-              <button
-                type="button"
-                className="btn btn-sm btn-link mt-n2 me-n3 font-size-18"
-                onClick={onClose}
-              >
-                <i className="bx bx-x align-middle"></i>
-              </button>
-            </div>
-          </div>
-        </CardBody>
-      </Card>
-    </Collapse>
+    <div className="om-composer__reply">
+      <CornerUpLeft size={14} aria-hidden />
+      <span className="om-composer__reply-text">
+        Replying to <strong>{name}</strong>
+        <span>{messageSummary(reply)}</span>
+      </span>
+      <button type="button" onClick={() => onSetReplyData(null)} aria-label="Cancel reply" title="Cancel reply">
+        <X size={14} />
+      </button>
+    </div>
   );
 };
 

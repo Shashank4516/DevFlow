@@ -1,16 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Form } from "reactstrap";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
+import { ArrowUp, Image as ImageIcon, Loader2, Mic, Paperclip } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../../hooks";
 import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
 // components
-import StartButtons from "./StartButtons";
 import InputSection from "./InputSection";
-import EndButtons from "./EndButtons";
-import MoreMenu from "./MoreMenu";
+
+import PickedFiles from "./PickedFiles";
 import VoiceRecorderBar from "./VoiceRecorderBar";
 import Reply from "./Reply";
 
@@ -74,19 +73,6 @@ const Index = ({
   );
   const { directMessages, favourites } = useAppSelector(friendData);
 
-  /*
-  more menu collapse
-  */
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const onToggle = () => {
-    setIsOpen(!isOpen);
-    setemojiArray(true);
-  };
-
-  /*
-  disable send button
-  */
-  const [sendDisabled, setSendDisabled] = useState<boolean>(true);
   const [isSending, setIsSending] = useState<boolean>(false);
 
   /*
@@ -101,17 +87,17 @@ const Index = ({
   /*
   images
   */
-  const [images, setImages] = useState<Array<any> | null | undefined>();
-  const onSelectImages = (images: Array<any>) => {
-    setImages(images);
-  };
+  const [images, setImages] = useState<File[]>([]);
 
   /*
   files
   */
-  const [files, setFiles] = useState<Array<any> | null | undefined>();
-  const onSelectFiles = (files: Array<any>) => {
-    setFiles(files);
+  const [files, setFiles] = useState<File[]>([]);
+  /** Adds to what is already picked. */
+  const pickFiles = (setPicked: React.Dispatch<React.SetStateAction<File[]>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []);
+    if (picked.length) setPicked(current => [...current, ...picked]);
+    e.target.value = "";
   };
   const [voiceMessage, setVoiceMessage] = useState<{
     blob: Blob;
@@ -147,22 +133,7 @@ const Index = ({
       .catch(() => setGithubRepos([]));
   }, []);
 
-  useEffect(() => {
-    if (text || images || files || voiceMessage) {
-      setSendDisabled(false);
-    } else {
-      setSendDisabled(true);
-    }
-  }, [text, images, files, voiceMessage]);
-
-  // emoji picker 
-  const [emojiArray, setemojiArray] = useState<any>("");
-  const [emojiPicker, setemojiPicker] = useState<boolean>(false);
-  const onEmojiClick = (event: any) => {
-    setemojiArray([...emojiArray, event.emoji]);
-    setText(text + event.emoji);
-  };
-
+  const hasSomethingToSend = !!(text?.trim() || images.length || files.length || voiceMessage);
 
   // Submit Message
   const stopRecordingTimer = () => {
@@ -283,14 +254,6 @@ const Index = ({
     }
   };
 
-  const onToggleRecording = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
-  };
-
   const onDiscardVoice = () => {
     if (isRecording) {
       discardRecordingRef.current = true;
@@ -324,18 +287,16 @@ const Index = ({
   }, []);
 
   const onSubmit = async () => {
-    // Checks the content itself: `sendDisabled` lags a render behind a new voice message.
-    const hasSomethingToSend = !!(text || images || files || voiceMessage);
     if (!hasSomethingToSend || transportDisabled || isSending) return;
     let data: any = {};
     if (text) {
       data["text"] = text;
     }
-    if (images && images.length) {
+    if (images.length) {
       data["images"] = images;
     }
 
-    if (files && files.length) {
+    if (files.length) {
       data["files"] = files;
     }
 
@@ -356,11 +317,10 @@ const Index = ({
     typingSender.stop();
     setText("");
     setCaret(0);
-    setImages(null);
-    setFiles(null);
+    setImages([]);
+    setFiles([]);
     if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
     setVoiceMessage(null);
-    setemojiPicker(false);
   };
 
   // Send was pressed while recording: send once the recording has been turned into a file.
@@ -371,18 +331,12 @@ const Index = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendWhenReady, voiceMessage]);
 
-  // Clears images and files; the voice message has its own delete button.
-  const onClearMedia = () => {
-    setImages(null);
-    setFiles(null);
-  };
-  const hasMedia = !!((images && images.length) || (files && files.length));
   const showVoiceBar = isRecording || !!voiceMessage;
 
   /*
   mentioning a group member
   */
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Starting a reply (swipe or menu) puts the cursor in the message box, as in WhatsApp.
   useEffect(() => {
@@ -449,21 +403,28 @@ const Index = ({
     if (mentionStart === null) setDismissedAt(null);
   }, [mentionStart]);
 
+  // Puts the cursor straight after an inserted name as soon as the text is in the box. Waiting
+  // any longer lets a quick second Enter act on the old cursor position.
+  const pendingCaretRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const next = pendingCaretRef.current;
+    if (next === null) return;
+    pendingCaretRef.current = null;
+    inputRef.current?.focus();
+    inputRef.current?.setSelectionRange(next, next);
+    setCaret(next);
+  }, [text]);
+
   const onInsertMember = (member: MentionableMember) => {
     if (mentionStart === null) return;
     const current = text || "";
     const inserted = `@${member.name} `;
     const nextCaret = mentionStart + inserted.length;
     setText(current.slice(0, mentionStart) + inserted + current.slice(caret));
-    setCaret(nextCaret);
-    // Puts the cursor straight after the name, once React has updated the box.
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.setSelectionRange(nextCaret, nextCaret);
-    });
+    pendingCaretRef.current = nextCaret;
   };
 
-  const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const onInputKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!showMemberMenu) return;
     const count = memberSuggestions.length;
     if (event.key === "ArrowDown") {
@@ -505,16 +466,20 @@ const Index = ({
     setText(updated);
   };
 
+  const chatName = chatUserDetails?.isChannel
+    ? `#${chatUserDetails.name}`
+    : chatUserDetails?.firstName || "";
+
   return (
-    <div className="chat-input-section p-3 p-lg-4" ref={sectionRef}>
+    <div className="chat-input-section om-composer-wrap" ref={sectionRef}>
       {disabledReason ? (
-        <Alert color="warning" className="py-2 px-3 mb-2">
+        <p className="om-composer__error" role="alert">
           {disabledReason}
-        </Alert>
+        </p>
       ) : null}
-      <Form
+      <form
         id="chatinput-form"
-        onSubmit={(e: any) => {
+        onSubmit={e => {
           e.preventDefault();
           onSubmit();
         }}
@@ -532,114 +497,121 @@ const Index = ({
             onSend={onSendVoice}
           />
         ) : null}
-        <div className={classnames("row g-0 align-items-center", { "d-none": showVoiceBar })}>
-          <div className="col-auto">
-            <StartButtons
-              onToggle={onToggle}
-              onEmojiClick={onEmojiClick}
-              setemojiPicker={setemojiPicker}
-              emojiPicker={emojiPicker}
-            />
-          </div>
-          <div className="col position-relative">
-            <InputSection
-              value={text}
-              onChange={onChangeText}
-              disabled={!!transportDisabled}
-              placeholder="Type your message..."
-              inputRef={inputRef}
-              onKeyDown={onInputKeyDown}
-              onCaretChange={setCaret}
-            />
-            {showMemberMenu && (
-              <ul className="member-mention-menu" role="listbox" aria-label="Mention a member">
-                <li className="member-mention-menu__title" role="presentation">
-                  Members
-                </li>
-                {memberSuggestions.map((member, index) => (
-                  <li key={member.id} role="presentation">
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={index === activeMember}
-                      className={classnames("member-mention-menu__item", {
-                        "is-active": index === activeMember,
-                      })}
-                      // Keeps the cursor in the message box.
-                      onMouseDown={event => event.preventDefault()}
-                      onMouseEnter={() => setActiveMember(index)}
-                      onClick={() => onInsertMember(member)}
-                    >
-                      {member.image ? (
-                        <img src={member.image} alt="" />
-                      ) : (
-                        <span className="member-mention-menu__initials">
-                          {member.name.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      {member.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {showRepoMentions && filteredRepos.length > 0 ? (
-              <div className="repo-mention-menu shadow">
-                {filteredRepos.map((repo) => (
+        <div className={classnames("om-composer", { "d-none": showVoiceBar })}>
+          <Reply reply={replyData} onSetReplyData={onSetReplyData} chatUserDetails={chatUserDetails} />
+          <PickedFiles
+            images={images}
+            files={files}
+            isSending={isSending}
+            onRemoveImage={index => setImages(current => current.filter((_, i) => i !== index))}
+            onRemoveFile={index => setFiles(current => current.filter((_, i) => i !== index))}
+          />
+          <InputSection
+            value={text}
+            onChange={onChangeText}
+            disabled={!!transportDisabled}
+            placeholder={chatName ? `Message ${chatName}` : "Write a message"}
+            inputRef={inputRef}
+            onKeyDown={onInputKeyDown}
+            onCaretChange={setCaret}
+            onSubmit={onSubmit}
+          />
+          {showMemberMenu && (
+            <ul className="member-mention-menu" role="listbox" aria-label="Mention a member">
+              <li className="member-mention-menu__title" role="presentation">
+                Members
+              </li>
+              {memberSuggestions.map((member, index) => (
+                <li key={member.id} role="presentation">
                   <button
-                    key={repo.id}
                     type="button"
-                    className="repo-mention-item"
-                    onClick={() => onInsertRepoMention(repo)}
+                    role="option"
+                    aria-selected={index === activeMember}
+                    className={classnames("member-mention-menu__item", {
+                      "is-active": index === activeMember,
+                    })}
+                    // Keeps the cursor in the message box.
+                    onMouseDown={event => event.preventDefault()}
+                    onMouseEnter={() => setActiveMember(index)}
+                    onClick={() => onInsertMember(member)}
                   >
-                    <span className="repo-mention-name">@{repo.full_name}</span>
-                    <span className="repo-mention-meta">{repo.name}</span>
+                    {member.image ? (
+                      <img src={member.image} alt="" />
+                    ) : (
+                      <span className="member-mention-menu__initials">
+                        {member.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    {member.name}
                   </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-          <div className="col-auto">
-            <EndButtons
-              onSubmit={onSubmit}
-              disabled={sendDisabled || !!transportDisabled || isSending}
-              onToggleRecording={onToggleRecording}
-              isRecording={isRecording}
-              recordingDisabled={!!transportDisabled || isSending}
-              hasContent={!!(text || hasMedia)}
-            />
+                </li>
+              ))}
+            </ul>
+          )}
+          {showRepoMentions && filteredRepos.length > 0 ? (
+            <div className="repo-mention-menu">
+              {filteredRepos.map((repo) => (
+                <button
+                  key={repo.id}
+                  type="button"
+                  className="repo-mention-item"
+                  onClick={() => onInsertRepoMention(repo)}
+                >
+                  <span className="repo-mention-name">@{repo.full_name}</span>
+                  <span className="repo-mention-meta">{repo.name}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="om-composer__bar">
+            <label className="om-composer__tool" title="Attach a file">
+              <input
+                type="file"
+                className="visually-hidden"
+                multiple
+                onChange={pickFiles(setFiles)}
+                disabled={!!transportDisabled}
+                aria-label="Attach a file"
+              />
+              <Paperclip size={16} aria-hidden />
+            </label>
+            <label className="om-composer__tool" title="Add a photo">
+              <input
+                type="file"
+                className="visually-hidden"
+                multiple
+                accept="image/png, image/jpeg, image/gif, image/webp"
+                onChange={pickFiles(setImages)}
+                disabled={!!transportDisabled}
+                aria-label="Add a photo"
+              />
+              <ImageIcon size={16} aria-hidden />
+            </label>
+            <button
+              type="button"
+              className="om-composer__tool"
+              onClick={startRecording}
+              disabled={!!transportDisabled || isSending}
+              aria-label="Record a voice message"
+              title="Record a voice message"
+            >
+              <Mic size={16} />
+            </button>
+            <span className="om-composer__hint" aria-hidden>
+              <kbd>Shift</kbd> <kbd>Enter</kbd> for a new line
+            </span>
+            <button
+              type="submit"
+              className="om-composer__send"
+              disabled={!hasSomethingToSend || !!transportDisabled || isSending}
+              aria-label="Send message"
+              title="Send"
+            >
+              {isSending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+            </button>
           </div>
         </div>
-      </Form>
-      {hasMedia ? (
-        <Alert
-          isOpen={true}
-          toggle={onClearMedia}
-          color="secondary"
-          className="alert-dismiss-custom 
-        rounded-pill font-size-12 mb-1 selected-media"
-          closeClassName="selected-media-close"
-        >
-          <p className="me-2 mb-0">
-            {images && images.length ? ` ${images.length} image(s)` : ""}
-            {files && files.length ? ` ${files.length} file(s)` : ""}
-            {isSending ? " Uploading..." : ""}
-          </p>
-        </Alert>
-      ) : null}
-
-      <MoreMenu
-        isOpen={isOpen}
-        onSelectImages={onSelectImages}
-        onSelectFiles={onSelectFiles}
-        onToggle={onToggle}
-      />
-
-      <Reply
-        reply={replyData}
-        onSetReplyData={onSetReplyData}
-        chatUserDetails={chatUserDetails}
-      />
+      </form>
     </div>
   );
 };

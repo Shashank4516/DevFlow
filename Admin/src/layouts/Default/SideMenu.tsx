@@ -5,9 +5,7 @@ import {
   Nav,
   NavItem,
   Dropdown,
-  DropdownItem,
   DropdownToggle,
-  DropdownMenu,
   NavLink,
   UncontrolledTooltip,
 } from "reactstrap";
@@ -20,16 +18,16 @@ import { changeTab } from "../../redux/actions";
 
 // costants
 import { TABS } from "../../constants/index";
-import LightDarkMode from "../../components/LightDarkMode";
 
 //images
 import avatar1 from "../../assets/images/users/avatar-1.jpg";
-import devflowLogo from "../../assets/login-icons/Devflow-Logo.png";
+import DevFlowLogo from "../../components/Logo";
 
 // menu
 import { MENU_ITEMS, MenuItemType } from "./menu";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 import { useNotifications } from "../../contexts/NotificationsContext";
+import AccountMenu from "./AccountMenu";
 import NotificationBell from "./NotificationBell";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
@@ -73,13 +71,13 @@ const Logo = () => {
     <div className="navbar-brand-box">
       <Link to="#" className="logo logo-dark">
         <span className="logo-sm">
-          <img src={devflowLogo} alt="DevFlow" width={30} height={30} />
+          <DevFlowLogo size={30} title="DevFlow" />
         </span>
       </Link>
 
       <Link to="#" className="logo logo-light">
         <span className="logo-sm">
-          <img src={devflowLogo} alt="DevFlow" width={30} height={30} />
+          <DevFlowLogo size={30} title="DevFlow" />
         </span>
       </Link>
     </div>
@@ -203,67 +201,27 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           referrerPolicy="no-referrer"
         />
       </DropdownToggle>
-      <DropdownMenu className="app-menu account-menu">
-        <div className="account-menu__head">
-          <img
-            src={profileImage}
-            alt=""
-            className="account-menu__avatar"
-            onError={() => setProfileImage(avatar1)}
-            referrerPolicy="no-referrer"
-          />
-          <div className="account-menu__who">
-            <span className="account-menu__name" title={displayName}>
-              {displayName}
-            </span>
-            {userProfile?.email && userProfile.email !== displayName && (
-              <span className="account-menu__email" title={userProfile.email}>
-                {userProfile.email}
-              </span>
-            )}
-          </div>
-        </div>
-        <DropdownItem divider />
-        <DropdownItem className="app-menu__item" onClick={() => onChangeTab(TABS.USERS)}>
-          <i className="bx bx-user-circle"></i>
-          Profile &amp; settings
-        </DropdownItem>
-        <DropdownItem className="app-menu__item" tag={Link} to="/auth-changepassword">
-          <i className="bx bx-lock-alt"></i>
-          Change password
-        </DropdownItem>
-        <DropdownItem divider />
-        <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
-          <i className="bx bx-log-out"></i>
-          Log out
-        </DropdownItem>
-      </DropdownMenu>
+      <AccountMenu isOpen={dropdownOpen} onOpenProfile={() => onChangeTab(TABS.USERS)} />
     </Dropdown>
   );
 };
 
-const SideMenu = ({ onChangeLayoutMode }: any) => {
+const SideMenu = () => {
   // global store
   const { dispatch, useAppSelector } = useRedux();
 
   const menuItems: MenuItemType[] = MENU_ITEMS;
-  // const { activeTab, layoutMode } = useAppSelector(state => ({
-  //   activeTab: state.Layout.activeTab,
-  //   layoutMode: state.Layout.layoutMode,
-  // }));
-
   const errorData = createSelector(
     (state : any) => state.Layout,
     (state) => ({
       activeTab: state.activeTab,
-      layoutMode: state.layoutMode,
     })
   );
   const githubData = createSelector(
     (state: any) => state.Github,
     (state) => ({ githubConnected: state.connected })
   );
-  const { activeTab, layoutMode } = useAppSelector(errorData);
+  const { activeTab } = useAppSelector(errorData);
   const { githubConnected } = useAppSelector(githubData);
   const { unreadCount } = useNotifications();
 
@@ -305,12 +263,6 @@ const SideMenu = ({ onChangeLayoutMode }: any) => {
               }
             />
           ))}
-
-          {/* change mode */}
-          <LightDarkMode
-            layoutMode={layoutMode}
-            onChangeLayoutMode={onChangeLayoutMode}
-          />
 
           {/* profile menu dropdown */}
           <ProfileDropdownMenu onChangeTab={onChangeTab} />

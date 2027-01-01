@@ -1,14 +1,20 @@
 // Login page: illustration on the left, sign-in card on the right (Figma "Log into your account").
 // The design uses Matter and Season Mix; Inter stands in until those font files are added.
 
-$auth-ink: #141414;
-// The DevFlow logo blue, for the main button and accents.
-$auth-brand: #2a85ff;
-$auth-brand-hover: #1a72e8;
-$auth-muted: #525252;
-$auth-placeholder: #999;
-$auth-fill: #f0f0f0;
-$auth-border: #e6e6e6;
+// Black, in the same tones as the app.
+$auth-page: #0a0a0a;
+$auth-surface: #111111;
+$auth-field: #1a1a1a;
+$auth-ink: #ededed;
+// The main button and accents: white, with black text on top.
+$auth-brand: #ededed;
+$auth-brand-hover: #cccccc;
+$auth-on-brand: #111111;
+$auth-muted: #a1a1a1;
+$auth-placeholder: #8f8f8f;
+$auth-fill: #1f1f1f;
+$auth-fill-hover: #292929;
+$auth-border: #2e2e2e;
 $auth-font: "Matter", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
@@ -16,9 +22,10 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
     min-height: 100vh;
     min-height: 100dvh;
     padding: 8px;
-    background-color: #f5f5f5;
+    background-color: $auth-page;
     font-family: $auth-font;
     color: $auth-ink;
+    color-scheme: dark;
 
     &__frame {
         display: grid;
@@ -26,8 +33,9 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         min-height: calc(100vh - 16px);
         min-height: calc(100dvh - 16px);
         overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.07);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: $auth-surface;
     }
 
     &__art {
@@ -35,7 +43,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         overflow: hidden;
 
         // Shown until the shader's first frame, and where WebGL is unavailable.
-        background-color: #0a0f1a;
+        background-color: $auth-page;
     }
 
     &__shader {
@@ -101,13 +109,13 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         line-height: 19px;
 
         &--error {
-            background-color: #fdecec;
-            color: #b42318;
+            background-color: rgba(248, 113, 113, 0.12);
+            color: #fca5a5;
         }
 
         &--success {
-            background-color: #ecfdf3;
-            color: #067647;
+            background-color: rgba(74, 222, 128, 0.12);
+            color: #86efac;
         }
     }
 
@@ -129,7 +137,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
             content: "";
             flex: 1;
             height: 1px;
-            background-color: $auth-fill;
+            background-color: $auth-border;
         }
 
         span {
@@ -150,6 +158,17 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         display: flex;
         flex-direction: column;
         gap: 12px;
+    }
+
+    &__error {
+        margin: 6px 0 0 16px;
+        font-size: 13px;
+        line-height: 19px;
+        color: #fca5a5;
+    }
+
+    &__submit {
+        margin-top: 16px;
     }
 
     &__rules {
@@ -185,7 +204,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
             transition: color 160ms ease;
 
             &.is-met {
-                color: $auth-muted;
+                color: $auth-ink;
             }
         }
     }
@@ -196,7 +215,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         height: 6px;
         margin: 0 5px;
         border-radius: 50%;
-        background-color: #f5f5f5;
+        background-color: #404040;
         transition: background-color 160ms ease, transform 160ms ease;
 
         .is-met & {
@@ -247,15 +266,15 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         justify-content: center;
         width: 20px;
         height: 20px;
-        border: 2px solid $auth-border;
+        border: 2px solid #4d4d4d;
         border-radius: 4px;
-        background-color: #fff;
+        background-color: transparent;
         transition: background-color 120ms ease, border-color 120ms ease;
 
         i {
             font-size: 14px;
             line-height: 1;
-            color: #fff;
+            color: $auth-on-brand;
             opacity: 0;
         }
     }
@@ -325,7 +344,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         justify-content: center;
         width: 22px;
         height: 22px;
-        border: 2px solid #fff;
+        border: 2px solid $auth-surface;
         border-radius: 50%;
         background: #16a34a;
         color: #fff;
@@ -416,7 +435,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         background-color: $auth-fill;
 
         &:hover:not(:disabled) {
-            background-color: #e8e8e8;
+            background-color: $auth-fill-hover;
         }
     }
 
@@ -447,7 +466,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
     &--input {
         height: 44px;
         border: 1px solid $auth-border;
-        background-color: #fff;
+        background-color: $auth-field;
         justify-content: flex-start;
 
         &::placeholder {
@@ -460,8 +479,12 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
             outline: none;
         }
 
+        &[aria-invalid="true"] {
+            border-color: #f87171;
+        }
+
         &[readonly] {
-            background-color: #fafafa;
+            background-color: $auth-surface;
             color: $auth-muted;
         }
     }
@@ -510,6 +533,11 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
             line-height: 1;
         }
 
+        // The eye icon file is black.
+        img {
+            filter: invert(1);
+        }
+
         &:focus-visible {
             outline: 2px solid rgba($auth-brand, 0.55);
             outline-offset: 3px;
@@ -520,7 +548,7 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
     &--primary {
         height: 44px;
         background-color: $auth-brand;
-        color: #fff;
+        color: $auth-on-brand;
 
         &:hover:not(:disabled) {
             background-color: $auth-brand-hover;
@@ -544,8 +572,23 @@ a.auth-pill {
     &--primary,
     &--primary:hover,
     &--primary:focus {
-        color: #fff;
+        color: $auth-on-brand;
     }
+}
+
+// Browsers paint saved emails and passwords in their own colours; keep them dark.
+.auth-split input:-webkit-autofill,
+.auth-split input:-webkit-autofill:hover,
+.auth-split input:-webkit-autofill:focus {
+    -webkit-text-fill-color: $auth-ink;
+    caret-color: $auth-ink;
+    box-shadow: 0 0 0 1000px $auth-field inset;
+}
+
+// No white edge when the page is pulled past its end.
+html:has(.auth-split),
+body:has(.auth-split) {
+    background-color: $auth-page;
 }
 
 @keyframes auth-status-in {

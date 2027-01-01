@@ -368,6 +368,7 @@ const lastMessageOf = (list: DemoMessage[] | undefined, isGroup: boolean) => {
     text: last.text,
     time: last.time,
     fromMe,
+    read: !isGroup && fromMe ? !!last.meta.read : undefined,
     senderName:
       isGroup && !fromMe ? findUser(Number(last.meta.sender))?.firstName : undefined,
     kind: last.text ? undefined : last.image?.length ? "image" : hasFile ? "file" : undefined,
@@ -530,6 +531,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
           id: channel.id,
           name: channel.name,
           description: channel.description,
+          createdAt: channel.createdAt,
           meta: { unRead: 0 },
           memberAvatars,
           memberCount: channel.memberIds.length,
@@ -570,6 +572,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
         DEMO_USER_ID,
         ...(Array.isArray(body?.members) ? body.members.map(Number) : []),
       ],
+      createdAt: new Date().toISOString(),
     });
     channelMessages[id] = [];
     return ok("Channel Created!");
@@ -800,7 +803,8 @@ const handleAccount = (req: DemoRequest): DemoResponse | null => {
   }
   if (path === "/user-settings.php") return ok(settings);
   if (path === "/update-user-settings.php") {
-    if (body?.field) settings[body.field] = body.value;
+    if (body?.field === "basicDetails") settings.basicDetails = { ...settings.basicDetails, ...body.value };
+    else if (body?.field) settings[body.field] = body.value;
     return ok("Settings updated");
   }
   if (path === "/api/profile/update.php") {
@@ -810,6 +814,8 @@ const handleAccount = (req: DemoRequest): DemoResponse | null => {
       ok: true,
       profile: settings.basicDetails.profile,
       coverImage: settings.basicDetails.coverImage,
+      profile_image: settings.basicDetails.profile,
+      cover_image: settings.basicDetails.coverImage,
     });
   }
   if (path === "/user-change-password") return ok("Password changed");

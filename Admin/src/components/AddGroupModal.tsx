@@ -1,106 +1,65 @@
 import React, { useMemo, useRef, useState } from "react";
-import classnames from "classnames";
+import { ChevronRight, Hash, UserPlus, X } from "lucide-react";
 import { Modal } from "reactstrap";
 
 // interfaces
 import { CreateChannelPostData } from "../redux/actions";
 import { UserTypes } from "../data/chat";
-import { STATUS_TYPES } from "../constants";
 
-interface GroupSelectableFriend {
-  id: string | number;
-  name: string;
-  image?: string;
-  isOnline: boolean;
-}
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part.charAt(0).toUpperCase())
-    .join("") || "?";
-
-const FriendAvatar = ({ friend, size }: { friend: GroupSelectableFriend; size: number }) =>
-  friend.image ? (
-    <img
-      src={friend.image}
-      alt=""
-      className="group-modal__avatar"
-      style={{ width: size, height: size }}
-    />
-  ) : (
-    <span
-      className="group-modal__avatar group-modal__avatar--initials"
-      style={{ width: size, height: size, fontSize: size * 0.36 }}
-    >
-      {initialsOf(friend.name)}
-    </span>
-  );
+import { PersonAvatar } from "../pages/Dashboard/Stack/BoardModal";
+import { SUBMIT_KEYS } from "../pages/Dashboard/Stack/NewTaskComposer";
+import { PillSelect } from "../pages/Dashboard/Stack/PillSelect";
 
 interface AddGroupModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateChannel: (params: CreateChannelPostData) => void;
   friends: Array<UserTypes>;
+  isBusy: boolean;
 }
 
-const AddGroupModal = ({ isOpen, onClose, onCreateChannel, friends }: AddGroupModalProps) => {
+/** New group, in the same card as New task: a borderless name and description, with members as pills. */
+const AddGroupModal = ({ isOpen, onClose, onCreateChannel, friends, isBusy }: AddGroupModalProps) => {
   const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [memberSearch, setMemberSearch] = useState("");
-  const [selectedIds, setSelectedIds] = useState<Array<string | number>>([]);
+  const [memberIds, setMemberIds] = useState<string[]>([]);
 
-  const selectableFriends = useMemo<GroupSelectableFriend[]>(
+  const people = useMemo(
     () =>
       (friends || [])
-        .filter(friend => friend.id !== undefined && friend.id !== null)
-        .map(friend => ({
-          id: friend.id,
-          name: `${friend.firstName || ""} ${friend.lastName || ""}`.trim() || "Unknown",
-          image: friend.profileImage,
-          isOnline: friend.status === STATUS_TYPES.ACTIVE,
-        })),
+        .filter(friend => friend.id != null)
+        .map((friend, index) => {
+          const label = `${friend.firstName || ""} ${friend.lastName || ""}`.trim() || "Unknown";
+          return {
+            id: friend.id,
+            value: String(friend.id),
+            label,
+            media: <PersonAvatar name={label} image={friend.profileImage} index={index} />,
+          };
+        }),
     [friends],
   );
+  // In the order they were added.
+  const members = memberIds.flatMap(id => people.find(person => person.value === id) ?? []);
 
-  const isSelected = (id: string | number) => selectedIds.some(item => item + "" === id + "");
+  const onToggleMember = (id: string) =>
+    setMemberIds(current => (current.includes(id) ? current.filter(item => item !== id) : [...current, id]));
 
-  const onToggleMember = (id: string | number) => {
-    setSelectedIds(current =>
-      current.some(item => item + "" === id + "")
-        ? current.filter(item => item + "" !== id + "")
-        : [...current, id],
-    );
-  };
-
-  const searchTerm = memberSearch.trim().toLowerCase();
-  const shownFriends = selectableFriends.filter(friend =>
-    friend.name.toLowerCase().includes(searchTerm),
-  );
-  const selectedFriends = selectedIds
-    .map(id => selectableFriends.find(friend => friend.id + "" === id + ""))
-    .filter((friend): friend is GroupSelectableFriend => !!friend);
-
-  const hasName = name.trim().length > 0;
-  const isValid = hasName && selectedIds.length > 0;
+  const hasName = !!name.trim();
+  const canSubmit = hasName && members.length > 0 && !isBusy;
   const hint = !hasName
-    ? selectedIds.length === 0
-      ? "Add a group name and at least one member"
-      : "Add a group name"
-    : selectedIds.length === 0
+    ? "Name the group to create it"
+    : !members.length
       ? "Add at least one member"
-      : "";
+      : `${members.length + 1} people, including you`;
 
-  const onSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!isValid) return;
+  const submit = () => {
+    if (!canSubmit) return;
     onCreateChannel({
       id: "",
       name: name.trim(),
-      members: selectedIds,
+      members: members.map(member => member.id),
       description: description.trim(),
     });
   };
@@ -112,139 +71,105 @@ const AddGroupModal = ({ isOpen, onClose, onCreateChannel, friends }: AddGroupMo
       centered
       scrollable
       autoFocus={false}
+      labelledBy="new-group-heading"
       onOpened={() => nameRef.current?.focus()}
-      className="group-modal"
-      contentClassName="group-modal__card"
-      id="addgroup-exampleModal"
-      labelledBy="group-modal-title"
+      className="tm-modal tm-composer"
+      contentClassName="tm-modal__card"
     >
-      <form className="group-modal__form" onSubmit={onSubmit}>
-        <div className="group-modal__head">
-          <div>
-            <h2 id="group-modal-title" className="group-modal__title">
-              New group
-            </h2>
-            <p className="group-modal__subtitle">Name your group and choose who to add.</p>
-          </div>
-          <button type="button" className="group-modal__close" aria-label="Close" onClick={onClose}>
-            <i className="bx bx-x" />
+      <form
+        className="tm-modal__form"
+        onSubmit={event => {
+          event.preventDefault();
+          submit();
+        }}
+        onKeyDown={event => {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.defaultPrevented) {
+            event.preventDefault();
+            submit();
+          }
+        }}
+      >
+        <div className="tm-composer__head">
+          <h2 className="tm-composer__crumbs" id="new-group-heading">
+            <span>Chats</span>
+            <ChevronRight size={14} aria-hidden />
+            New group
+          </h2>
+          <button type="button" className="tm-modal__close" aria-label="Close" onClick={onClose}>
+            <X size={16} />
           </button>
         </div>
 
-        <div className="group-modal__body">
-          <div className="group-modal__identity">
-            <span className="group-modal__group-avatar" aria-hidden="true">
-              #
-            </span>
-            <div className="group-modal__field">
-              <label htmlFor="addgroupname-input">Group name</label>
-              <input
-                ref={nameRef}
-                id="addgroupname-input"
-                type="text"
-                placeholder="e.g. Design team"
-                autoComplete="off"
-                value={name}
-                onChange={event => setName(event.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="group-modal__section-head">
-            <span id="group-members-label">Members</span>
-            <span className="group-modal__count">
-              {selectedIds.length === 0 ? "None selected" : `${selectedIds.length} selected`}
-            </span>
-          </div>
-
-          {selectedFriends.length > 0 && (
-            <ul className="group-modal__chips">
-              {selectedFriends.map(friend => (
-                <li key={friend.id} className="group-modal__chip">
-                  <FriendAvatar friend={friend} size={22} />
-                  <span>{friend.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${friend.name}`}
-                    onClick={() => onToggleMember(friend.id)}
-                  >
-                    <i className="bx bx-x" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {selectableFriends.length > 0 && (
-            <div className="group-modal__search">
-              <i className="bx bx-search" />
-              <input
-                type="text"
-                placeholder="Search friends"
-                aria-label="Search friends"
-                autoComplete="off"
-                value={memberSearch}
-                onChange={event => setMemberSearch(event.target.value)}
-              />
-            </div>
-          )}
-
-          <ul className="group-modal__members" aria-labelledby="group-members-label">
-            {shownFriends.map(friend => {
-              const selected = isSelected(friend.id);
-              return (
-                <li key={friend.id}>
-                  <label className={classnames("group-modal__member", { "is-selected": selected })}>
-                    <input
-                      type="checkbox"
-                      checked={selected}
-                      onChange={() => onToggleMember(friend.id)}
-                    />
-                    <FriendAvatar friend={friend} size={40} />
-                    <span className="group-modal__member-text">
-                      <span className="group-modal__member-name">{friend.name}</span>
-                      <span className="group-modal__member-status">
-                        {friend.isOnline ? "Online" : "Offline"}
-                      </span>
-                    </span>
-                    <span className="group-modal__check" aria-hidden="true">
-                      <i className="bx bx-check" />
-                    </span>
-                  </label>
-                </li>
-              );
-            })}
-            {selectableFriends.length === 0 && (
-              <li className="group-modal__empty">
-                You have no friends to add yet. Search for people to connect with first.
-              </li>
-            )}
-            {selectableFriends.length > 0 && shownFriends.length === 0 && (
-              <li className="group-modal__empty">No friends match “{memberSearch.trim()}”.</li>
-            )}
-          </ul>
-
-          <div className="group-modal__field group-modal__field--description">
-            <label htmlFor="addgroupdescription-input">
-              Description <span>Optional</span>
-            </label>
-            <textarea
-              id="addgroupdescription-input"
-              rows={2}
-              placeholder="What is this group for?"
-              value={description}
-              onChange={event => setDescription(event.target.value)}
+        <div className="tm-composer__body">
+          <div className="tm-composer__name">
+            <Hash size={18} aria-hidden />
+            <input
+              ref={nameRef}
+              type="text"
+              className="tm-composer__title"
+              placeholder="Group name"
+              aria-label="Group name"
+              autoComplete="off"
+              maxLength={100}
+              readOnly={isBusy}
+              value={name}
+              onChange={event => setName(event.target.value)}
             />
           </div>
+          <textarea
+            className="tm-composer__details"
+            rows={3}
+            placeholder="What is this group for?"
+            aria-label="Description, optional"
+            maxLength={1000}
+            readOnly={isBusy}
+            value={description}
+            onChange={event => setDescription(event.target.value)}
+          />
         </div>
 
-        <div className="group-modal__foot">
-          <span className="group-modal__hint">{hint}</span>
-          <button type="button" className="group-modal__btn" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="group-modal__btn is-primary" disabled={!isValid}>
-            Create group
+        <div className="tm-composer__pills">
+          {people.length > 0 ? (
+            // First in the row, so its list stays put while people are added after it.
+            <PillSelect
+              label="Members"
+              searchPlaceholder="Search people…"
+              options={people}
+              values={memberIds}
+              onChange={onToggleMember}
+              trigger={
+                <>
+                  <UserPlus size={14} aria-hidden />
+                  Add members
+                </>
+              }
+            />
+          ) : (
+            <p className="tm-composer__empty">No friends to add yet. Find people in the People tab first.</p>
+          )}
+          {members.map(member => (
+            <span key={member.value} className="tm-composer__member">
+              {member.media}
+              <span>{member.label}</span>
+              <button
+                type="button"
+                disabled={isBusy}
+                aria-label={`Remove ${member.label}`}
+                onClick={() => onToggleMember(member.value)}
+              >
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+        </div>
+
+        <div className="tm-composer__foot">
+          <span className="tm-composer__note is-start" role="status">
+            {hint}
+          </span>
+          <button type="submit" className="tm-modal__btn is-primary" disabled={!canSubmit}>
+            {isBusy ? "Creating…" : "Create group"}
+            <kbd aria-hidden="true">{SUBMIT_KEYS}</kbd>
           </button>
         </div>
       </form>

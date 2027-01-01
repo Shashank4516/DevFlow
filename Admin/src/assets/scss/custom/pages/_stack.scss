@@ -1,17 +1,18 @@
 // ─────────────────────────────────────────────────────────
-//  Task Manager – Stack Tab  (Figma: DevFlow - Task Manager Dark)
+//  Task Manager – Stack Tab  (light, DevFlow blue)
 //  Design tokens from Figma spec
 // ─────────────────────────────────────────────────────────
-$tm-bg: #0b0c0f;
-$tm-sidebar-bg: #171a1f;
-$tm-card-bg: rgba(23, 26, 31, 0.5);
-$tm-border: #2a2e35;
-$tm-white: #ffffff;
-$tm-gray: #9e9e9e;
-$tm-dark-gray: #5c5c5c;
-$tm-primary: #594ded;
-$tm-input-bg: rgba(40, 42, 47, 0.4);
-$tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
+$tm-bg: var(--om-card);
+$tm-sidebar-bg: var(--om-bar);
+$tm-card-bg: var(--om-raised);
+$tm-border: var(--om-line);
+$tm-white: var(--om-900); // main text (the board was dark; the name is kept so rules stay readable in diffs)
+$tm-on-primary: var(--df-on-accent);
+$tm-gray: var(--om-500);
+$tm-dark-gray: var(--om-400);
+$tm-primary: var(--om-violet); // the accent
+$tm-input-bg: var(--om-card);
+$tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
 // ── Main wrapper (fills the user-chat area when Stack tab active) ──
 .tm-main-wrapper {
@@ -146,7 +147,7 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     transition: background 0.15s;
     color: $tm-gray;
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(var(--om-ink-rgb), 0.04);
       color: $tm-white;
     }
     &.is-active {
@@ -253,11 +254,11 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     }
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(var(--om-ink-rgb), 0.04);
       color: $tm-white;
     }
     &.is-active {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(var(--om-ink-rgb), 0.08);
       color: $tm-white;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
@@ -389,945 +390,540 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   overflow: hidden;
 }
 
-// ── Top header bar ──────────────────────────────────────
+// ── Header row ──────────────────────────────────────────
 .tm-topbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid $tm-border;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 55px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid $tm-border;
 
   &__right {
     display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  &__icon-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    &:hover svg path {
-      stroke: $tm-white;
-    }
-  }
-
-  &__divider {
-    width: 0;
-    height: 32px;
-    border-left: 1px solid $tm-border;
-  }
-
-  &__profile {
-    display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    cursor: pointer;
-  }
-
-  &__avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    flex-shrink: 0;
-  }
-
-  &__profile-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  &__profile-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    letter-spacing: -0.02em;
-  }
-
-  &__profile-email {
-    font-size: 12px;
-    font-weight: 400;
-    color: $tm-gray;
-    letter-spacing: -0.02em;
   }
 }
 
-// ── Breadcrumb ──────────────────────────────────────────
 .tm-breadcrumb {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 
   &__item {
+    overflow: hidden;
+    margin: 0;
+    font-family: inherit;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: $tm-white;
-    letter-spacing: -0.02em;
+
     &--muted {
+      flex-shrink: 0;
+      font-weight: 500;
       color: $tm-gray;
     }
   }
-}
 
-// ── Sub-header ──────────────────────────────────────────
-.tm-subheader {
-  padding: 20px 20px 0;
-  border-bottom: 1px solid $tm-border;
-  flex-shrink: 0;
-
-  &__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-
-  &__title {
-    font-size: 28px;
-    font-weight: 600;
-    color: $tm-white;
-    letter-spacing: -0.02em;
-    margin: 0;
-    line-height: 1.2;
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+  svg {
+    flex-shrink: 0;
   }
 }
 
-// ── Avatar group ─────────────────────────────────────────
 .tm-avatar-group {
   display: flex;
   align-items: center;
 
   &__item {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    width: 26px;
+    height: 26px;
+    margin-left: -6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px $tm-bg;
+    font-size: 10px;
     font-weight: 600;
-    color: $tm-white;
-    border: 1px solid $tm-sidebar-bg;
-    margin-left: -8px;
+
     &:first-child {
       margin-left: 0;
     }
+
     &--overflow {
-      font-size: 10px;
+      background: var(--om-violet-50);
+      color: $tm-gray;
+    }
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
     }
   }
 }
 
-// ── Primary button ────────────────────────────────────────
 .tm-btn-primary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: $tm-primary;
-  border: none;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 0;
   border-radius: 8px;
+  background: $tm-primary;
   font-family: $tm-font;
-  font-size: 14px;
-  font-weight: 500;
-  color: $tm-white;
+  font-size: 13px;
+  font-weight: 600;
+  color: $tm-on-primary;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color 120ms ease;
+
   &:hover {
-    background: darken(#594ded, 8%);
+    background: var(--df-accent-hover);
   }
 }
 
-// ── Tabs ──────────────────────────────────────────────────
-.tm-tabs {
+// ── Toolbar: linked repository, search, filter ───────────
+.tm-toolbar {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 6px 0 0;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px 0 12px;
 
-  &__tab {
+  &__filters {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 8px;
-    height: 25px;
-    background: none;
-    border: none;
-    font-family: $tm-font;
-    font-size: 14px;
-    font-weight: 500;
-    color: $tm-gray;
-    cursor: pointer;
-    letter-spacing: -0.006em;
-    border-bottom: 2px solid transparent;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-    margin-bottom: -1px;
-
-    &.is-active {
-      color: $tm-white;
-      font-weight: 600;
-      border-bottom-color: $tm-primary;
-    }
-    &:hover:not(.is-active) {
-      color: $tm-white;
-    }
+    margin-left: auto;
   }
 }
 
-// ── Filters / search ──────────────────────────────────────
-.tm-filters {
-  display: flex;
+.tm-repos {
+  min-width: 0;
+
+  &__more {
+    flex-shrink: 0;
+    color: $tm-dark-gray;
+  }
+}
+
+.tm-tool-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 6px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid $tm-border;
+  border-radius: 8px;
+  background: none;
+  font-family: $tm-font;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--om-800);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > i {
+    font-size: 16px;
+  }
+
+  > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(var(--om-ink-rgb), 0.06);
+    color: $tm-white;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.is-quiet {
+    border-color: transparent;
+    color: $tm-gray;
+  }
+
+  &.is-active {
+    border-color: transparent;
+    background: rgba(var(--om-ink-rgb), 0.1);
+    color: $tm-white;
+  }
 }
 
 .tm-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
-  width: 215px;
-  height: 34px;
-  background: $tm-input-bg;
+  width: 200px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px 0 10px;
   border: 1px solid $tm-border;
   border-radius: 8px;
-  color: $tm-gray;
+  color: $tm-dark-gray;
+  cursor: text;
+  transition: border-color 120ms ease;
 
-  &__placeholder {
+  &:focus-within {
+    border-color: rgba(var(--df-accent-rgb), 0.5);
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
     font-family: $tm-font;
-    font-size: 14px;
-    font-weight: 400;
+    font-size: 13px;
+    color: $tm-white;
+
+    &::placeholder {
+      color: $tm-dark-gray;
+    }
+  }
+
+  button {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 16px;
     color: $tm-gray;
+
+    &:hover {
+      color: $tm-white;
+    }
   }
 }
 
-.tm-filter-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: $tm-input-bg;
-  border: 1px solid $tm-border;
-  border-radius: 8px;
-  font-family: $tm-font;
-  font-size: 14px;
-  font-weight: 500;
-  color: $tm-white;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  &.is-active {
-    border-color: rgba(89, 77, 237, 0.5);
-    background: rgba(89, 77, 237, 0.12);
-    color: #b6b0ff;
+.tm-btn-primary,
+.tm-tool-btn,
+.tm-column__add-btn,
+.tm-card__assignee,
+.tm-search button {
+  &:focus-visible {
+    outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+    outline-offset: 1px;
   }
 }
+
+// ── Status circle ─────────────────────────────────────────
+.tm-status {
+  flex-shrink: 0;
+  color: $tm-dark-gray;
+
+  &--inprogress {
+    color: $tm-white;
+  }
+
+  &--review {
+    color: #f5bd4f;
+  }
+
+  &--complete {
+    color: #22bd73;
+  }
+
+  &__dot {
+    fill: #0a0a0a;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 70ms ease-out;
+
+    &.is-off {
+      transform: scale(0);
+    }
+  }
+}
+
 
 // ─────────────────────────────────────────────────────────
 //  KANBAN BOARD
 // ─────────────────────────────────────────────────────────
 .tm-board {
   display: flex;
-  gap: 16px;
-  padding: 20px;
-  overflow-x: auto;
-  overflow-y: hidden; // columns handle their own vertical scroll
   flex: 1;
+  align-items: stretch; // columns fill the board and scroll on their own
+  gap: 8px;
   min-height: 0;
-  align-items: stretch; // columns fill the full board height — no dead zone
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 12px 12px;
   scrollbar-width: thin;
-  scrollbar-color: $tm-border transparent;
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: $tm-border;
-    border-radius: 3px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
 }
 
-// ── Column ────────────────────────────────────────────────
 .tm-column {
   display: flex;
+  flex: 1 0 256px;
   flex-direction: column;
-  min-width: 260px;
-  // Allow columns to expand on wide screens (removes big empty right side),
-  // but still keep a minimum so the board can scroll on smaller screens.
-  flex: 1 0 260px;
-  min-height: 0; // allow shrinking in flex context
+  min-width: 256px;
+  min-height: 0;
+  border-radius: 10px;
+  background: rgba(var(--om-ink-rgb), 0.025);
+  transition: background-color 120ms ease;
+
+  &.is-over {
+    background: rgba(var(--om-ink-rgb), 0.06);
+  }
 
   &__header {
-    background: $tm-card-bg;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    padding: 8px 12px;
-    flex-shrink: 0; // header never scrolls away
-    margin-bottom: 12px;
-  }
-
-  &__title {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  &__title-left {
-    display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
-  }
-
-  &__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
+    height: 44px;
+    padding: 0 8px 0 14px;
   }
 
   &__label {
-    font-size: 14px;
-    font-weight: 500;
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
     color: $tm-white;
-    line-height: 1.26;
   }
 
   &__count {
-    font-size: 12px;
-    font-weight: 500;
-    border-radius: 4px;
-    padding: 4px 6px;
-    line-height: 1;
+    flex: 1 1 auto;
+    font-size: 13px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
   }
 
   &__add-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    color: $tm-gray;
     display: flex;
     align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: $tm-gray;
+    cursor: pointer;
+
     &:hover {
+      background: rgba(var(--om-ink-rgb), 0.08);
       color: $tm-white;
     }
   }
 
+  // No scrollbar, so cards keep the same width in every column; a cut-off card shows there is more.
   &__cards {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 12px;
-    flex: 1; // fills remaining column height
+    gap: 8px;
     min-height: 0;
-    overflow-y: auto; // cards scroll inside column — no bottom dead zone
-    padding-bottom: 8px;
-    scrollbar-width: thin;
-    scrollbar-color: $tm-border transparent;
+    overflow-y: auto;
+    padding: 1px 8px 8px;
+    scrollbar-width: none;
+
     &::-webkit-scrollbar {
-      width: 4px;
+      display: none;
     }
-    &::-webkit-scrollbar-thumb {
-      background: $tm-border;
-      border-radius: 3px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 24px 0;
+    font-size: 13px;
+    text-align: center;
+    color: $tm-dark-gray;
+  }
+
+  &__skeleton {
+    flex-shrink: 0;
+    height: 96px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
+    background-size: 200% 100%;
+    animation: tm-checklist-shimmer 1.2s linear infinite;
   }
 }
 
-// Hide scrollbar ONLY for the "To Do" column (still scrollable)
-.tm-column--todo {
-  .tm-column__cards {
-    -ms-overflow-style: none; // old Edge/IE
-    scrollbar-width: none; // Firefox
-    &::-webkit-scrollbar {
-      width: 0;
-      height: 0;
-    }
-  }
-}
-
-// ── Kanban drag & drop ────────────────────────────────────
+// ── Drag & drop ───────────────────────────────────────────
 .tm-card-draggable {
-  cursor: grab;
-  touch-action: none;
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-.tm-card--drop-placeholder {
-  min-height: 188px;
-  border: 2px dashed rgba(var(--bs-primary-rgb), 0.55);
+  flex-shrink: 0;
   border-radius: 8px;
-  background: rgba(var(--bs-body-bg-rgb), 0.35);
-  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+  }
+
+  &.is-dragging {
+    opacity: 0.35;
+  }
 }
 
 .tm-drag-overlay-card {
   cursor: grabbing;
-  transform: rotate(2.5deg);
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.35));
+  transform: rotate(1.5deg);
+
   .tm-card {
+    border-color: rgba(var(--om-ink-rgb), 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
     pointer-events: none;
   }
 }
 
-.tm-column__cards.is-over {
-  border-radius: 8px;
-  background: rgba(var(--bs-primary-rgb), 0.06);
-  box-shadow: inset 0 0 0 1px rgba(var(--bs-primary-rgb), 0.25);
-}
-
 // ── Card ──────────────────────────────────────────────────
 .tm-card {
-  background: $tm-card-bg;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
   border: 1px solid $tm-border;
   border-radius: 8px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: border-color 0.15s;
+  background: $tm-card-bg;
+  transition: border-color 120ms ease;
+
   &:hover {
-    border-color: rgba(89, 77, 237, 0.4);
+    border-color: rgba(var(--om-ink-rgb), 0.18);
   }
 
-  &__header {
+  &__top {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
+    height: 22px;
+    margin-bottom: 4px;
   }
 
-  &__header-actions {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  &__badges {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  &__badge {
+  &__id {
     font-size: 12px;
-    font-weight: 500;
-    line-height: 2em;
-    padding: 0 8px;
-    border-radius: 4px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
   }
 
-  &__menu-btn {
-    background: none;
-    border: none;
-    padding: 4px;
-    cursor: pointer;
-    color: $tm-gray;
-    border-radius: 6px;
+  &__assignee {
     display: flex;
-    align-items: center;
-    &:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: $tm-white;
-    }
-  }
-
-  &__body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__title {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    margin: 0;
-    line-height: 1.26;
-  }
-
-  &__desc {
-    font-size: 12px;
-    font-weight: 400;
-    color: $tm-gray;
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  &__footer {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  &__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__avatars {
-    display: flex;
-    align-items: center;
-  }
-
-  &__avatar {
-    width: 24px;
-    height: 24px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    font-weight: 600;
-    color: $tm-white;
-    border: 1.5px solid $tm-bg;
-    margin-left: -6px;
-    &:first-child {
-      margin-left: 0;
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 0 0 3px rgba(var(--om-ink-rgb), 0.1);
     }
-  }
-
-  &__avatar--img {
-    object-fit: cover;
-  }
-
-  &__avatar--empty {
-    background: rgba(255, 255, 255, 0.08);
-    color: $tm-dark-gray;
-    font-size: 10px;
-    font-weight: 600;
-  }
-
-  &__avatars--assignee {
-    .tm-card__avatar {
-      margin-left: 0;
-    }
-  }
-
-  &__tags {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  &__tag {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1;
-    color: $tm-gray;
-
-    svg {
-      display: block;
-      flex-shrink: 0;
-    }
-  }
-}
-
-// ── Progress ──────────────────────────────────────────────
-.tm-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  &__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__label,
-  &__count {
-    font-size: 12px;
-    font-weight: 500;
-    color: $tm-white;
-    line-height: 1;
-  }
-
-  // Segmented progress bar (matches Figma screenshot)
-  &__segments {
-    display: flex;
-    gap: 10px;
-    height: 4px;
-  }
-
-  &__segment {
-    flex: 1;
-    height: 100%;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    position: relative;
-    overflow: hidden;
-
-    &.is-active {
-      background: var(--tm-progress-color, #594ded);
-    }
-
-    &.is-partial::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: var(--tm-progress-partial, 0%);
-      background: var(--tm-progress-color, #594ded);
-      border-radius: inherit;
-    }
-  }
-
-  &.tm-progress--empty {
-    gap: 4px;
-
-    .tm-progress__label {
-      color: rgba($tm-white, 0.42);
-      font-weight: 400;
-    }
-
-    .tm-progress__hint {
-      font-size: 11px;
-      font-weight: 400;
-      color: rgba($tm-white, 0.38);
-      line-height: 1.35;
-      margin: 0;
-    }
-  }
-}
-
-// ── Work graph (project ↔ Git) ────────────────────────────
-.tm-workgraph {
-  margin: 0 0 16px;
-  padding: 12px 0 0;
-  border-top: 1px solid $tm-border;
-  font-family: $tm-font;
-
-  &__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  &__head-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
 
   &__title {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $tm-gray;
-  }
-
-  &__hint {
-    font-size: 12px;
-    color: $tm-dark-gray;
-  }
-
-  &__head-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 10px;
-    background: $tm-input-bg;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
+    line-height: 19px;
     color: $tm-white;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    &:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
+
+    .tm-status {
+      margin-top: -0.5px;
+    }
+
+    span {
+      display: -webkit-box;
+      overflow: hidden;
+      min-width: 0;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow-wrap: anywhere;
     }
   }
 
-  &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    background: transparent;
-    border: 1px solid $tm-border;
-    border-radius: 8px;
-    color: $tm-gray;
-    cursor: pointer;
-    &:hover:not(:disabled) {
-      color: $tm-white;
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-    &:disabled {
-      opacity: 0.5;
-    }
-  }
-
-  &__err {
-    color: #f59e9a;
-  }
-
-  &__loading {
-    color: $tm-gray;
-  }
-
-  &__callout {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 10px 12px;
-    background: rgba(89, 77, 237, 0.08);
-    border: 1px solid rgba(89, 77, 237, 0.25);
-    border-radius: 8px;
-    color: $tm-gray;
-    font-size: 13px;
-    a {
-      color: #8b7dff;
-    }
-  }
-
-  &__a {
-    color: $tm-primary;
-    font-weight: 500;
-  }
-
-  &__empty {
-    color: $tm-gray;
-    font-size: 13px;
-  }
-
-  .tm-wg {
-    &__add {
-      color: #4ade80;
-    }
-    &__sub {
-      color: #f87171;
-    }
-  }
-}
-
-.tm-workgraph__track {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 4px;
-}
-
-.tm-wg-card {
-  flex: 1 1 420px;
-  min-width: 320px;
-  max-width: 100%;
-  background: $tm-input-bg;
-  border: 1px solid $tm-border;
-  border-radius: 10px;
-  padding: 10px 12px;
-
-  &__row {
+  &__chips {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-top: 10px;
   }
 
-  &__name {
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-    text-decoration: none;
-    word-break: break-all;
-    &:hover {
-      color: #b6b0ff;
-    }
-  }
-
-  &__branch {
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    color: $tm-gray;
-    font-weight: 500;
-  }
-
-  &__err {
-    color: #f59e9a;
-  }
-
-  &__meta {
-    color: $tm-dark-gray;
-    margin: 0 0 6px;
-  }
-
-  &__diff {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 12px;
-    color: $tm-primary;
-    text-decoration: none;
-    margin-bottom: 8px;
-    padding: 6px 8px;
-    background: rgba(89, 77, 237, 0.08);
-    border-radius: 6px;
-    &:hover {
-      color: #8b7dff;
-    }
-  }
-
-  &__diff-stat {
-    color: $tm-gray;
-    font-size: 11px;
-  }
-
-  &__list {
-    list-style: none;
-    margin: 0 0 8px;
-    padding: 0;
-    li {
-      margin-bottom: 4px;
-    }
-  }
-
-  &__link {
-    display: flex;
+  // Kept together, so one count never wraps on its own
+  &__stats {
+    display: inline-flex;
     gap: 6px;
-    align-items: baseline;
+  }
+
+  &__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 2px;
     font-size: 12px;
+    line-height: 16px;
     color: $tm-gray;
-    text-decoration: none;
-    line-height: 1.3;
-    code {
-      color: $tm-white;
-      background: none;
-    }
-    span {
-      flex: 1;
-      min-width: 0;
-    }
-    &:hover {
-      color: $tm-white;
-    }
-  }
 
-  &__prs {
-    border-top: 1px solid $tm-border;
-    padding-top: 8px;
-  }
-
-  &__pr-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: $tm-gray;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-bottom: 4px;
-  }
-
-  &__pr-count {
-    color: #f5bd4f;
-    font-weight: 600;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  &__pr-link {
-    display: block;
-    font-size: 12px;
-    color: #8b7dff;
-    text-decoration: none;
-    line-height: 1.4;
-    margin-bottom: 4px;
-    word-break: break-word;
-    &:hover {
-      color: #b6b0ff;
+    i {
+      font-size: 14px;
     }
   }
 }
 
-.tm-wg-pill {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 3px 7px;
-  border-radius: 4px;
-  text-decoration: none;
-  border: 1px solid transparent;
-  margin-left: auto;
+.tm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid $tm-border;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
-  &.is-success {
-    color: #4ade80;
-    background: rgba(34, 189, 115, 0.12);
-    border-color: rgba(34, 189, 115, 0.35);
-  }
-  &.is-danger {
-    color: #f87171;
-    background: rgba(248, 113, 113, 0.1);
-    border-color: rgba(248, 113, 113, 0.35);
-  }
-  &.is-pending {
-    color: #fcd34d;
-    background: rgba(245, 189, 79, 0.12);
-    border-color: rgba(245, 189, 79, 0.35);
-  }
-  &.is-muted {
-    color: $tm-dark-gray;
-    background: rgba(255, 255, 255, 0.04);
-    border-color: $tm-border;
+  font-variant-numeric: tabular-nums;
+  color: $tm-gray;
+}
+
+.tm-ring circle {
+  stroke: rgba(var(--om-ink-rgb), 0.18);
+  stroke-width: 1.5;
+
+  &.tm-ring__value {
+    stroke: $tm-white;
   }
 }
 
@@ -1343,14 +939,6 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     max-height: 300px;
   }
 
-  .tm-subheader__title {
-    font-size: 20px;
-  }
-
-  .tm-board {
-    padding: 12px;
-  }
-
   .tm-column {
     min-width: 240px;
     flex-basis: 240px;
@@ -1361,15 +949,178 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
 // ─────────────────────────────────────────────────────────
 //  Add cards: new project, new task, teammate, assign
 // ─────────────────────────────────────────────────────────
+// Dropdown: pill, floating panel, options. In dialogs, and in toolbars through .tm-pills.
+@mixin tm-dropdown {
+  .tm-modal__pill-wrap {
+    display: flex;
+    min-width: 0;
+  }
+
+  button.tm-modal__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--tm-line);
+    border-radius: 999px;
+    background: var(--tm-field-bg);
+    font-size: 13px;
+    font-weight: 500;
+    color: $tm-white;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: rgba(var(--om-ink-rgb), 0.07);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      border-color: rgba(var(--df-accent-rgb), 0.5);
+      box-shadow: var(--tm-ring);
+    }
+
+    .tm-modal__avatar {
+      width: 18px;
+      height: 18px;
+      margin-left: -4px;
+      font-size: 8px;
+    }
+
+    &.is-quiet {
+      border-color: transparent;
+      background: none;
+      color: $tm-gray;
+
+      &:hover {
+        background: rgba(var(--om-ink-rgb), 0.07);
+        color: $tm-white;
+      }
+    }
+  }
+
+  .tm-modal__select-text {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tm-modal__popover {
+    position: fixed;
+    z-index: 10;
+    overflow: hidden;
+    border: 1px solid var(--tm-line);
+    border-radius: 8px;
+    background: var(--om-raised);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    animation: tm-popover-in 120ms ease-out;
+  }
+
+  .tm-modal__search {
+    position: relative;
+    border-bottom: 1px solid var(--om-line);
+
+    i {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      font-size: 16px;
+      color: $tm-dark-gray;
+      transform: translateY(-50%);
+    }
+
+    input[type="text"] {
+      height: 38px;
+      padding: 0 12px 0 36px;
+      border: 0;
+      border-radius: 0;
+      background: none;
+
+      &:focus-visible {
+        box-shadow: none;
+      }
+    }
+  }
+
+  .tm-modal__options,
+  .tm-modal__people {
+    overflow-y: auto;
+    max-height: 216px;
+    padding: 4px;
+    outline: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .tm-modal__option,
+  .tm-modal__person {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: $tm-white;
+    cursor: pointer;
+
+    > i {
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+  }
+
+  .tm-modal__option.is-active {
+    background: rgba(var(--om-ink-rgb), 0.07);
+  }
+}
+
+// People photos, on cards and in the dialogs
+.tm-modal__avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+
+  &--none {
+    background: rgba(var(--om-ink-rgb), 0.08);
+    font-size: 13px;
+    color: $tm-gray;
+  }
+}
+
 .tm-modal {
-  max-width: 480px;
+  // Sizes follow shadcn's Dialog, Input, Select and Command.
+  --tm-field-bg: transparent;
+  --tm-line: #e4e4e4;
+  --tm-ring: 0 0 0 3px rgba(var(--df-accent-rgb), 0.16);
+
+  max-width: 512px;
 
   .tm-modal__card {
     overflow: hidden;
-    border: 1px solid $tm-border;
-    border-radius: 16px;
-    background: $tm-sidebar-bg;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--tm-line);
+    border-radius: 12px;
+    background: var(--om-card);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
     font-family: $tm-font;
     color: $tm-white;
   }
@@ -1392,26 +1143,31 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   textarea {
     display: block;
     width: 100%;
-    border: 1px solid $tm-border;
-    border-radius: 10px;
+    border: 1px solid var(--tm-line);
+    border-radius: 8px;
     outline: 0;
-    background: $tm-input-bg;
+    background: var(--tm-field-bg);
     font-family: inherit;
     font-size: 14px;
+    line-height: 20px;
     color: $tm-white;
-    transition: border-color 120ms ease;
+    transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 
+    &:focus-visible {
+      border-color: rgba(var(--df-accent-rgb), 0.5);
+      box-shadow: var(--tm-ring);
+    }
+  }
+
+  input[type="text"],
+  textarea {
     &::placeholder {
       color: $tm-dark-gray;
-    }
-
-    &:focus {
-      border-color: $tm-primary;
     }
   }
 
   textarea {
-    padding: 10px 12px;
+    padding: 8px 12px;
     resize: none;
   }
 
@@ -1426,21 +1182,8 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     display: flex;
     flex-shrink: 0;
     align-items: flex-start;
-    gap: 14px;
-    padding: 20px 20px 18px 24px;
-  }
-
-  &__icon {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(89, 77, 237, 0.2);
-    font-size: 20px;
-    color: #a8a1ff;
+    gap: 12px;
+    padding: 24px 24px 20px;
   }
 
   &__heading {
@@ -1449,19 +1192,20 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
   }
 
   &__title {
-    margin: 0 0 2px;
+    margin: 0 0 4px;
     font-family: inherit;
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 22px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.01em;
     color: $tm-white;
   }
 
   &__subtitle {
     overflow: hidden;
     margin: 0;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: $tm-gray;
@@ -1474,28 +1218,45 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     justify-content: center;
     width: 32px;
     height: 32px;
+    margin: -6px -8px 0 0;
     border-radius: 8px;
-    font-size: 22px;
+    font-size: 20px;
     color: $tm-gray;
+    transition: background-color 120ms ease, color 120ms ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(var(--om-ink-rgb), 0.07);
       color: $tm-white;
     }
   }
 
+  button.tm-modal__close,
+  button.tm-modal__btn {
+    &:focus-visible {
+      outline: 0;
+      box-shadow: var(--tm-ring);
+    }
+  }
+
+  // The top padding leaves room for the first field's focus ring.
   &__body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: 2px 24px 8px;
+    padding: 4px 24px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
   }
 
   &__field {
-    margin-bottom: 18px;
+    min-width: 0;
+
+    & + & {
+      margin-top: 20px;
+    }
 
     > input[type="text"] {
-      height: 42px;
+      height: 36px;
       padding: 0 12px;
     }
   }
@@ -1504,17 +1265,17 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 22px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
 
   &__label {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     font-size: 13px;
     font-weight: 600;
-    color: #d4d4d8;
+    line-height: 18px;
+    color: $tm-white;
 
     span {
       font-weight: 400;
@@ -1526,115 +1287,33 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     margin-bottom: 0;
   }
 
-  button.tm-modal__link {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #a8a1ff;
+  @include tm-dropdown;
 
-    &:hover {
-      color: $tm-white;
-    }
-  }
-
-  &__statuses {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-
-  &__status {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 36px;
-    margin: 0;
-    border: 1px solid $tm-border;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    color: $tm-gray;
-    cursor: pointer;
-    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-
-    input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-    }
-
-    i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    &:hover {
-      border-color: #3f444d;
-      color: $tm-white;
-    }
+  // The inline people list (assign, add teammate): search and rows in one box
+  &__command {
+    overflow: hidden;
+    border: 1px solid var(--tm-line);
+    border-radius: 8px;
+    background: var(--tm-field-bg);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 
     &:focus-within {
-      border-color: $tm-primary;
+      border-color: rgba(var(--df-accent-rgb), 0.5);
     }
-
-    &.is-selected {
-      border-color: $tm-primary;
-      background: rgba(89, 77, 237, 0.18);
-      color: $tm-white;
-    }
-  }
-
-  &__search {
-    position: relative;
-    margin-bottom: 6px;
-
-    i {
-      position: absolute;
-      top: 50%;
-      left: 12px;
-      font-size: 16px;
-      color: $tm-dark-gray;
-      transform: translateY(-50%);
-    }
-
-    input[type="text"] {
-      height: 36px;
-      padding: 0 12px 0 34px;
-    }
-  }
-
-  &__people {
-    max-height: 192px;
-    overflow-y: auto;
-    padding: 4px !important;
-    border: 1px solid $tm-border;
-    border-radius: 10px;
-    background: $tm-input-bg;
   }
 
   &__person {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 120ms ease;
+    > i {
+      visibility: hidden;
+    }
 
     &:hover,
     &:focus-within {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(var(--om-ink-rgb), 0.07);
     }
 
-    &.is-selected {
-      background: rgba(89, 77, 237, 0.18);
+    &.is-selected > i {
+      visibility: visible;
     }
 
     input {
@@ -1643,66 +1322,28 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
       height: 1px;
       opacity: 0;
     }
-  }
-
-  &__avatar {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    font-size: 12px;
-    font-weight: 600;
-    color: $tm-white;
-
-    &--none {
-      border: 1px dashed #3f444d;
-      font-size: 16px;
-      color: $tm-gray;
-    }
-  }
-
-  &__person-text {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-width: 0;
   }
 
   &__person-name {
     flex: 1 1 auto;
     overflow: hidden;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
+    min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: $tm-white;
   }
 
-  &__person-note {
-    font-size: 11px;
-    line-height: 14px;
-    color: $tm-gray;
-  }
+  &__person &__avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
 
-  &__radio {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    border: 1.5px solid #4a4f58;
-    border-radius: 50%;
-    transition: border 120ms ease;
-  }
-
-  &__person.is-selected &__radio {
-    border: 5px solid #7b70ff;
+    &--none {
+      font-size: 15px;
+    }
   }
 
   &__empty {
+    margin: 0;
     padding: 20px 16px;
     font-size: 13px;
     line-height: 18px;
@@ -1710,134 +1351,512 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     color: $tm-gray;
   }
 
+  &__message {
+    margin: 0;
+    outline: 0;
+    font-size: 14px;
+    line-height: 21px;
+    color: $tm-gray;
+  }
+
   &__task-preview {
-    margin-bottom: 18px;
-    padding: 10px 12px;
-    border: 1px solid $tm-border;
-    border-radius: 10px;
-    background: $tm-input-bg;
-    font-size: 13px;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(var(--om-ink-rgb), 0.05);
+    font-size: 14px;
     font-weight: 500;
-    line-height: 18px;
+    line-height: 20px;
     color: $tm-white;
   }
 
   &__foot {
     display: flex;
     flex-shrink: 0;
-    align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    padding: 14px 24px 18px;
-    border-top: 1px solid $tm-border;
-  }
-
-  &__hint {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 12px;
-    line-height: 16px;
-    color: $tm-gray;
+    padding: 0 24px 24px;
   }
 
   button.tm-modal__btn {
     flex-shrink: 0;
-    height: 38px;
+    height: 36px;
     padding: 0 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #d4d4d8;
-    transition: background-color 120ms ease;
+    border: 1px solid var(--tm-line);
+    border-radius: 8px;
+    background: var(--tm-field-bg);
+    font-size: 14px;
+    font-weight: 500;
+    color: $tm-white;
+    transition: background-color 120ms ease, opacity 120ms ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(var(--om-ink-rgb), 0.07);
     }
 
     &.is-primary {
+      border-color: transparent;
       background: $tm-primary;
-      color: $tm-white;
+      color: $tm-on-primary;
 
       &:hover:not(:disabled) {
-        background: #6a5ff0;
+        background: var(--df-accent-hover);
       }
 
       &:disabled {
-        background: rgba(255, 255, 255, 0.07);
-        color: $tm-dark-gray;
+        opacity: 0.5;
         cursor: default;
       }
     }
   }
 
   @media (max-width: 575.98px) {
-    &__status {
-      font-size: 11px;
-    }
-
-    &__statuses {
-      grid-template-columns: repeat(2, 1fr);
+    &__foot .tm-modal__btn {
+      flex: 1 1 0;
     }
   }
 }
 
-// ── Subtask checklist dialog (shares the .tm-modal frame) ──
-.tm-checklist {
-  .tm-modal__head {
-    padding-bottom: 14px;
+body[data-bs-theme="dark"] .tm-modal {
+  --tm-field-bg: rgba(255, 255, 255, 0.03);
+  --tm-line: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes tm-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-modal__popover {
+    animation: none;
+  }
+}
+
+// Dropdowns outside a dialog
+.tm-pills {
+  --tm-field-bg: transparent;
+  --tm-line: #{$tm-border};
+  --tm-ring: 0 0 0 3px rgba(var(--df-accent-rgb), 0.16);
+
+  min-width: 0;
+
+  ul {
+    margin: 0;
+    list-style: none;
   }
 
-  &__progress {
-    height: 4px;
-    margin: 0 24px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.07);
-    overflow: hidden;
-  }
-
-  &__bar {
+  input[type="text"] {
     display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: $tm-primary;
-    transition: width 260ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 200ms ease;
+    width: 100%;
+    outline: 0;
+    font-family: inherit;
+    font-size: 14px;
+    color: $tm-white;
 
-    &.is-complete {
-      background: #22bd73;
+    &::placeholder {
+      color: $tm-dark-gray;
+    }
+  }
+
+  @include tm-dropdown;
+
+  button.tm-modal__pill svg {
+    flex-shrink: 0;
+    color: $tm-gray;
+  }
+
+  // As part of a breadcrumb: no outline until it's used
+  &.is-quiet button.tm-modal__pill {
+    padding: 0 8px;
+    border-color: transparent;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+// ── New task composer: written like a note, no field boxes ──
+.tm-composer {
+  max-width: 600px;
+
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 16px 0 20px;
+
+    button.tm-modal__close {
+      margin: 0;
+    }
+  }
+
+  &__crumbs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    color: $tm-white;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: $tm-gray;
+    }
+
+    i {
+      font-size: 16px;
+      color: $tm-dark-gray;
     }
   }
 
   &__body {
-    max-height: 340px;
-    overflow-y: auto;
-    padding: 8px 16px 4px;
-    scrollbar-width: thin;
-    scrollbar-color: $tm-border transparent;
-  }
-
-  &__list {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    gap: 2px;
+    min-height: 0;
+    padding: 12px 20px 16px;
   }
 
-  button.tm-checklist__item {
+  // The caret shows focus here, as in a document.
+  input.tm-composer__title,
+  textarea.tm-composer__details {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+
+    &:focus-visible {
+      box-shadow: none;
+    }
+  }
+
+  input.tm-composer__title {
+    flex-shrink: 0;
+    height: 32px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -0.015em;
+  }
+
+  // Grows with the text where the browser supports it, then scrolls.
+  textarea.tm-composer__details {
+    field-sizing: content;
+    min-height: 88px;
+    max-height: 280px;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 22px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+  }
+
+  &__pills {
     display: flex;
-    align-items: flex-start;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 20px 16px;
+
+    button.tm-modal__pill svg {
+      flex-shrink: 0;
+      color: $tm-gray;
+    }
+  }
+
+  // New group: a # before the name, and a pill for each member.
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $tm-dark-gray;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    // Takes the room left beside the #.
+    input.tm-composer__title {
+      flex: 1 1 0;
+      width: 0;
+    }
+  }
+
+  &__member {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    height: 28px;
+    padding: 0 4px 0 6px;
+    border: 1px solid var(--tm-line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $tm-white;
+
+    > span:not(.tm-modal__avatar) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tm-modal__avatar {
+      width: 18px;
+      height: 18px;
+      font-size: 8px;
+    }
+
+    button {
+      display: inline-flex;
+      flex-shrink: 0;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: $tm-gray;
+
+      &:hover:not(:disabled) {
+        background: rgba(var(--om-ink-rgb), 0.1);
+        color: $tm-white;
+      }
+
+      &:focus-visible {
+        outline: 0;
+        box-shadow: var(--tm-ring);
+      }
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    font-size: 13px;
+    line-height: 28px;
+    color: $tm-gray;
+  }
+
+  &__foot {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
     gap: 12px;
-    width: 100%;
-    padding: 9px 8px;
-    border-radius: 10px;
-    text-align: left;
-    transition: background-color 120ms ease;
+    padding: 12px 16px 12px 20px;
+    border-top: 1px solid $tm-border;
+
+    button.tm-modal__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 10px 0 12px;
+      font-size: 13px;
+    }
+
+    kbd {
+      padding: 0;
+      background: none;
+      font-family: inherit;
+      font-size: 12px;
+      color: inherit;
+      opacity: 0.6;
+    }
+  }
+
+  &__another {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    color: $tm-gray;
+    cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.04);
+      color: $tm-white;
+    }
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+  }
+
+  &__switch {
+    width: 28px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(var(--om-ink-rgb), 0.18);
+    transition: background-color 140ms ease;
+
+    &::before {
+      content: "";
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+  }
+
+  &__another input:checked + &__switch {
+    background: $tm-primary;
+
+    &::before {
+      background: $tm-on-primary;
+      transform: translateX(12px);
+    }
+  }
+
+  &__another input:focus-visible + &__switch {
+    box-shadow: var(--tm-ring);
+  }
+
+  &__note {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    font-size: 12px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: $tm-gray;
+
+    &.is-start {
+      text-align: left;
+    }
+  }
+}
+
+// ── Task view (shares the composer's frame, crumbs and pills) ──
+.tm-task {
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 20px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    color: $tm-white;
+  }
+
+  &__desc {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: $tm-gray;
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  // Plain, so labels don't look clickable next to the two dropdowns
+  &__label {
+    padding: 0 4px;
+    font-size: 13px;
+    line-height: 28px;
+    color: $tm-gray;
+  }
+
+  &__section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 4px;
+    padding-top: 16px;
+    border-top: 1px solid $tm-border;
+
+    h3 {
+      margin: 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 20px;
+      color: $tm-white;
+    }
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+      color: $tm-gray;
+    }
+  }
+
+  // Rows reach 8px past the text, so the hover shape has room and the boxes line up with the title.
+  .tm-task__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    color: $tm-white;
+    transition: background-color 120ms ease;
+  }
+
+  button.tm-task__row {
+    &:hover {
+      background: rgba(var(--om-ink-rgb), 0.05);
+    }
+
+    &:hover .tm-task__box {
+      border-color: $tm-gray;
     }
 
     &:focus-visible {
-      outline: 2px solid rgba(89, 77, 237, 0.6);
+      outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
       outline-offset: -2px;
+    }
+
+    &.is-done {
+      color: $tm-gray;
+
+      .tm-task__box {
+        border-color: $tm-primary;
+        background: $tm-primary;
+        color: $tm-on-primary;
+      }
     }
   }
 
@@ -1846,119 +1865,81 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    margin-top: 1px;
-    border: 1.5px solid #4a4e57;
-    border-radius: 6px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border: 1.5px solid rgba(var(--om-ink-rgb), 0.35);
+    border-radius: 4px;
+    font-size: 14px;
     color: transparent;
-    font-size: 16px;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-  }
-
-  &__item:hover &__box {
-    border-color: #6b7080;
+    transition: background-color 120ms ease, border-color 120ms ease;
   }
 
   &__text {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
-    font-size: 14px;
-    line-height: 22px;
-    color: #e4e4e7;
     overflow-wrap: anywhere;
-    transition: color 140ms ease;
   }
 
-  &__item.is-done {
-    .tm-checklist__box {
-      border-color: #22bd73;
-      background: #22bd73;
-      color: #0b0c0f;
-    }
+  // Below the scrolling part, so it stays in reach on a long list
+  &__add {
+    flex-shrink: 0;
+    padding: 0 20px 14px;
 
-    .tm-checklist__text {
-      color: $tm-dark-gray;
-      text-decoration: line-through;
-      text-decoration-color: rgba(255, 255, 255, 0.25);
+    .tm-task__row {
+      align-items: center;
+      cursor: text;
+
+      > i {
+        width: 16px;
+        font-size: 16px;
+        text-align: center;
+        color: $tm-gray;
+      }
+
+      // The caret shows focus, as in the composer.
+      input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+
+        &:focus-visible {
+          box-shadow: none;
+        }
+      }
+
+      &:focus-within {
+        background: rgba(var(--om-ink-rgb), 0.05);
+      }
     }
   }
 
-  &__skeleton {
-    height: 40px;
-    border-radius: 10px;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  button.tm-task__submit {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+
+    kbd {
+      padding: 0;
+      background: none;
+      font-family: inherit;
+      font-size: 12px;
+      color: $tm-gray;
+    }
+  }
+
+  &__loading span {
+    display: block;
+    height: 26px;
+    margin: 8px 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
     background-size: 200% 100%;
     animation: tm-checklist-shimmer 1.2s linear infinite;
-  }
-
-  &__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px 24px 16px;
-    text-align: center;
-  }
-
-  &__empty-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-bottom: 12px;
-    border: 1px dashed #3a3f48;
-    border-radius: 12px;
-    font-size: 22px;
-    color: $tm-gray;
-  }
-
-  &__empty-title {
-    margin: 0 0 4px;
-    font-size: 14px;
-    font-weight: 600;
-    color: $tm-white;
-  }
-
-  &__empty-text {
-    max-width: 300px;
-    margin: 0;
-    font-size: 13px;
-    line-height: 19px;
-    color: $tm-gray;
-  }
-
-  &__add {
-    display: flex;
-    gap: 8px;
-    padding: 12px 16px 16px;
-    border-top: 1px solid $tm-border;
-    margin-top: 8px;
-
-    button.tm-modal__btn {
-      height: 42px;
-    }
-  }
-
-  &__field {
-    position: relative;
-    flex: 1;
-    margin: 0;
-
-    i {
-      position: absolute;
-      top: 50%;
-      left: 12px;
-      transform: translateY(-50%);
-      font-size: 18px;
-      color: $tm-dark-gray;
-      pointer-events: none;
-    }
-
-    input[type="text"] {
-      height: 42px;
-      padding: 0 12px 0 38px;
-    }
   }
 }
 
@@ -1968,5 +1949,6 @@ $tm-font: "Plus Jakarta Sans", "Poppins", sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tm-checklist__skeleton { animation: none; }
+  .tm-task__loading span,
+  .tm-column__skeleton { animation: none; }
 }

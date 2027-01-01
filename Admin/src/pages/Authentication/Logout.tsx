@@ -12,7 +12,7 @@ import withRouter from "../../components/withRouter";
 import { logoutUser } from "../../redux/actions";
 
 import { isDemoMode, usesShowcaseBackend } from "../../demo";
-import logo from "../../assets/login-icons/Devflow-Logo.png";
+import Logo from "../../components/Logo";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
@@ -38,7 +38,7 @@ const Logout = () => {
     <AuthSplitLayout>
       <div className="auth-card__header auth-card__header--tight">
         <span className="auth-card__status">
-          <img src={logo} alt="DevFlow" className="auth-card__logo" />
+          <Logo size={48} title="DevFlow" className="auth-card__logo" />
           <span className="auth-card__status-badge" aria-hidden="true">
             <i className="bx bx-check" />
           </span>

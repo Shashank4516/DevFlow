@@ -194,7 +194,7 @@
 // Channel avatar, shared by this panel and the chat header.
 .user-chat-topbar .imsg-channel-avatar {
     background-color: var(--imsg-blue) !important;
-    color: #fff !important;
+    color: var(--df-on-accent) !important;
 }
 
 .group-info {
@@ -1020,7 +1020,7 @@
         background-color: var(--ci-blue-soft);
 
         &.is-pdf { color: #ef476f; background-color: color-mix(in srgb, #ef476f 14%, transparent); }
-        &.is-image { color: #a259ff; background-color: color-mix(in srgb, #a259ff 14%, transparent); }
+        &.is-image { color: var(--om-500); background-color: color-mix(in srgb, var(--om-500) 14%, transparent); }
         &.is-zip { color: #f5a524; background-color: color-mix(in srgb, #f5a524 14%, transparent); }
     }
 

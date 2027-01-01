@@ -3,63 +3,22 @@ import React from "react";
 // interface
 import { MessagesTypes } from "../../../data/messages";
 
-// hooks
-import { useProfile } from "../../../hooks";
+/** What a message is about when it has no text: "Photo", "2 files". */
+export const messageSummary = (message: MessagesTypes) => {
+  if (message.text) return message.text;
+  const photos = message.image?.length || 0;
+  const files = message.attachments?.length || 0;
+  if (photos) return photos > 1 ? `${photos} photos` : "Photo";
+  if (message.attachments?.every(file => file.type === "voice")) return "Voice message";
+  return files > 1 ? `${files} files` : message.attachments?.[0]?.name || "Attachment";
+};
 
-interface RepliedMessageProps {
-  isFromMe: boolean;
-  message: MessagesTypes;
-  fullName: string;
-}
-function RepliedMessage({ isFromMe, message, fullName }: RepliedMessageProps) {
-  const { userProfile } = useProfile();
-
-  const myId = userProfile?.id ?? userProfile?.uid;
-  const isReplyFromMe = message.meta.sender + "" === myId + "";
-  return (
-    <div className="">
-      <div className="replymessage-block mb-2 d-flex align-items-start">
-        <div className="flex-grow-1">
-          <h5 className="conversation-name">
-            {isReplyFromMe ? "You" : fullName}
-          </h5>
-
-          {message.replyOf?.text && (
-            <p className="mb-0">{message.replyOf?.text}</p>
-          )}
-
-          {(message.replyOf?.attachments) && (
-            <p className="mb-0">
-              {message.replyOf?.attachments &&
-                !message.replyOf?.image &&
-                `${message.replyOf?.attachments.length} Files`}
-              {message.replyOf?.image &&
-                !message.replyOf?.attachments &&
-                `${message.replyOf?.image.length} Images`}
-              {message.replyOf?.image &&
-                message.replyOf?.attachments &&
-                `${message.replyOf?.attachments.length} Files & ${message.replyOf?.image.length} Images`}
-            </p>
-          )}
-
-          {(message.replyOf?.newimage) && (
-            <div className="ctext-wrap">
-              <div className="message-img mb-0">
-                <div className="message-img-list">
-                  <div>
-                    <a className="popup-img d-inline-block" href="/dashboard">
-                      <img src={message.replyOf?.newimage[0].downloadLink} alt="" className="rounded border" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-          
-        </div>
-      </div>
-    </div>
-  );
-}
+/** The message being answered, quoted above the reply. */
+const RepliedMessage = ({ message, name }: { message: MessagesTypes; name: string }) => (
+  <div className="om-quote">
+    <span className="om-quote__name">{name}</span>
+    <span className="om-quote__text">{messageSummary(message)}</span>
+  </div>
+);
 
 export default RepliedMessage;
