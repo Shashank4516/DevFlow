@@ -15,8 +15,10 @@ const FACES: Record<string, React.ReactNode> = {
   // One eye wide open, the other squinting
   review: (
     <>
-      <circle cx="7" cy="9.8" r="3.2" />
-      <circle className="tm-bot__pupil" cx="7" cy="9.8" r="1.2" />
+      <g className="tm-bot__lens">
+        <circle cx="7" cy="9.8" r="3.2" />
+        <circle className="tm-bot__pupil" cx="7" cy="9.8" r="1.2" />
+      </g>
       <rect x="12" y="9" width="3.6" height="1.7" rx="0.85" />
     </>
   ),

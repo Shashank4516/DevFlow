@@ -695,6 +695,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &__react,
   &__body,
   &__face,
+  &__lens,
   &__blink {
     transform-box: fill-box;
     transform-origin: center;
@@ -706,6 +707,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     .tm-bot__body,
     .tm-bot__face,
     .tm-bot__blink,
+    .tm-bot__lens,
     .tm-bot__pupil,
     .tm-bot__z,
     .tm-bot__sparks circle {
@@ -746,16 +748,26 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
       }
     }
 
-    // Review: inspects. Leans from side to side while the big eye looks around.
+    // Review: inspects. Peers to one side, then the other, its big eye opening wide at each stop.
     &.tm-status--review {
       .tm-bot__body {
         animation-name: tm-bot-lean;
-        animation-duration: 4.2s;
+        animation-duration: 3s;
+      }
+
+      .tm-bot__face {
+        animation-name: tm-bot-peer;
+        animation-duration: 3s;
+      }
+
+      .tm-bot__lens {
+        animation-name: tm-bot-focus;
+        animation-duration: 3s;
       }
 
       .tm-bot__pupil {
         animation-name: tm-bot-inspect;
-        animation-duration: 4.2s;
+        animation-duration: 3s;
       }
     }
 
@@ -861,34 +873,59 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   }
 }
 
+// These four share their timing: a stop on the left, a stop on the right.
 @keyframes tm-bot-lean {
   0%,
+  32%,
   100% {
-    transform: rotate(-10deg);
+    transform: translateX(-2px) rotate(-14deg);
   }
 
-  40%,
-  60% {
-    transform: rotate(12deg);
+  50%,
+  82% {
+    transform: translateX(2px) rotate(14deg);
+  }
+}
+
+@keyframes tm-bot-peer {
+  0%,
+  32%,
+  100% {
+    transform: translateX(-1px);
+  }
+
+  50%,
+  82% {
+    transform: translateX(2.2px);
+  }
+}
+
+@keyframes tm-bot-focus {
+  0%,
+  41%,
+  91%,
+  100% {
+    transform: none;
+  }
+
+  12%,
+  28%,
+  62%,
+  78% {
+    transform: scale(1.3);
   }
 }
 
 @keyframes tm-bot-inspect {
   0%,
+  32%,
   100% {
-    transform: translate(-1.3px, 0);
+    transform: translate(-1.3px, 0.3px);
   }
 
-  25% {
-    transform: translate(0, -1.3px);
-  }
-
-  50% {
-    transform: translate(1.3px, 0);
-  }
-
-  75% {
-    transform: translate(0, 1.3px);
+  50%,
+  82% {
+    transform: translate(1.3px, 0.3px);
   }
 }
 
