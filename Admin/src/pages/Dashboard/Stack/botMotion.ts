@@ -19,7 +19,7 @@ export const BOT_MOTION = {
     lean: [110, 13],
     body: [420, 17], // squash and stretch
     lids: [2600, 92],
-    bar: [70, 15], // the green bar on the screen
+    bar: [70, 15], // the green blocks on the screen
   },
   blink: { every: [2.2, 5.5], closedFor: 0.07, twice: 0.18 }, // twice = chance of a double blink
   todo: {
@@ -34,7 +34,7 @@ export const BOT_MOTION = {
     lineWidth: 0.5, // how far the eyes travel, 1 = edge of the face
     linesBeforeThinking: [2, 4],
     thinkFor: [0.7, 1.5], // looks up
-    barEmptyFor: 0.35, // the bar empties, then fills again, once per round of reading
+    barEmptyFor: 0.35, // the screen empties, then fills again, once per round of reading
   },
   review: {
     breathe: { depth: 0.02, in: 1.4, out: 1.7, rest: 0.4 },
@@ -61,9 +61,9 @@ export interface BotParts {
   eyes: SVGGElement[];
   pupil: SVGGElement | null;
   snore: SVGGElement | null;
-  /** In Progress wears a screen over its eyes, with a bar on it. */
+  /** In Progress has a screen for a face, which fills up with blocks. */
   screen: SVGGElement | null;
-  bar: SVGRectElement | null;
+  blocks: SVGRectElement[];
 }
 
 interface Spring {
@@ -84,8 +84,10 @@ const FLOOR = 18.8;
 /** The eyes sit on a ball this big, this far apart (radians), this far above the middle. */
 const BALL = 7.5;
 const EYE_ANGLE = 0.44;
-/** The full length of the bar on the screen. */
-export const BAR_WIDTH = 8.8;
+/** The screen of In Progress. `room` is the space for the blocks; the last one is cut off by the edge. */
+export const SCREEN = { width: 13.3, height: 7.2, y: -0.86, room: 11.7, block: 4.2, blockHeight: 5.9, gap: 0.88 };
+/** How full the screen is when there is no progress to show yet. */
+const TWO_BLOCKS = (2 * SCREEN.block + SCREEN.gap) / SCREEN.room;
 const EYE_Y: Record<BotStatus, number> = { todo: 1, inprogress: 0, review: 0, complete: 0 };
 
 class Bot {
@@ -98,7 +100,7 @@ class Bot {
   wide = spring(springs.lean, 1);
   squash = spring(springs.body);
   lids = spring(springs.lids, 1);
-  bar = spring(springs.bar);
+  bar = spring(springs.bar, TWO_BLOCKS);
   /** Share of the subtasks that are done, if the task has any. */
   progress: number | null = null;
   height = 0;
@@ -191,7 +193,7 @@ class Bot {
     const lines = Math.round(between(m.linesBeforeThinking));
     this.bar.to = 0;
     yield m.barEmptyFor;
-    // Real progress if there is any to show; otherwise the bar grows as the bot works.
+    // Real progress if there is any to show; otherwise the blocks grow as the bot works.
     if (this.progress !== null) this.bar.to = this.progress;
     for (let line = 0; line < lines; line += 1) {
       const words = Math.round(between(m.wordsPerLine));
@@ -290,7 +292,7 @@ class Bot {
   }
 
   draw() {
-    const { body, eyes, pupil, snore, screen, bar } = this.parts;
+    const { body, eyes, pupil, snore, screen, blocks } = this.parts;
     const air = this.lungs();
     // What the body loses in height it gains in width.
     const squash = Math.max(-0.3, Math.min(0.34, this.squash.at));
@@ -305,16 +307,18 @@ class Bot {
     const turn = (this.eyeX.at * 0.65 + this.headX.at * 0.35) * 0.72;
     const y = CENTER + EYE_Y[this.status] - (this.eyeY.at * 0.65 + this.headY.at * 0.35) * 3.4;
     if (screen) {
-      // The screen turns with the head; the eyes move about on it.
-      screen.setAttribute("transform", `translate(${(CENTER + Math.sin(turn) * 3.2).toFixed(2)} ${(CENTER + (y - CENTER) * 0.5).toFixed(2)}) scale(${Math.cos(turn).toFixed(3)} 1)`);
-      bar?.setAttribute("width", (Math.max(0, Math.min(1, this.bar.at)) * BAR_WIDTH).toFixed(2));
+      // The screen turns with the head. Blinking squeezes the blocks.
+      screen.setAttribute("transform", `translate(${(CENTER + Math.sin(turn) * 2).toFixed(2)} ${(CENTER + SCREEN.y + (y - CENTER) * 0.3).toFixed(2)}) scale(${Math.cos(turn).toFixed(3)} 1)`);
+      const filled = Math.max(0, Math.min(1, this.bar.at)) * SCREEN.room;
+      const open = Math.max(0.1, this.lids.at) * SCREEN.blockHeight;
+      blocks.forEach((block, n) => {
+        const start = n * (SCREEN.block + SCREEN.gap);
+        block.setAttribute("width", Math.max(0, Math.min(SCREEN.block, filled - start)).toFixed(2));
+        block.setAttribute("height", open.toFixed(2));
+        block.setAttribute("y", (-open / 2).toFixed(2));
+      });
     }
     eyes.forEach((eye, i) => {
-      if (screen) {
-        const open = Math.max(0.1, this.lids.at);
-        eye.setAttribute("transform", `translate(${((i ? 2.2 : -2.2) + this.eyeX.at * 2.6).toFixed(2)} ${(-1.2 - this.eyeY.at * 0.9).toFixed(2)}) scale(1 ${open.toFixed(3)})`);
-        return;
-      }
       const angle = turn + (i ? EYE_ANGLE : -EYE_ANGLE);
       const size = this.status === "review" && i === 0 ? this.wide.at : 1;
       const wide = Math.max(0.15, Math.cos(angle) / Math.cos(EYE_ANGLE)) * size;
@@ -350,7 +354,7 @@ const tick = (now: number) => {
   frame = requestAnimationFrame(tick);
 };
 
-/** Brings a bot to life. Returns how to excite it (a card is held over its column), set its bar and stop it. */
+/** Brings a bot to life. Returns how to excite it (a card is held over its column), set its progress and stop it. */
 export const startBot = (parts: BotParts, status: BotStatus, { hasLanded = false, isStill = false }) => {
   const bot = new Bot(parts, status, hasLanded);
   if (isStill || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -359,7 +363,7 @@ export const startBot = (parts: BotParts, status: BotStatus, { hasLanded = false
     return {
       excite: () => undefined,
       setProgress: (progress: number | null) => {
-        bot.bar.at = progress ?? 0.6;
+        bot.bar.at = progress ?? TWO_BLOCKS;
         bot.draw();
       },
       stop: () => undefined,

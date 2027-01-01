@@ -648,7 +648,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   color: $tm-dark-gray;
 
   &--inprogress {
-    color: $tm-white;
+    color: #d9d9d9;
   }
 
   &--review {
@@ -683,17 +683,16 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     stroke-width: 1.4;
   }
 
-  &__pupil,
-  &__glow {
+  &__pupil {
     fill: currentColor;
   }
 
-  &__track {
-    fill: #3a3a3a;
+  &__screen {
+    fill: #191919;
   }
 
-  &__bar {
-    fill: #2fe08a;
+  &__blocks {
+    fill: #87fb82;
   }
 }
 

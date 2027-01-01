@@ -1,11 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import classnames from "classnames";
-import { BAR_WIDTH, startBot, type BotStatus } from "./botMotion";
+import { SCREEN, startBot, type BotStatus } from "./botMotion";
 
 /** Each pair of eyes, drawn around 0,0. The second eye of Review squints. */
 const EYES: Record<BotStatus, React.ReactNode[]> = {
   todo: Array(2).fill(<path className="tm-bot__line" d="M-1.5 0q1.5 1.3 3 0" />),
-  inprogress: Array(2).fill(<rect className="tm-bot__glow" x="-0.9" y="-1.6" width="1.8" height="3.2" rx="0.9" />),
+  inprogress: [], // Has a screen instead
   review: [<circle r="3.1" />, <rect x="-1.8" y="-0.85" width="3.6" height="1.7" rx="0.85" />],
   complete: Array(2).fill(<path className="tm-bot__line" d="M-1.6 0.9q1.6-3 3.2 0" />),
 };
@@ -17,7 +17,7 @@ interface StatusIconProps {
   hasLanded?: boolean;
   /** A card is held over the bot's column. */
   isExcited?: boolean;
-  /** Share of the subtasks that are done, for the bar on the In Progress bot's screen. */
+  /** Share of the subtasks that are done, for the blocks on the In Progress bot's screen. */
   progress?: number | null;
   /** Does not move, for lists where the status is a detail. */
   isStill?: boolean;
@@ -32,19 +32,19 @@ export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, pr
   const pupilRef = useRef<SVGGElement>(null);
   const snoreRef = useRef<SVGGElement>(null);
   const screenRef = useRef<SVGGElement>(null);
-  const barRef = useRef<SVGRectElement>(null);
+  const blocksRef = useRef<SVGGElement>(null);
   const botRef = useRef<ReturnType<typeof startBot> | null>(null);
 
   useLayoutEffect(() => {
-    if (!bodyRef.current || !leftRef.current || !rightRef.current) return undefined;
+    if (!bodyRef.current) return undefined;
     const bot = startBot(
       {
         body: bodyRef.current,
-        eyes: [leftRef.current, rightRef.current],
+        eyes: leftRef.current && rightRef.current ? [leftRef.current, rightRef.current] : [],
         pupil: pupilRef.current,
         snore: snoreRef.current,
         screen: screenRef.current,
-        bar: barRef.current,
+        blocks: Array.from(blocksRef.current?.querySelectorAll("rect") ?? []),
       },
       look,
       { hasLanded, isStill },
@@ -66,24 +66,35 @@ export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, pr
     >
       <g ref={bodyRef}>
         <circle cx="10" cy="10" r="8.8" />
-        <g className="tm-bot__face" ref={look === "inprogress" ? screenRef : undefined}>
-          {look === "inprogress" && (
-            <>
-              <rect x="-6.2" y="-4.1" width="12.4" height="8.2" rx="2.4" />
-              <rect className="tm-bot__track" x={-BAR_WIDTH / 2} y="1.4" width={BAR_WIDTH} height="1.5" rx="0.75" />
-              <rect ref={barRef} className="tm-bot__bar" x={-BAR_WIDTH / 2} y="1.4" width="0" height="1.5" rx="0.75" />
-            </>
-          )}
-          <g ref={leftRef}>
-            {EYES[look][0]}
-            {look === "review" && (
-              <g ref={pupilRef}>
-                <circle className="tm-bot__pupil" r="1.15" />
-              </g>
-            )}
+        {look === "inprogress" ? (
+          <g ref={screenRef}>
+            <rect
+              className="tm-bot__screen"
+              x={-SCREEN.width / 2}
+              y={-SCREEN.height / 2}
+              width={SCREEN.width}
+              height={SCREEN.height}
+              rx="0.65"
+            />
+            <g ref={blocksRef} className="tm-bot__blocks">
+              {[0, 1, 2].map(n => (
+                <rect key={n} x={-SCREEN.room / 2 + n * (SCREEN.block + SCREEN.gap)} rx="0.25" />
+              ))}
+            </g>
           </g>
-          <g ref={rightRef}>{EYES[look][1]}</g>
-        </g>
+        ) : (
+          <g className="tm-bot__face">
+            <g ref={leftRef}>
+              {EYES[look][0]}
+              {look === "review" && (
+                <g ref={pupilRef}>
+                  <circle className="tm-bot__pupil" r="1.15" />
+                </g>
+              )}
+            </g>
+            <g ref={rightRef}>{EYES[look][1]}</g>
+          </g>
+        )}
       </g>
       {look === "todo" && (
         <g ref={snoreRef}>
