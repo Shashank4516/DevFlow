@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import classnames from "classnames";
 
-/* ─── The family: 8 bodies × 4 pairs of eyes ───────────────── */
+/* ─── The family: 8 bodies × 4 pairs of eyes, in 8 colours ───────────────── */
 
 const MID = 24;
 type Radius = (angle: number) => number;
@@ -24,22 +24,22 @@ const polygon = (sides: number, size: number, sharpness: number, turn = 0): Radi
   }
   return size / sum ** (1 / sharpness);
 };
-const capsule = (halfWidth: number, halfHeight: number, squareness: number): Radius => a =>
-  (Math.abs(Math.sin(a) / halfWidth) ** squareness + Math.abs(Math.cos(a) / halfHeight) ** squareness) **
-  (-1 / squareness);
+/** A square with round sides. */
+const squircle = (size: number, squareness: number): Radius => a =>
+  size / (Math.abs(Math.sin(a)) ** squareness + Math.abs(Math.cos(a)) ** squareness) ** (1 / squareness);
 const petals = (count: number, size: number, depth: number, turn = 0): Radius => a =>
   size + depth * Math.cos(count * (a - turn));
 
 /** `reach` is how far the face may turn before the eyes would leave the body; `y` is where it sits. */
 const BODIES: { path: string; reach: number; y: number }[] = [
-  { path: outline(() => 21), reach: 1, y: -1 },
+  { path: outline(squircle(20, 3.6)), reach: 1, y: -1 },
   { path: outline(petals(8, 20.2, 1.7)), reach: 0.95, y: 0 },
-  { path: outline(capsule(20, 20, 3.6)), reach: 1, y: -1 },
+  { path: outline(() => 21), reach: 1, y: -1 },
   { path: outline(polygon(3, 17, 2.6)), reach: 0.7, y: 2.5 },
   { path: outline(petals(4, 19.3, 2.9, Math.PI / 4)), reach: 0.85, y: 0 },
   { path: outline(polygon(6, 20.4, 11)), reach: 0.95, y: 0 },
   { path: outline(petals(5, 19.6, 2.4)), reach: 0.8, y: 0.5 },
-  { path: outline(capsule(22.5, 16, 2.8)), reach: 1, y: -0.5 },
+  { path: outline(() => 21), reach: 1, y: -1 },
 ];
 
 /** Width and height of the left and right eye. */
@@ -50,13 +50,15 @@ const EYES: [number, number][][] = [
   [[10, 10], [6.6, 6.6]],
 ];
 
-/** Ids count up, so neighbouring groups always differ; a look only repeats after 32 groups. */
+/** Ids count up, so neighbouring groups always differ; a look only repeats after 64 groups. */
 const lookFor = (id: string | number) => {
   const text = String(id);
   const n = /^\d{1,15}$/.test(text)
     ? Number(text)
     : Array.from(text).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 1000003, 7);
-  return { n, body: BODIES[n % 8], eyes: EYES[((n % 8) + Math.floor(n / 8)) % 4] };
+  const round = Math.floor(n / 8);
+  // The colours live in _group-bot.scss.
+  return { n, body: BODIES[n % 8], eyes: EYES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
 };
 
 /* ─── Looking around: one loop moves every bot on the page ─── */
@@ -183,7 +185,7 @@ const GroupBot = ({ id, isBusy }: GroupBotProps) => {
   const headRef = useRef<SVGGElement>(null);
   const leftRef = useRef<SVGGElement>(null);
   const rightRef = useRef<SVGGElement>(null);
-  const { n, body, eyes } = lookFor(id);
+  const { n, body, eyes, color } = lookFor(id);
 
   useEffect(() => {
     if (!svgRef.current || !headRef.current || !leftRef.current || !rightRef.current) return undefined;
@@ -204,7 +206,7 @@ const GroupBot = ({ id, isBusy }: GroupBotProps) => {
   }, [body]);
 
   return (
-    <svg ref={svgRef} className={classnames("om-bot", { "is-busy": isBusy })} viewBox="0 0 48 48" aria-hidden>
+    <svg ref={svgRef} className={classnames("om-bot", `om-bot--${color}`, { "is-busy": isBusy })} viewBox="0 0 48 48" aria-hidden>
       <g ref={headRef}>
         <path className="om-bot__body" d={body.path} />
         <g className="om-bot__face">
