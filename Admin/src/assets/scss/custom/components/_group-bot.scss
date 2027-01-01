@@ -159,6 +159,7 @@ $bot-colors: (
 
     // On a photo: a ring in the bot's own shape cuts it out of the picture.
     .om-chatrow__avatar > &,
+    .om-calls__photo > &,
     .ws-member-list__avatar > &,
     &.om-detail-profile__status {
         position: absolute;
