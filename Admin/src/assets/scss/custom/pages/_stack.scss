@@ -658,6 +658,24 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &--complete {
     color: #22bd73;
   }
+
+  &__dot.is-off {
+    opacity: 0.25;
+  }
+}
+
+// Pointing at a card runs once around its ring.
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tm-card:hover .tm-status__dot {
+    animation: tm-status-run 320ms ease-out;
+  }
+}
+
+@keyframes tm-status-run {
+  40% {
+    opacity: 1;
+    r: 2px;
+  }
 }
 
 
