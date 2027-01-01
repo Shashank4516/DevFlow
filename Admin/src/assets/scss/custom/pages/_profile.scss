@@ -103,12 +103,23 @@
 
 // The board ───────────────────────────────────────────────────────────────────
 
-// Nearly square, on the cards and on everything in them.
-$om-bento-radius: 3px;
+// Apple's corners: the curve eases in and out of the straight edge instead of starting at once.
+// The shape needs a bigger radius to look as round; browsers without it get a plain curve.
+@mixin om-smooth-corner($radius) {
+    border-radius: round($radius * 0.5);
+
+    @supports (corner-shape: squircle) {
+        border-radius: $radius;
+        corner-shape: squircle;
+    }
+}
+
+$om-card-corner: 44px;
+$om-inner-corner: 20px; // smaller, so it follows the card's corner around it
 
 .om-bento {
     .om-set-btn {
-        border-radius: $om-bento-radius;
+        @include om-smooth-corner($om-inner-corner);
     }
 
     display: grid;
@@ -240,7 +251,7 @@ $om-bento-radius: 3px;
             gap: 10px;
             padding: 12px;
             border: 1px solid var(--om-line);
-            border-radius: $om-bento-radius;
+            @include om-smooth-corner($om-inner-corner);
             font-size: 13px;
             font-weight: 600;
             line-height: 18px;
@@ -361,7 +372,7 @@ $om-bento-radius: 3px;
             position: relative;
             min-height: 84px;
             overflow: hidden;
-            border-radius: $om-bento-radius;
+            @include om-smooth-corner($om-inner-corner);
             background-color: var(--om-raised);
         }
 
@@ -444,7 +455,7 @@ $om-bento-radius: 3px;
             height: 44px;
             padding: 0 12px;
             border: 1px solid var(--om-line);
-            border-radius: $om-bento-radius;
+            @include om-smooth-corner($om-inner-corner);
             text-decoration: none;
             color: var(--om-500);
             transition: background-color 120ms ease, color 120ms ease;
@@ -488,7 +499,7 @@ $om-bento-radius: 3px;
     padding: 16px;
     overflow: hidden;
     border: 1px solid var(--om-line);
-    border-radius: $om-bento-radius;
+    @include om-smooth-corner($om-card-corner);
     background-color: var(--om-tile);
     text-align: left;
     animation: om-tile-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
