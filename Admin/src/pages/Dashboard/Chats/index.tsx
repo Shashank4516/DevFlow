@@ -330,10 +330,6 @@ const Index = (props: IndexProps) => {
       <div className="om-chats">
         <header className="om-panel-head">
           <h2 className="om-panel-head__title">Chats</h2>
-          <button type="button" className="om-chats__new" onClick={openCreateChannelModal}>
-            <Plus size={14} aria-hidden />
-            New group
-          </button>
         </header>
         <div className="om-chats__tools">
           <label className="om-chats__search">
@@ -354,13 +350,24 @@ const Index = (props: IndexProps) => {
             )}
           </label>
         </div>
-        <div className="om-chats__tabs" role="group" aria-label="Show">
-          {CHAT_TABS.map(({ id, label }) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
-              {label}
-              {id === "archived" && archiveContacts?.length > 0 && <span>{archiveContacts.length}</span>}
-            </button>
-          ))}
+        <div className="om-chats__bar">
+          <div className="om-chats__tabs" role="group" aria-label="Show">
+            {CHAT_TABS.map(({ id, label }) => (
+              <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
+                {label}
+                {id === "archived" && archiveContacts?.length > 0 && <span>{archiveContacts.length}</span>}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="om-head-btn om-chats__new"
+            onClick={openCreateChannelModal}
+            aria-label="New group"
+            title="New group"
+          >
+            <Plus size={16} aria-hidden />
+          </button>
         </div>
         <AppSimpleBar className="om-chats__scroll">
           {tab !== "archived" ? (
