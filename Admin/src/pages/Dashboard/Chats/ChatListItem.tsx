@@ -83,7 +83,7 @@ const ChatListItem = ({
                   <SeenBot
                     key={lastMessage.time}
                     isSeen={!!lastMessage.read}
-                    size={16}
+                    size={15}
                     label={lastMessage.read ? "Seen" : "Sent"}
                   />
                 )
