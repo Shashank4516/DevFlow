@@ -542,6 +542,13 @@ export const demoContents: Record<string, ReturnType<typeof entry>[]> = {
   ],
 };
 
+const COMMIT_PHOTOS: Record<string, string> = {
+  "rohan-g": avatar4,
+  "aarav-s": avatar12,
+  "vikram-s": avatar5,
+  "shashank-m": avatar1,
+};
+
 const commit = (
   sha: string,
   title: string,
@@ -558,6 +565,7 @@ const commit = (
   author_date: ago(when),
   github_login: login,
   html_url: "#",
+  avatar_url: COMMIT_PHOTOS[login],
 });
 
 export const demoCommits = () => [

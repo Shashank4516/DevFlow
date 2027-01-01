@@ -68,6 +68,8 @@ export const toCommit = c => {
     author_date: c?.commit?.author?.date || "",
     github_login: c?.author?.login || "",
     html_url: c?.html_url || "",
+    parent_sha: c?.parents?.[0]?.sha || "",
+    avatar_url: c?.author?.avatar_url || "",
   };
 };
 

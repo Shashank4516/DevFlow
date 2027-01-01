@@ -1,960 +1,684 @@
 // ─────────────────────────────────────────────────────────
-//  GitHub tab. Neutral, dense, one border colour, one accent.
-//  Colour is used only for meaning: links, the active tab,
-//  the primary action, additions and deletions.
+//  GitHub tab. One pane that shares the project board's header,
+//  toolbar, search and dropdowns (.tm-*, see _stack.scss).
+//  Colour is only for additions and deletions.
 // ─────────────────────────────────────────────────────────
 
 .github-main-workspace {
-    --gh-accent: var(--df-accent);
-    --gh-accent-hover: var(--df-accent-hover);
-    --gh-accent-rgb: var(--df-accent-rgb);
-    --gh-add: #1a7f37;
-    --gh-del: #cf222e;
-    --gh-mod: #9a6700;
+  --gh-add: #1a7f37;
+  --gh-del: #cf222e;
+  --gh-add-bg: rgba(46, 160, 67, 0.12);
+  --gh-del-bg: rgba(248, 81, 73, 0.1);
+  --gh-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-    --gh-bg: #ffffff;
-    --gh-subtle: #fafafa;
-    --gh-hover: #f5f5f5;
-    --gh-border: #e3e3e3;
-    --gh-border-muted: #ebebeb;
-    --gh-fg: #222222;
-    --gh-muted: #5f5f5f;
-    --gh-faint: #767676;
-    --gh-folder: #8a8a8a;
-    --gh-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  font-size: 13px;
+  color: $tm-white;
 
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    min-height: 0;
-    display: flex;
-    overflow: hidden;
-    background: var(--gh-bg);
-    color: var(--gh-fg);
-    font-family: "Manrope", "Segoe UI", Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-    .min-w-0 { min-width: 0; }
+  button {
+    font-family: inherit;
+    color: inherit;
+  }
 
-    button { font: inherit; color: inherit; }
+  a {
+    text-decoration: none;
+  }
 
-    code {
-        padding: 0;
-        background: none;
-        color: inherit;
-        font-family: var(--gh-mono);
-        font-size: 12px;
-    }
+  code {
+    padding: 0;
+    background: none;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+    color: inherit;
+  }
 
-    .is-add { color: var(--gh-add); }
-    .is-del { color: var(--gh-del); }
+  .is-add {
+    color: var(--gh-add);
+  }
+
+  .is-del {
+    color: var(--gh-del);
+  }
 }
 
 body[data-bs-theme="dark"] .github-main-workspace {
-    --gh-add: #3fb950;
-    --gh-del: #f85149;
-    --gh-mod: #d29922;
-
-    --gh-accent: var(--df-accent);
-    --gh-accent-rgb: var(--df-accent-rgb);
-    --gh-bg: #111111;
-    --gh-subtle: #141414;
-    --gh-hover: rgba(255, 255, 255, 0.045);
-    --gh-border: rgba(255, 255, 255, 0.08);
-    --gh-border-muted: rgba(255, 255, 255, 0.06);
-    --gh-fg: #ededed;
-    --gh-muted: #a1a1a1;
-    --gh-faint: #8f8f8f;
-    --gh-folder: #a1a1a1;
+  --gh-add: #3fb950;
+  --gh-del: #f85149;
 }
 
-// ── Primitives ───────────────────────────────────────────
+// ── Header and toolbar ───────────────────────────────────
+.gh-back {
+  flex-shrink: 0;
+  margin-left: -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 
-.gh-box {
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    background: var(--gh-bg);
-    overflow: hidden;
+  .tm-breadcrumb & {
+    color: $tm-gray;
+  }
 
-    &__header {
-        border-bottom: 1px solid var(--gh-border);
-        background: var(--gh-subtle);
-    }
+  &:hover {
+    background: rgba(var(--om-ink-rgb), 0.07);
+  }
 }
 
-.gh-label {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    padding: 0 7px;
-    border: 1px solid var(--gh-border);
-    border-radius: 999px;
-    color: var(--gh-muted);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 18px;
+.gh-chevron {
+  flex-shrink: 0;
+  color: $tm-dark-gray;
 }
 
-.gh-counter {
-    display: inline-block;
-    min-width: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: rgba(128, 128, 128, 0.16);
-    color: var(--gh-fg);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 18px;
-    text-align: center;
+.gh-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $tm-gray;
 }
 
-.gh-avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: rgba(128, 128, 128, 0.2);
-    color: var(--gh-muted);
-    font-weight: 600;
-    line-height: 1;
-}
-
-.gh-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    background: var(--gh-subtle);
-    color: var(--gh-fg);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.1s, border-color 0.1s;
-
-    i { color: var(--gh-muted); font-size: 16px; }
-    &:hover { background: var(--gh-hover); border-color: var(--gh-faint); color: var(--gh-fg); }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    &--primary {
-        border-color: rgba(0, 0, 0, 0.08);
-        background: var(--gh-accent);
-        color: var(--df-on-accent);
-
-        i { color: var(--df-on-accent); }
-        &:hover:not(:disabled) { background: var(--gh-accent-hover); border-color: rgba(0, 0, 0, 0.08); color: var(--df-on-accent); }
-        &:disabled:hover { background: var(--gh-accent); }
-    }
-
-    &--sm { height: 28px; padding: 0 10px; font-size: 12px; }
-    &--lg { height: 40px; padding: 0 18px; font-size: 14px; }
-}
-
-.gh-select {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: 32px;
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    background: var(--gh-subtle);
-    color: var(--gh-fg);
-    cursor: pointer;
-
-    &:hover { border-color: var(--gh-faint); }
-    &:focus-within { border-color: var(--gh-accent); box-shadow: 0 0 0 2px rgba(var(--gh-accent-rgb), 0.25); }
-
-    > i:first-child {
-        position: absolute;
-        left: 9px;
-        color: var(--gh-muted);
-        font-size: 15px;
-        pointer-events: none;
-    }
-
-    select {
-        max-width: 200px;
-        height: 100%;
-        padding: 0 28px 0 30px;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        font-size: 13px;
-        font-weight: 500;
-        appearance: none;
-        cursor: pointer;
-        text-overflow: ellipsis;
-
-        &:focus { outline: none; }
-        option { background: var(--gh-bg); color: var(--gh-fg); }
-    }
-
-    &__caret {
-        position: absolute;
-        right: 8px;
-        color: var(--gh-muted);
-        font-size: 15px;
-        pointer-events: none;
-    }
-
-    &__prefix {
-        padding-left: 10px;
-        color: var(--gh-muted);
-        font-size: 13px;
-        white-space: nowrap;
-    }
-
-    &--commit select {
-        width: 260px;
-        max-width: 260px;
-        padding-left: 6px;
-        font-family: var(--gh-mono);
-        font-size: 12px;
-    }
-}
-
-.gh-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 48px 24px;
-    text-align: center;
-
-    &__icon {
-        margin-bottom: 8px;
-        color: var(--gh-faint);
-        font-size: 28px;
-    }
-
-    &__title { margin: 0 0 4px; color: var(--gh-fg); font-size: 16px; font-weight: 600; }
-    &__text { max-width: 340px; margin: 0; color: var(--gh-muted); font-size: 14px; }
-}
-
-.gh-note {
-    margin: 8px 0 0;
-    color: var(--gh-muted);
-    font-size: 13px;
-
-    &--error { color: var(--gh-del); }
-}
-
-// ── Sidebar ──────────────────────────────────────────────
-
-.gh-sidebar {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    width: 280px;
-    min-height: 0;
-    border-right: 1px solid var(--gh-border);
-    background: var(--gh-subtle);
-    z-index: 2;
-
-    &__head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        height: 56px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--gh-border-muted);
-    }
-
-    &__title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0;
-        color: var(--gh-fg);
-        font-size: 15px;
-        font-weight: 600;
-
-        i { font-size: 22px; }
-    }
-
-    &__user {
-        overflow: hidden;
-        color: var(--gh-muted);
-        font-size: 12px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &__label {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 16px 16px 6px;
-        color: var(--gh-fg);
-        font-size: 13px;
-        font-weight: 600;
-
-        span { color: var(--gh-muted); font-weight: 400; }
-    }
-
-    &__scroll { flex: 1; min-height: 0; }
-
-    &__note {
-        margin: 4px 16px;
-        color: var(--gh-muted);
-        font-size: 13px;
-
-        &--error { color: var(--gh-del); }
-    }
-}
-
-.gh-search {
-    position: relative;
-    display: block;
-    margin: 12px 16px 0;
-
-    i {
-        position: absolute;
-        top: 50%;
-        left: 9px;
-        transform: translateY(-50%);
-        color: var(--gh-muted);
-        font-size: 15px;
-        pointer-events: none;
-    }
-
-    input {
-        width: 100%;
-        height: 32px;
-        padding: 0 10px 0 30px;
-        border: 1px solid var(--gh-border);
-        border-radius: 6px;
-        background: var(--gh-bg);
-        color: var(--gh-fg);
-        font-size: 13px;
-
-        &::placeholder { color: var(--gh-faint); }
-        &:focus { outline: none; border-color: var(--gh-accent); box-shadow: 0 0 0 2px rgba(var(--gh-accent-rgb), 0.25); }
-        &::-webkit-search-cancel-button { display: none; }
-    }
-}
-
-.gh-nav {
-    margin: 0;
-    padding: 0 8px 16px;
-    list-style: none;
-
-    &__item {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        height: 32px;
-        padding: 0 8px;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        font-size: 13px;
-        text-align: left;
-        white-space: nowrap;
-
-        > i { flex-shrink: 0; color: var(--gh-muted); font-size: 15px; }
-        &:hover { background: var(--gh-hover); }
-
-        &.is-active {
-            background: var(--gh-hover);
-            font-weight: 600;
-
-            &::before {
-                content: "";
-                position: absolute;
-                top: 6px;
-                bottom: 6px;
-                left: -8px;
-                width: 3px;
-                border-radius: 0 3px 3px 0;
-                background: var(--gh-accent);
-            }
-        }
-    }
-
-    &__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    &__owner { color: var(--gh-muted); font-weight: 400; }
-    &__name { color: var(--gh-fg); }
-}
-
-// ── Main ─────────────────────────────────────────────────
-
-.gh-main {
-    position: relative;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-
-    &__scroll { flex: 1; min-height: 0; }
-}
-
-.gh-header {
-    flex-shrink: 0;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--gh-border);
-    background: var(--gh-subtle);
-
-    &__row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 56px;
-    }
-
-    &__back {
-        display: none;
-        margin-left: -6px;
-        padding: 0;
-        border: 0;
-        background: none;
-        font-size: 24px;
-    }
-
-    &__icon { flex-shrink: 0; color: var(--gh-muted); font-size: 16px; }
-
-    &__title {
-        display: flex;
-        align-items: center;
-        flex: 1;
-        gap: 4px;
-        font-size: 16px;
-    }
-
-    &__owner {
-        flex-shrink: 0;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--gh-accent) !important;
-
-        &:hover { text-decoration: underline; }
-    }
-
-    &__slash { color: var(--gh-muted); }
-
-    &__name {
-        margin-right: 6px;
-        color: var(--gh-accent);
-        font-weight: 600;
-        text-decoration: none;
-
-        &:hover { color: var(--gh-accent); text-decoration: underline; }
-    }
-
-    &__actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-}
-
-.gh-tabs {
-    display: flex;
-    gap: 4px;
-    margin-bottom: -1px;
-
-    &__tab {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 44px;
-        padding: 0 10px;
-        border: 0;
-        border-bottom: 2px solid transparent;
-        background: none;
-        color: var(--gh-fg);
-        font-size: 14px;
-
-        i { color: var(--gh-muted); font-size: 16px; }
-
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 6px 0;
-            border-radius: 6px;
-            background: transparent;
-            transition: background-color 0.1s;
-            z-index: -1;
-        }
-
-        &:hover::before { background: var(--gh-hover); }
-
-        &.is-active {
-            border-bottom-color: var(--gh-accent);
-            font-weight: 600;
-        }
-    }
-}
-
-// Content lines up with the repo header and tabs on the left edge.
-.gh-page {
-    padding: 24px 24px 48px;
-
-    &__head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 16px;
-
-        h3 { margin: 0; color: var(--gh-fg); font-size: 20px; font-weight: 600; }
-    }
-}
-
-.gh-crumbs {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 12px;
-    font-size: 16px;
-
-    button {
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--gh-accent) !important;
-        font-weight: 600;
-
-        &:hover { text-decoration: underline; }
-    }
-
-    strong { color: var(--gh-fg); }
-    &__sep { color: var(--gh-muted); }
-}
-
-// Latest commit strip on top of the file table
-.gh-latest {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 52px;
-    padding: 0 16px;
-    font-size: 13px;
-
-    > strong { flex-shrink: 0; color: var(--gh-fg); font-weight: 600; }
-    &__msg { flex: 1; min-width: 0; color: var(--gh-muted); }
-
-    &__meta {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-shrink: 0;
-        color: var(--gh-muted);
-    }
-
-    &__history {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        flex-shrink: 0;
-        margin-left: 8px;
-        padding: 4px 6px;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        font-size: 13px;
-
-        i { color: var(--gh-muted); font-size: 16px; }
-        strong { font-weight: 600; }
-        &:hover { background: var(--gh-hover); }
-    }
-}
-
-.gh-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-
-    tr {
-        cursor: pointer;
-
-        + tr td { border-top: 1px solid var(--gh-border-muted); }
-        &:hover td { background: var(--gh-subtle); }
-    }
-
-    td { height: 40px; padding: 0 16px 0 0; vertical-align: middle; }
-
-    &__icon {
-        width: 40px;
-        padding: 0 0 0 16px !important;
-
-        i { display: block; color: var(--gh-muted); font-size: 16px; }
-        i.is-dir { color: var(--gh-folder); }
-    }
-
-    &__link {
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--gh-fg);
-        text-align: left;
-
-        &:hover { color: var(--gh-accent) !important; text-decoration: underline; }
-    }
-
-    &__right {
-        width: 1%;
-        color: var(--gh-muted);
-        font-size: 13px;
-        text-align: right;
-        white-space: nowrap;
-    }
-}
-
-// ── Repository list ──────────────────────────────────────
-
-.gh-repo-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px;
-
-    + .gh-repo-row { border-top: 1px solid var(--gh-border-muted); }
-
-    &__title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
-        button {
-            padding: 0;
-            border: 0;
-            background: none;
-            color: var(--gh-accent) !important;
-            font-size: 16px;
-            font-weight: 600;
-
-            &:hover { text-decoration: underline; }
-        }
-    }
-
-    &__desc { margin: 4px 0 0; color: var(--gh-muted); font-size: 14px; }
-
-    &__meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-top: 8px;
-        color: var(--gh-muted);
-        font-size: 12px;
-
-        span { display: inline-flex; align-items: center; gap: 4px; }
-        i { font-size: 14px; }
-    }
-}
-
-// ── Commits ──────────────────────────────────────────────
-
-.gh-commits {
-    + .gh-commits { margin-top: 24px; }
-
-    &__day {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 8px;
-        color: var(--gh-muted);
-        font-size: 14px;
-        font-weight: 400;
-
-        i { font-size: 16px; }
-    }
-}
-
-.gh-commit {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 10px 16px;
-
-    + .gh-commit { border-top: 1px solid var(--gh-border-muted); }
-    &:hover { background: var(--gh-subtle); }
-
-    &__body { display: flex; flex-direction: column; flex: 1; gap: 4px; }
-
-    &__title {
-        display: block;
-        color: var(--gh-fg);
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-
-        &:hover { color: var(--gh-accent); text-decoration: underline; }
-    }
-
-    &__meta {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--gh-muted);
-        font-size: 12px;
-
-        strong { color: var(--gh-fg); font-weight: 600; }
-    }
-}
-
-.gh-sha {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
+.gh-views {
+  display: flex;
+  gap: 4px;
+
+  button {
     height: 28px;
-    padding: 0 8px;
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    background: var(--gh-subtle);
-    color: var(--gh-muted);
-    font-family: var(--gh-mono);
-    font-size: 12px;
-
-    i { font-size: 14px; }
-    &:hover { border-color: var(--gh-faint); color: var(--gh-fg); }
-}
-
-// ── Changes ──────────────────────────────────────────────
-
-.gh-compare-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    background: var(--gh-subtle);
-
-    &__arrow { color: var(--gh-muted); font-size: 18px; }
-    .gh-btn--primary { margin-left: auto; }
-}
-
-.gh-summary {
-    margin: 16px 0;
-    color: var(--gh-muted);
-    font-size: 14px;
-
-    strong { color: var(--gh-fg); font-weight: 600; }
-    strong.is-add { color: var(--gh-add); }
-    strong.is-del { color: var(--gh-del); }
-}
-
-.gh-split {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-
-    &__side { flex: 0 0 300px; min-width: 0; position: sticky; top: 0; }
-    &__main { flex: 1; min-width: 0; }
-}
-
-.gh-filelist {
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-
-    button {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        min-height: 44px;
-        padding: 4px 8px;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        font-size: 13px;
-        text-align: left;
-
-        &:hover { background: var(--gh-hover); }
-        &.is-active { background: rgba(var(--gh-accent-rgb), 0.12); }
-    }
-
-    &__name {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        line-height: 1.35;
-
-        > span { color: var(--gh-fg); font-weight: 500; }
-        small { color: var(--gh-muted); font-size: 11.5px; }
-    }
-}
-
-.gh-status {
-    flex-shrink: 0;
-    width: 14px;
-    font-family: var(--gh-mono);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-
-    &--green { color: var(--gh-add); }
-    &--red { color: var(--gh-del); }
-    &--orange { color: var(--gh-mod); }
-    &--blue { color: var(--gh-accent); }
-    &--gray { color: var(--gh-muted); }
-}
-
-.gh-nums {
-    display: inline-flex;
-    gap: 6px;
-    flex-shrink: 0;
-    font-family: var(--gh-mono);
-    font-size: 12px;
-}
-
-.gh-panel.gh-diff {
-    border: 1px solid var(--gh-border);
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-.gh-round-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    padding: 0;
+    padding: 0 10px;
     border: 0;
     border-radius: 6px;
     background: none;
-    color: var(--gh-muted);
-    font-size: 15px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 120ms ease, color 120ms ease;
 
-    &:hover { background: var(--gh-hover); color: var(--gh-fg); }
+    &:not([aria-pressed="true"]) {
+      color: $tm-gray;
+    }
+
+    &:hover {
+      color: $tm-white;
+    }
+
+    &[aria-pressed="true"] {
+      background: rgba(var(--om-ink-rgb), 0.08);
+    }
+  }
+}
+
+.gh-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $tm-dark-gray;
+}
+
+.gh-back,
+.gh-views button,
+.gh-icon-btn,
+.gh-row__main,
+.gh-path button,
+.gh-files button {
+  &:focus-visible {
+    outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
+    outline-offset: -2px;
+  }
+}
+
+// ── Lists: repositories, commits, files ──────────────────
+.gh-scroll {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid $tm-border;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+}
+
+.gh-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid $tm-border;
+  background: linear-gradient(rgba(var(--om-ink-rgb), 0.035), rgba(var(--om-ink-rgb), 0.035)) $tm-bg;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 36px;
+  color: $tm-white;
+
+  span {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
+  }
+}
+
+.gh-row {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  border-bottom: 1px solid $tm-border;
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background: rgba(var(--om-ink-rgb), 0.03);
+  }
+
+  &__main {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 0 0 20px;
+    border: 0;
+    background: none;
+    text-align: left;
+
+    > svg {
+      flex-shrink: 0;
+      color: $tm-gray;
+    }
+  }
+
+  // Outranks the link colour, so files and folders match.
+  a.gh-row__main {
+    color: $tm-white;
+  }
+
+  &__id {
+    flex: 0 0 auto;
+    min-width: 46px;
+    font-variant-numeric: tabular-nums;
+    color: $tm-dark-gray;
+  }
+
+  &__title,
+  &__desc {
+    flex: 1 1 0;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__title {
+    font-weight: 500;
+
+    &.is-name {
+      flex: 0 1 auto;
+      font-weight: 600;
+    }
+
+    &.is-quiet {
+      color: $tm-gray;
+    }
+  }
+
+  &__desc {
+    color: $tm-gray;
+  }
+
+  &__side {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: $tm-gray;
+  }
+
+  &__branch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: 120px;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__author {
+    overflow: hidden;
+    max-width: 140px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__time {
+    min-width: 84px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: $tm-dark-gray;
+  }
+
+  &__hint {
+    opacity: 0;
+  }
+
+  &:hover &__hint,
+  &__main:focus-visible &__hint {
+    opacity: 1;
+  }
+
+  .gh-icon-btn {
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+}
+
+.gh-avatar {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(var(--om-ink-rgb), 0.12);
+  font-size: 8px;
+  font-weight: 600;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.gh-icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+
+  .github-main-workspace & {
+    color: $tm-gray;
+
+    &:hover {
+      background: rgba(var(--om-ink-rgb), 0.08);
+      color: $tm-white;
+    }
+  }
+}
+
+.gh-path {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid $tm-border;
+  color: $tm-dark-gray;
+
+  button {
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+
+    &:not(:hover) {
+      color: $tm-gray;
+    }
+  }
+
+  strong {
+    padding: 2px 4px;
+    font-weight: 600;
+    color: $tm-white;
+  }
+}
+
+// ── Changes ──────────────────────────────────────────────
+.gh-changes {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &__head {
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border-bottom: 1px solid $tm-border;
+
+    h2 {
+      margin: 0;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+      color: $tm-white;
+
+      span {
+        margin-right: 8px;
+        font-weight: 400;
+        color: $tm-dark-gray;
+      }
+    }
+  }
+
+  &__body {
+    overflow-y: auto;
+    max-height: 96px;
+    margin: 6px 0 0;
+    line-height: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: $tm-gray;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 8px;
+    line-height: 20px;
+    color: $tm-gray;
+
+    .gh-avatar {
+      margin-right: -8px;
+    }
+  }
+
+  &__split {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+
+.gh-counts {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-files {
+  flex: 0 0 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+
+  .gh-changes & {
+    padding: 8px;
+    border-right: 1px solid $tm-border;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    text-align: left;
+
+    &:hover {
+      background: rgba(var(--om-ink-rgb), 0.05);
+    }
+
+    &.is-active {
+      background: rgba(var(--om-ink-rgb), 0.08);
+    }
+  }
+
+  &__status {
+    flex-shrink: 0;
+    width: 10px;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+    font-weight: 600;
+
+    &:not(.is-add):not(.is-del) {
+      color: $tm-dark-gray;
+    }
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    small {
+      display: block;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      text-overflow: ellipsis;
+      color: $tm-dark-gray;
+    }
+  }
 }
 
 .gh-diff {
-    &__head {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 8px 8px 16px;
-        border-bottom: 1px solid var(--gh-border);
-        background: var(--gh-subtle);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
 
-        .gh-status { width: auto; }
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid $tm-border;
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    span {
+      color: $tm-gray;
     }
+  }
 
-    &__title { display: flex; align-items: baseline; flex: 1; gap: 8px; }
-    &__name { color: var(--gh-fg); font-family: var(--gh-mono); font-size: 12.5px; font-weight: 600; }
-    &__path { color: var(--gh-muted); font-family: var(--gh-mono); font-size: 12px; }
-    &__nums { display: inline-flex; gap: 6px; font-family: var(--gh-mono); font-size: 12px; }
+  &__scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    outline: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
 
-    &__body { overflow-x: auto; }
-
-    &__table {
-        width: 100%;
-        border-collapse: collapse;
-        font-family: var(--gh-mono);
-        font-size: 12px;
-        line-height: 20px;
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px rgba(var(--df-accent-rgb), 0.5);
     }
+  }
 
-    &__ln {
-        width: 1%;
-        min-width: 50px;
-        padding: 0 10px;
-        color: var(--gh-faint);
-        text-align: right;
-        user-select: none;
-        vertical-align: top;
+  table {
+    min-width: 100%;
+    border-collapse: collapse;
+    font-family: var(--gh-mono);
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  td {
+    padding: 0;
+  }
+
+  &__num {
+    width: 1%;
+    min-width: 44px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: $tm-dark-gray;
+    user-select: none;
+
+    .gh-diff & {
+      padding: 0 8px 0 12px;
     }
+  }
 
-    &__code {
-        padding: 0 12px;
+  &__sign {
+    width: 1%;
+    user-select: none;
 
-        pre { margin: 0; overflow: visible; color: var(--gh-fg); font: inherit; white-space: pre; }
+    .gh-diff & {
+      padding: 0 6px;
     }
+  }
+
+  &__code {
+    white-space: pre;
+    tab-size: 4;
+
+    .gh-diff & {
+      padding-right: 20px;
+    }
+  }
+
+  tr.is-add {
+    background: var(--gh-add-bg);
+    color: $tm-white;
+
+    .gh-diff__sign {
+      color: var(--gh-add);
+    }
+  }
+
+  tr.is-del {
+    background: var(--gh-del-bg);
+    color: $tm-white;
+
+    .gh-diff__sign {
+      color: var(--gh-del);
+    }
+  }
+
+  tr.is-hunk {
+    background: rgba(var(--om-ink-rgb), 0.035);
+    line-height: 28px;
+    color: $tm-dark-gray;
+  }
 }
 
-.gh-diff-line {
-    &--add {
-        background: rgba(46, 160, 67, 0.12);
-        .gh-diff__ln { background: rgba(46, 160, 67, 0.2); }
-    }
+// ── Empty, failed, loading ───────────────────────────────
+.gh-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 72px 24px;
+  line-height: 20px;
+  text-align: center;
+  color: $tm-gray;
 
-    &--del {
-        background: rgba(248, 81, 73, 0.12);
-        .gh-diff__ln { background: rgba(248, 81, 73, 0.2); }
-    }
+  strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: $tm-white;
+  }
 
-    &--hunk {
-        background: rgba(var(--gh-accent-rgb), 0.08);
-        pre { color: var(--gh-muted); }
-        .gh-diff__ln { background: rgba(var(--gh-accent-rgb), 0.12); }
-    }
+  .tm-tool-btn {
+    margin-top: 12px;
+  }
+}
+
+.gh-skeleton {
+  padding: 4px 20px;
+
+  span {
+    display: block;
+    height: 12px;
+    margin: 20px 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.04), rgba(var(--om-ink-rgb), 0.09), rgba(var(--om-ink-rgb), 0.04));
+    background-size: 200% 100%;
+    animation: tm-checklist-shimmer 1.2s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-skeleton span {
+    animation: none;
+  }
 }
 
 // ── Not connected ────────────────────────────────────────
+.gh-connect {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
 
-.gh-welcome {
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+  h1 {
+    margin: 12px 0 0;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    color: $tm-white;
+  }
 
-    &__inner { max-width: 400px; text-align: center; }
+  p {
+    max-width: 340px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 21px;
+    color: $tm-gray;
+  }
 
-    &__icon {
-        display: block;
-        margin-bottom: 16px;
-        color: var(--gh-fg);
-        font-size: 48px;
+  // Outranks the workspace's rule that links and buttons inherit their colour.
+  a.tm-btn-primary {
+    padding: 0 14px;
+    color: $tm-on-primary;
+  }
 
-        &.bx-plug { color: var(--gh-mod); }
-    }
-
-    &__title { margin: 0 0 8px; color: var(--gh-fg); font-size: 20px; font-weight: 600; }
-    &__text { margin: 0 0 20px; color: var(--gh-muted); font-size: 14px; }
-    &__fine { margin: 12px 0 0; color: var(--gh-faint); font-size: 12px; }
-}
-
-// ── Responsive ───────────────────────────────────────────
-
-@media (max-width: 1199.98px) {
-    .gh-split { flex-direction: column; align-items: stretch; }
-    .gh-split__side { position: static; flex-basis: auto; }
-    .gh-header__actions .gh-btn span { display: none; }
-    .gh-compare-bar .gh-btn--primary { margin-left: 0; }
-}
-
-@media (max-width: 991.98px) {
-    // Keep the bottom tab bar (60px) reachable while on the GitHub tab.
-    .user-chat.user-chat--github {
-        height: auto;
-        bottom: 60px;
-    }
-
-    .gh-header { padding: 0 16px; }
-}
-
-@media (max-width: 767.98px) {
-    // Behave like Chats on phones: list first, repo replaces it when opened.
-    .gh-sidebar { width: 100%; border-right: 0; }
-    .gh-shell .gh-main { display: none; }
-    .gh-shell:has(.gh-sidebar.has-selection) {
-        .gh-sidebar { display: none; }
-        .gh-main { display: flex; }
-    }
-    .gh-header__back { display: inline-flex; }
-    .gh-header__icon { display: none; }
-    .gh-select select { max-width: 110px; }
-    .gh-latest__msg,
-    .gh-latest__meta { display: none; }
-    .gh-page { padding: 16px 12px 32px; }
+  small {
+    margin-top: 4px;
+    font-size: 12px;
+    color: $tm-dark-gray;
+  }
 }

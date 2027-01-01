@@ -15,11 +15,11 @@ interface PillSelectProps<T extends string | number> {
   onChange: (value: T) => void;
   /** Placeholder for a search box above the options. Leave out for short lists. */
   searchPlaceholder?: string;
+  menuWidth?: number;
 }
 
 const GAP = 4;
 const EDGE = 8;
-const WIDTH = 232;
 
 /** A small pill that opens a dropdown, after shadcn's Select and Combobox. */
 export const PillSelect = <T extends string | number>({
@@ -28,6 +28,7 @@ export const PillSelect = <T extends string | number>({
   value,
   onChange,
   searchPlaceholder,
+  menuWidth = 232,
 }: PillSelectProps<T>) => {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -70,14 +71,14 @@ export const PillSelect = <T extends string | number>({
     const below = window.innerHeight - trigger.bottom - GAP - EDGE;
     const opensUp = height > below && trigger.top > window.innerHeight - trigger.bottom;
     setPosition({
-      left: Math.max(EDGE, Math.min(trigger.left, window.innerWidth - WIDTH - EDGE)),
-      width: WIDTH,
+      left: Math.max(EDGE, Math.min(trigger.left, window.innerWidth - menuWidth - EDGE)),
+      width: menuWidth,
       ...(opensUp
         ? { bottom: window.innerHeight - trigger.top + GAP }
         : { top: trigger.bottom + GAP }),
     });
     (searchRef.current ?? listRef.current)?.focus({ preventScroll: true });
-  }, [isOpen]);
+  }, [isOpen, menuWidth]);
 
   useEffect(() => {
     if (!isOpen) return;
