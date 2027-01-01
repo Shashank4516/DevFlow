@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import classnames from "classnames";
 
-import DotFace, { makeFace, useBlink, type Face, type FaceParts } from "./DotFace";
+import DotFace, { LIGHTS, useBlink, type Lights } from "./DotFace";
 
-/* ─── The family: 8 bodies × 4 dotted faces, in 8 colours ────────────────── */
+/* ─── The family: 8 bodies × 4 visors, in 8 colours ──────────────────────── */
 
 const MID = 24;
 type Radius = (angle: number) => number;
@@ -32,26 +32,21 @@ const squircle = (size: number, squareness: number): Radius => a =>
 const petals = (count: number, size: number, depth: number, turn = 0): Radius => a =>
   size + depth * Math.cos(count * (a - turn));
 
-/** `reach` is how far the face may move before the eyes would leave the body; `y` is where it sits. */
-const BODIES: { path: string; reach: number; y: number }[] = [
+/** `reach` is how far the lights may move on the visor; `y` is where the visor sits, and `visor` its width. */
+const BODIES: { path: string; reach: number; y: number; visor?: number }[] = [
   { path: outline(squircle(20, 3.6)), reach: 1, y: -1 },
   { path: outline(petals(8, 20.2, 1.7)), reach: 0.95, y: 0 },
   { path: outline(() => 21), reach: 1, y: -1 },
-  { path: outline(polygon(3, 17, 2.6)), reach: 0.7, y: 2.5 },
-  { path: outline(petals(4, 19.3, 2.9, Math.PI / 4)), reach: 0.85, y: 0 },
+  { path: outline(polygon(3, 17, 2.6)), reach: 0.7, y: 4, visor: 31 },
+  { path: outline(petals(4, 19.3, 2.9, Math.PI / 4)), reach: 0.6, y: 0, visor: 28 },
   { path: outline(polygon(6, 20.4, 11)), reach: 0.95, y: 0 },
   { path: outline(petals(5, 19.6, 2.4)), reach: 0.8, y: 0.5 },
   { path: outline(() => 21), reach: 1, y: -1 },
 ];
 
-type Look = { open: Face; blink: Face; hover: Face };
-const HAPPY = makeFace({ eyes: "happy", mouth: "smile", hasCheeks: true });
-const look = (eyes: FaceParts["eyes"], mouth: FaceParts["mouth"]): Look => ({
-  open: makeFace({ eyes, mouth, hasCheeks: true }),
-  blink: makeFace({ eyes: "closed", mouth, hasCheeks: true }),
-  hover: HAPPY,
-});
-const FACES = [look("big", "smile"), look("big", "cat"), look("big", "oh"), look(["big", "happy"], "smile")];
+type Look = { open: Lights; blink: Lights; hover: Lights };
+const look = (open: Lights): Look => ({ open, blink: LIGHTS.closed, hover: LIGHTS.smile });
+const FACES = [look(LIGHTS.awake), look(LIGHTS.chill), look(LIGHTS.wide), look(LIGHTS.wink)];
 
 /** Ids count up, so neighbouring groups always differ; a look only repeats after 64 groups. */
 const lookFor = (id: string | number) => {
@@ -66,29 +61,10 @@ const lookFor = (id: string | number) => {
 
 /** Three more bots, one for each status: wide awake, asleep, and not to be bothered. */
 export type BotMood = "active" | "away" | "busy";
-const AWAKE = makeFace({ eyes: "big", mouth: "smile", isSmall: true });
-const ASLEEP = makeFace({ eyes: "closed", mouth: "oh", isSmall: true });
-const GRUMPY = makeFace({ eyes: "small", mouth: "oh", isGrumpy: true, isSmall: true });
 const MOODS: Record<BotMood, { body: (typeof BODIES)[number]; face: Look; color: string }> = {
-  active: {
-    body: BODIES[0],
-    face: {
-      open: AWAKE,
-      blink: makeFace({ eyes: "closed", mouth: "smile", isSmall: true }),
-      hover: makeFace({ eyes: "happy", mouth: "smile", isSmall: true }),
-    },
-    color: "active",
-  },
-  away: { body: BODIES[4], face: { open: ASLEEP, blink: ASLEEP, hover: AWAKE }, color: "away" },
-  busy: {
-    body: BODIES[5],
-    face: {
-      open: GRUMPY,
-      blink: makeFace({ eyes: "closed", mouth: "oh", isGrumpy: true, isSmall: true }),
-      hover: GRUMPY,
-    },
-    color: "busy",
-  },
+  active: { body: BODIES[0], face: look(LIGHTS.awake), color: "active" },
+  away: { body: BODIES[4], face: { ...look(LIGHTS.closed), hover: LIGHTS.awake }, color: "away" },
+  busy: { body: BODIES[5], face: { ...look(LIGHTS.angry), hover: LIGHTS.angry }, color: "busy" },
 };
 
 /* ─── Looking around: one loop moves every bot on the page ─── */
@@ -114,7 +90,7 @@ let idleTimer = 0;
 
 const place = ({ head, face, reach, x, y }: Bot) => {
   head.setAttribute("transform", `translate(${(x * 1.2).toFixed(2)} ${(y * 1.2).toFixed(2)})`);
-  face.setAttribute("transform", `translate(${(x * 4 * reach).toFixed(2)} ${(y * 4 * reach).toFixed(2)})`);
+  face.setAttribute("transform", `translate(${(x * 4 * reach).toFixed(2)} ${(y * 1.8 * reach).toFixed(2)})`);
 };
 
 const aim = () => {
@@ -204,7 +180,7 @@ interface GroupBotProps {
   isBusy?: boolean;
 }
 
-/** A group's icon: a small bot that watches the pointer, blinks, and smiles when pointed at. */
+/** A group's icon: a small bot with lights on its visor. It watches the pointer, blinks, and smiles when pointed at. */
 const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const headRef = useRef<SVGGElement>(null);
@@ -230,6 +206,10 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
     return join(bot);
   }, [body, mood]);
 
+  const middle = MID + body.y - 1;
+  // Status bots are shown small, so their visor is bigger.
+  const width = (body.visor ?? 34) + (mood && !body.visor ? 2 : 0);
+  const height = mood ? 18 : 15;
   return (
     <svg
       ref={svgRef}
@@ -239,9 +219,17 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
     >
       <g ref={headRef}>
         <path className="om-bot__body" d={body.path} />
+        <rect
+          className="om-bot__visor"
+          x={MID - width / 2}
+          y={middle - height / 2}
+          width={width}
+          height={height}
+          rx={7.5}
+        />
         <g ref={faceRef}>
           <g className="om-bot__face">
-            <DotFace {...face} x={MID} y={MID + body.y} />
+            <DotFace {...face} x={MID} y={middle} gap={mood ? 5.2 : 4.5} radius={mood ? 2.6 : 2} />
           </g>
         </g>
       </g>

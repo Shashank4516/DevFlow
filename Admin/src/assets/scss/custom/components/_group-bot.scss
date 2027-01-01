@@ -1,4 +1,4 @@
-// A group's icon: a one-colour bot with dark eyes. Groups made one after another get
+// A group's icon: a one-colour bot with a black visor. Groups made one after another get
 // neighbouring colours, so colours next to each other here are far apart.
 $bot-colors: (
     #4fe0b5, // mint
@@ -12,7 +12,6 @@ $bot-colors: (
 );
 
 .om-bot {
-    --om-dot-ink: var(--om-card);
     display: block;
     width: 100%;
     height: 100%;
@@ -21,6 +20,10 @@ $bot-colors: (
 
     &__body {
         fill: var(--bot);
+    }
+
+    &__visor {
+        fill: #0a0a0a;
     }
 
     &.is-busy &__face {
@@ -55,6 +58,7 @@ $bot-colors: (
 
 .om-bot--away {
     --bot: var(--om-tone-amber);
+    --om-dot-ink: #a8a8a8; // Dimmed while it sleeps.
 
     .om-bot__body {
         transform-origin: 24px 44px;
@@ -180,11 +184,11 @@ $bot-colors: (
 
 @keyframes om-bot-read {
     from {
-        transform: translateX(-3px);
+        transform: translateX(-2px);
     }
 
     to {
-        transform: translateX(3px);
+        transform: translateX(2px);
     }
 }
 

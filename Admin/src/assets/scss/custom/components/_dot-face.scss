@@ -1,19 +1,10 @@
-// The dotted faces of all bots (DotFace.tsx). Each dot knows which faces it belongs to.
+// The lights on the visors of all bots (DotFace.tsx). Each dot knows which faces it belongs to.
 .om-dot {
-    fill: var(--om-dot-ink, #0a0a0a);
+    fill: var(--om-dot-ink, #fff);
     transform: scale(0);
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 70ms ease-out;
-
-    &.is-sparkle {
-        fill: var(--om-dot-sparkle, #fff);
-    }
-
-    &.is-cheek {
-        fill: #ffa0b4;
-        opacity: 0.85;
-    }
 
     &.is-open {
         transform: none;

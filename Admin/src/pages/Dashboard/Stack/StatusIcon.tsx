@@ -1,33 +1,16 @@
 import React from "react";
 import classnames from "classnames";
 
-import DotFace, { makeFace, useBlink, type Face } from "../../../components/DotFace";
+import DotFace, { LIGHTS, useBlink, type Lights } from "../../../components/DotFace";
 
 /** `blink` is what the face changes to, `lasts` for how long (seconds). */
-const FACES: Record<string, { open: Face; blink: Face; lasts: number }> = {
-  // Asleep; opens one eye for a moment
-  todo: {
-    open: makeFace({ eyes: "closed", mouth: "oh", isSmall: true }),
-    blink: makeFace({ eyes: ["closed", "big"], mouth: "oh", isSmall: true }),
-    lasts: 0.45,
-  },
-  inprogress: {
-    open: makeFace({ eyes: "big", mouth: "smile", isSmall: true }),
-    blink: makeFace({ eyes: "closed", mouth: "smile", isSmall: true }),
-    lasts: 0.13,
-  },
-  // Looks closely, with one eye bigger
-  review: {
-    open: makeFace({ eyes: ["big", "small"], mouth: "oh", isSmall: true }),
-    blink: makeFace({ eyes: "closed", mouth: "oh", isSmall: true }),
-    lasts: 0.13,
-  },
-  // Beams, and winks
-  complete: {
-    open: makeFace({ eyes: "happy", mouth: "smile", isSmall: true }),
-    blink: makeFace({ eyes: ["big", "happy"], mouth: "smile", isSmall: true }),
-    lasts: 0.35,
-  },
+const FACES: Record<string, { open: Lights; blink: Lights; lasts: number }> = {
+  // Asleep, its lights dimmed; opens one eye for a moment
+  todo: { open: LIGHTS.closed, blink: LIGHTS.wink, lasts: 0.45 },
+  inprogress: { open: LIGHTS.awake, blink: LIGHTS.closed, lasts: 0.13 },
+  review: { open: LIGHTS.inspect, blink: LIGHTS.closed, lasts: 0.13 },
+  // Smiles, and winks
+  complete: { open: LIGHTS.smile, blink: LIGHTS.wink, lasts: 0.35 },
 };
 
 interface StatusIconProps {
@@ -37,7 +20,7 @@ interface StatusIconProps {
   isStill?: boolean;
 }
 
-/** Status as a small bot with a dotted face: asleep, working, inspecting or happy. */
+/** Status as a small bot with lights on its visor: asleep, working, inspecting or happy. */
 export const StatusIcon = ({ status, size = 20, isStill }: StatusIconProps) => {
   const look = FACES[status] ? status : "todo";
   const { open, blink, lasts } = FACES[look];
@@ -52,7 +35,8 @@ export const StatusIcon = ({ status, size = 20, isStill }: StatusIconProps) => {
       aria-hidden="true"
     >
       <rect x="0.6" y="0.6" width="18.8" height="18.8" rx="5.8" />
-      <DotFace open={open} blink={blink} x={10} y={9.4} scale={0.44} />
+      <rect className="tm-status__visor" x="2.4" y="5.6" width="15.2" height="8.2" rx="3.6" />
+      <DotFace open={open} blink={blink} x={10} y={9.7} gap={2.3} radius={1.15} />
     </svg>
   );
 };
