@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import classnames from "classnames";
 
-import DotFace, { DOT_EYES, useBlink, type DotRows } from "./DotFace";
+import DotFace, { makeFace, useBlink, type Face, type FaceParts } from "./DotFace";
 
 /* ─── The family: 8 bodies × 4 dotted faces, in 8 colours ────────────────── */
 
@@ -44,15 +44,14 @@ const BODIES: { path: string; reach: number; y: number }[] = [
   { path: outline(() => 21), reach: 1, y: -1 },
 ];
 
-const EYES: DotRows[] = [DOT_EYES.tall, DOT_EYES.square, DOT_EYES.flat, DOT_EYES.uneven];
-/** What each pair of eyes looks like mid-blink. */
-const BLINKS = new Map<DotRows, DotRows>([
-  [DOT_EYES.tall, ["#..#"]],
-  [DOT_EYES.square, DOT_EYES.flat],
-  [DOT_EYES.flat, ["....."]],
-  [DOT_EYES.uneven, [".....", "##.##"]],
-  [DOT_EYES.angry, DOT_EYES.flat],
-]);
+type Look = { open: Face; blink: Face; hover: Face };
+const HAPPY = makeFace({ eyes: "happy", mouth: "smile", hasCheeks: true });
+const look = (eyes: FaceParts["eyes"], mouth: FaceParts["mouth"]): Look => ({
+  open: makeFace({ eyes, mouth, hasCheeks: true }),
+  blink: makeFace({ eyes: "closed", mouth, hasCheeks: true }),
+  hover: HAPPY,
+});
+const FACES = [look("big", "smile"), look("big", "cat"), look("big", "oh"), look(["big", "happy"], "smile")];
 
 /** Ids count up, so neighbouring groups always differ; a look only repeats after 64 groups. */
 const lookFor = (id: string | number) => {
@@ -62,15 +61,34 @@ const lookFor = (id: string | number) => {
     : Array.from(text).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 1000003, 7);
   const round = Math.floor(n / 8);
   // The colours live in _group-bot.scss.
-  return { body: BODIES[n % 8], eyes: EYES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
+  return { body: BODIES[n % 8], face: FACES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
 };
 
 /** Three more bots, one for each status: wide awake, asleep, and not to be bothered. */
 export type BotMood = "active" | "away" | "busy";
-const MOODS: Record<BotMood, { body: (typeof BODIES)[number]; eyes: DotRows; color: string }> = {
-  active: { body: BODIES[0], eyes: DOT_EYES.tall, color: "active" },
-  away: { body: { ...BODIES[4], y: 0 }, eyes: DOT_EYES.flat, color: "away" },
-  busy: { body: BODIES[5], eyes: DOT_EYES.angry, color: "busy" },
+const AWAKE = makeFace({ eyes: "big", mouth: "smile", isSmall: true });
+const ASLEEP = makeFace({ eyes: "closed", mouth: "oh", isSmall: true });
+const GRUMPY = makeFace({ eyes: "small", mouth: "oh", isGrumpy: true, isSmall: true });
+const MOODS: Record<BotMood, { body: (typeof BODIES)[number]; face: Look; color: string }> = {
+  active: {
+    body: BODIES[0],
+    face: {
+      open: AWAKE,
+      blink: makeFace({ eyes: "closed", mouth: "smile", isSmall: true }),
+      hover: makeFace({ eyes: "happy", mouth: "smile", isSmall: true }),
+    },
+    color: "active",
+  },
+  away: { body: BODIES[4], face: { open: ASLEEP, blink: ASLEEP, hover: AWAKE }, color: "away" },
+  busy: {
+    body: BODIES[5],
+    face: {
+      open: GRUMPY,
+      blink: makeFace({ eyes: "closed", mouth: "oh", isGrumpy: true, isSmall: true }),
+      hover: GRUMPY,
+    },
+    color: "busy",
+  },
 };
 
 /* ─── Looking around: one loop moves every bot on the page ─── */
@@ -191,7 +209,7 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const headRef = useRef<SVGGElement>(null);
   const faceRef = useRef<SVGGElement>(null);
-  const { body, eyes, color } = mood ? MOODS[mood] : lookFor(id);
+  const { body, face, color } = mood ? MOODS[mood] : lookFor(id);
   const isBlinking = useBlink(0.13, mood === "away");
 
   useEffect(() => {
@@ -223,15 +241,7 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
         <path className="om-bot__body" d={body.path} />
         <g ref={faceRef}>
           <g className="om-bot__face">
-            <DotFace
-              open={eyes}
-              blink={BLINKS.get(eyes)}
-              hover={mood === "busy" ? eyes : mood === "away" ? DOT_EYES.tall : DOT_EYES.smile}
-              x={MID}
-              y={MID + body.y}
-              gap={5.6}
-              radius={2.7}
-            />
+            <DotFace {...face} x={MID} y={MID + body.y} />
           </g>
         </g>
       </g>

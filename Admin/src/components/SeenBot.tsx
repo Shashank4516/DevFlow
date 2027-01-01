@@ -1,7 +1,16 @@
 import React, { useState } from "react";
 import classnames from "classnames";
 
-import DotFace, { DOT_EYES } from "./DotFace";
+import DotFace, { type Face } from "./DotFace";
+
+/** Two round eyes, looking up at the message. */
+const OPEN: Face = [4.1, 11.9].flatMap(x => [
+  { x, y: 8, r: 3.3 },
+  { x: x + 0.5, y: 7, r: 1.5, tone: "sparkle" as const },
+]);
+const CLOSED: Face = [4.1, 11.9].flatMap(x =>
+  [-1, 0, 1].map(step => ({ x: x + step * 2.1, y: step ? 7.6 : 8.6, r: 1 })),
+);
 
 interface SeenBotProps {
   isSeen: boolean;
@@ -27,11 +36,11 @@ const SeenBot = ({ isSeen, size = 16, label }: SeenBotProps) => {
     >
       <g className="om-seen-bot__gaze">
         <g className="om-seen-bot__eyes">
-          <DotFace open={DOT_EYES.tall} x={8} y={8} gap={2.7} radius={1.25} />
+          <DotFace open={OPEN} x={0} y={0} />
         </g>
       </g>
       <g className="om-seen-bot__lids">
-        <DotFace open={DOT_EYES.flat} x={8} y={8} gap={2.7} radius={1.25} />
+        <DotFace open={CLOSED} x={0} y={0} />
       </g>
     </svg>
   );

@@ -1,16 +1,33 @@
 import React from "react";
 import classnames from "classnames";
 
-import DotFace, { DOT_EYES, useBlink, type DotRows } from "../../../components/DotFace";
+import DotFace, { makeFace, useBlink, type Face } from "../../../components/DotFace";
 
 /** `blink` is what the face changes to, `lasts` for how long (seconds). */
-const FACES: Record<string, { open: DotRows; blink: DotRows; lasts: number }> = {
-  // Asleep; opens its eyes for a moment
-  todo: { open: DOT_EYES.flat, blink: [".#.#.", ".#.#.", "....."], lasts: 0.45 },
-  inprogress: { open: [".#.#.", ".#.#.", ".#.#."], blink: DOT_EYES.flat, lasts: 0.13 },
-  review: { open: DOT_EYES.uneven, blink: [".....", "##.##"], lasts: 0.13 },
-  // Smiles, and winks
-  complete: { open: DOT_EYES.smile, blink: DOT_EYES.wink, lasts: 0.22 },
+const FACES: Record<string, { open: Face; blink: Face; lasts: number }> = {
+  // Asleep; opens one eye for a moment
+  todo: {
+    open: makeFace({ eyes: "closed", mouth: "oh", isSmall: true }),
+    blink: makeFace({ eyes: ["closed", "big"], mouth: "oh", isSmall: true }),
+    lasts: 0.45,
+  },
+  inprogress: {
+    open: makeFace({ eyes: "big", mouth: "smile", isSmall: true }),
+    blink: makeFace({ eyes: "closed", mouth: "smile", isSmall: true }),
+    lasts: 0.13,
+  },
+  // Looks closely, with one eye bigger
+  review: {
+    open: makeFace({ eyes: ["big", "small"], mouth: "oh", isSmall: true }),
+    blink: makeFace({ eyes: "closed", mouth: "oh", isSmall: true }),
+    lasts: 0.13,
+  },
+  // Beams, and winks
+  complete: {
+    open: makeFace({ eyes: "happy", mouth: "smile", isSmall: true }),
+    blink: makeFace({ eyes: ["big", "happy"], mouth: "smile", isSmall: true }),
+    lasts: 0.35,
+  },
 };
 
 interface StatusIconProps {
@@ -35,7 +52,7 @@ export const StatusIcon = ({ status, size = 20, isStill }: StatusIconProps) => {
       aria-hidden="true"
     >
       <rect x="0.6" y="0.6" width="18.8" height="18.8" rx="5.8" />
-      <DotFace open={open} blink={blink} x={10} y={10} gap={3.1} radius={1.45} />
+      <DotFace open={open} blink={blink} x={10} y={9.4} scale={0.44} />
     </svg>
   );
 };

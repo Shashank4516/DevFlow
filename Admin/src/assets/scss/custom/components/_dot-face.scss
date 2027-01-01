@@ -6,6 +6,15 @@
     transform-origin: center;
     transition: transform 70ms ease-out;
 
+    &.is-sparkle {
+        fill: var(--om-dot-sparkle, #fff);
+    }
+
+    &.is-cheek {
+        fill: #ffa0b4;
+        opacity: 0.85;
+    }
+
     &.is-open {
         transform: none;
     }
