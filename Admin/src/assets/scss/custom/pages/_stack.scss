@@ -658,10 +658,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &--complete {
     color: #22bd73;
   }
-
-  &__tick {
-    stroke: #ffffff;
-  }
 }
 
 
@@ -854,7 +850,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     color: $tm-white;
 
     .tm-status {
-      margin-top: 2.5px;
+      margin-top: 1.5px;
     }
 
     span {

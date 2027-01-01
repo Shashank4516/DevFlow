@@ -210,7 +210,7 @@ const Notifications = () => {
             {item.task && (
               <span className="om-notif__task" title={item.task.status}>
                 {item.task.code}
-                <StatusIcon status={STATUS_IDS[item.task.status] ?? "todo"} size={12} />
+                <StatusIcon status={STATUS_IDS[item.task.status] ?? "todo"} size={14} />
                 <span className="visually-hidden">{item.task.status}</span>
               </span>
             )}
