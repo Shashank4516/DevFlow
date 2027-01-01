@@ -30,10 +30,18 @@ import ChatUser from "./ChatUser";
 import ChatChannel from "./ChatChannel";
 import classnames from "classnames";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
-// Figma: Omega - HR Chat Dashboard, "Inbox message" (228:1672) and search (228:1677).
-import moreIcon from "../../../assets/images/omega/more-horizontal.svg";
-import searchIcon from "../../../assets/images/omega/search.svg";
-import sortIcon from "../../../assets/images/omega/sort.svg";
+import {
+  Archive as ArchiveIcon,
+  Check,
+  ChevronLeft,
+  Ellipsis,
+  ListFilter,
+  MessageSquare,
+  Plus,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 
 type ChatFilter = "all" | "personal" | "groups";
 const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
@@ -293,23 +301,23 @@ const Index = (props: IndexProps) => {
 
   return (
     <>
-      <div className="ws-chats om-inbox">
+      <div className="om-chats">
         <header className="om-panel-head">
-          <h2 className="om-panel-head__title">Inbox message</h2>
+          <h2 className="om-panel-head__title">Chats</h2>
           <Dropdown isOpen={menuOpen} toggle={() => setMenuOpen(open => !open)}>
-            <DropdownToggle tag="button" type="button" className="om-square-btn" aria-label="Inbox options">
-              <img src={moreIcon} alt="" width={14} height={14} />
+            <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label="Chat list options">
+              <Ellipsis size={16} />
             </DropdownToggle>
             <DropdownMenu end className="app-menu">
               <DropdownItem className="app-menu__item" onClick={openCreateChannelModal}>
-                <i className="bx bx-group"></i>
+                <Users size={15} />
                 New group
               </DropdownItem>
               <DropdownItem
                 className="app-menu__item"
                 onClick={() => onChangeTab(active === CHATS_TABS.ARCHIVE ? CHATS_TABS.DEFAULT : CHATS_TABS.ARCHIVE)}
               >
-                <i className={active === CHATS_TABS.ARCHIVE ? "bx bx-chat" : "bx bx-archive"}></i>
+                {active === CHATS_TABS.ARCHIVE ? <MessageSquare size={15} /> : <ArchiveIcon size={15} />}
                 {active === CHATS_TABS.ARCHIVE ? "Back to chats" : "Archived chats"}
                 {active !== CHATS_TABS.ARCHIVE && (archiveContacts || []).length > 0 && (
                   <span className="app-menu__count">{archiveContacts.length}</span>
@@ -318,28 +326,33 @@ const Index = (props: IndexProps) => {
             </DropdownMenu>
           </Dropdown>
         </header>
-        <div className="om-search-row">
-          <label className="om-search">
-            <span className="visually-hidden">Search chat</span>
+        <div className="om-chats__tools">
+          <label className="om-chats__search">
+            <Search size={14} aria-hidden />
+            <span className="visually-hidden">Search chats</span>
             <input
               type="search"
               id="serachChatUser"
-              placeholder="Search chat"
+              placeholder="Search chats…"
               value={query}
               onChange={e => setQuery(e.target.value)}
               autoComplete="off"
             />
-            <img src={searchIcon} alt="" width={16} height={16} />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
+                <X size={14} />
+              </button>
+            )}
           </label>
           <Dropdown isOpen={filterOpen} toggle={() => setFilterOpen(open => !open)}>
             <DropdownToggle
               tag="button"
               type="button"
-              className={classnames("om-filter-btn", { "is-active": filter !== "all" })}
+              className={classnames("om-head-btn", { "is-active": filter !== "all" })}
               aria-label={`Show: ${CHAT_FILTERS.find(f => f.id === filter)?.label}`}
               title="Filter chats"
             >
-              <img src={sortIcon} alt="" width={16} height={16} />
+              <ListFilter size={16} />
             </DropdownToggle>
             <DropdownMenu end className="app-menu">
               {CHAT_FILTERS.map(f => (
@@ -352,20 +365,20 @@ const Index = (props: IndexProps) => {
                     onChangeTab(CHATS_TABS.DEFAULT);
                   }}
                 >
-                  <i className={filter === f.id ? "bx bx-check" : "bx bx-blank"}></i>
+                  <Check size={15} style={{ opacity: filter === f.id ? 1 : 0 }} />
                   {f.label === "All" ? "All chats" : f.label}
                 </DropdownItem>
               ))}
             </DropdownMenu>
           </Dropdown>
         </div>
-        <AppSimpleBar className="chat-room-list ws-chat-scroll">
+        <AppSimpleBar className="om-chats__scroll">
           {active === CHATS_TABS.DEFAULT && (
             <>
               {pinned.length > 0 && (
-                <section className="ws-section">
-                  <h5 className="ws-section__title">Pinned</h5>
-                  <ul className="list-unstyled chat-list chat-user-list">
+                <section className="om-chats__section">
+                  <h5 className="om-chats__label">Pinned</h5>
+                  <ul className="om-chats__list">
                     {pinned.map((user: any) => (
                       <ChatUser
                         key={`p-${user.id}`}
@@ -380,22 +393,22 @@ const Index = (props: IndexProps) => {
                 </section>
               )}
 
-              <section className="ws-section">
-                <h5 className="ws-section__title">
-                  All messages
+              <section className="om-chats__section">
+                <h5 className="om-chats__label">
+                  {filter === "groups" ? "Groups" : filter === "personal" ? "Direct messages" : "Recent"}
                   {filter === "groups" && (
                     <button
                       type="button"
-                      className="ws-section__add"
+                      className="om-head-btn"
                       onClick={openCreateChannelModal}
                       aria-label="Create group"
                       title="Create group"
                     >
-                      <i className="bx bx-plus" />
+                      <Plus size={14} />
                     </button>
                   )}
                 </h5>
-                <ul className="list-unstyled chat-list chat-user-list">
+                <ul className="om-chats__list">
                   {messageRows.map(({ isChannel, chat }) =>
                     isChannel ? (
                       <ChatChannel
@@ -420,8 +433,8 @@ const Index = (props: IndexProps) => {
                   <p className="om-empty">No chats match “{query}”.</p>
                 )}
                 {!query && filter === "groups" && messageRows.length === 0 && (
-                  <button type="button" className="ws-empty-action" onClick={openCreateChannelModal}>
-                    <i className="bx bx-plus" /> Create your first group
+                  <button type="button" className="om-chats__create" onClick={openCreateChannelModal}>
+                    <Plus size={14} /> Create your first group
                   </button>
                 )}
               </section>
@@ -436,10 +449,10 @@ const Index = (props: IndexProps) => {
               />
               <button
                 type="button"
-                className="chat-archive-link"
+                className="om-chats__create"
                 onClick={() => onChangeTab(CHATS_TABS.DEFAULT)}
               >
-                <i className="bx bx-chevron-left" />
+                <ChevronLeft size={14} />
                 <span>Back to chats</span>
               </button>
             </>

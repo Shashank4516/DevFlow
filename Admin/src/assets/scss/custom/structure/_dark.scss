@@ -79,49 +79,7 @@ body[data-bs-theme="dark"] {
         background-color: var(--om-page);
     }
 
-    // Messages: raised bubbles on the darker message area; mine a step lighter.
-    .om-shell .chat-conversation {
-        .conversation-list .ctext-wrap-content,
-        .right .conversation-list .ctext-wrap .ctext-wrap-content {
-            background-color: var(--om-raised);
-            box-shadow: none;
-        }
-
-        .right .conversation-list .ctext-wrap .ctext-wrap-content {
-            border-color: transparent;
-            background-color: #292929;
-        }
-
-        .right .conversation-list .ctext-wrap .ctext-wrap-content.github-repo-msg {
-            border: 0;
-            background-color: transparent;
-        }
-
-        .om-typing {
-            background-color: var(--om-raised);
-            box-shadow: none;
-        }
-
-        .om-file {
-            border-color: var(--om-line);
-            background-color: rgba(255, 255, 255, 0.03);
-        }
-    }
-
-    .om-composer,
-    .om-composer-wrap .voice-recorder,
-    .om-shell .chat-input-section.om-composer-wrap .chat-input-collapse {
-        background-color: var(--om-raised);
-    }
-
-    .om-day span,
-    .om-shell .chat-conversation .chat-conversation-list > li.imsg-time-label.om-day span {
-        background-color: var(--om-raised);
-        color: var(--om-500);
-    }
-
     // Fields on panels sit one step up, like Linear's inputs.
-    .om-search,
     .friend-search__field,
     .group-modal input[type="text"],
     .group-modal textarea {

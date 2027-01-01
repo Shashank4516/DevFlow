@@ -4,12 +4,26 @@ import {
   DropdownToggle,
   DropdownMenu,
   DropdownItem,
-  Input,
-  Button,
-  UncontrolledTooltip,
 } from "reactstrap";
 import { Link } from "react-router-dom";
 import classnames from "classnames";
+import {
+  Archive,
+  ArchiveRestore,
+  Bell,
+  BellOff,
+  ChevronLeft,
+  ChevronDown,
+  Ellipsis,
+  Hash,
+  Info,
+  Phone,
+  Pin,
+  Search,
+  Trash2,
+  Video,
+  X,
+} from "lucide-react";
 
 // hooks
 import { useRedux } from "../../../hooks/index";
@@ -30,14 +44,6 @@ import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 import TypingDots from "../../../components/TypingDots";
 
-// Figma: WordSnap - Message Dashboard, chat header (node 22:1233).
-// Figma: Omega - HR Chat Dashboard, chat header (228:2060).
-import callIcon from "../../../assets/images/omega/head-call.svg";
-import searchIcon from "../../../assets/images/omega/head-search.svg";
-import kebabIcon from "../../../assets/images/omega/head-kebab.svg";
-import onlineDot from "../../../assets/images/omega/head-online.svg";
-import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
-
 const STATUS_LABELS: Record<string, string> = {
   [STATUS_TYPES.ACTIVE]: "Online",
   [STATUS_TYPES.AWAY]: "Away",
@@ -55,34 +61,10 @@ const ProfileImage = ({
   onOpenUserDetails,
   isChannel,
 }: ProfileImageProps) => {
-  // const fullName = !isChannel
-  //   ? chatUserDetails.firstName
-  //     ? `${chatUserDetails.firstName} ${chatUserDetails.lastName}`
-  //     : "-"
-  //   : chatUserDetails.name;
-  const fullName = !isChannel 
-  ? 
-  chatUserDetails.firstName ? `${chatUserDetails.firstName} ${chatUserDetails.lastName}` : "-"
-  : 
-  chatUserDetails.name;
-  const shortName = !isChannel
-  ? chatUserDetails.firstName
-  ? `${chatUserDetails.firstName.charAt(
-    0
-    )}${chatUserDetails.lastName.charAt(0)}`
-    : "-"
-    : "#";
-
-  const colors = [
-    "bg-primary",
-    "bg-danger",
-    "bg-info",
-    "bg-warning",
-    "bg-secondary",
-    "bg-pink",
-    "bg-purple",
-  ];
-  const [color] = useState(Math.floor(Math.random() * colors.length));
+  const fullName = isChannel
+    ? chatUserDetails.name
+    : `${chatUserDetails.firstName || ""} ${chatUserDetails.lastName || ""}`.trim() || "-";
+  const initials = `${chatUserDetails.firstName?.charAt(0) || ""}${chatUserDetails.lastName?.charAt(0) || ""}`;
 
   const isOnline =
     chatUserDetails.status && chatUserDetails.status === STATUS_TYPES.ACTIVE;
@@ -102,15 +84,15 @@ const ProfileImage = ({
         className="user-chat-back d-lg-none"
         aria-label="Back to chats"
       >
-        <i className="bx bx-chevron-left align-middle"></i>
+        <ChevronLeft size={20} />
       </Link>
-      <button type="button" className="om-chat-who__avatar user-profile-show" onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
+      <button type="button" className={classnames("om-chat-who__avatar user-profile-show", { "is-channel": isChannel })} onClick={onOpenUserDetails} aria-label={`Details for ${fullName}`}>
         {chatUserDetails.profileImage ? (
           <img src={chatUserDetails.profileImage} alt="" />
         ) : isChannel ? (
-          <img src={groupAvatar} alt="" />
+          <Hash size={16} aria-hidden />
         ) : (
-          <span className={classnames("om-chat-who__initials", colors[color])}>{shortName}</span>
+          initials || "?"
         )}
       </button>
       <div className="om-chat-who__text">
@@ -118,7 +100,7 @@ const ProfileImage = ({
           <Link to="#" onClick={onOpenUserDetails} className="om-chat-who__name user-profile-show">
             {fullName}
           </Link>
-          {role && <span className="om-chat-who__role">~ {role}</span>}
+          {role && <span className="om-chat-who__role">{role}</span>}
         </h6>
         <p className={classnames("om-chat-who__status", { "is-typing": !!typing, "is-online": isOnline })}>
           {typing ? (
@@ -127,10 +109,10 @@ const ProfileImage = ({
               {typing}
             </span>
           ) : isChannel ? (
-            <span>{members} members</span>
+            <span>{members} {members === 1 ? "member" : "members"}</span>
           ) : (
             <>
-              {isOnline && <img src={onlineDot} alt="" width={4} height={4} />}
+              <i className="om-presence" aria-hidden />
               <span>{statusLabel}</span>
             </>
           )}
@@ -170,21 +152,21 @@ const More = ({
 
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggle}>
-      <DropdownToggle tag="button" type="button" className="om-head-btn om-head-btn--kebab" aria-label="More options">
-        <img src={kebabIcon} alt="" width={2.9} height={13.9} />
+      <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label="More options">
+        <Ellipsis size={16} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
         <DropdownItem className="app-menu__item" onClick={onVideoCall}>
-          <i className="bx bx-video"></i>
+          <Video size={15} />
           {isChannel ? "Group video call" : "Video call"}
         </DropdownItem>
         <DropdownItem divider />
         <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
-          <i className={isChannel ? "bx bx-info-circle" : "bx bx-user-circle"}></i>
+          <Info size={15} />
           {isChannel ? "Channel info" : "Contact info"}
         </DropdownItem>
         <DropdownItem className="app-menu__item" onClick={onOpenPinnedTab}>
-          <i className="bx bx-pin"></i>
+          <Pin size={15} />
           Pinned messages
           {pinnedCount > 0 && <span className="app-menu__count">{pinnedCount}</span>}
         </DropdownItem>
@@ -196,7 +178,7 @@ const More = ({
             closeMenu();
           }}
         >
-          <i className={isArchive ? "bx bx-archive-out" : "bx bx-archive"}></i>
+          {isArchive ? <ArchiveRestore size={15} /> : <Archive size={15} />}
           {isArchive ? "Unarchive chat" : "Archive chat"}
         </DropdownItem>
         <DropdownItem
@@ -206,7 +188,7 @@ const More = ({
             closeMenu();
           }}
         >
-          <i className={isMuted ? "bx bx-bell" : "bx bx-bell-off"}></i>
+          {isMuted ? <Bell size={15} /> : <BellOff size={15} />}
           {isMuted ? "Unmute notifications" : "Mute notifications"}
         </DropdownItem>
         <DropdownItem divider />
@@ -217,7 +199,7 @@ const More = ({
             closeMenu();
           }}
         >
-          <i className="bx bx-trash"></i>
+          <Trash2 size={15} />
           Delete chat
         </DropdownItem>
       </DropdownMenu>
@@ -310,7 +292,7 @@ const UserHead = ({
     clearHighlight();
     if (!q) return;
     const hits = Array.from(
-      document.querySelectorAll<HTMLElement>("#chat-conversation-list .ctext-content"),
+      document.querySelectorAll<HTMLElement>("#chat-conversation-list .om-msg__text"),
     )
       .filter(el => (el.textContent || "").toLowerCase().includes(q))
       .reverse();
@@ -320,7 +302,7 @@ const UserHead = ({
     }
     findIndex.current = (findIndex.current + 1) % hits.length;
     const hit = hits[findIndex.current];
-    hit.closest(".ctext-wrap-content")?.classList.add("om-find-hit");
+    hit.closest(".om-msg__row")?.classList.add("om-find-hit");
     hit.scrollIntoView({ block: "center", behavior: "smooth" });
     setFindStatus(`${findIndex.current + 1} of ${hits.length}`);
   };
@@ -356,22 +338,29 @@ const UserHead = ({
                 onFindNext();
               }}
             >
-              <Input
+              <Search size={14} aria-hidden />
+              <input
                 type="search"
-                bsSize="sm"
                 autoFocus
-                placeholder="Find in chat"
+                placeholder="Find in chat…"
                 value={findText}
                 onChange={e => {
                   setFindText(e.target.value);
+                  setFindStatus("");
                   findIndex.current = -1;
                 }}
                 onKeyDown={e => e.key === "Escape" && onCloseFind()}
                 aria-label="Find in this chat"
               />
               <span className="om-find__count" aria-live="polite">
-                {findText ? findStatus : ""}
+                {findStatus}
               </span>
+              <button type="submit" disabled={!findText.trim()} title="Next result" aria-label="Next result">
+                <ChevronDown size={14} />
+              </button>
+              <button type="button" onClick={onCloseFind} title="Close" aria-label="Close search">
+                <X size={14} />
+              </button>
             </form>
           )}
           <button
@@ -381,7 +370,7 @@ const UserHead = ({
             aria-label={isChannel ? "Group call" : "Audio call"}
             title={isChannel ? "Group call" : "Audio call"}
           >
-            <img src={callIcon} alt="" width={18} height={18} />
+            <Phone size={16} />
           </button>
           <button
             type="button"
@@ -391,7 +380,7 @@ const UserHead = ({
             aria-pressed={isFinding}
             title="Find in chat"
           >
-            <img src={searchIcon} alt="" width={18} height={18} />
+            <Search size={16} />
           </button>
           <More
             onOpenUserDetails={onOpenUserDetails}

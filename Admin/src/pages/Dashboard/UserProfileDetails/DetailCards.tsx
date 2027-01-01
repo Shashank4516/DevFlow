@@ -133,7 +133,7 @@ export const PinnedList = ({ messages }: { messages: any[] }) => {
     const row = document.querySelector<HTMLElement>(`#chat-conversation-list [data-mid="${mId}"]`);
     if (!row) return;
     row.scrollIntoView({ block: "center", behavior: "smooth" });
-    const bubble = row.querySelector(".ctext-wrap-content");
+    const bubble = row.querySelector(".om-msg__row");
     bubble?.classList.add("om-find-hit");
     window.setTimeout(() => bubble?.classList.remove("om-find-hit"), 1600);
   };

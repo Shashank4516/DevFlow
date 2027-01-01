@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
 
-import sendCircle from "../../../../assets/images/omega/send-circle.svg";
-import sendIcon from "../../../../assets/images/omega/send.svg";
+import { ArrowUp, Loader2, Pause, Play, Square, Trash2 } from "lucide-react";
 
 export const formatVoiceClock = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -84,7 +83,7 @@ const VoiceRecorderBar = ({
         title="Delete recording"
         aria-label="Delete recording"
       >
-        <i className="bx bx-trash" />
+        <Trash2 size={16} />
       </button>
 
       <div className="voice-recorder__track">
@@ -97,7 +96,7 @@ const VoiceRecorderBar = ({
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause recording" : "Play recording"}
           >
-            <i className={isPlaying ? "bx bx-pause" : "bx bx-play"} />
+            {isPlaying ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
           </button>
         )}
 
@@ -139,24 +138,19 @@ const VoiceRecorderBar = ({
           title="Stop and listen"
           aria-label="Stop recording and listen"
         >
-          <i className="bx bx-stop" />
+          <Square size={12} fill="currentColor" />
         </button>
       ) : null}
 
       <button
         type="button"
-        className="ws-composer__send om-composer__send"
+        className="om-composer__send"
         disabled={!!sendDisabled || !!sending}
         onClick={onSend}
         title="Send voice message"
         aria-label="Send voice message"
       >
-        <img src={sendCircle} alt="" width={36} height={36} className="om-composer__send-bg" />
-        {sending ? (
-          <span className="spinner-border spinner-border-sm om-composer__send-arrow text-white" role="status" />
-        ) : (
-          <img src={sendIcon} alt="" width={20} height={19.6443} className="om-composer__send-arrow" />
-        )}
+        {sending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
       </button>
     </div>
   );

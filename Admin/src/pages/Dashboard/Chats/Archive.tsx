@@ -15,11 +15,9 @@ const Archive = ({
   onSelectChat,
 }: ArchiveProps) => {
   return (
-    <>
-      <h5 className="chat-section-title">Archived</h5>
-
-      <div className="chat-message-list">
-        <ul className="list-unstyled chat-list chat-user-list">
+    <section className="om-chats__section">
+      <h5 className="om-chats__label">Archived</h5>
+        <ul className="om-chats__list">
           {(archiveContacts || []).map((chat: any, key: number) => {
             if (chat.isChannel) {
               return (
@@ -42,8 +40,8 @@ const Archive = ({
             }
           })}
         </ul>
-      </div>
-    </>
+      {!archiveContacts?.length && <p className="om-empty">No archived chats.</p>}
+    </section>
   );
 };
 
