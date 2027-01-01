@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import classnames from "classnames";
 import { differenceInMinutes, formatDistanceToNowStrict, isToday, isYesterday } from "date-fns";
+import { Bell, Check, CheckCheck, Video } from "lucide-react";
 import { useDispatch } from "react-redux";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
@@ -78,7 +79,8 @@ const describe = (item: NotificationItem, myName: string) => {
   }
   return {
     title: task.title,
-    meta: `${actor.name} ${text.replace(/ a task$/, "")}`,
+    // First name only: the line also has to fit the task's id and status.
+    meta: `${actor.name.split(" ")[0]} ${text.replace(/ a task$/, "")}`,
     // The task is already named above, so "DF-106: " isn't repeated.
     detail: commit ? commit.message.replace(new RegExp(`^${task.code}\\s*[:-]?\\s*`, "i"), "") : quote,
   };
@@ -196,7 +198,6 @@ const Notifications = () => {
           ) : (
             <span className="om-notif__initials">{initialsOf(item.actor.name)}</span>
           )}
-          <NotificationIcon type={item.type} />
         </span>
         <span className="om-notif__content">
           <span className="om-notif__line">
@@ -204,6 +205,7 @@ const Notifications = () => {
             {item.time && <time dateTime={item.time}>{shortTime(item.time)}</time>}
           </span>
           <span className="om-notif__line">
+            <NotificationIcon type={item.type} />
             <span className="om-notif__meta">{meta}</span>
             {item.task && (
               <span className="om-notif__task" title={item.task.status}>
@@ -235,7 +237,7 @@ const Notifications = () => {
             title="Mark as read"
             onClick={() => markRead(item.id)}
           >
-            <i className="bx bx-check" aria-hidden="true" />
+            <Check size={15} aria-hidden="true" />
           </button>
         )}
         {isRequest && (
@@ -272,7 +274,7 @@ const Notifications = () => {
                 });
               }}
             >
-              <i className="bx bx-video" aria-hidden="true" /> Call back
+              <Video size={15} strokeWidth={1.75} aria-hidden="true" /> Call back
             </button>
           </div>
         )}
@@ -290,7 +292,7 @@ const Notifications = () => {
           disabled={unreadCount === 0}
           onClick={markAllRead}
         >
-          <i className="bx bx-check-double" aria-hidden="true" />
+          <CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" />
           Mark all read
         </button>
       </header>
@@ -310,7 +312,7 @@ const Notifications = () => {
       <AppSimpleBar className="om-notif__list">
         {shown.length === 0 && (
           <div className="om-notif__empty">
-            <i className="bx bx-bell" aria-hidden="true" />
+            <Bell size={22} strokeWidth={1.5} aria-hidden="true" />
             <strong>{EMPTY_TEXT[filter].title}</strong>
             {EMPTY_TEXT[filter].body}
           </div>

@@ -2163,10 +2163,6 @@ $om-num: "Inter", $om-font;
         font-weight: 500;
         color: var(--om-500);
 
-        i {
-            font-size: 16px;
-        }
-
         &:hover:not(:disabled) {
             background-color: var(--om-hover);
             color: var(--om-900);
@@ -2295,24 +2291,14 @@ $om-num: "Inter", $om-font;
         }
     }
 
-    // The ring is the card's own colour, so the badge looks cut out of the photo.
     .om-notif__type {
-        position: absolute;
-        right: -6px;
-        bottom: -5px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background-color: color-mix(in srgb, var(--om-900) 16%, var(--om-card));
-        box-shadow: 0 0 0 2px var(--om-card);
-        color: var(--om-900);
+        flex-shrink: 0;
+        align-self: center;
+        margin-right: -6px;
+        color: var(--om-500);
 
         &.is-missed_call {
-            background-color: var(--om-red);
-            color: #ffffff;
+            color: var(--om-red);
         }
     }
 
@@ -2384,7 +2370,6 @@ $om-num: "Inter", $om-font;
         width: 24px;
         height: 24px;
         border-radius: 6px;
-        font-size: 18px;
         color: var(--om-500);
         opacity: 0;
         pointer-events: none;
@@ -2426,10 +2411,6 @@ $om-num: "Inter", $om-font;
             height: 28px;
             padding: 0 10px;
 
-            i {
-                font-size: 15px;
-            }
-
             &.is-primary {
                 @include om-btn-primary;
             }
@@ -2451,9 +2432,8 @@ $om-num: "Inter", $om-font;
         text-align: center;
         color: var(--om-500);
 
-        i {
+        svg {
             margin-bottom: 8px;
-            font-size: 24px;
         }
 
         strong {
