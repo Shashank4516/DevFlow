@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import classnames from "classnames";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
+import { Dropdown, DropdownToggle } from "reactstrap";
 import { createSelector } from "reselect";
 
 import "@fontsource/manrope/400.css";
@@ -16,6 +16,7 @@ import { useProfile, useRedux } from "../../hooks/index";
 import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
+import AccountMenu from "./AccountMenu";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
 // Desktop navigation rail (icons from Omega - HR Chat Dashboard, 228:4257).
@@ -198,35 +199,7 @@ const TopBar = () => {
               referrerPolicy="no-referrer"
             />
           </DropdownToggle>
-          <DropdownMenu className="app-menu account-menu">
-            <div className="account-menu__head">
-              <img src={photo} alt="" className="account-menu__avatar" referrerPolicy="no-referrer" />
-              <div className="account-menu__who">
-                <span className="account-menu__name" title={name}>
-                  {name}
-                </span>
-                {userProfile?.email && userProfile.email !== name && (
-                  <span className="account-menu__email" title={userProfile.email}>
-                    {userProfile.email}
-                  </span>
-                )}
-              </div>
-            </div>
-            <DropdownItem divider />
-            <DropdownItem className="app-menu__item" onClick={() => goTo(TABS.USERS)}>
-              <i className="bx bx-user-circle"></i>
-              Profile &amp; settings
-            </DropdownItem>
-            <DropdownItem className="app-menu__item" tag={Link} to="/auth-changepassword">
-              <i className="bx bx-lock-alt"></i>
-              Change password
-            </DropdownItem>
-            <DropdownItem divider />
-            <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
-              <i className="bx bx-log-out"></i>
-              Log out
-            </DropdownItem>
-          </DropdownMenu>
+          <AccountMenu isOpen={menuOpen} onOpenProfile={() => goTo(TABS.USERS)} />
         </Dropdown>
       </div>
 

@@ -3,7 +3,7 @@
 // the dot pattern of the logo and the sign-in page. Tiles that can be clicked light up.
 //
 
-.om-profile {
+.om-me {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -630,7 +630,7 @@ button.om-tile {
         padding: 16px 16px 32px;
     }
 
-    .om-profile .om-set-btn {
+    .om-me .om-set-btn {
         height: 36px;
     }
 

@@ -5,9 +5,7 @@ import {
   Nav,
   NavItem,
   Dropdown,
-  DropdownItem,
   DropdownToggle,
-  DropdownMenu,
   NavLink,
   UncontrolledTooltip,
 } from "reactstrap";
@@ -29,6 +27,7 @@ import DevFlowLogo from "../../components/Logo";
 import { MENU_ITEMS, MenuItemType } from "./menu";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 import { useNotifications } from "../../contexts/NotificationsContext";
+import AccountMenu from "./AccountMenu";
 import NotificationBell from "./NotificationBell";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
@@ -202,41 +201,7 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           referrerPolicy="no-referrer"
         />
       </DropdownToggle>
-      <DropdownMenu className="app-menu account-menu">
-        <div className="account-menu__head">
-          <img
-            src={profileImage}
-            alt=""
-            className="account-menu__avatar"
-            onError={() => setProfileImage(avatar1)}
-            referrerPolicy="no-referrer"
-          />
-          <div className="account-menu__who">
-            <span className="account-menu__name" title={displayName}>
-              {displayName}
-            </span>
-            {userProfile?.email && userProfile.email !== displayName && (
-              <span className="account-menu__email" title={userProfile.email}>
-                {userProfile.email}
-              </span>
-            )}
-          </div>
-        </div>
-        <DropdownItem divider />
-        <DropdownItem className="app-menu__item" onClick={() => onChangeTab(TABS.USERS)}>
-          <i className="bx bx-user-circle"></i>
-          Profile &amp; settings
-        </DropdownItem>
-        <DropdownItem className="app-menu__item" tag={Link} to="/auth-changepassword">
-          <i className="bx bx-lock-alt"></i>
-          Change password
-        </DropdownItem>
-        <DropdownItem divider />
-        <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
-          <i className="bx bx-log-out"></i>
-          Log out
-        </DropdownItem>
-      </DropdownMenu>
+      <AccountMenu isOpen={dropdownOpen} onOpenProfile={() => onChangeTab(TABS.USERS)} />
     </Dropdown>
   );
 };

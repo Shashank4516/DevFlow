@@ -241,7 +241,7 @@ const Index = () => {
   const currentStatus = STATUSES.find(s => s.value === status)?.value || STATUS_TYPES.ACTIVE;
 
   return (
-    <div className="om-profile">
+    <div className="om-me">
       <header className="om-panel-head">
         <h2 className="om-panel-head__title">Profile</h2>
         <a href="/logout" className="om-set-btn">
@@ -249,7 +249,7 @@ const Index = () => {
         </a>
       </header>
       {isLoading && <Loader />}
-      <div className="om-profile__scroll">
+      <div className="om-me__scroll">
         <div className="om-bento">
           <section className="om-tile om-tile--me">
             <TwinkleGrid

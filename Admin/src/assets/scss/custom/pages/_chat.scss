@@ -53,6 +53,86 @@
     }
 }
 
+// ─── Account menu ────────────────────────────────────────────────────────────
+// Opens from my photo. The top carries the same dots as the name tile on the profile page.
+
+body .dropdown-menu.app-menu.account-menu {
+    width: 256px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+
+    .dropdown-item.app-menu__item {
+        gap: 10px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    // Red only when about to be used, so it does not shout from a menu opened for other things.
+    .account-menu__logout:hover,
+    .account-menu__logout:focus-visible {
+        background-color: rgba(242, 92, 92, 0.12);
+        color: var(--om-red);
+
+        svg {
+            color: inherit;
+        }
+    }
+}
+
+.account-menu {
+    &__head {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    &__dots {
+        position: absolute !important;
+        inset: 0;
+        mask-image: linear-gradient(to right, transparent 35%, #000 95%), linear-gradient(to top, transparent 30%, #000 65%);
+        mask-composite: intersect;
+    }
+
+    &__avatar {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__name,
+    &__email {
+        position: relative;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__name {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 20px;
+        color: var(--om-900);
+    }
+
+    &__email {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        color: var(--om-500);
+    }
+
+    &__items {
+        padding: 6px;
+        border-top: 1px solid var(--om-line);
+    }
+}
+
 .om-presence {
     display: block;
     flex: 0 0 auto;
