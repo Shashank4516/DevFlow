@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import classnames from "classnames";
 
+import DotFace, { DOT_EYES } from "./DotFace";
+
 interface SeenBotProps {
   isSeen: boolean;
   size?: number;
@@ -25,11 +27,12 @@ const SeenBot = ({ isSeen, size = 16, label }: SeenBotProps) => {
     >
       <g className="om-seen-bot__gaze">
         <g className="om-seen-bot__eyes">
-          <rect x="2.2" y="4.6" width="4" height="6.8" rx="2" />
-          <rect x="9.8" y="4.6" width="4" height="6.8" rx="2" />
+          <DotFace open={DOT_EYES.tall} x={8} y={8} gap={2.7} radius={1.25} />
         </g>
       </g>
-      <path className="om-seen-bot__lids" d="M1.9 8q2.3 2 4.6 0M9.5 8q2.3 2 4.6 0" />
+      <g className="om-seen-bot__lids">
+        <DotFace open={DOT_EYES.flat} x={8} y={8} gap={2.7} radius={1.25} />
+      </g>
     </svg>
   );
 };

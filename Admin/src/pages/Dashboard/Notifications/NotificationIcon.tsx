@@ -4,7 +4,6 @@ import {
   Eye,
   GitBranch,
   Hash,
-  MessageCircle,
   PhoneMissed,
   CircleCheck,
   SquareKanban,
@@ -15,7 +14,6 @@ import {
 import type { NotificationType } from "../../../contexts/NotificationsContext";
 
 const ICONS: Record<NotificationType, LucideIcon> = {
-  message: MessageCircle,
   mention: AtSign,
   task_assigned: CircleCheck,
   review_requested: Eye,

@@ -6,19 +6,18 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { createSelector } from "reselect";
 
 import { isDemoMode, usesShowcaseBackend } from "../demo";
-import { useProfile, useRedux } from "../hooks";
+import { useProfile } from "../hooks";
 import { useFriendRequests } from "./FriendRequestsContext";
 import { NOTIFICATIONS_CHANGED } from "../hooks/useLiveEvents";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
 /**
- * Friend requests and unread messages are built from their own endpoints. Everything else
- * (mentions, task assignments, reviews, invites, GitHub pushes) comes from the API's
- * notification feed, /api/notifications/list.php.
+ * Friend requests come from their own endpoint. Everything else (mentions, task assignments,
+ * reviews, invites, GitHub pushes) comes from the API's notification feed,
+ * /api/notifications/list.php. New messages are left out: the chats already show them.
  */
 const HAS_NOTIFICATION_FEED = !!BACKEND;
 const FEED_POLL_MS = isDemoMode ? 4000 : 15000;
@@ -39,7 +38,6 @@ const saveFeedRead = (body: { ids?: string[]; all?: boolean }) => {
 
 export type NotificationType =
   | "friend_request"
-  | "message"
   | "mention"
   | "task_assigned"
   | "review_requested"
@@ -56,7 +54,6 @@ export type NotificationItem = {
   actor: NotificationActor;
   /** The sentence after the person's name. */
   text: string;
-  /** ISO time. Unread-message rows don't have one, as the API only returns a count. */
   time?: string;
   isRead: boolean;
   quote?: string;
@@ -89,15 +86,8 @@ const readSavedIds = (key: string): string[] => {
 };
 
 export function NotificationsProvider({ children }: { children: React.ReactNode }) {
-  const { useAppSelector } = useRedux();
   const { userProfile } = useProfile();
   const { pending } = useFriendRequests();
-
-  const friendData = createSelector(
-    (state: any) => state.Chats,
-    chats => ({ directMessages: chats.directMessages, favourites: chats.favourites }),
-  );
-  const { directMessages, favourites } = useAppSelector(friendData);
 
   const storageKey = `devflow_read_notifications_${userProfile?.id ?? userProfile?.uid ?? "me"}`;
   const [readIds, setReadIds] = useState<string[]>(() => readSavedIds(storageKey));
@@ -142,32 +132,11 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       };
     });
 
-    const seen = new Set<number>();
-    const messages: NotificationItem[] = [];
-    [...(favourites || []), ...(directMessages || [])].forEach((friend: any) => {
-      const count = Number(friend?.meta?.unRead || 0);
-      if (!friend?.id || count <= 0 || seen.has(Number(friend.id))) return;
-      seen.add(Number(friend.id));
-      // The count is part of the id, so that a newer message counts as unread again.
-      const id = `message-${friend.id}-${count}`;
-      messages.push({
-        id,
-        type: "message",
-        actor: {
-          id: Number(friend.id),
-          name: `${friend.firstName || ""} ${friend.lastName || ""}`.trim(),
-          image: friend.profileImage,
-        },
-        text: count === 1 ? "sent you a message" : `sent you ${count} messages`,
-        isRead: isRead(id),
-      });
-    });
-
     const feedItems = feed.map(item => ({ ...item, isRead: isRead(item.id, item.readByDefault) }));
 
     const timeOf = (item: NotificationItem) => (item.time ? new Date(item.time).getTime() : Infinity);
-    return [...requests, ...messages, ...feedItems].sort((a, b) => timeOf(b) - timeOf(a));
-  }, [pending, directMessages, favourites, feed, readIds]);
+    return [...requests, ...feedItems].sort((a, b) => timeOf(b) - timeOf(a));
+  }, [pending, feed, readIds]);
 
   const saveReadIds = useCallback(
     (next: string[]) => {

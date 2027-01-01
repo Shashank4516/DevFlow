@@ -344,12 +344,28 @@ export async function createOutgoingGroupVideoCall(opts: {
   return { callId, caller, participants: participantIds, channelId };
 }
 
+/** The demo has no live calls; it makes its own (demo/incomingCalls.ts, loaded only there). */
+function listenForDemoCalls(
+  kind: "onDemoCall" | "onDemoGroupCall",
+  onIncoming: (call: any) => void,
+): Unsubscribe {
+  let stop: Unsubscribe | null = null;
+  let stopped = false;
+  void import("../demo/incomingCalls").then(demo => {
+    if (!stopped) stop = demo[kind](onIncoming);
+  });
+  return () => {
+    stopped = true;
+    stop?.();
+  };
+}
+
 export function subscribeToIncomingVideoCalls(
   myId: string | number,
   onIncoming: (call: IncomingVideoCall) => void,
   onError?: (message: string) => void,
 ) {
-  if (isDemoMode) return () => {};
+  if (isDemoMode) return listenForDemoCalls("onDemoCall", onIncoming);
   const userId = normalizeId(myId);
   if (!userId) return () => {};
 
@@ -388,7 +404,7 @@ export function subscribeToIncomingGroupVideoCalls(
   onIncoming: (call: IncomingGroupVideoCall) => void,
   onError?: (message: string) => void,
 ): Unsubscribe {
-  if (isDemoMode) return () => {};
+  if (isDemoMode) return listenForDemoCalls("onDemoGroupCall", onIncoming);
   const userId = normalizeId(myId);
   if (!userId) return () => {};
 
@@ -556,8 +572,25 @@ export function subscribeVideoCallHistory(
     ), onError);
 }
 
+/**
+ * Watches a call that is ringing here, and says when there is nothing left to answer: the
+ * caller hung up, or you answered on another device. A group call stays open to join until
+ * it ends, because it counts as active from the moment its caller is in it.
+ */
+export function watchRingingCall(callId: string, isGroup: boolean, onOver: () => void): Unsubscribe {
+  if (isDemoMode || !callId) return () => {};
+  const calls = isGroup ? groupCallsCollection() : callsCollection();
+  return listenWithRetry((onOk, onFail) =>
+    calls.doc(callId).onSnapshot(snapshot => {
+      onOk();
+      const status = snapshot.data()?.status;
+      if (isGroup ? status === "ended" : !!status && status !== "ringing") onOver();
+    }, onFail),
+  );
+}
+
 export async function declineVideoCall(callId: string, userId?: string | number) {
-  if (!callId) return;
+  if (isDemoMode || !callId) return;
   await ensureVideoCallAuth();
   await callsCollection()
     .doc(callId)
@@ -573,7 +606,7 @@ export async function declineVideoCall(callId: string, userId?: string | number)
 
 export async function declineGroupVideoCall(callId: string, userId?: string | number) {
   const me = userId ? normalizeId(userId) : "";
-  if (!callId || !me) return;
+  if (isDemoMode || !callId || !me) return;
   await ensureVideoCallAuth();
   await groupCallsCollection()
     .doc(callId)

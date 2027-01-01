@@ -5,14 +5,11 @@
     overflow: visible;
 
     &__lids {
-        fill: none;
-        stroke: #7a7a7a;
-        stroke-width: 1.6;
-        stroke-linecap: round;
+        --om-dot-ink: #7a7a7a;
     }
 
     &__eyes {
-        fill: #fff;
+        --om-dot-ink: #fff;
         opacity: 0;
         transform: scaleY(0.1);
         transform-box: fill-box;

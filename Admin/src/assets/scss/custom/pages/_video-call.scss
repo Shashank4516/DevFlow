@@ -328,28 +328,6 @@
         color: #fff;
     }
 
-    &__prompt {
-        display: flex;
-        gap: 16px;
-
-        button {
-            width: 145px;
-            height: 60px;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .is-accept {
-            background-color: #1d1d1d;
-        }
-
-        .is-decline {
-            background-color: #f14242;
-        }
-    }
-
     &__waiting {
         font-size: 20px;
         font-weight: 500;
@@ -1405,14 +1383,8 @@ button.vc-add-participant {
             color: #111b21;
         }
 
-        &.is-end,
-        &.is-decline {
+        &.is-end {
             background-color: #ea0038;
-            color: #fff;
-        }
-
-        &.is-accept {
-            background-color: #23b34c;
             color: #fff;
         }
     }

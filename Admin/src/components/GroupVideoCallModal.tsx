@@ -3,12 +3,14 @@ import { createSelector } from "reselect";
 
 import { isDemoMode } from "../demo";
 import { useRedux } from "../hooks";
+import IncomingCall from "./IncomingCall";
 import VideoCallScreen, { createCallVideo, VideoCallTile } from "./VideoCallScreen";
 import {
   createOutgoingGroupVideoCall,
   declineGroupVideoCall,
   IncomingGroupVideoCall,
   VideoCallStatus,
+  watchRingingCall,
   WebRtcGroupVideoCallSession,
 } from "../helpers/webrtc_video_call";
 
@@ -85,17 +87,22 @@ const GroupVideoCallModal = ({
       const id = String(m?.id || "");
       if (id) ids.add(id);
     });
+    incomingCall?.participants.forEach(id => ids.add(id));
     if (myId) ids.add(myId);
     return Array.from(ids);
-  }, [channel?.members, myId]);
+  }, [channel?.members, incomingCall?.participants, myId]);
 
   const closeModal = async () => {
+    if (!sessionRef.current && direction === "incoming" && incomingCall?.id && myId) {
+      // Declined: the card goes away at once, not after the network answers.
+      onClose();
+      await declineGroupVideoCall(incomingCall.id, myId).catch(() => {});
+      return;
+    }
     try {
       if (sessionRef.current) {
         await sessionRef.current.end();
         sessionRef.current = null;
-      } else if (direction === "incoming" && incomingCall?.id && myId) {
-        await declineGroupVideoCall(incomingCall.id, myId);
       }
     } finally {
       startedRef.current = false;
@@ -131,16 +138,17 @@ const GroupVideoCallModal = ({
     });
   };
 
+  /** Live calling is off in the demo, so the screen shows sample feeds instead. */
+  const showDemoCall = async () => {
+    const samples = await import("../demo/videoCallSamples");
+    setDemoFeedFor(() => samples.demoFeedFor);
+    setStatus("connected");
+  };
+
   const startOutgoingCall = async () => {
     if (!currentUser || !channel || startedRef.current) return;
     startedRef.current = true;
-    if (isDemoMode) {
-      // Live calling is off in the demo, so the screen shows sample feeds instead.
-      const samples = await import("../demo/videoCallSamples");
-      setDemoFeedFor(() => samples.demoFeedFor);
-      setStatus("connected");
-      return;
-    }
+    if (isDemoMode) return showDemoCall();
     setError(null);
     setStatus("connecting");
 
@@ -163,6 +171,7 @@ const GroupVideoCallModal = ({
   const acceptIncomingCall = async () => {
     if (!currentUser || !incomingCall || startedRef.current) return;
     startedRef.current = true;
+    if (isDemoMode) return showDemoCall();
     setError(null);
     setStatus("connecting");
 
@@ -205,9 +214,7 @@ const GroupVideoCallModal = ({
   const statusText =
     error ||
     (status === "ringing"
-      ? direction === "incoming"
-        ? "Incoming group video call"
-        : "Ringing..."
+      ? "Ringing..."
       : status === "connecting"
         ? "Connecting..."
         : status === "connected"
@@ -220,6 +227,17 @@ const GroupVideoCallModal = ({
 
   const isIncomingPrompt =
     direction === "incoming" && status === "ringing" && !startedRef.current;
+
+  // Goes away by itself when the caller hangs up, or when it was answered elsewhere.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const ringingId = isIncomingPrompt ? incomingCall?.id : undefined;
+  useEffect(() => {
+    if (!ringingId) return undefined;
+    return watchRingingCall(ringingId, true, () => {
+      if (!startedRef.current) onCloseRef.current();
+    });
+  }, [ringingId]);
 
   const friendsById = useMemo(() => {
     const byId = new Map<string, any>();
@@ -297,6 +315,19 @@ const GroupVideoCallModal = ({
 
   if (!isOpen) return null;
 
+  if (isIncomingPrompt) {
+    return (
+      <IncomingCall
+        name={channelName}
+        detail={`${fullNameOf(caller, "Someone")} is starting a group video call`}
+        groupId={incomingCall?.channelId ?? ""}
+        onAccept={acceptIncomingCall}
+        onDecline={closeModal}
+        onTimeout={onClose}
+      />
+    );
+  }
+
   return (
     <VideoCallScreen
       title={title}
@@ -311,9 +342,6 @@ const GroupVideoCallModal = ({
       cameraEnabled={cameraEnabled}
       isConnected={status === "connected"}
       statusText={mainTile ? statusLine : status === "connected" ? undefined : statusText}
-      incomingPrompt={
-        isIncomingPrompt ? { onAccept: acceptIncomingCall, onDecline: closeModal } : null
-      }
       chat={{
         channelId: channel?.id ?? incomingCall?.channelId,
         personalUserId: mainTile?.id,

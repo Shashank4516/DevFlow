@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { isDemoMode } from "../demo";
+import IncomingCall from "./IncomingCall";
 import VideoCallScreen, { createCallVideo, VideoCallTile } from "./VideoCallScreen";
 import {
   createOutgoingVideoCall,
   declineVideoCall,
   IncomingVideoCall,
   VideoCallStatus,
+  watchRingingCall,
   WebRtcVideoCallSession,
 } from "../helpers/webrtc_video_call";
 
@@ -71,7 +73,10 @@ const VideoCallModal = ({
       await sessionRef.current.end();
       sessionRef.current = null;
     } else if (direction === "incoming" && incomingCall?.id) {
-      await declineVideoCall(incomingCall.id, currentUser?.id || currentUser?.uid);
+      // Declined: the card goes away at once, not after the network answers.
+      onClose();
+      await declineVideoCall(incomingCall.id, currentUser?.id || currentUser?.uid).catch(() => {});
+      return;
     }
     onClose();
   };
@@ -97,19 +102,20 @@ const VideoCallModal = ({
     });
   };
 
+  /** Live calling is off in the demo, so the screen shows sample feeds instead. */
+  const showDemoCall = async () => {
+    const { demoFeedFor } = await import("../demo/videoCallSamples");
+    setDemoFeeds({
+      peer: demoFeedFor(peer.id ?? peer.uid),
+      me: demoFeedFor(currentUser.id ?? currentUser.uid),
+    });
+    setStatus("connected");
+  };
+
   const startOutgoingCall = async () => {
     if (!currentUser || !peer || startedRef.current) return;
     startedRef.current = true;
-    if (isDemoMode) {
-      // Live calling is off in the demo, so the screen shows sample feeds instead.
-      const { demoFeedFor } = await import("../demo/videoCallSamples");
-      setDemoFeeds({
-        peer: demoFeedFor(peer.id ?? peer.uid),
-        me: demoFeedFor(currentUser.id ?? currentUser.uid),
-      });
-      setStatus("connected");
-      return;
-    }
+    if (isDemoMode) return showDemoCall();
     setError(null);
     setStatus("connecting");
 
@@ -130,6 +136,7 @@ const VideoCallModal = ({
   const acceptIncomingCall = async () => {
     if (!currentUser || !incomingCall || startedRef.current) return;
     startedRef.current = true;
+    if (isDemoMode) return showDemoCall();
     setError(null);
     setStatus("connecting");
 
@@ -169,9 +176,7 @@ const VideoCallModal = ({
   const statusText =
     error ||
     (status === "ringing"
-      ? direction === "incoming"
-        ? "Incoming video call"
-        : "Ringing..."
+      ? "Ringing..."
       : status === "connecting"
         ? "Connecting..."
         : status === "connected"
@@ -185,6 +190,17 @@ const VideoCallModal = ({
                   : "Preparing call...");
   const isIncomingPrompt =
     direction === "incoming" && status === "ringing" && !startedRef.current;
+
+  // Goes away by itself when the caller hangs up, or when it was answered elsewhere.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const ringingId = isIncomingPrompt ? incomingCall?.id : undefined;
+  useEffect(() => {
+    if (!ringingId) return undefined;
+    return watchRingingCall(ringingId, false, () => {
+      if (!startedRef.current) onCloseRef.current();
+    });
+  }, [ringingId]);
 
   const mainTile = useMemo<VideoCallTile | null>(
     () =>
@@ -218,6 +234,19 @@ const VideoCallModal = ({
 
   if (!isOpen) return null;
 
+  if (isIncomingPrompt) {
+    return (
+      <IncomingCall
+        name={fullNameOf(peer, "Someone")}
+        detail="Incoming video call"
+        photo={peer?.profileImage}
+        onAccept={acceptIncomingCall}
+        onDecline={closeModal}
+        onTimeout={onClose}
+      />
+    );
+  }
+
   return (
     <VideoCallScreen
       title={`Video call with ${displayName}`}
@@ -232,9 +261,6 @@ const VideoCallModal = ({
       cameraEnabled={cameraEnabled}
       isConnected={status === "connected"}
       statusText={status === "connected" ? undefined : statusText}
-      incomingPrompt={
-        isIncomingPrompt ? { onAccept: acceptIncomingCall, onDecline: closeModal } : null
-      }
       chat={{ personalUserId: peer?.id ?? peer?.uid }}
       onToggleMic={toggleMic}
       onToggleCamera={toggleCamera}

@@ -1,0 +1,30 @@
+// The dotted faces of all bots (DotFace.tsx). Each dot knows which faces it belongs to.
+.om-dot {
+    fill: var(--om-dot-ink, #0a0a0a);
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 70ms ease-out;
+
+    &.is-open {
+        transform: none;
+    }
+
+    .is-blinking & {
+        transform: scale(0);
+
+        &.is-blink {
+            transform: none;
+        }
+    }
+}
+
+@mixin dot-face-hover {
+    .om-dot {
+        transform: scale(0);
+
+        &.is-hover {
+            transform: none;
+        }
+    }
+}
