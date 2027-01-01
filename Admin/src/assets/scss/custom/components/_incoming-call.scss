@@ -153,11 +153,12 @@
         }
 
         .is-decline {
-            background-color: rgba(242, 92, 92, 0.14);
-            color: var(--om-tone-red);
+            border: 1px solid var(--om-field-line);
+            background-color: var(--om-raised);
+            color: var(--om-900);
 
             &:hover {
-                background-color: rgba(242, 92, 92, 0.24);
+                background-color: #262626;
             }
         }
 
