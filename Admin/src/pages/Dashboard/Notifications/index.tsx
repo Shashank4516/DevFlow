@@ -129,7 +129,6 @@ const Notifications = () => {
   const onOpen = (item: NotificationItem) => {
     markRead(item.id);
     switch (item.type) {
-      case "message":
       case "missed_call":
         openChat(item.actor.id);
         break;

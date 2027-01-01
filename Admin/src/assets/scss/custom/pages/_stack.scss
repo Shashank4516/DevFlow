@@ -647,6 +647,14 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   flex-shrink: 0;
   color: $tm-dark-gray;
 
+  &__visor {
+    fill: #0a0a0a;
+  }
+
+  &--todo {
+    --om-dot-ink: #9a9a9a;
+  }
+
   &--inprogress {
     color: $tm-white;
   }
@@ -657,17 +665,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
   &--complete {
     color: #22bd73;
-  }
-
-  &__dot {
-    fill: #0a0a0a;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 70ms ease-out;
-
-    &.is-off {
-      transform: scale(0);
-    }
   }
 }
 

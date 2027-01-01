@@ -1303,8 +1303,7 @@ $om-num: "Inter", $om-font;
             color: var(--om-violet);
         }
 
-        &.is-end,
-        &.is-decline {
+        &.is-end {
             width: 56px;
             border-color: var(--om-red);
             background-color: var(--om-red);
@@ -1313,13 +1312,6 @@ $om-num: "Inter", $om-font;
             &:hover {
                 background-color: #d93636;
             }
-        }
-
-        &.is-accept {
-            width: 56px;
-            border-color: var(--om-green);
-            background-color: var(--om-green);
-            color: #fff;
         }
     }
 

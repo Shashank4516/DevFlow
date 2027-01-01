@@ -1,4 +1,4 @@
-// A group's icon: a one-colour bot with dark eyes. Groups made one after another get
+// A group's icon: a one-colour bot with a black visor. Groups made one after another get
 // neighbouring colours, so colours next to each other here are far apart.
 $bot-colors: (
     #4fe0b5, // mint
@@ -22,19 +22,8 @@ $bot-colors: (
         fill: var(--bot);
     }
 
-    &__eye {
-        fill: var(--om-card);
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: om-bot-blink 5s infinite;
-    }
-
-    &__smile {
-        fill: none;
-        stroke: var(--om-card);
-        stroke-width: 3.4;
-        stroke-linecap: round;
-        opacity: 0;
+    &__visor {
+        fill: #0a0a0a;
     }
 
     &.is-busy &__face {
@@ -44,14 +33,8 @@ $bot-colors: (
     @media (hover: hover) {
         &:hover {
             transform: scale(1.1) rotate(-5deg);
-        }
 
-        &:hover &__eye {
-            opacity: 0;
-        }
-
-        &:hover &__smile {
-            opacity: 1;
+            @include dot-face-hover;
         }
     }
 
@@ -75,11 +58,7 @@ $bot-colors: (
 
 .om-bot--away {
     --bot: var(--om-tone-amber);
-
-    .om-bot__eye {
-        animation: none;
-        transition: transform 200ms ease;
-    }
+    --om-dot-ink: #a8a8a8; // Dimmed while it sleeps.
 
     .om-bot__body {
         transform-origin: 24px 44px;
@@ -108,25 +87,15 @@ $bot-colors: (
     :is(button, .om-chat-who__status):hover .om-bot--active {
         transform: scale(1.1) rotate(-5deg);
 
-        .om-bot__eye {
-            opacity: 0;
-        }
-
-        .om-bot__smile {
-            opacity: 1;
-        }
+        @include dot-face-hover;
     }
 
     // Wakes up.
     :is(button, .om-chat-who__status):hover .om-bot--away {
         transform: scale(1.06);
 
-        .om-bot__eye {
-            opacity: 1;
-            transform: scale(0.85, 2.6);
-        }
+        @include dot-face-hover;
 
-        .om-bot__smile,
         .om-bot__zzz {
             opacity: 0;
         }
@@ -135,14 +104,6 @@ $bot-colors: (
     // Shakes its head.
     :is(button, .om-chat-who__status):hover .om-bot--busy {
         transform: none;
-
-        .om-bot__eye {
-            opacity: 1;
-        }
-
-        .om-bot__smile {
-            opacity: 0;
-        }
 
         .om-bot__face {
             animation: om-bot-no 420ms ease-in-out 2;
@@ -221,31 +182,18 @@ $bot-colors: (
     }
 }
 
-@keyframes om-bot-blink {
-    0%,
-    94%,
-    100% {
-        transform: scaleY(1);
-    }
-
-    97% {
-        transform: scaleY(0.08);
-    }
-}
-
 @keyframes om-bot-read {
     from {
-        transform: translateX(-3px);
+        transform: translateX(-2px);
     }
 
     to {
-        transform: translateX(3px);
+        transform: translateX(2px);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .om-bot,
-    .om-bot__eye,
     .om-bot.is-busy .om-bot__face,
     .om-bot--away .om-bot__body,
     .om-bot--away .om-bot__zzz path,

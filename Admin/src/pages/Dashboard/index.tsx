@@ -164,7 +164,8 @@ const Index = (props: IndexProps) => {
           incomingCall={incomingCall}
         />
       )}
-      {incomingGroupCall && (
+      {/* One ringing card at a time. */}
+      {incomingGroupCall && !incomingCall && (
         <GroupVideoCallModal
           isOpen={!!incomingGroupCall}
           onClose={() => setIncomingGroupCall(null)}

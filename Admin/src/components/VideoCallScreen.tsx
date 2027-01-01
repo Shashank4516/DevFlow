@@ -93,7 +93,6 @@ interface VideoCallScreenProps {
   isConnected: boolean;
   /** Shown over the main video while the call is not connected yet. */
   statusText?: string;
-  incomingPrompt?: { onAccept: () => void; onDecline: () => void } | null;
   chat: VideoCallChat;
   onToggleMic: () => void;
   onToggleCamera: () => void;
@@ -297,7 +296,6 @@ const VideoCallFullScreen = ({
   cameraEnabled,
   isConnected,
   statusText,
-  incomingPrompt,
   chat,
   onToggleMic,
   onToggleCamera,
@@ -503,19 +501,9 @@ const VideoCallFullScreen = ({
               <img src={soundIcon} alt="" />
             </button>
 
-            {(statusText || incomingPrompt) && (
+            {statusText && (
               <div className="vc-main-tile__status">
-                {statusText && <p>{statusText}</p>}
-                {incomingPrompt && (
-                  <div className="vc-main-tile__prompt">
-                    <button type="button" className="is-accept" onClick={incomingPrompt.onAccept}>
-                      Accept
-                    </button>
-                    <button type="button" className="is-decline" onClick={incomingPrompt.onDecline}>
-                      Decline
-                    </button>
-                  </div>
-                )}
+                <p>{statusText}</p>
               </div>
             )}
           </section>
@@ -812,7 +800,6 @@ const VideoCallWindow = ({
   cameraEnabled,
   isConnected,
   statusText,
-  incomingPrompt,
   onToggleMic,
   onToggleCamera,
   onEnd,
@@ -865,8 +852,6 @@ const VideoCallWindow = ({
   const onPointerUp = () => {
     drag.current = null;
   };
-
-  const showStatus = statusText || !!incomingPrompt;
 
   return createPortal(
     <div
@@ -928,65 +913,44 @@ const VideoCallWindow = ({
         </button>
       </div>
 
-      {showStatus && (
+      {statusText && (
         <div className="vc-float__status">
-          {statusText && <p>{statusText}</p>}
+          <p>{statusText}</p>
         </div>
       )}
 
-      {incomingPrompt ? (
-        <div className="vc-float__controls">
-          <button
-            type="button"
-            className="vc-float__btn is-decline"
-            aria-label="Decline call"
-            onClick={incomingPrompt.onDecline}
-          >
-            <i className="mdi mdi-phone-hangup" />
-          </button>
-          <button
-            type="button"
-            className="vc-float__btn is-accept"
-            aria-label="Accept call"
-            onClick={incomingPrompt.onAccept}
-          >
-            <i className="mdi mdi-video" />
-          </button>
-        </div>
-      ) : (
-        <div className="vc-float__controls">
-          <button
-            type="button"
-            className={classnames("vc-float__btn", { "is-off": !cameraEnabled })}
-            aria-label={cameraEnabled ? "Turn camera off" : "Turn camera on"}
-            aria-pressed={!cameraEnabled}
-            onClick={onToggleCamera}
-          >
-            <i className={cameraEnabled ? "bx bx-video" : "bx bx-video-off"} />
-          </button>
-          <button
-            type="button"
-            className={classnames("vc-float__btn", { "is-off": !micEnabled })}
-            aria-label={micEnabled ? "Mute microphone" : "Unmute microphone"}
-            aria-pressed={!micEnabled}
-            onClick={onToggleMic}
-          >
-            <i className={micEnabled ? "bx bx-microphone" : "bx bx-microphone-off"} />
-          </button>
-          <button
-            type="button"
-            className={classnames("vc-float__btn", { "is-off": speakerMuted })}
-            aria-label={speakerMuted ? "Turn sound on" : "Turn sound off"}
-            aria-pressed={speakerMuted}
-            onClick={onToggleSpeaker}
-          >
-            <i className={speakerMuted ? "bx bx-volume-mute" : "bx bx-volume-full"} />
-          </button>
-          <button type="button" className="vc-float__btn is-end" aria-label="End call" onClick={onEnd}>
-            <i className="mdi mdi-phone-hangup" />
-          </button>
-        </div>
-      )}
+      <div className="vc-float__controls">
+        <button
+          type="button"
+          className={classnames("vc-float__btn", { "is-off": !cameraEnabled })}
+          aria-label={cameraEnabled ? "Turn camera off" : "Turn camera on"}
+          aria-pressed={!cameraEnabled}
+          onClick={onToggleCamera}
+        >
+          <i className={cameraEnabled ? "bx bx-video" : "bx bx-video-off"} />
+        </button>
+        <button
+          type="button"
+          className={classnames("vc-float__btn", { "is-off": !micEnabled })}
+          aria-label={micEnabled ? "Mute microphone" : "Unmute microphone"}
+          aria-pressed={!micEnabled}
+          onClick={onToggleMic}
+        >
+          <i className={micEnabled ? "bx bx-microphone" : "bx bx-microphone-off"} />
+        </button>
+        <button
+          type="button"
+          className={classnames("vc-float__btn", { "is-off": speakerMuted })}
+          aria-label={speakerMuted ? "Turn sound on" : "Turn sound off"}
+          aria-pressed={speakerMuted}
+          onClick={onToggleSpeaker}
+        >
+          <i className={speakerMuted ? "bx bx-volume-mute" : "bx bx-volume-full"} />
+        </button>
+        <button type="button" className="vc-float__btn is-end" aria-label="End call" onClick={onEnd}>
+          <i className="mdi mdi-phone-hangup" />
+        </button>
+      </div>
     </div>,
     document.body,
   );

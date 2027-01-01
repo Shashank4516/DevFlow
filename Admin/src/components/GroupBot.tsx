@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import classnames from "classnames";
 
-/* ─── The family: 8 bodies × 4 pairs of eyes, in 8 colours ───────────────── */
+import DotFace, { LIGHTS, useBlink, type Lights } from "./DotFace";
+
+/* ─── The family: 8 bodies × 4 visors, in 8 colours ──────────────────────── */
 
 const MID = 24;
 type Radius = (angle: number) => number;
@@ -30,25 +32,21 @@ const squircle = (size: number, squareness: number): Radius => a =>
 const petals = (count: number, size: number, depth: number, turn = 0): Radius => a =>
   size + depth * Math.cos(count * (a - turn));
 
-/** `reach` is how far the face may turn before the eyes would leave the body; `y` is where it sits. */
-const BODIES: { path: string; reach: number; y: number }[] = [
+/** `reach` is how far the lights may move on the visor; `y` is where the visor sits, and `visor` its width. */
+const BODIES: { path: string; reach: number; y: number; visor?: number }[] = [
   { path: outline(squircle(20, 3.6)), reach: 1, y: -1 },
   { path: outline(petals(8, 20.2, 1.7)), reach: 0.95, y: 0 },
   { path: outline(() => 21), reach: 1, y: -1 },
-  { path: outline(polygon(3, 17, 2.6)), reach: 0.7, y: 2.5 },
-  { path: outline(petals(4, 19.3, 2.9, Math.PI / 4)), reach: 0.85, y: 0 },
+  { path: outline(polygon(3, 17, 2.6)), reach: 0.7, y: 4, visor: 31 },
+  { path: outline(petals(4, 19.3, 2.9, Math.PI / 4)), reach: 0.6, y: 0, visor: 28 },
   { path: outline(polygon(6, 20.4, 11)), reach: 0.95, y: 0 },
   { path: outline(petals(5, 19.6, 2.4)), reach: 0.8, y: 0.5 },
   { path: outline(() => 21), reach: 1, y: -1 },
 ];
 
-/** Width and height of the left and right eye. */
-const EYES: [number, number][][] = [
-  [[5.8, 13], [5.8, 13]],
-  [[8.8, 8.8], [8.8, 8.8]],
-  [[9.4, 5.4], [9.4, 5.4]],
-  [[10, 10], [6.6, 6.6]],
-];
+type Look = { open: Lights; blink: Lights; hover: Lights };
+const look = (open: Lights): Look => ({ open, blink: LIGHTS.closed, hover: LIGHTS.smile });
+const FACES = [look(LIGHTS.awake), look(LIGHTS.chill), look(LIGHTS.wide), look(LIGHTS.wink)];
 
 /** Ids count up, so neighbouring groups always differ; a look only repeats after 64 groups. */
 const lookFor = (id: string | number) => {
@@ -58,15 +56,15 @@ const lookFor = (id: string | number) => {
     : Array.from(text).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 1000003, 7);
   const round = Math.floor(n / 8);
   // The colours live in _group-bot.scss.
-  return { n, body: BODIES[n % 8], eyes: EYES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
+  return { body: BODIES[n % 8], face: FACES[((n % 8) + round) % 4], color: (n + round * 3) % 8 };
 };
 
 /** Three more bots, one for each status: wide awake, asleep, and not to be bothered. */
 export type BotMood = "active" | "away" | "busy";
-const MOODS: Record<BotMood, { n: number; body: (typeof BODIES)[number]; eyes: [number, number][]; color: string }> = {
-  active: { n: 1, body: BODIES[0], eyes: EYES[0], color: "active" },
-  away: { n: 2, body: { ...BODIES[4], y: 2 }, eyes: [[9, 3.4], [9, 3.4]], color: "away" },
-  busy: { n: 3, body: BODIES[5], eyes: [[9.6, 5], [9.6, 5]], color: "busy" },
+const MOODS: Record<BotMood, { body: (typeof BODIES)[number]; face: Look; color: string }> = {
+  active: { body: BODIES[0], face: look(LIGHTS.awake), color: "active" },
+  away: { body: BODIES[4], face: { ...look(LIGHTS.closed), hover: LIGHTS.awake }, color: "away" },
+  busy: { body: BODIES[5], face: { ...look(LIGHTS.angry), hover: LIGHTS.angry }, color: "busy" },
 };
 
 /* ─── Looking around: one loop moves every bot on the page ─── */
@@ -74,9 +72,8 @@ const MOODS: Record<BotMood, { n: number; body: (typeof BODIES)[number]; eyes: [
 type Bot = {
   svg: SVGSVGElement;
   head: SVGGElement;
-  eyes: SVGGElement[];
+  face: SVGGElement;
   reach: number;
-  faceY: number;
   x: number;
   y: number;
   toX: number;
@@ -91,15 +88,9 @@ let frame = 0;
 let lastFrame = 0;
 let idleTimer = 0;
 
-const place = (bot: Bot) => {
-  const yaw = bot.x * 0.56 * bot.reach;
-  const y = MID + bot.faceY + bot.y * 5.5 * bot.reach;
-  // The eyes sit on a ball: as it turns, the far one slides to the edge and narrows.
-  bot.eyes.forEach((eye, i) => {
-    const angle = yaw + (i ? 0.45 : -0.45);
-    eye.setAttribute("transform", `translate(${(MID + Math.sin(angle) * 15).toFixed(2)} ${y.toFixed(2)}) scale(${Math.cos(angle).toFixed(3)} 1)`);
-  });
-  bot.head.setAttribute("transform", `translate(${(bot.x * 1.2).toFixed(2)} ${(bot.y * 1.2).toFixed(2)})`);
+const place = ({ head, face, reach, x, y }: Bot) => {
+  head.setAttribute("transform", `translate(${(x * 1.2).toFixed(2)} ${(y * 1.2).toFixed(2)})`);
+  face.setAttribute("transform", `translate(${(x * 4 * reach).toFixed(2)} ${(y * 1.8 * reach).toFixed(2)})`);
 };
 
 const aim = () => {
@@ -189,22 +180,21 @@ interface GroupBotProps {
   isBusy?: boolean;
 }
 
-/** A group's icon: a small bot that watches the pointer, blinks, and smiles when pointed at. */
+/** A group's icon: a small bot with lights on its visor. It watches the pointer, blinks, and smiles when pointed at. */
 const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const headRef = useRef<SVGGElement>(null);
-  const leftRef = useRef<SVGGElement>(null);
-  const rightRef = useRef<SVGGElement>(null);
-  const { n, body, eyes, color } = mood ? MOODS[mood] : lookFor(id);
+  const faceRef = useRef<SVGGElement>(null);
+  const { body, face, color } = mood ? MOODS[mood] : lookFor(id);
+  const isBlinking = useBlink(0.13, mood === "away");
 
   useEffect(() => {
-    if (!svgRef.current || !headRef.current || !leftRef.current || !rightRef.current) return undefined;
+    if (!svgRef.current || !headRef.current || !faceRef.current) return undefined;
     const bot: Bot = {
       svg: svgRef.current,
       head: headRef.current,
-      eyes: [leftRef.current, rightRef.current],
+      face: faceRef.current,
       reach: body.reach,
-      faceY: body.y,
       x: 0,
       y: 0,
       toX: 0,
@@ -216,32 +206,31 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
     return join(bot);
   }, [body, mood]);
 
+  const middle = MID + body.y - 1;
+  // Status bots are shown small, so their visor is bigger.
+  const width = (body.visor ?? 34) + (mood && !body.visor ? 2 : 0);
+  const height = mood ? 18 : 15;
   return (
-    <svg ref={svgRef} className={classnames("om-bot", `om-bot--${color}`, { "is-busy": isBusy })} viewBox="0 0 48 48" aria-hidden>
+    <svg
+      ref={svgRef}
+      className={classnames("om-bot", `om-bot--${color}`, { "is-busy": isBusy, "is-blinking": isBlinking })}
+      viewBox="0 0 48 48"
+      aria-hidden
+    >
       <g ref={headRef}>
         <path className="om-bot__body" d={body.path} />
-        <g className="om-bot__face">
-          {eyes.map(([width, height], i) => (
-            <g
-              key={i ? "right" : "left"}
-              ref={i ? rightRef : leftRef}
-              transform={`translate(${MID + (i ? 6.52 : -6.52)} ${MID + body.y}) scale(0.9 1)`}
-            >
-              {/* A frown: both eyes slope down to the middle. */}
-              <g transform={mood === "busy" ? `rotate(${i ? -22 : 22})` : undefined}>
-                <rect
-                  className="om-bot__eye"
-                  style={{ animationDuration: `${4.2 + (n % 5) * 0.7}s`, animationDelay: `${-(n % 7) * 0.9}s` }}
-                  x={-width / 2}
-                  y={-height / 2}
-                  width={width}
-                  height={height}
-                  rx={Math.min(width, height) / 2}
-                />
-              </g>
-              <path className="om-bot__smile" d="M-4.3 2.2Q0 -5.2 4.3 2.2" />
-            </g>
-          ))}
+        <rect
+          className="om-bot__visor"
+          x={MID - width / 2}
+          y={middle - height / 2}
+          width={width}
+          height={height}
+          rx={7.5}
+        />
+        <g ref={faceRef}>
+          <g className="om-bot__face">
+            <DotFace {...face} x={MID} y={middle} gap={mood ? 5.2 : 4.5} radius={mood ? 2.6 : 2} />
+          </g>
         </g>
       </g>
       {mood === "away" && (
