@@ -154,6 +154,7 @@ export type DemoMessage = {
     sent: boolean;
     received: boolean;
     read: boolean;
+    readAt?: string;
     userData?: {
       id: number;
       firstName: string;

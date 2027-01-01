@@ -69,7 +69,11 @@ const Index = ({ isChannel }: IndexProps) => {
   const { userProfile } = useProfile();
 
   const pollRef = useRef<number | null>(null);
-  const lastCountRef = useRef<{ chat: string | null; count: number }>({ chat: null, count: 0 });
+  const lastCountRef = useRef<{ chat: string | null; count: number; isSeen: boolean }>({
+    chat: null,
+    count: 0,
+    isSeen: false,
+  });
   const [chatError, setChatError] = useState<string | null>(null);
   const [peerMutedNotify, setPeerMutedNotify] = useState(false);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
@@ -189,11 +193,13 @@ const Index = ({ isChannel }: IndexProps) => {
       const data: any = isChannel
         ? await getChannelMessagesApi(peerIdStr)
         : await getChatUserConversationsApi(peerIdStr);
-      // A new message changes this chat's preview and time in the list.
+      // A new message, or my last one being seen, changes this chat's row in the list.
       const count = Array.isArray(data?.messages) ? data.messages.length : 0;
       const known = lastCountRef.current;
-      lastCountRef.current = { chat: conversationId, count };
-      if (known.chat === conversationId && count > known.count) {
+      const last = count ? data.messages[count - 1] : null;
+      const isSeen = !isChannel && String(last?.meta?.sender) === myUid && !!last.meta.read;
+      lastCountRef.current = { chat: conversationId, count, isSeen };
+      if (known.chat === conversationId && (count > known.count || (isSeen && !known.isSeen))) {
         dispatch(isChannel ? getChannels() : getDirectMessages());
         if (!isChannel) dispatch(getFavourites());
       }

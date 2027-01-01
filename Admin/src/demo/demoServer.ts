@@ -174,6 +174,7 @@ const scheduleReply = (
 ) => {
   window.setTimeout(() => {
     list.forEach(message => {
+      if (!message.meta.read) message.meta.readAt = new Date().toISOString();
       message.meta.read = true;
     });
     const counts = typingCounts.get(list) || new Map<string, number>();

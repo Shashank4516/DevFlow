@@ -1,0 +1,99 @@
+// Under a sent message and in the chat list: asleep and grey until the message is seen.
+.om-seen-bot {
+    flex: 0 0 auto;
+    overflow: visible;
+
+    &__head {
+        fill: #5c5c5c;
+        transition: fill 260ms ease;
+    }
+
+    &__eyes {
+        fill: var(--om-card);
+        opacity: 0;
+        transform: scaleY(0.2);
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 200ms ease;
+    }
+
+    &__lids,
+    &__smile {
+        fill: none;
+        stroke: var(--om-card);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+    }
+
+    &__smile {
+        opacity: 0;
+        transition: opacity 200ms ease 160ms;
+    }
+
+    &.is-awake {
+        .om-seen-bot__head {
+            fill: var(--df-accent);
+        }
+
+        .om-seen-bot__eyes {
+            opacity: 1;
+            transform: none;
+        }
+
+        .om-seen-bot__lids {
+            opacity: 0;
+        }
+
+        .om-seen-bot__smile {
+            opacity: 1;
+        }
+    }
+
+    // Once, when the message is seen while you are looking: a small jump, then a blink.
+    @media (prefers-reduced-motion: no-preference) {
+        &.just-woke {
+            transform-origin: 50% 100%;
+            animation: om-seen-bot-jump 620ms ease-out;
+        }
+
+        &.just-woke &__eyes {
+            animation: om-seen-bot-blink 220ms ease-in-out 1s;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__head,
+        &__eyes,
+        &__smile {
+            transition: none;
+        }
+    }
+}
+
+@keyframes om-seen-bot-jump {
+    0% {
+        transform: none;
+    }
+
+    18% {
+        transform: scale(1.14, 0.8);
+    }
+
+    46% {
+        transform: translateY(-5px) scale(0.94, 1.08);
+    }
+
+    74% {
+        transform: scale(1.08, 0.9);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes om-seen-bot-blink {
+    50% {
+        transform: scaleY(0.1);
+    }
+}

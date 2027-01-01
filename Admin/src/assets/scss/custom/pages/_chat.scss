@@ -1169,7 +1169,8 @@ body .dropdown-menu.app-menu.account-menu {
     &__status {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
+        margin-top: 2px;
         font-size: 11px;
         line-height: 18px;
         color: var(--om-400);

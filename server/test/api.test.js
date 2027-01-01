@@ -174,6 +174,7 @@ describe("friends and messages", () => {
     assert.equal(sent.status, 200);
     assert.equal(sent.data.message.text, "Hello Bob");
     assert.equal(sent.data.message.meta.read, false);
+    assert.equal(sent.data.message.meta.readAt, undefined);
 
     const bobsList = await bob.c.get("/api/friends/accepted.php");
     const fromAlice = bobsList.data.find(f => f.id === alice.id);
@@ -184,7 +185,15 @@ describe("friends and messages", () => {
 
     await bob.c.get(`/api/messages/list.php?with_user_id=${alice.id}`);
     const thread = await alice.c.get(`/api/messages/list.php?with_user_id=${bob.id}`);
-    assert.equal(thread.data.messages.at(-1).meta.read, true);
+    const seen = thread.data.messages.at(-1).meta;
+    assert.equal(seen.read, true);
+    assert.ok(Math.abs(Date.now() - new Date(seen.readAt).getTime()) < 60_000, "says when it was seen");
+
+    // Opening the chat again does not move the time.
+    await bob.c.get(`/api/messages/list.php?with_user_id=${alice.id}`);
+    await bob.c.put(`/read-conversation/${alice.id}`, {});
+    const again = await alice.c.get(`/api/messages/list.php?with_user_id=${bob.id}`);
+    assert.equal(again.data.messages.at(-1).meta.readAt, seen.readAt);
   });
 
   it("does not let a third person read the conversation", async () => {

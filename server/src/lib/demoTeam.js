@@ -67,7 +67,7 @@ export const onDirectMessage = async (me, peer) => {
   schedule(
     [`dm:${me}:${peer}`],
     peer,
-    () => query("UPDATE messages SET is_read = true WHERE conversation_id = $1 AND receiver_id = $2", [conversation.id, peer]),
+    () => query("UPDATE messages SET is_read = true, read_at = now() WHERE conversation_id = $1 AND receiver_id = $2 AND NOT is_read", [conversation.id, peer]),
     () =>
       query("INSERT INTO messages (conversation_id, sender_id, receiver_id, body) VALUES ($1, $2, $3, $4)", [
         conversation.id,
