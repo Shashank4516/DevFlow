@@ -18,16 +18,6 @@ const fullNameOf = (person: any, fallback = "Unknown") =>
   [person?.firstName, person?.lastName].filter(Boolean).join(" ") ||
   fallback;
 
-const roomCodeFrom = (seed: string) => {
-  // Always the same code for the same call, in the design's xxx-xxxx-xxx form.
-  let hash = 0;
-  const letters = Array.from({ length: 10 }, (_, index) => {
-    for (const char of `${seed}${index}`) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return String.fromCharCode(97 + (hash % 26));
-  }).join("");
-  return `${letters.slice(0, 3)}-${letters.slice(3, 7)}-${letters.slice(7)}`;
-};
-
 interface VideoCallModalProps {
   user: any | null;
   currentUser?: any | null;
@@ -59,7 +49,6 @@ const VideoCallModal = ({
   const [error, setError] = useState<string | null>(null);
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
-  const [startedAt] = useState(() => new Date());
   const [demoFeeds, setDemoFeeds] = useState<{ peer: any; me: any } | null>(null);
 
   const peer = user || incomingCall?.caller || null;
@@ -68,9 +57,13 @@ const VideoCallModal = ({
     [peer?.firstName, peer?.lastName].filter(Boolean).join(" ") ||
     "Video call";
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const closeModal = async () => {
     if (sessionRef.current) {
-      await sessionRef.current.end();
+      // The window closes at once; the other side closes when it hears about it.
+      void sessionRef.current.end();
       sessionRef.current = null;
     } else if (direction === "incoming" && incomingCall?.id) {
       // Declined: the card goes away at once, not after the network answers.
@@ -99,6 +92,7 @@ const VideoCallModal = ({
       remoteVideo: remoteVideoRef.current,
       onStatusChange: setStatus,
       onError: setError,
+      onRemoteEnd: () => onCloseRef.current(),
     });
   };
 
@@ -125,6 +119,11 @@ const VideoCallModal = ({
         receiver: peer,
       });
       const session = createSession(callId, receiver.id, "caller");
+      if (!startedRef.current) {
+        // Hung up before the call was created: don't leave the other side ringing.
+        await session.end();
+        return;
+      }
       sessionRef.current = session;
       await session.startOutgoing();
     } catch (e: any) {
@@ -163,10 +162,10 @@ const VideoCallModal = ({
   };
 
   useEffect(() => {
-    if (!isOpen || direction !== "outgoing") return;
-    startOutgoingCall();
+    if (!isOpen) return;
+    if (direction === "outgoing") startOutgoingCall();
     return () => {
-      sessionRef.current?.cleanup(false);
+      void sessionRef.current?.end();
       sessionRef.current = null;
       startedRef.current = false;
     };
@@ -192,8 +191,6 @@ const VideoCallModal = ({
     direction === "incoming" && status === "ringing" && !startedRef.current;
 
   // Goes away by itself when the caller hangs up, or when it was answered elsewhere.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const ringingId = isIncomingPrompt ? incomingCall?.id : undefined;
   useEffect(() => {
     if (!ringingId) return undefined;
@@ -210,7 +207,6 @@ const VideoCallModal = ({
         avatar: peer.profileImage,
         videoElement: remoteVideoRef.current,
         sampleImage: demoFeeds?.peer?.image,
-        sampleCrop: demoFeeds?.peer?.crop,
         sampleZoom: demoFeeds?.peer?.zoom,
         micOn: true,
         cameraOn: !isDemoMode || !!demoFeeds?.peer,
@@ -224,7 +220,6 @@ const VideoCallModal = ({
       avatar: currentUser?.profileImage,
       videoElement: localVideoRef.current,
       sampleImage: demoFeeds?.me?.image,
-      sampleCrop: demoFeeds?.me?.crop,
       isLocal: true,
       micOn: micEnabled,
       cameraOn: cameraEnabled,
@@ -249,17 +244,14 @@ const VideoCallModal = ({
 
   return (
     <VideoCallScreen
-      title={`Video call with ${displayName}`}
-      startedAt={startedAt}
-      roomCode={roomCodeFrom(`${myTile.id}${peer?.id ?? peer?.uid ?? ""}${incomingCall?.id ?? ""}`)}
-      meName={myTile.name}
-      meRole={direction === "incoming" ? "Participant" : "Moderator"}
-      meAvatar={currentUser?.profileImage}
+      title={displayName}
+      photo={peer?.profileImage}
       mainTile={mainTile}
       stripTiles={[myTile]}
       micEnabled={micEnabled}
       cameraEnabled={cameraEnabled}
       isConnected={status === "connected"}
+      isFailed={!!error || status === "failed"}
       statusText={status === "connected" ? undefined : statusText}
       chat={{ personalUserId: peer?.id ?? peer?.uid }}
       onToggleMic={toggleMic}

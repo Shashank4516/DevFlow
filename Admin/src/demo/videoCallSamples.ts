@@ -11,42 +11,17 @@ import { DEMO_USER_ID } from "./demoData";
 
 export type DemoFeed = {
   image: string;
-  crop: { left: number; top: number; width: number; height: number };
   /** Framed for the big video, not for a thumbnail. */
   isMainFeed?: boolean;
-  /** This photo has black bars at its edges, which the design's crop hides. */
+  /** This photo has black bars at its edges, which the zoom hides. */
   zoom?: number;
 };
 
-const THUMB_W = 296.81;
-const THUMB_H = 181.291;
-
-/** Crops are in percent of the tile, from the design's image frames. */
-const thumbFeed = (image: string, x: number, y: number, w: number, h: number): DemoFeed => ({
-  image,
-  crop: {
-    left: (x / THUMB_W) * 100,
-    top: (y / THUMB_H) * 100,
-    width: (w / THUMB_W) * 100,
-    height: (h / THUMB_H) * 100,
-  },
-});
-
-const MAIN_FEED: DemoFeed = {
-  image: mainFeed,
-  isMainFeed: true,
-  crop: {
-    left: (-35 / 1248) * 100,
-    top: (-11 / 560) * 100,
-    width: (1317 / 1248) * 100,
-    height: (877 / 560) * 100,
-  },
-};
-
-const CASSIE = thumbFeed(cassie, -24, -5, 344, 230);
-const ALICE = thumbFeed(alice, -58.51, -35, 404.246, 269.128);
-const THERESA = { ...thumbFeed(theresa, -76.02, -50, 454, 311), zoom: 1.45 };
-const CHRISTIAN = thumbFeed(christian, -120.52, -19, 505, 283);
+const MAIN_FEED: DemoFeed = { image: mainFeed, isMainFeed: true };
+const CASSIE: DemoFeed = { image: cassie };
+const ALICE: DemoFeed = { image: alice };
+const THERESA: DemoFeed = { image: theresa, zoom: 1.45 };
+const CHRISTIAN: DemoFeed = { image: christian };
 
 /** Matches each demo teammate to a feed. Anyone not listed joins with their camera off. */
 const FEEDS: Record<string, DemoFeed> = {

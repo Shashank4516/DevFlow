@@ -573,6 +573,14 @@ export function subscribeVideoCallHistory(
 }
 
 /**
+ * Someone hung up or declined. `endedBy` counts too: an "accepted" sent at the same moment
+ * can replace the status, but never that.
+ */
+function isCallOver(data: any) {
+  return !!data && (["ended", "declined"].includes(data.status) || !!data.endedBy);
+}
+
+/**
  * Watches a call that is ringing here, and says when there is nothing left to answer: the
  * caller hung up, or you answered on another device. A group call stays open to join until
  * it ends, because it counts as active from the moment its caller is in it.
@@ -583,8 +591,8 @@ export function watchRingingCall(callId: string, isGroup: boolean, onOver: () =>
   return listenWithRetry((onOk, onFail) =>
     calls.doc(callId).onSnapshot(snapshot => {
       onOk();
-      const status = snapshot.data()?.status;
-      if (isGroup ? status === "ended" : !!status && status !== "ringing") onOver();
+      const data = snapshot.data();
+      if (isCallOver(data) || (!isGroup && !!data?.status && data.status !== "ringing")) onOver();
     }, onFail),
   );
 }
@@ -622,6 +630,9 @@ export async function declineGroupVideoCall(callId: string, userId?: string | nu
     .catch(() => {});
 }
 
+/** Thrown when you hang up while the call is still starting, so the rest of the setup stops. */
+class CallClosedError extends Error {}
+
 type GroupMemberState = "ringing" | "joined" | "declined" | "left";
 
 type RemoteStreamUpdate = {
@@ -644,7 +655,10 @@ export class WebRtcGroupVideoCallSession {
 
   onStatusChange?: (status: VideoCallStatus) => void;
   onError?: (message: string) => void;
+  /** Someone else ended the call for everyone, so its window should close here too. */
+  onRemoteEnd?: () => void;
   onRemoteStream?: (update: RemoteStreamUpdate) => void;
+  onPeerLeft?: (peerId: string) => void;
 
   constructor(opts: {
     callId: string;
@@ -653,7 +667,9 @@ export class WebRtcGroupVideoCallSession {
     localVideo: HTMLVideoElement;
     onStatusChange?: (status: VideoCallStatus) => void;
     onError?: (message: string) => void;
+    onRemoteEnd?: () => void;
     onRemoteStream?: (update: RemoteStreamUpdate) => void;
+    onPeerLeft?: (peerId: string) => void;
     isCaller?: boolean;
   }) {
     this.callId = opts.callId;
@@ -662,7 +678,9 @@ export class WebRtcGroupVideoCallSession {
     this.localVideo = opts.localVideo;
     this.onStatusChange = opts.onStatusChange;
     this.onError = opts.onError;
+    this.onRemoteEnd = opts.onRemoteEnd;
     this.onRemoteStream = opts.onRemoteStream;
+    this.onPeerLeft = opts.onPeerLeft;
     this.isCaller = !!opts.isCaller;
   }
 
@@ -679,6 +697,10 @@ export class WebRtcGroupVideoCallSession {
     this.onError?.(message);
   }
 
+  private throwIfClosed() {
+    if (this.closed) throw new CallClosedError("The call has ended.");
+  }
+
   private async createLocalStream() {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Camera and microphone are not available in this browser");
@@ -691,6 +713,10 @@ export class WebRtcGroupVideoCallSession {
         height: { ideal: 720 },
       },
     });
+    if (this.closed) {
+      stream.getTracks().forEach(track => track.stop());
+      this.throwIfClosed();
+    }
     this.localStream = stream;
     this.localVideo.srcObject = stream;
     this.localVideo.muted = true;
@@ -711,6 +737,7 @@ export class WebRtcGroupVideoCallSession {
 
   private async createPeerConnection(peerId: string) {
     const rtcConfig = await resolveRtcConfiguration();
+    this.throwIfClosed();
     const pc = new RTCPeerConnection(rtcConfig);
     const remoteStream = new MediaStream();
     this.remoteStreams.set(peerId, remoteStream);
@@ -869,29 +896,49 @@ export class WebRtcGroupVideoCallSession {
     }
   }
 
+  /** Someone left a call that goes on without them: drop their picture. */
+  private removePeer(peerId: string) {
+    const pc = this.pcs.get(peerId);
+    if (!pc) return;
+    this.pcs.delete(peerId);
+    pc.close();
+    this.remoteStreams.delete(peerId);
+    this.pendingCandidates.delete(peerId);
+    this.onPeerLeft?.(peerId);
+  }
+
   private listenForMembers() {
     const unsubscribe = this.callRef.collection("members").onSnapshot(snapshot => {
       snapshot.forEach(doc => {
         const peerId = doc.id;
         const data: any = doc.data();
-        if (!data || data.state !== "joined") return;
-        if (peerId === this.myId) return;
-        void this.ensureConnection(peerId);
+        if (!data || peerId === this.myId) return;
+        if (data.state === "left") this.removePeer(peerId);
+        if (data.state !== "joined") return;
+        this.ensureConnection(peerId).catch(error => {
+          // eslint-disable-next-line no-console
+          if (!this.closed) console.warn("[GroupVideoCall] could not connect to a member", error);
+        });
       });
     });
     this.unsubscribers.push(unsubscribe);
   }
 
+  private endedByOther() {
+    if (this.closed) return;
+    this.cleanup(true);
+    this.onRemoteEnd?.();
+  }
+
   private listenForCallEnd() {
-    const unsubscribe = this.callRef.onSnapshot(snapshot => {
-      const data: any = snapshot.data();
-      if (!data) return;
-      if (data.status === "ended" && !this.closed) {
-        this.cleanup(false);
-        this.setStatus("ended");
-      }
-    });
-    this.unsubscribers.push(unsubscribe);
+    this.unsubscribers.push(
+      listenWithRetry((onOk, onFail) =>
+        this.callRef.onSnapshot(snapshot => {
+          onOk();
+          if (isCallOver(snapshot.data())) this.endedByOther();
+        }, onFail),
+      ),
+    );
   }
 
   async join() {
@@ -899,7 +946,9 @@ export class WebRtcGroupVideoCallSession {
     if (!this.myId || !this.callId || !this.channelId) {
       throw new Error("Missing call metadata for group call");
     }
+    this.throwIfClosed();
     this.setStatus("connecting");
+    this.listenForCallEnd();
 
     await this.callRef.collection("members").doc(this.myId).set(
       {
@@ -910,6 +959,7 @@ export class WebRtcGroupVideoCallSession {
       { merge: true },
     );
 
+    this.throwIfClosed();
     await this.callRef.set(
       { status: "active", updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
       { merge: true },
@@ -917,7 +967,6 @@ export class WebRtcGroupVideoCallSession {
 
     await this.createLocalStream();
     this.listenForMembers();
-    this.listenForCallEnd();
   }
 
   setMicrophoneEnabled(enabled: boolean) {
@@ -929,6 +978,9 @@ export class WebRtcGroupVideoCallSession {
   }
 
   async end() {
+    if (this.closed) return;
+    // Hang up here first; telling the others can take a moment on a slow network.
+    this.cleanup(true);
     await ensureVideoCallAuth();
     if (this.isCaller) {
       await this.callRef
@@ -950,7 +1002,6 @@ export class WebRtcGroupVideoCallSession {
         { merge: true },
       )
       .catch(() => {});
-    this.cleanup(true);
   }
 
   cleanup(updateStatus: boolean) {
@@ -1006,6 +1057,8 @@ export class WebRtcVideoCallSession {
 
   onStatusChange?: (status: VideoCallStatus) => void;
   onError?: (message: string) => void;
+  /** The other side hung up or declined, so the window should close here too. */
+  onRemoteEnd?: () => void;
 
   constructor(opts: {
     callId: string;
@@ -1016,6 +1069,7 @@ export class WebRtcVideoCallSession {
     remoteVideo: HTMLVideoElement;
     onStatusChange?: (status: VideoCallStatus) => void;
     onError?: (message: string) => void;
+    onRemoteEnd?: () => void;
   }) {
     this.callId = opts.callId;
     this.myId = normalizeId(opts.myId);
@@ -1025,6 +1079,7 @@ export class WebRtcVideoCallSession {
     this.remoteVideo = opts.remoteVideo;
     this.onStatusChange = opts.onStatusChange;
     this.onError = opts.onError;
+    this.onRemoteEnd = opts.onRemoteEnd;
   }
 
   private get callRef() {
@@ -1046,6 +1101,10 @@ export class WebRtcVideoCallSession {
 
   private peerCandidatesCollection() {
     return this.role === "caller" ? "receiverCandidates" : "callerCandidates";
+  }
+
+  private throwIfClosed() {
+    if (this.closed) throw new CallClosedError("The call has ended.");
   }
 
   private async createLocalStream() {
@@ -1073,6 +1132,10 @@ export class WebRtcVideoCallSession {
       });
     }
 
+    if (this.closed) {
+      stream.getTracks().forEach(track => track.stop());
+      this.throwIfClosed();
+    }
     this.localStream = stream;
     this.localVideo.srcObject = stream;
     this.localVideo.muted = true;
@@ -1082,6 +1145,7 @@ export class WebRtcVideoCallSession {
 
   private async createPeerConnection() {
     const rtcConfig = await resolveRtcConfiguration();
+    this.throwIfClosed();
     const pc = new RTCPeerConnection(rtcConfig);
     this.remoteStream = new MediaStream();
     this.remoteVideo.srcObject = this.remoteStream;
@@ -1141,15 +1205,17 @@ export class WebRtcVideoCallSession {
 
   private async setupPeerConnection() {
     await ensureVideoCallAuth();
+    this.throwIfClosed();
     this.setStatus("connecting");
+    this.listenForCallEnd();
     const localStream = await this.createLocalStream();
     const pc = await this.createPeerConnection();
     for (const track of localStream.getTracks()) {
       const sender = pc.addTrack(track, localStream);
       if (track.kind === "video") await capVideoSender(sender);
     }
+    this.throwIfClosed();
     this.listenForPeerCandidates();
-    this.listenForCallEnd();
     return pc;
   }
 
@@ -1193,16 +1259,21 @@ export class WebRtcVideoCallSession {
     this.unsubscribers.push(unsubscribe);
   }
 
+  private endedByOther() {
+    if (this.closed) return;
+    this.cleanup(true);
+    this.onRemoteEnd?.();
+  }
+
   private listenForCallEnd() {
-    const unsubscribe = this.callRef.onSnapshot(snapshot => {
-      const data: any = snapshot.data();
-      if (!data) return;
-      if (["ended", "declined"].includes(data.status) && !this.closed) {
-        this.cleanup(false);
-        this.setStatus("ended");
-      }
-    });
-    this.unsubscribers.push(unsubscribe);
+    this.unsubscribers.push(
+      listenWithRetry((onOk, onFail) =>
+        this.callRef.onSnapshot(snapshot => {
+          onOk();
+          if (isCallOver(snapshot.data())) this.endedByOther();
+        }, onFail),
+      ),
+    );
   }
 
   async startOutgoing() {
@@ -1210,18 +1281,20 @@ export class WebRtcVideoCallSession {
       const pc = await this.setupPeerConnection();
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
+      this.throwIfClosed();
       await this.callRef.set(
         {
           offer: {
             type: offer.type,
             sdp: offer.sdp,
           },
-          status: "ringing",
+          // No status here: it already says "ringing", and may say "declined" by now.
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
 
+      this.throwIfClosed();
       this.setStatus("ringing");
 
       // Nobody answered: stop ringing instead of waiting forever.
@@ -1249,6 +1322,7 @@ export class WebRtcVideoCallSession {
       });
       this.unsubscribers.push(unsubscribe);
     } catch (error: any) {
+      if (this.closed) return; // Hung up while it was starting.
       this.setError(error?.message || "Unable to start video call");
       await this.end();
     }
@@ -1260,12 +1334,14 @@ export class WebRtcVideoCallSession {
       // The popup can show before the caller's offer is written (their camera is still
       // starting, or their network is slow), so wait for it rather than failing.
       const data = await this.waitForOffer();
+      this.throwIfClosed();
       this.handledOfferRestart = Number(data.offerRestart || 0);
 
       await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
       await this.flushPendingCandidates();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
+      this.throwIfClosed();
       await this.callRef.set(
         {
           answer: {
@@ -1278,8 +1354,10 @@ export class WebRtcVideoCallSession {
         },
         { merge: true },
       );
+      this.throwIfClosed();
       this.listenForRestartOffers();
     } catch (error: any) {
+      if (this.closed) return; // Hung up while it was starting.
       this.setError(error?.message || "Unable to accept video call");
       await this.end();
     }
@@ -1296,14 +1374,15 @@ export class WebRtcVideoCallSession {
       unsubscribe = this.callRef.onSnapshot(
         snapshot => {
           const data: any = snapshot.data();
-          if (data?.offer) {
+          if (data?.offer && !isCallOver(data)) {
             window.clearTimeout(timer);
             unsubscribe();
             resolve(data);
-          } else if (!data || ["ended", "declined"].includes(data.status)) {
+          } else if (!data || isCallOver(data)) {
             window.clearTimeout(timer);
             unsubscribe();
-            reject(new Error("The call has ended."));
+            this.endedByOther(); // May hear about it before listenForCallEnd does.
+            reject(new CallClosedError("The call has ended."));
           }
         },
         error => {
@@ -1372,6 +1451,7 @@ export class WebRtcVideoCallSession {
       this.restartCount += 1;
       const offer = await pc.createOffer({ iceRestart: true });
       await pc.setLocalDescription(offer);
+      this.throwIfClosed();
       await this.callRef.set(
         {
           offer: { type: offer.type, sdp: offer.sdp },
@@ -1412,10 +1492,13 @@ export class WebRtcVideoCallSession {
   }
 
   async end() {
+    if (this.closed) return;
     const durationSeconds =
       this.connectedAtMs !== null
         ? Math.max(0, Math.floor((Date.now() - this.connectedAtMs) / 1000))
         : undefined;
+    // Hang up here first; telling the other side can take a moment on a slow network.
+    this.cleanup(true);
     await this.callRef
       .set(
         {
@@ -1427,7 +1510,6 @@ export class WebRtcVideoCallSession {
         { merge: true },
       )
       .catch(() => {});
-    this.cleanup(true);
   }
 
   cleanup(updateStatus: boolean) {
