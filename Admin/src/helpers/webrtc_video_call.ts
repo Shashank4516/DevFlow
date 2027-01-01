@@ -924,14 +924,18 @@ export class WebRtcGroupVideoCallSession {
     this.unsubscribers.push(unsubscribe);
   }
 
+  private endedByOther() {
+    if (this.closed) return;
+    this.cleanup(true);
+    this.onRemoteEnd?.();
+  }
+
   private listenForCallEnd() {
     this.unsubscribers.push(
       listenWithRetry((onOk, onFail) =>
         this.callRef.onSnapshot(snapshot => {
           onOk();
-          if (this.closed || !isCallOver(snapshot.data())) return;
-          this.cleanup(true);
-          this.onRemoteEnd?.();
+          if (isCallOver(snapshot.data())) this.endedByOther();
         }, onFail),
       ),
     );
@@ -1255,14 +1259,18 @@ export class WebRtcVideoCallSession {
     this.unsubscribers.push(unsubscribe);
   }
 
+  private endedByOther() {
+    if (this.closed) return;
+    this.cleanup(true);
+    this.onRemoteEnd?.();
+  }
+
   private listenForCallEnd() {
     this.unsubscribers.push(
       listenWithRetry((onOk, onFail) =>
         this.callRef.onSnapshot(snapshot => {
           onOk();
-          if (this.closed || !isCallOver(snapshot.data())) return;
-          this.cleanup(true);
-          this.onRemoteEnd?.();
+          if (isCallOver(snapshot.data())) this.endedByOther();
         }, onFail),
       ),
     );
@@ -1366,14 +1374,15 @@ export class WebRtcVideoCallSession {
       unsubscribe = this.callRef.onSnapshot(
         snapshot => {
           const data: any = snapshot.data();
-          if (data?.offer) {
+          if (data?.offer && !isCallOver(data)) {
             window.clearTimeout(timer);
             unsubscribe();
             resolve(data);
           } else if (!data || isCallOver(data)) {
             window.clearTimeout(timer);
             unsubscribe();
-            reject(new Error("The call has ended."));
+            this.endedByOther(); // May hear about it before listenForCallEnd does.
+            reject(new CallClosedError("The call has ended."));
           }
         },
         error => {
