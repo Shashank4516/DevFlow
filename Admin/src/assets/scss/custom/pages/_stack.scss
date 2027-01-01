@@ -648,7 +648,7 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   color: $tm-dark-gray;
 
   &--inprogress {
-    color: #d9d9d9;
+    color: $tm-white;
   }
 
   &--review {
@@ -658,41 +658,16 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   &--complete {
     color: #22bd73;
   }
-}
 
-// The status bots. Their movement is in botMotion.ts.
-.tm-bot {
-  overflow: visible;
-  fill: currentColor;
-
-  &__face {
+  &__dot {
     fill: #0a0a0a;
-  }
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 70ms ease-out;
 
-  &__line,
-  &__z {
-    fill: none;
-    stroke: #0a0a0a;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  &__z {
-    stroke: currentColor;
-    stroke-width: 1.4;
-  }
-
-  &__pupil {
-    fill: currentColor;
-  }
-
-  &__screen {
-    fill: #181818;
-  }
-
-  &__blocks {
-    fill: #4bfb71;
+    &.is-off {
+      transform: scale(0);
+    }
   }
 }
 

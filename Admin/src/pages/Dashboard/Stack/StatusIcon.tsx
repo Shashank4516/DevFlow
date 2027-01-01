@@ -1,98 +1,81 @@
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import classnames from "classnames";
-import { startBot, type BotStatus } from "./botMotion";
 
-/** Each pair of eyes, drawn around 0,0. The second eye of Review squints. */
-const EYES: Record<BotStatus, React.ReactNode[]> = {
-  todo: Array(2).fill(<path className="tm-bot__line" d="M-1.5 0q1.5 1.3 3 0" />),
-  inprogress: Array(2).fill(<rect x="-54.5" y="-77" width="109" height="154" rx="6" />),
-  review: [<circle r="3.1" />, <rect x="-1.8" y="-0.85" width="3.6" height="1.7" rx="0.85" />],
-  complete: Array(2).fill(<path className="tm-bot__line" d="M-1.6 0.9q1.6-3 3.2 0" />),
+/** When the bots blink, in seconds. [from, to] means a random time between the two. */
+const BLINK = {
+  every: [2.2, 5.5],
+  twice: 0.18, // chance of a second blink right after
+};
+
+/** Faces made of dots, like the logo. `blink` is what the face changes to, `lasts` for how long (seconds). */
+const FACES: Record<string, { open: string[]; blink: string[]; lasts: number }> = {
+  // Asleep; opens its eyes for a moment
+  todo: { open: [".....", "##.##", "....."], blink: [".#.#.", ".#.#.", "....."], lasts: 0.45 },
+  inprogress: { open: [".#.#.", ".#.#.", ".#.#."], blink: [".....", "##.##", "....."], lasts: 0.13 },
+  // One eye wide open, the other squinting
+  review: { open: ["##...", "##.##"], blink: [".....", "##.##"], lasts: 0.13 },
+  // Smiles, and winks
+  complete: { open: [".#.#.", ".....", "#...#", ".###."], blink: [".#...", ".....", "#...#", ".###."], lasts: 0.22 },
+};
+
+const GAP = 3.1;
+
+/** Turns true for a moment at random times. */
+const useBlink = (lasts: number, isStill?: boolean) => {
+  const [isBlinking, setIsBlinking] = useState(false);
+  useEffect(() => {
+    if (isStill || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let timer = 0;
+    const [from, to] = BLINK.every;
+    const rest = (seconds: number) => {
+      timer = window.setTimeout(() => {
+        setIsBlinking(true);
+        timer = window.setTimeout(() => {
+          setIsBlinking(false);
+          rest(Math.random() < BLINK.twice ? 0.16 : from + Math.random() * (to - from));
+        }, lasts * 1000);
+      }, seconds * 1000);
+    };
+    rest(Math.random() * to);
+    return () => window.clearTimeout(timer);
+  }, [lasts, isStill]);
+  return isBlinking;
 };
 
 interface StatusIconProps {
   status: string;
   size?: number;
-  /** The task was just moved here, so the bot drops in and reacts once. */
-  hasLanded?: boolean;
-  /** A card is held over the bot's column. */
-  isExcited?: boolean;
-  /** Does not move, for lists where the status is a detail. */
+  /** Does not blink, for lists where the status is a detail. */
   isStill?: boolean;
 }
 
-/** Status as a small bot: asleep, working, inspecting or celebrating. See botMotion.ts for how it moves. */
-export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, isStill }: StatusIconProps) => {
-  const look = (status in EYES ? status : "todo") as BotStatus;
-  const bodyRef = useRef<SVGGElement>(null);
-  const leftRef = useRef<SVGGElement>(null);
-  const rightRef = useRef<SVGGElement>(null);
-  const pupilRef = useRef<SVGGElement>(null);
-  const snoreRef = useRef<SVGGElement>(null);
-  const botRef = useRef<ReturnType<typeof startBot> | null>(null);
-
-  useLayoutEffect(() => {
-    if (!bodyRef.current || !leftRef.current || !rightRef.current) return undefined;
-    const bot = startBot(
-      {
-        body: bodyRef.current,
-        eyes: [leftRef.current, rightRef.current],
-        pupil: pupilRef.current,
-        snore: snoreRef.current,
-      },
-      look,
-      { hasLanded, isStill },
-    );
-    botRef.current = bot;
-    return bot.stop;
-  }, [look, hasLanded, isStill]);
-
-  useEffect(() => botRef.current?.excite(isExcited), [isExcited]);
-
+/** Status as a small bot with a dotted face: asleep, working, inspecting or happy. */
+export const StatusIcon = ({ status, size = 20, isStill }: StatusIconProps) => {
+  const look = FACES[status] ? status : "todo";
+  const { open, blink, lasts } = FACES[look];
+  const face = useBlink(lasts, isStill) ? blink : open;
   return (
     <svg
-      className={classnames("tm-status tm-bot", `tm-status--${look}`)}
+      className={`tm-status tm-status--${look}`}
       width={size}
       height={size}
       viewBox="0 0 20 20"
+      fill="currentColor"
       aria-hidden="true"
     >
-      <g ref={bodyRef}>
-        {look === "inprogress" ? (
-          // Drawn in Figma at 459 × 471; its eyes are the two blocks on the screen.
-          <g transform="translate(1.42 1.2) scale(0.03737)">
-            <ellipse cx="229.5" cy="235.5" rx="229.5" ry="235.5" />
-            <rect className="tm-bot__screen" x="51" y="118" width="348" height="189" rx="17" />
-            <g className="tm-bot__blocks">
-              <g transform="translate(126.5 212)">
-                <g ref={leftRef}>{EYES[look][0]}</g>
-              </g>
-              <g transform="translate(258.5 212)">
-                <g ref={rightRef}>{EYES[look][1]}</g>
-              </g>
-            </g>
-          </g>
-        ) : (
-          <>
-            <circle cx="10" cy="10" r="8.8" />
-            <g className="tm-bot__face">
-              <g ref={leftRef}>
-                {EYES[look][0]}
-                {look === "review" && (
-                  <g ref={pupilRef}>
-                    <circle className="tm-bot__pupil" r="1.15" />
-                  </g>
-                )}
-              </g>
-              <g ref={rightRef}>{EYES[look][1]}</g>
-            </g>
-          </>
-        )}
-      </g>
-      {look === "todo" && (
-        <g ref={snoreRef}>
-          <path className="tm-bot__z" d="M0 0h3.2l-3.2 3.8h3.2" />
-        </g>
+      <rect x="0.6" y="0.6" width="18.8" height="18.8" rx="5.8" />
+      {open.map((row, y) =>
+        Array.from(row, (dot, x) =>
+          dot === "#" || blink[y][x] === "#" ? (
+            <circle
+              key={`${x}-${y}`}
+              className={classnames("tm-status__dot", { "is-off": face[y][x] !== "#" })}
+              cx={10 + (x - 2) * GAP}
+              cy={10 + (y - (open.length - 1) / 2) * GAP}
+              r="1.45"
+            />
+          ) : null,
+        ),
       )}
     </svg>
   );
