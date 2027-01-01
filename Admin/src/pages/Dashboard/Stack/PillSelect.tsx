@@ -11,8 +11,12 @@ export type SelectOption<T extends string | number> = {
 interface PillSelectProps<T extends string | number> {
   label: string;
   options: SelectOption<T>[];
-  value: T;
+  value?: T;
+  /** Several can be picked: each choice is toggled through onChange, and the list stays open. */
+  values?: T[];
   onChange: (value: T) => void;
+  /** What the pill shows instead of the chosen option. */
+  trigger?: React.ReactNode;
   /** Placeholder for a search box above the options. Leave out for short lists. */
   searchPlaceholder?: string;
   menuWidth?: number;
@@ -26,7 +30,9 @@ export const PillSelect = <T extends string | number>({
   label,
   options,
   value,
+  values,
   onChange,
+  trigger,
   searchPlaceholder,
   menuWidth = 232,
 }: PillSelectProps<T>) => {
@@ -43,6 +49,7 @@ export const PillSelect = <T extends string | number>({
   const swallowEscape = useRef(false);
 
   const selected = options.find(option => option.value === value);
+  const isChosen = (option: SelectOption<T>) => (values ? values.includes(option.value) : option.value === value);
   const term = search.trim().toLowerCase();
   const shown = options.filter(option => option.label.toLowerCase().includes(term));
 
@@ -60,7 +67,14 @@ export const PillSelect = <T extends string | number>({
   const choose = (option?: SelectOption<T>) => {
     if (!option) return;
     onChange(option.value);
-    close();
+    if (!values) {
+      close();
+    } else if (term) {
+      // Ready to look for the next one.
+      setSearch("");
+      setActive(0);
+      searchRef.current?.focus();
+    }
   };
 
   // Fixed, so the dialog's scrolling body can't clip it. Opens upwards when there is no room below.
@@ -78,7 +92,8 @@ export const PillSelect = <T extends string | number>({
         : { top: trigger.bottom + GAP }),
     });
     (searchRef.current ?? listRef.current)?.focus({ preventScroll: true });
-  }, [isOpen, menuWidth]);
+    // Picking several can resize the dialog and move the pill, so the list follows it.
+  }, [isOpen, menuWidth, values?.length]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -141,7 +156,7 @@ export const PillSelect = <T extends string | number>({
         className="tm-modal__pill"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-label={`${label}: ${selected?.label ?? ""}`}
+        aria-label={values ? `${label}: ${values.length} selected` : `${label}: ${selected?.label ?? ""}`}
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={event => {
           if (!isOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
@@ -150,8 +165,12 @@ export const PillSelect = <T extends string | number>({
           }
         }}
       >
-        {selected?.media}
-        <span className="tm-modal__select-text">{selected?.label}</span>
+        {trigger ?? (
+          <>
+            {selected?.media}
+            <span className="tm-modal__select-text">{selected?.label}</span>
+          </>
+        )}
       </button>
 
       {isOpen && (
@@ -188,6 +207,7 @@ export const PillSelect = <T extends string | number>({
             className="tm-modal__options"
             role="listbox"
             tabIndex={-1}
+            aria-multiselectable={!!values}
             aria-label={label}
             aria-activedescendant={searchPlaceholder ? undefined : activeId}
           >
@@ -196,14 +216,14 @@ export const PillSelect = <T extends string | number>({
                 key={option.value}
                 id={`${id}-option-${index}`}
                 role="option"
-                aria-selected={option.value === value}
+                aria-selected={isChosen(option)}
                 className={classnames("tm-modal__option", { "is-active": index === active })}
                 onMouseMove={() => setActive(index)}
                 onClick={() => choose(option)}
               >
                 {option.media}
                 <span className="tm-modal__select-text">{option.label}</span>
-                {option.value === value && <i className="bx bx-check" aria-hidden="true" />}
+                {isChosen(option) && <i className="bx bx-check" aria-hidden="true" />}
               </li>
             ))}
           </ul>

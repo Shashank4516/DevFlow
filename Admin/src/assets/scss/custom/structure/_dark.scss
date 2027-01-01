@@ -80,9 +80,7 @@ body[data-bs-theme="dark"] {
     }
 
     // Fields on panels sit one step up, like Linear's inputs.
-    .friend-search__field,
-    .group-modal input[type="text"],
-    .group-modal textarea {
+    .friend-search__field {
         background-color: var(--om-raised);
     }
 

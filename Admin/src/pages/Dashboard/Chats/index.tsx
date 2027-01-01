@@ -79,6 +79,7 @@ const Index = (props: IndexProps) => {
         directMessages: props.directMessages,
         channels: props.channels,
         isChannelCreated: props.isChannelCreated,
+        createChannelLoading: props.createChannelLoading,
         selectedChat: props.selectedChat,
         isFavouriteContactToggled: props.isFavouriteContactToggled,
         archiveContacts: props.archiveContacts,
@@ -88,7 +89,7 @@ const Index = (props: IndexProps) => {
   );
 
   // Inside your component
-  const {favourites, directMessages, channels, isChannelCreated, selectedChat, isFavouriteContactToggled,
+  const {favourites, directMessages, channels, isChannelCreated, createChannelLoading, selectedChat, isFavouriteContactToggled,
     archiveContacts, isContactArchiveToggled, chatUserDetails} = useAppSelector(errorData);
   
   // get data
@@ -466,6 +467,7 @@ const Index = (props: IndexProps) => {
           onClose={closeCreateChannelModal}
           onCreateChannel={onCreateChannel}
           friends={groupFriends}
+          isBusy={!!createChannelLoading}
         />
       )}
 

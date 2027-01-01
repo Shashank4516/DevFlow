@@ -5,7 +5,7 @@ import { PersonAvatar, type PickerPerson } from "./BoardModal";
 import { PillSelect } from "./PillSelect";
 import { StatusIcon } from "./StatusIcon";
 
-const SUBMIT_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵";
+export const SUBMIT_KEYS = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵";
 
 interface NewTaskComposerProps<S extends string> {
   isOpen: boolean;

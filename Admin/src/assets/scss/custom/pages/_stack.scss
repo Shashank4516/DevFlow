@@ -1564,6 +1564,82 @@ body[data-bs-theme="dark"] .tm-modal {
     flex-wrap: wrap;
     gap: 8px;
     padding: 0 20px 16px;
+
+    button.tm-modal__pill svg {
+      flex-shrink: 0;
+      color: $tm-gray;
+    }
+  }
+
+  // New group: a # before the name, and a pill for each member.
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $tm-dark-gray;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    // Takes the room left beside the #.
+    input.tm-composer__title {
+      flex: 1 1 0;
+      width: 0;
+    }
+  }
+
+  &__member {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    height: 28px;
+    padding: 0 4px 0 6px;
+    border: 1px solid var(--tm-line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $tm-white;
+
+    > span:not(.tm-modal__avatar) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tm-modal__avatar {
+      width: 18px;
+      height: 18px;
+      font-size: 8px;
+    }
+
+    button {
+      display: inline-flex;
+      flex-shrink: 0;
+      padding: 3px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: $tm-gray;
+
+      &:hover:not(:disabled) {
+        background: rgba(var(--om-ink-rgb), 0.1);
+        color: $tm-white;
+      }
+
+      &:focus-visible {
+        outline: 0;
+        box-shadow: var(--tm-ring);
+      }
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    font-size: 13px;
+    line-height: 28px;
+    color: $tm-gray;
   }
 
   &__foot {
@@ -1657,6 +1733,10 @@ body[data-bs-theme="dark"] .tm-modal {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: $tm-gray;
+
+    &.is-start {
+      text-align: left;
+    }
   }
 }
 
