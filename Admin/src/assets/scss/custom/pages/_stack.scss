@@ -683,8 +683,17 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     stroke-width: 1.4;
   }
 
-  &__pupil {
+  &__pupil,
+  &__glow {
     fill: currentColor;
+  }
+
+  &__track {
+    fill: #3a3a3a;
+  }
+
+  &__bar {
+    fill: #2fe08a;
   }
 }
 

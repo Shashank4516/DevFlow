@@ -1,11 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import classnames from "classnames";
-import { startBot, type BotStatus } from "./botMotion";
+import { BAR_WIDTH, startBot, type BotStatus } from "./botMotion";
 
 /** Each pair of eyes, drawn around 0,0. The second eye of Review squints. */
 const EYES: Record<BotStatus, React.ReactNode[]> = {
   todo: Array(2).fill(<path className="tm-bot__line" d="M-1.5 0q1.5 1.3 3 0" />),
-  inprogress: Array(2).fill(<rect x="-1.25" y="-2.7" width="2.5" height="5.4" rx="1.25" />),
+  inprogress: Array(2).fill(<rect className="tm-bot__glow" x="-0.9" y="-1.6" width="1.8" height="3.2" rx="0.9" />),
   review: [<circle r="3.1" />, <rect x="-1.8" y="-0.85" width="3.6" height="1.7" rx="0.85" />],
   complete: Array(2).fill(<path className="tm-bot__line" d="M-1.6 0.9q1.6-3 3.2 0" />),
 };
@@ -17,24 +17,35 @@ interface StatusIconProps {
   hasLanded?: boolean;
   /** A card is held over the bot's column. */
   isExcited?: boolean;
+  /** Share of the subtasks that are done, for the bar on the In Progress bot's screen. */
+  progress?: number | null;
   /** Does not move, for lists where the status is a detail. */
   isStill?: boolean;
 }
 
 /** Status as a small bot: asleep, working, inspecting or celebrating. See botMotion.ts for how it moves. */
-export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, isStill }: StatusIconProps) => {
+export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, progress = null, isStill }: StatusIconProps) => {
   const look = (status in EYES ? status : "todo") as BotStatus;
   const bodyRef = useRef<SVGGElement>(null);
   const leftRef = useRef<SVGGElement>(null);
   const rightRef = useRef<SVGGElement>(null);
   const pupilRef = useRef<SVGGElement>(null);
   const snoreRef = useRef<SVGGElement>(null);
+  const screenRef = useRef<SVGGElement>(null);
+  const barRef = useRef<SVGRectElement>(null);
   const botRef = useRef<ReturnType<typeof startBot> | null>(null);
 
   useLayoutEffect(() => {
     if (!bodyRef.current || !leftRef.current || !rightRef.current) return undefined;
     const bot = startBot(
-      { body: bodyRef.current, eyes: [leftRef.current, rightRef.current], pupil: pupilRef.current, snore: snoreRef.current },
+      {
+        body: bodyRef.current,
+        eyes: [leftRef.current, rightRef.current],
+        pupil: pupilRef.current,
+        snore: snoreRef.current,
+        screen: screenRef.current,
+        bar: barRef.current,
+      },
       look,
       { hasLanded, isStill },
     );
@@ -42,6 +53,7 @@ export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, is
     return bot.stop;
   }, [look, hasLanded, isStill]);
 
+  useLayoutEffect(() => botRef.current?.setProgress(progress), [progress, look, hasLanded, isStill]);
   useEffect(() => botRef.current?.excite(isExcited), [isExcited]);
 
   return (
@@ -54,7 +66,14 @@ export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, is
     >
       <g ref={bodyRef}>
         <circle cx="10" cy="10" r="8.8" />
-        <g className="tm-bot__face">
+        <g className="tm-bot__face" ref={look === "inprogress" ? screenRef : undefined}>
+          {look === "inprogress" && (
+            <>
+              <rect x="-6.2" y="-4.1" width="12.4" height="8.2" rx="2.4" />
+              <rect className="tm-bot__track" x={-BAR_WIDTH / 2} y="1.4" width={BAR_WIDTH} height="1.5" rx="0.75" />
+              <rect ref={barRef} className="tm-bot__bar" x={-BAR_WIDTH / 2} y="1.4" width="0" height="1.5" rx="0.75" />
+            </>
+          )}
           <g ref={leftRef}>
             {EYES[look][0]}
             {look === "review" && (
