@@ -29,5 +29,9 @@ const ICONS: Record<NotificationType, LucideIcon> = {
 /** What kind of notification a row is, shown before the words that say so. */
 export const NotificationIcon = ({ type }: { type: NotificationType }) => {
   const Icon = ICONS[type];
-  return <Icon className={`om-notif__type is-${type}`} size={15} strokeWidth={1.75} aria-hidden="true" />;
+  return (
+    <span className="om-notif__type" aria-hidden="true">
+      <Icon size={13} strokeWidth={2} />
+    </span>
+  );
 };

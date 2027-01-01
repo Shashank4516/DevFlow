@@ -204,7 +204,7 @@ const Notifications = () => {
             <span className="om-notif__title">{title}</span>
             {item.time && <time dateTime={item.time}>{shortTime(item.time)}</time>}
           </span>
-          <span className="om-notif__line">
+          <span className="om-notif__line is-centered">
             <NotificationIcon type={item.type} />
             <span className="om-notif__meta">{meta}</span>
             {item.task && (

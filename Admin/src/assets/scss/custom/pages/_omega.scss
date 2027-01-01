@@ -2256,6 +2256,7 @@ $om-num: "Inter", $om-font;
             color: var(--om-500);
         }
 
+        &:not(.is-unread) .om-notif__type,
         &:not(.is-unread) .om-notif__avatar img {
             opacity: 0.7;
         }
@@ -2291,15 +2292,19 @@ $om-num: "Inter", $om-font;
         }
     }
 
+    // Black on a white tile in both themes; the outline only shows on the light one.
     .om-notif__type {
+        display: flex;
         flex-shrink: 0;
-        align-self: center;
-        margin-right: -6px;
-        color: var(--om-500);
-
-        &.is-missed_call {
-            color: var(--om-red);
-        }
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin: 2px -5px 2px 0;
+        border-radius: 6px;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+        color: #0a0a0a;
     }
 
     .om-notif__content {
@@ -2311,6 +2316,10 @@ $om-num: "Inter", $om-font;
         display: flex;
         align-items: baseline;
         gap: 12px;
+
+        &.is-centered {
+            align-items: center;
+        }
 
         time {
             flex-shrink: 0;
