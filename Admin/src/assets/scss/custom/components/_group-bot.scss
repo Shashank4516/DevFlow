@@ -105,7 +105,7 @@ $bot-colors: (
 }
 
 @media (hover: hover) {
-    button:hover > .om-bot--active {
+    :is(button, .om-chat-who__status):hover .om-bot--active {
         transform: scale(1.1) rotate(-5deg);
 
         .om-bot__eye {
@@ -118,7 +118,7 @@ $bot-colors: (
     }
 
     // Wakes up.
-    button:hover > .om-bot--away {
+    :is(button, .om-chat-who__status):hover .om-bot--away {
         transform: scale(1.06);
 
         .om-bot__eye {
@@ -133,7 +133,7 @@ $bot-colors: (
     }
 
     // Shakes its head.
-    button:hover > .om-bot--busy {
+    :is(button, .om-chat-who__status):hover .om-bot--busy {
         transform: none;
 
         .om-bot__eye {
@@ -146,6 +146,47 @@ $bot-colors: (
 
         .om-bot__face {
             animation: om-bot-no 420ms ease-in-out 2;
+        }
+    }
+}
+
+// On or next to a person, where the status is a detail.
+.om-status-bot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+
+    // On a photo: a ring in the bot's own shape cuts it out of the picture.
+    .om-chatrow__avatar > &,
+    .ws-member-list__avatar > &,
+    &.om-detail-profile__status {
+        position: absolute;
+        right: -5px;
+        bottom: -4px;
+        width: 19px;
+        height: 19px;
+
+        .om-bot__body {
+            stroke: var(--om-card);
+            stroke-width: 9;
+            paint-order: stroke;
+        }
+
+        // Too close to the text beside the photo.
+        .om-bot__zzz {
+            display: none;
+        }
+    }
+
+    &.om-detail-profile__status {
+        right: 0;
+        bottom: 0;
+        width: 28px;
+        height: 28px;
+
+        .om-bot__zzz {
+            display: block;
         }
     }
 }
@@ -207,7 +248,7 @@ $bot-colors: (
     .om-bot.is-busy .om-bot__face,
     .om-bot--away .om-bot__body,
     .om-bot--away .om-bot__zzz path,
-    button:hover > .om-bot--busy .om-bot__face {
+    :is(button, .om-chat-who__status):hover .om-bot--busy .om-bot__face {
         animation: none;
         transition: none;
     }

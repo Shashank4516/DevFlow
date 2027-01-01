@@ -1,5 +1,4 @@
 import React from "react";
-import classnames from "classnames";
 import { createSelector } from "reselect";
 
 import { useRedux } from "../../../hooks/index";
@@ -8,12 +7,11 @@ import {
   getChannelDetails,
   getChatUserConversations,
 } from "../../../redux/actions";
-import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import StatusBot, { statusLook } from "../../../components/StatusBot";
 import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
-import onlineDot from "../../../assets/images/omega/detail-online.svg";
 import emailIcon from "../../../assets/images/omega/d-sms.svg";
 import mapIcon from "../../../assets/images/omega/d-map.svg";
 
@@ -22,19 +20,6 @@ interface ContactInfoProps {
   onClose: () => void;
   onToggleFavourite: () => void;
 }
-
-const presenceOf = (status?: string) => {
-  switch (status) {
-    case STATUS_TYPES.ACTIVE:
-      return { label: "Online", tone: "online" };
-    case STATUS_TYPES.AWAY:
-      return { label: "Away", tone: "away" };
-    case STATUS_TYPES.DO_NOT_DISTURB:
-      return { label: "Do not disturb", tone: "busy" };
-    default:
-      return { label: "Offline", tone: "offline" };
-  }
-};
 
 /** The side panel for a one-to-one chat. Same cards as a channel's ("Detail group"). */
 const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInfoProps) => {
@@ -49,7 +34,6 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
     chatUserDetails.name ||
     [chatUserDetails.firstName, chatUserDetails.lastName].filter(Boolean).join(" ") ||
     "Unknown";
-  const presence = presenceOf(chatUserDetails.status);
   const channels: any[] = chatUserDetails.channels || [];
 
   const openChannel = (id: string | number) => {
@@ -67,13 +51,11 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
       <AppSimpleBar className="ws-detail-panel om-detail__scroll">
         <DetailProfile
           name={fullName}
-          subtitle={chatUserDetails.about || <span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>}
+          subtitle={chatUserDetails.about || statusLook(chatUserDetails.status).label}
           avatar={
             <>
               <img src={chatUserDetails.profileImage || imagePlaceholder} alt="" />
-              {presence.tone === "online" && (
-                <img src={onlineDot} alt="Online" width={12} height={12} className="om-detail-profile__online" />
-              )}
+              <StatusBot status={chatUserDetails.status} className="om-detail-profile__status" />
             </>
           }
         />
@@ -99,7 +81,7 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
             </InfoRow>
           )}
           <InfoRow icon={<i className="bx bx-pulse" />} label="Status" tone="plain">
-            <span className={classnames("ws-presence", `is-${presence.tone}`)}>{presence.label}</span>
+            {statusLook(chatUserDetails.status).label}
           </InfoRow>
         </DetailSection>
 

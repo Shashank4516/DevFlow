@@ -25,6 +25,7 @@ import {
 
 // hooks
 import GroupBot from "../../../components/GroupBot";
+import StatusBot, { statusLook } from "../../../components/StatusBot";
 import { useRedux } from "../../../hooks/index";
 
 // components
@@ -37,16 +38,9 @@ import { MessagesTypes } from "../../../data/messages";
 // actions
 import { changeSelectedChat } from "../../../redux/actions";
 
-// constants
-import { STATUS_TYPES } from "../../../constants";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 import TypingDots from "../../../components/TypingDots";
 
-const STATUS_LABELS: Record<string, string> = {
-  [STATUS_TYPES.ACTIVE]: "Online",
-  [STATUS_TYPES.AWAY]: "Away",
-  [STATUS_TYPES.DO_NOT_DISTURB]: "Do not disturb",
-};
 interface ProfileImageProps {
   chatUserDetails: any;
   onCloseConversation: () => any;
@@ -64,16 +58,12 @@ const ProfileImage = ({
     : `${chatUserDetails.firstName || ""} ${chatUserDetails.lastName || ""}`.trim() || "-";
   const initials = `${chatUserDetails.firstName?.charAt(0) || ""}${chatUserDetails.lastName?.charAt(0) || ""}`;
 
-  const isOnline =
-    chatUserDetails.status && chatUserDetails.status === STATUS_TYPES.ACTIVE;
-
   const members = (chatUserDetails.members || []).length;
   const typing = typingLabel(
     useTyping(chatUserDetails.id != null ? typingKey(isChannel, chatUserDetails.id) : null),
     isChannel,
   );
   const role = !isChannel ? chatUserDetails.about : chatUserDetails.description;
-  const statusLabel = STATUS_LABELS[chatUserDetails.status] || "Offline";
   return (
     <div className="om-chat-who">
       <Link
@@ -100,7 +90,7 @@ const ProfileImage = ({
           </Link>
           {role && <span className="om-chat-who__role">{role}</span>}
         </h6>
-        <p className={classnames("om-chat-who__status", { "is-typing": !!typing, "is-online": isOnline })}>
+        <p className={classnames("om-chat-who__status", { "is-typing": !!typing })}>
           {typing ? (
             <span className="user-chat-typing">
               <TypingDots />
@@ -110,8 +100,8 @@ const ProfileImage = ({
             <span>{members} {members === 1 ? "member" : "members"}</span>
           ) : (
             <>
-              <i className="om-presence" aria-hidden />
-              <span>{statusLabel}</span>
+              <StatusBot status={chatUserDetails.status} isDecorative />
+              <span>{statusLook(chatUserDetails.status).label}</span>
             </>
           )}
         </p>

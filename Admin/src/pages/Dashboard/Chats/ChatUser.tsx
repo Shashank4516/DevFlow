@@ -4,7 +4,6 @@ import { Archive, ArchiveRestore, Ellipsis, Pin, PinOff } from "lucide-react";
 
 // interface
 import { UserTypes } from "../../../data/chat";
-import { STATUS_TYPES } from "../../../constants";
 import ChatListItem from "./ChatListItem";
 import { typingKey, typingLabel, useTyping } from "../../../helpers/typingStore";
 
@@ -35,7 +34,7 @@ const ChatUser = ({
       name={fullName}
       image={user.profileImage}
       initials={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
-      isOnline={user.status === STATUS_TYPES.ACTIVE}
+      status={user.status}
       isPinned={isFavourite}
       isSelected={!!selectedChat && selectedChat === user.id}
       unRead={Number(user.meta?.unRead || 0)}

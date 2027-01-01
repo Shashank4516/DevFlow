@@ -37,6 +37,17 @@ export const presenceStatus = (lastSeenAt, lastOfflineAt = null) =>
     ? "Active"
     : "Away";
 
+/** SQL: the status user `u` picked on their profile, if any. */
+export const CHOSEN_STATUS_SQL = "(SELECT s.settings->>'status' FROM user_settings s WHERE s.user_id = u.id)";
+
+const CHOICES = new Set(["Away", "Do not disturb"]);
+
+/** What friends see: the status someone picked while they are here, and "Away" once they leave. */
+export const shownStatus = (lastSeenAt, lastOfflineAt, chosen) => {
+  const presence = presenceStatus(lastSeenAt, lastOfflineAt);
+  return presence === "Active" && CHOICES.has(chosen) ? chosen : presence;
+};
+
 export const lastSeenText = (lastSeenAt, lastOfflineAt = null) => {
   if (!lastSeenAt) return "Offline";
   const minutes = Math.round((Date.now() - new Date(lastSeenAt).getTime()) / 60000);

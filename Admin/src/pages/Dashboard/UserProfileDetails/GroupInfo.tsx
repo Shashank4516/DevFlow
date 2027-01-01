@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import classnames from "classnames";
 import { createSelector } from "reselect";
 import { MessageSquare, Video } from "lucide-react";
 
@@ -16,6 +15,7 @@ import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
 import GroupBot from "../../../components/GroupBot";
+import StatusBot, { statusLook } from "../../../components/StatusBot";
 import VideoCallModal from "../../../components/VideoCallModal";
 import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
 
@@ -56,16 +56,17 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
 
   const members = allMembers.map(member => {
     const friend = friendsById.get(String(member.id));
-    const isOnline = (member.status ?? friend?.status) === STATUS_TYPES.ACTIVE;
+    const status = member.status ?? friend?.status;
+    const seen = member.lastSeenText === "Online" ? "" : member.lastSeenText;
     const name = [member.firstName, member.lastName].filter(Boolean).join(" ") || "Member";
     return {
       ...member,
       friend,
       name,
       isMe: String(member.id) === myId,
-      isOnline,
+      status,
       photo: member.profileImage || friend?.profileImage,
-      presence: isOnline ? "Online" : member.lastSeenText || "Offline",
+      presence: (status === STATUS_TYPES.AWAY && seen) || statusLook(status).label,
     };
   });
   const messages: any[] = chatUserConversations?.messages || [];
@@ -119,7 +120,7 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
               <li key={member.id} className="ws-member-list__item">
                 <span className="ws-member-list__avatar">
                   {member.photo ? <img src={member.photo} alt="" /> : member.name.charAt(0).toUpperCase()}
-                  <span className={classnames("ws-member-list__dot", { "is-online": member.isOnline })} />
+                  <StatusBot status={member.status} isDecorative />
                 </span>
                 <span className="ws-member-list__text">
                   <span className="ws-member-list__name">

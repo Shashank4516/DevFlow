@@ -3,7 +3,7 @@ import { Router } from "express";
 import { one, query, tx } from "../db.js";
 import { HttpError, badRequest, idParam, notFound, text } from "../lib/http.js";
 import { fileUrl } from "../lib/files.js";
-import { FRIEND_IDS_SQL, lastSeenText, presenceStatus, readAttachments, toLastMessage, toMessage } from "../lib/social.js";
+import { CHOSEN_STATUS_SQL, FRIEND_IDS_SQL, lastSeenText, shownStatus, readAttachments, toLastMessage, toMessage } from "../lib/social.js";
 import { fullName } from "../lib/users.js";
 import { onChannelMessage, typingIn } from "../lib/demoTeam.js";
 import { notify } from "../lib/notifications.js";
@@ -63,7 +63,8 @@ router.get("/api/channels/details.php", async (req, res) => {
   const channel = await one("SELECT id, name, description FROM chat_channels WHERE id = $1", [channelId]);
   if (!channel) throw notFound("channel_not_found");
   const members = await query(
-    `SELECT u.id, u.first_name, u.last_name, u.profile_image, u.last_seen_at, u.last_offline_at
+    `SELECT u.id, u.first_name, u.last_name, u.profile_image, u.last_seen_at, u.last_offline_at,
+            ${CHOSEN_STATUS_SQL} AS chosen_status
        FROM chat_channel_members cm JOIN users u ON u.id = cm.user_id
       WHERE cm.channel_id = $1
       ORDER BY u.first_name, u.last_name`,
@@ -79,7 +80,7 @@ router.get("/api/channels/details.php", async (req, res) => {
       firstName: u.first_name,
       lastName: u.last_name,
       profileImage: fileUrl(u.profile_image) || null,
-      status: presenceStatus(u.last_seen_at, u.last_offline_at),
+      status: shownStatus(u.last_seen_at, u.last_offline_at, u.chosen_status),
       lastSeenText: lastSeenText(u.last_seen_at, u.last_offline_at),
     })),
   });
