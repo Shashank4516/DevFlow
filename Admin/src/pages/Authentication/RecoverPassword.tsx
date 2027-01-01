@@ -1,5 +1,4 @@
 import React from "react";
-import { Alert, Row, Col, Form, Button } from "reactstrap";
 
 // hooks
 import { useRedux } from "../../hooks/index";
@@ -19,10 +18,9 @@ import { useProfile } from "../../hooks";
 import { userForgetPassword } from "../../redux/actions";
 
 // components
-import NonAuthLayoutWrapper from "../../components/NonAutnLayoutWrapper";
-import AuthHeader from "../../components/AuthHeader";
-import FormInput from "../../components/FormInput";
-import Loader from "../../components/Loader";
+import AuthSplitLayout from "../../components/AuthSplitLayout";
+import AuthField from "../../components/AuthField";
+import Logo from "../../components/Logo";
 import { createSelector } from "reselect";
 interface RecoverPasswordProps {}
 const RecoverPassword = (props: RecoverPasswordProps) => {
@@ -54,8 +52,8 @@ const RecoverPassword = (props: RecoverPasswordProps) => {
     yup.object().shape({
       email: yup
         .string()
-        .email("This value should be a valid email.")
-        .required("Please Enter E-mail."),
+        .email("Enter a valid email address.")
+        .required("Enter your email."),
     })
   );
 
@@ -65,7 +63,6 @@ const RecoverPassword = (props: RecoverPasswordProps) => {
   const {
     handleSubmit,
     register,
-    control,
     formState: { errors },
   } = methods;
 
@@ -79,67 +76,48 @@ const RecoverPassword = (props: RecoverPasswordProps) => {
   }
 
   return (
-    <NonAuthLayoutWrapper>
-      <Row className=" justify-content-center my-auto">
-        <Col sm={8} lg={6} xl={5} className="col-xxl-4">
-          <div className="py-md-5 py-4">
-            <AuthHeader
-              title="Reset Password"
-              subtitle="Reset Password with DevFlow."
-            />
+    <AuthSplitLayout>
+      <div className="auth-card__header auth-card__header--tight">
+        <Logo size={48} title="DevFlow" className="auth-card__logo" />
+        <h1 className="auth-card__title">Reset your password</h1>
+        <p className="auth-card__subtitle">Enter your email and we will send you a link to choose a new password.</p>
+      </div>
 
-            {forgetError && forgetError ? (
-              <Alert color="danger">{forgetError}</Alert>
-            ) : null}
-            {forgetSuccessMsg ? (
-              <Alert color="success">{forgetSuccessMsg}</Alert>
-            ) : null}
-            {!forgetError && !forgetSuccessMsg && (
-              <Alert color="info" className="text-center my-4">
-                Enter your Email and instructions will be sent to you!
-              </Alert>
-            )}
+      {forgetError && (
+        <p className="auth-card__notice auth-card__notice--error" role="alert">
+          {forgetError}
+        </p>
+      )}
+      {forgetSuccessMsg && (
+        <p className="auth-card__notice auth-card__notice--success" role="status">
+          {forgetSuccessMsg}
+        </p>
+      )}
 
-            <Form
-              onSubmit={handleSubmit(onSubmitForm)}
-              className="position-relative"
-            >
-              {forgetPassLoading && <Loader />}
-              <div className="mb-3">
-                <FormInput
-                  label="Email"
-                  type="text"
-                  name="email"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter Email"
-                  className="form-control"
-                />
-              </div>
-              <div className="text-center mt-4">
-                <Button color="primary" className="w-100" type="submit">
-                  Reset
-                </Button>
-              </div>
-            </Form>
-            <div className="mt-5 text-center text-muted">
-              <p>
-                Remember It ?{" "}
-                <Link
-                  to="/auth-login"
-                  className="fw-medium text-decoration-underline"
-                >
-                  {" "}
-                  Login
-                </Link>
-              </p>
-            </div>
-          </div>
-        </Col>
-      </Row>
-    </NonAuthLayoutWrapper>
+      <form className="auth-card__form" onSubmit={handleSubmit(onSubmitForm)} noValidate>
+        <div className="auth-card__fields">
+          <AuthField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="e.g., name@company.com"
+            {...register("email")}
+            error={errors.email?.message as string | undefined}
+          />
+        </div>
+        <button type="submit" className="auth-pill auth-pill--primary auth-card__submit" disabled={forgetPassLoading}>
+          {forgetPassLoading ? "Sending..." : "Send reset link"}
+        </button>
+      </form>
+
+      <p className="auth-card__footer">
+        Remember it?
+        <Link to="/auth-login" className="auth-card__footer-link">
+          Sign in
+        </Link>
+      </p>
+    </AuthSplitLayout>
   );
 };
 

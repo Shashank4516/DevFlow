@@ -1,14 +1,14 @@
-// A group's icon: a one-colour bot. Each colour is (light mode, dark mode), close in brightness so
-// that none stands out. Neighbours in the list go to groups made one after another.
+// A group's icon: a one-colour bot with dark eyes. Groups made one after another get
+// neighbouring colours, so colours next to each other here are far apart.
 $bot-colors: (
-    (#468de5, #97c4fe), // blue
-    (#ea6b5e, #f8aa9f), // coral
-    (#3ead76, #8bd4aa), // green
-    (#9570dd, #c7b4f7), // violet
-    (#e99b2a, #e5b87a), // amber
-    (#09acba, #6fd3de), // teal
-    (#e2699d, #f1a8c7), // pink
-    (#89b645, #b6cb85), // lime
+    #4fe0b5, // mint
+    #a77bff, // purple
+    #ffd84d, // yellow
+    #ff6bb0, // pink
+    #ededed, // white
+    #ff6259, // red
+    #4d9fff, // blue
+    #ff9838 // orange
 );
 
 .om-bot {
@@ -62,15 +62,9 @@ $bot-colors: (
     }
 }
 
-@each $light, $dark in $bot-colors {
-    $i: index($bot-colors, ($light, $dark)) - 1;
-
-    .om-bot--#{$i} {
-        --bot: #{$light};
-    }
-
-    [data-bs-theme="dark"] .om-bot--#{$i} {
-        --bot: #{$dark};
+@for $i from 1 through length($bot-colors) {
+    .om-bot--#{$i - 1} {
+        --bot: #{nth($bot-colors, $i)};
     }
 }
 

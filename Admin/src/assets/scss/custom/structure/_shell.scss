@@ -5,55 +5,16 @@
 // with the bottom tab bar, so the wrappers below step out of the way there.
 //
 
-// Black and white. The accent is black on light and white on dark, so anything drawn on
-// it (button labels, badge numbers) uses --df-on-accent and flips with it.
-:root,
-[data-bs-theme="light"] {
-    --df-accent: #1d1d1d;       // logo black
-    --df-accent-hover: #3a3a3a;
-    --df-accent-rgb: 29, 29, 29;
-    --df-accent-soft: #f1f1f1;  // selected rows, tinted chips
-    --df-on-accent: #ffffff;
-    --df-icon-filter: none;     // black icon files turn white in dark mode
-}
-
-[data-bs-theme="dark"] {
+// Dark only. The accent is white, so anything drawn on it (button labels, badge numbers)
+// uses --df-on-accent. The surfaces and text colours are in _dark.scss.
+:root {
     --df-accent: #ededed;
     --df-accent-hover: #cccccc;
     --df-accent-rgb: 237, 237, 237;
-    --df-accent-soft: rgba(255, 255, 255, 0.09);
+    --df-accent-soft: rgba(255, 255, 255, 0.09);  // selected rows, tinted chips
     --df-on-accent: #111111;
-    --df-icon-filter: invert(1);
+    --df-icon-filter: invert(1);                  // black icon files turn white
 }
-
-body {
-    --om-violet: var(--df-accent);   // the accent (name kept from the old palette)
-    --om-violet-50: var(--df-accent-soft);
-    --om-page: #ffffff;
-    --om-bar: #fafafa;
-    --om-card: #ffffff;
-    --om-raised: #ffffff;
-    --om-ink-rgb: 17, 17, 17;   // for faint fills and lines: rgba(var(--om-ink-rgb), a)
-    --om-tone-red: #d92d20;     // status text on tinted chips (Kanban)
-    --om-tone-blue: var(--df-accent);
-    --om-tone-amber: #b54708;
-    --om-tone-green: #15803d;
-    --om-line: #ebebeb;
-    --om-field-line: #efefef;
-    --om-chat-bg: #fafafa;
-    --om-hover: #f5f5f5;        // row and button hover, selected rows
-    --om-dot: #e6e6ea;
-    --om-400: #767676;
-    --om-500: #5f5f5f;
-    --om-800: #333333;
-    --om-900: #222222;
-    --om-950: #111111;
-    --om-green: #23b34c;
-    --om-red: #f14242;
-    --om-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
-    --om-composer-shadow: 0 3px 3.5px rgba(10, 18, 84, 0.07);
-}
-
 
 $om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $om-rail-w: 76px;

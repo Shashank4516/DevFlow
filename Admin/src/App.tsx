@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 
 // scss
 import "./assets/scss/theme.scss";
@@ -14,7 +14,6 @@ import { firebaseConfig } from "./config/firebase";
 
 import fakeBackend from "./helpers/fakeBackend";
 import { isDemoMode } from "./demo";
-import { watchTheme } from "./helpers/theme";
 
 // Disable axios mock backend for real data sources.
 // If you still need it for other pages, gate it behind an env flag.
@@ -30,9 +29,6 @@ if (!isDemoMode) {
 
 const App = () => {
   document.title = "DevFlow";
-
-  // Light, dark, or the device's choice (Profile menu → Theme).
-  useEffect(() => watchTheme(), []);
 
   return (
     <SessionRestoreProvider>

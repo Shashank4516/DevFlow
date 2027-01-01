@@ -20,14 +20,9 @@
     min-height: 100vh;
     background-size: cover;
     background-position: center;
-    &:not(.auth-page-full-white) {
-        background-color: rgba(var(--bs-primary-rgb), 1);
-    }
+    background-color: rgba(var(--bs-primary-rgb), 1);
 }
 
-.auth-page-full-white {
-    background-color: #fff !important;
-}
 
 .auth-logo-section{
     display: flex;
@@ -48,38 +43,6 @@
     margin: 24px;
 }
 
-.auth-page-full-white .authentication-page-content {
-    background-color: #fff;
-    border-radius: 0;
-    margin: 0;
-    height: auto;
-
-    // Welcome Back and subtitle: always dark, prominent text on white page
-    .auth-header .auth-header-title {
-        color: #212529 !important;
-        font-weight: 600;
-    }
-    .auth-header .auth-header-subtitle {
-        color: #6c757d !important;
-    }
-
-    // Form inputs: always light background and dark text (override dark theme)
-    .form-control,
-    input.form-control,
-    .auth-pass-inputgroup input {
-        background-color: #fff !important;
-        color: #212529 !important;
-        border: 1px solid #ced4da;
-    }
-    .form-control::placeholder,
-    .auth-pass-inputgroup input::placeholder {
-        color: #6c757d;
-    }
-}
-
-.auth-page-full-white .signin-other-title .title {
-    background-color: #fff;
-}
 
 .auth-page-logo {
     .auth-logo-img {
@@ -226,15 +189,5 @@
         z-index: 9;
         background-color: var(--#{$prefix}secondary-bg);
         padding: 2px 16px;
-    }
-}
-
-.auth-page-full-white {
-    color: var(--#{$prefix}body-color);
-
-    .alert-info {
-        border-color: #ebebeb;
-        background-color: #f5f5f5;
-        color: #333;
     }
 }

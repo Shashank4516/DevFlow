@@ -1,7 +1,7 @@
 // Login page: illustration on the left, sign-in card on the right (Figma "Log into your account").
 // The design uses Matter and Season Mix; Inter stands in until those font files are added.
 
-// Always black, whatever the app theme is, in the same tones as the app's dark mode.
+// Black, in the same tones as the app.
 $auth-page: #0a0a0a;
 $auth-surface: #111111;
 $auth-field: #1a1a1a;
@@ -158,6 +158,17 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         display: flex;
         flex-direction: column;
         gap: 12px;
+    }
+
+    &__error {
+        margin: 6px 0 0 16px;
+        font-size: 13px;
+        line-height: 19px;
+        color: #fca5a5;
+    }
+
+    &__submit {
+        margin-top: 16px;
     }
 
     &__rules {
@@ -466,6 +477,10 @@ $auth-display-font: "Season Mix", "Inter", -apple-system, BlinkMacSystemFont, "S
         &:focus {
             border-color: $auth-brand;
             outline: none;
+        }
+
+        &[aria-invalid="true"] {
+            border-color: #f87171;
         }
 
         &[readonly] {

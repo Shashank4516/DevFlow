@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert, Row, Col, Form } from "reactstrap";
+import { Link } from "react-router-dom";
 
 // hooks
 import { useRedux } from "../../hooks/index";
@@ -16,13 +16,9 @@ import { useForm } from "react-hook-form";
 import { userChangePassword } from "../../redux/actions";
 
 // components
-import NonAuthLayoutWrapper from "../../components/NonAutnLayoutWrapper";
-import AuthHeader from "../../components/AuthHeader";
-import FormInput from "../../components/FormInput";
-import Loader from "../../components/Loader";
-
-//images
-import avatar1 from "../../assets/images/users/avatar-1.jpg";
+import AuthSplitLayout from "../../components/AuthSplitLayout";
+import AuthField from "../../components/AuthField";
+import Logo from "../../components/Logo";
 
 interface ChangePasswordProps {}
 const ChangePassword = (props: ChangePasswordProps) => {
@@ -50,12 +46,12 @@ const ChangePassword = (props: ChangePasswordProps) => {
 
   const resolver = yupResolver(
     yup.object().shape({
-      oldPassword: yup.string().required("Please Enter Old Password."),
-      password: yup.string().required("Please Enter New Password."),
+      oldPassword: yup.string().required("Enter your current password."),
+      password: yup.string().required("Enter a new password."),
       confirmpassword: yup
         .string()
-        .oneOf([yup.ref("password")], "Passwords don't match")
-        .required("This value is required."),
+        .oneOf([yup.ref("password")], "The passwords don't match.")
+        .required("Enter the new password again."),
     })
   );
 
@@ -65,7 +61,6 @@ const ChangePassword = (props: ChangePasswordProps) => {
   const {
     handleSubmit,
     register,
-    control,
     formState: { errors },
   } = methods;
 
@@ -76,96 +71,63 @@ const ChangePassword = (props: ChangePasswordProps) => {
   // const { userProfile, loading } = useProfile();
 
   return (
-    <NonAuthLayoutWrapper>
-      <Row className=" justify-content-center my-auto">
-        <Col sm={8} lg={6} xl={5} className="col-xxl-4">
-          <div className="py-md-5 py-4">
-            <AuthHeader title="Change Password" />
-            <div className="user-thumb text-center mb-4">
-              <img
-                src={avatar1}
-                className="rounded-circle img-thumbnail avatar-lg"
-                alt="thumbnail"
-              />
-              <h5 className="font-size-15 mt-3">Kathryn Swarey</h5>
-            </div>
-            {changepasswordError && changepasswordError ? (
-              <Alert color="danger">{changepasswordError}</Alert>
-            ) : null}
-            {passwordChanged ? (
-              <Alert color="success">Your Password is changed</Alert>
-            ) : null}
+    <AuthSplitLayout>
+      <div className="auth-card__header auth-card__header--tight">
+        <Logo size={48} title="DevFlow" className="auth-card__logo" />
+        <h1 className="auth-card__title">Change your password</h1>
+        <p className="auth-card__subtitle">Enter your current password, then choose a new one.</p>
+      </div>
 
-            <Form
-              onSubmit={handleSubmit(onSubmitForm)}
-              className="position-relative"
-            >
-              {changePassLoading && <Loader />}
-              <div className="mb-3">
-                <FormInput
-                  label="Old Password"
-                  type="password"
-                  name="oldPassword"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter Old Password"
-                  className="form-control"
-                  withoutLabel={true}
-                  hidePasswordButton={true}
-                />
-              </div>
-              <div className="mb-3">
-                <FormInput
-                  label="New Password"
-                  type="password"
-                  name="password"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter New Password"
-                  className="form-control"
-                  withoutLabel={true}
-                  hidePasswordButton={false}
-                />
-              </div>
-              <div className="mb-3">
-                <FormInput
-                  label="Confirm New Password"
-                  type="password"
-                  name="confirmpassword"
-                  register={register}
-                  errors={errors}
-                  control={control}
-                  labelClassName="form-label"
-                  placeholder="Enter Confirm Password"
-                  className="form-control"
-                  withoutLabel={true}
-                  hidePasswordButton={true}
-                />
-              </div>
+      {changepasswordError && (
+        <p className="auth-card__notice auth-card__notice--error" role="alert">
+          {changepasswordError}
+        </p>
+      )}
+      {passwordChanged && (
+        <p className="auth-card__notice auth-card__notice--success" role="status">
+          Your password has been changed.
+        </p>
+      )}
 
-              <div className="text-center mt-4">
-                <div className="row">
-                  <div className="col-6">
-                    <button className="btn btn-primary w-100" type="submit">
-                      Save
-                    </button>
-                  </div>
-                  <div className="col-6">
-                    <button className="btn btn-light w-100" type="button">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </Form>
-          </div>
-        </Col>
-      </Row>
-    </NonAuthLayoutWrapper>
+      <form className="auth-card__form" onSubmit={handleSubmit(onSubmitForm)} noValidate>
+        <div className="auth-card__fields">
+          <AuthField
+            id="oldPassword"
+            label="Current password"
+            type="password"
+            autoComplete="current-password"
+            {...register("oldPassword")}
+            error={errors.oldPassword?.message as string | undefined}
+          />
+          <AuthField
+            id="password"
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            {...register("password")}
+            error={errors.password?.message as string | undefined}
+          />
+          <AuthField
+            id="confirmpassword"
+            label="Confirm new password"
+            type="password"
+            autoComplete="new-password"
+            {...register("confirmpassword")}
+            error={errors.confirmpassword?.message as string | undefined}
+          />
+        </div>
+        <button type="submit" className="auth-pill auth-pill--primary auth-card__submit" disabled={changePassLoading}>
+          {changePassLoading ? "Saving..." : "Save new password"}
+        </button>
+      </form>
+
+      <p className="auth-card__footer">
+        Changed your mind?
+        <Link to="/dashboard" className="auth-card__footer-link">
+          Back to DevFlow
+        </Link>
+      </p>
+    </AuthSplitLayout>
   );
 };
 

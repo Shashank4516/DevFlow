@@ -29,7 +29,6 @@ import DevFlowLogo from "../../components/Logo";
 import { MENU_ITEMS, MenuItemType } from "./menu";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 import { useNotifications } from "../../contexts/NotificationsContext";
-import ThemeSwitch from "../../components/ThemeSwitch";
 import NotificationBell from "./NotificationBell";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
@@ -232,7 +231,6 @@ const ProfileDropdownMenu = ({ onChangeTab }: ProfileDropdownMenuProps) => {
           <i className="bx bx-lock-alt"></i>
           Change password
         </DropdownItem>
-        <ThemeSwitch />
         <DropdownItem divider />
         <DropdownItem className="app-menu__item app-menu__item--danger" tag="a" href="/logout">
           <i className="bx bx-log-out"></i>
@@ -248,16 +246,10 @@ const SideMenu = () => {
   const { dispatch, useAppSelector } = useRedux();
 
   const menuItems: MenuItemType[] = MENU_ITEMS;
-  // const { activeTab, layoutMode } = useAppSelector(state => ({
-  //   activeTab: state.Layout.activeTab,
-  //   layoutMode: state.Layout.layoutMode,
-  // }));
-
   const errorData = createSelector(
     (state : any) => state.Layout,
     (state) => ({
       activeTab: state.activeTab,
-      layoutMode: state.layoutMode,
     })
   );
   const githubData = createSelector(
