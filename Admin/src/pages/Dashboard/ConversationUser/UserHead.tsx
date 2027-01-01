@@ -17,7 +17,6 @@ import {
   Ellipsis,
   Hash,
   Info,
-  Phone,
   Pin,
   Search,
   Trash2,
@@ -29,7 +28,6 @@ import {
 import { useRedux } from "../../../hooks/index";
 
 // components
-import AudioCallModal from "../../../components/AudioCallModal";
 import VideoCallModal from "../../../components/VideoCallModal";
 import GroupVideoCallModal from "../../../components/GroupVideoCallModal";
 import AddPinnedTabModal from "../../../components/AddPinnedTabModal";
@@ -132,7 +130,6 @@ interface MoreProps {
   isMuted: boolean;
   onToggleMute: () => void;
   isChannel: boolean;
-  onVideoCall: () => void;
 }
 const More = ({
   onOpenUserDetails,
@@ -144,7 +141,6 @@ const More = ({
   isMuted,
   onToggleMute,
   isChannel,
-  onVideoCall,
 }: MoreProps) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggle = () => setDropdownOpen(!dropdownOpen);
@@ -156,11 +152,6 @@ const More = ({
         <Ellipsis size={16} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
-        <DropdownItem className="app-menu__item" onClick={onVideoCall}>
-          <Video size={15} />
-          {isChannel ? "Group video call" : "Video call"}
-        </DropdownItem>
-        <DropdownItem divider />
         <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
           <Info size={15} />
           {isChannel ? "Channel info" : "Contact info"}
@@ -247,17 +238,6 @@ const UserHead = ({
   const [isOpenGroupVideoModal, setIsOpenGroupVideoModal] = useState<boolean>(false);
   const onOpenGroupVideo = () => setIsOpenGroupVideoModal(true);
   const onCloseGroupVideo = () => setIsOpenGroupVideoModal(false);
-
-  /*
-        audio call modal
-    */
-  const [isOpenAudioModal, setIsOpenAudioModal] = useState<boolean>(false);
-  const onOpenAudio = () => {
-    setIsOpenAudioModal(true);
-  };
-  const onCloseAudio = () => {
-    setIsOpenAudioModal(false);
-  };
 
   /*
   pinned tab modal
@@ -366,11 +346,11 @@ const UserHead = ({
           <button
             type="button"
             className="om-head-btn"
-            onClick={isChannel ? onOpenGroupVideo : onOpenAudio}
-            aria-label={isChannel ? "Group call" : "Audio call"}
-            title={isChannel ? "Group call" : "Audio call"}
+            onClick={isChannel ? onOpenGroupVideo : onOpenVideo}
+            aria-label={isChannel ? "Group video call" : "Video call"}
+            title={isChannel ? "Group video call" : "Video call"}
           >
-            <Phone size={16} />
+            <Video size={17} />
           </button>
           <button
             type="button"
@@ -392,17 +372,9 @@ const UserHead = ({
             isMuted={isMuted}
             onToggleMute={onToggleMute}
             isChannel={isChannel}
-            onVideoCall={isChannel ? onOpenGroupVideo : onOpenVideo}
           />
         </div>
       </div>
-      {isOpenAudioModal && (
-        <AudioCallModal
-          isOpen={isOpenAudioModal}
-          onClose={onCloseAudio}
-          user={chatUserDetails}
-        />
-      )}
       {isOpenVideoModal && (
         <VideoCallModal
           isOpen={isOpenVideoModal}

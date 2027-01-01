@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import classnames from "classnames";
 import { createSelector } from "reselect";
+import { MessageSquare, Video } from "lucide-react";
 
 import { useProfile, useRedux } from "../../../hooks";
 import {
@@ -14,7 +15,7 @@ import {
 import { STATUS_TYPES } from "../../../constants";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
-import AudioCallModal from "../../../components/AudioCallModal";
+import VideoCallModal from "../../../components/VideoCallModal";
 import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
 import groupAvatar from "../../../assets/images/omega/group-avatar.svg";
 
@@ -126,18 +127,20 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
                     <button
                       type="button"
                       className="ws-member-list__btn"
-                      aria-label={`Call ${member.firstName}`}
-                      onClick={() => setCallingMember(member)}
+                      aria-label={`Video call ${member.firstName}`}
+                      title="Video call"
+                      onClick={() => setCallingMember({ ...member, profileImage: member.photo })}
                     >
-                      <i className="bx bx-phone" />
+                      <Video size={16} />
                     </button>
                     <button
                       type="button"
                       className="ws-member-list__btn"
                       aria-label={`Message ${member.firstName}`}
+                      title="Message"
                       onClick={() => onOpenChat(member)}
                     >
-                      <i className="bx bx-message-rounded" />
+                      <MessageSquare size={15} />
                     </button>
                   </span>
                 )}
@@ -154,10 +157,12 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
       </AppSimpleBar>
 
       {callingMember && (
-        <AudioCallModal
+        <VideoCallModal
           isOpen={!!callingMember}
           onClose={() => setCallingMember(null)}
           user={callingMember}
+          currentUser={userProfile}
+          direction="outgoing"
         />
       )}
     </div>
