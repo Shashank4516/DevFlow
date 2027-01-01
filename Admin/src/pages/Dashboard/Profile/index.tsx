@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import { createSelector } from "reselect";
 import { Link } from "react-router-dom";
-import { Camera, Check, Copy, Download, FileText, LoaderCircle, LogOut, MapPin, Pencil } from "lucide-react";
+import { Camera, Check, ChevronRight, Copy, Download, FileText, LoaderCircle, LogOut, Pencil } from "lucide-react";
 
 import { useRedux } from "../../../hooks/index";
 import GroupBot from "../../../components/GroupBot";
@@ -69,7 +69,7 @@ const Photo = ({ src, name }: { src?: string; name: string }) => {
   return src && !failed ? (
     <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
   ) : (
-    <span className="om-bento__initials">{initialsOf(name)}</span>
+    <span className="om-me__initials">{initialsOf(name)}</span>
   );
 };
 
@@ -82,6 +82,14 @@ const LocalTime = () => {
   }, []);
   return <>{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</>;
 };
+
+/** One line of the page: what it is on the left, the thing itself on the right. */
+const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <section className="om-me__row">
+    <h3>{label}</h3>
+    <div className="om-me__value">{children}</div>
+  </section>
+);
 
 /** A value with a copy button, which turns into a tick once copied. */
 const CopyRow = ({ label, value }: { label: string; value?: string }) => {
@@ -101,20 +109,17 @@ const CopyRow = ({ label, value }: { label: string; value?: string }) => {
     }
   };
   return (
-    <div className="om-bento__row">
-      <span>
-        <b>{label}</b>
-        <small>{value}</small>
-      </span>
+    <Row label={label}>
+      <span className="om-me__text">{value}</span>
       <button type="button" className="om-set-btn" aria-label={`Copy ${label}`} onClick={onCopy}>
         {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
         <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
       </button>
-    </div>
+    </Row>
   );
 };
 
-/** My profile: a board of tiles, each showing one thing and doing one thing. */
+/** My profile: one flat page, with a line for each thing. */
 const Index = () => {
   const { dispatch, useAppSelector } = useRedux();
 
@@ -250,17 +255,16 @@ const Index = () => {
       </header>
       {isLoading && <Loader />}
       <div className="om-me__scroll">
-        <div className="om-bento">
-          <section className="om-tile om-tile--me">
-            <TwinkleGrid
-              className="om-bento__dots"
-              color="#3d3d3d"
-              highlight="#b4b4b4"
-              denseEdge="right"
-              reach={0.85}
-            />
-            <div className="om-bento__top">
-              <label className={classnames("om-bento__photo", { "is-saving": isUploading })} title="Change photo">
+        <div className="om-me__hero">
+          <TwinkleGrid
+            className="om-me__dots"
+            color="#3d3d3d"
+            highlight="#b4b4b4"
+            denseEdge="right"
+            reach={0.85}
+          />
+          <div className="om-me__who">
+            <label className={classnames("om-me__photo", { "is-saving": isUploading })} title="Change photo">
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp"
@@ -270,29 +274,29 @@ const Index = () => {
                   onChange={onPickPhoto}
                 />
                 <Photo src={basicDetails.profile || basicDetails.avatar} name={name} />
-                <span className="om-bento__camera" aria-hidden>
+                <span className="om-me__camera" aria-hidden>
                   {isUploading ? <LoaderCircle size={14} className="om-spin" /> : <Camera size={14} />}
                 </span>
               </label>
-              <button type="button" className="om-set-btn" onClick={() => setEditing("firstName")}>
-                <Pencil size={13} aria-hidden /> Edit profile
-              </button>
-            </div>
-            <div className="om-bento__id">
+            <div className="om-me__id">
               <h1>{name}</h1>
               {fields.title ? (
                 <p>{fields.title}</p>
               ) : (
-                <button type="button" className="om-bento__add" onClick={() => setEditing("title")}>
+                <button type="button" className="om-me__add" onClick={() => setEditing("title")}>
                   Add your role
                 </button>
               )}
             </div>
-          </section>
+            <button type="button" className="om-set-btn" onClick={() => setEditing("firstName")}>
+              <Pencil size={13} aria-hidden /> Edit profile
+            </button>
+          </div>
+        </div>
 
-          <section className="om-tile om-tile--wide">
-            <h3>Status</h3>
-            <div className="om-bento__statuses" role="radiogroup" aria-label="Status">
+        <div className="om-me__rows">
+          <Row label="Status">
+            <div className="om-me__statuses" role="radiogroup" aria-label="Status">
               {STATUSES.map(({ value, tone }) => (
                 <button
                   key={value}
@@ -306,58 +310,61 @@ const Index = () => {
                 </button>
               ))}
             </div>
-          </section>
-
-          <button type="button" className="om-tile om-tile--count" onClick={openChats}>
-            <span className="om-bento__faces" aria-hidden>
+          </Row>
+          <Row label="Bio">
+            <button type="button" className="om-me__open" onClick={() => setEditing("description")}>
+              <span className={classnames("om-me__bio", { "is-empty": !fields.description })}>
+                {fields.description || "Say what you work on."}
+              </span>
+              <Pencil size={13} aria-label="Edit bio" />
+            </button>
+          </Row>
+          <Row label="Location">
+            <button type="button" className="om-me__open" onClick={() => setEditing("location")}>
+              <span className={classnames({ "is-empty": !fields.location })}>
+                {fields.location || "Add your location"}
+              </span>
+              <small>
+                <LocalTime /> local time
+              </small>
+              <Pencil size={13} aria-label="Edit location" />
+            </button>
+          </Row>
+          <Row label="Friends">
+            <button type="button" className="om-me__open" onClick={openChats}>
+              <span className="om-me__faces" aria-hidden>
               {friends.slice(0, FACES_SHOWN).map(friend => (
                 <span key={friend.id}>
                   <Photo src={friend.profileImage} name={`${friend.firstName || ""} ${friend.lastName || ""}`} />
                 </span>
               ))}
             </span>
-            <span className="om-bento__count">
-              <b>{friends.length}</b> {friends.length === 1 ? "friend" : "friends"}
-            </span>
-          </button>
-
-          <button type="button" className="om-tile om-tile--count" onClick={openChats}>
-            <span className="om-bento__bots" aria-hidden>
+              <span>
+                {friends.length} {friends.length === 1 ? "friend" : "friends"}
+              </span>
+              <ChevronRight size={15} aria-hidden />
+            </button>
+          </Row>
+          <Row label="Groups">
+            <button type="button" className="om-me__open" onClick={openChats}>
+              <span className="om-me__bots" aria-hidden>
               {groups.slice(0, FACES_SHOWN).map(group => (
                 <span key={group.id}>
                   <GroupBot id={group.id} />
                 </span>
               ))}
             </span>
-            <span className="om-bento__count">
-              <b>{groups.length}</b> {groups.length === 1 ? "group" : "groups"}
-            </span>
-          </button>
-
-          <button type="button" className="om-tile" onClick={() => setEditing("description")}>
-            <h3>
-              Bio <Pencil size={13} aria-hidden />
-            </h3>
-            <p className={classnames("om-bento__bio", { "is-empty": !fields.description })}>
-              {fields.description || "Say what you work on."}
-            </p>
-          </button>
-
-          <button type="button" className="om-tile" onClick={() => setEditing("location")}>
-            <h3>
-              <MapPin size={13} aria-hidden />
-              <span>{fields.location || "Add your location"}</span>
-            </h3>
-            <span className="om-bento__clock">
-              <LocalTime />
-              <small>Your local time</small>
-            </span>
-          </button>
-
-          <section className="om-tile om-tile--wide">
-            <h3>Photos you shared</h3>
+              <span>
+                {groups.length} {groups.length === 1 ? "group" : "groups"}
+              </span>
+              <ChevronRight size={15} aria-hidden />
+            </button>
+          </Row>
+          <CopyRow label="Email" value={basicDetails.email} />
+          <CopyRow label="DevFlow tag" value={basicDetails.profileTag} />
+          <Row label="Photos you shared">
             {photos.length > 0 ? (
-              <div className="om-bento__photos">
+              <div className="om-me__photos">
                 {photos.slice(0, PHOTOS_SHOWN).map((photo: any, index: number) => {
                   const more = index === PHOTOS_SHOWN - 1 ? photos.length - PHOTOS_SHOWN : 0;
                   return (
@@ -374,44 +381,12 @@ const Index = () => {
                 })}
               </div>
             ) : (
-              <p className="om-bento__bio is-empty">Photos you send in chats show up here.</p>
+              <span className="is-empty">Photos you send in chats show up here.</span>
             )}
-          </section>
-
-          <section className="om-tile om-tile--wide om-tile--rows">
-            <CopyRow label="Email" value={basicDetails.email} />
-            <CopyRow label="DevFlow tag" value={basicDetails.profileTag} />
-          </section>
-
-          <section className="om-tile om-tile--wide om-tile--rows">
-            <label className="om-bento__row">
-              <span>
-                <b>Message sounds</b>
-                <small>On this device</small>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                className="om-switch"
-                checked={sounds}
-                onChange={event => onToggleSounds(event.target.checked)}
-              />
-            </label>
-            <div className="om-bento__row">
-              <span>
-                <b>Password</b>
-                <small>At least 8 characters</small>
-              </span>
-              <Link to="/auth-changepassword" className="om-set-btn">
-                Change
-              </Link>
-            </div>
-          </section>
-
+          </Row>
           {files.length > 0 && (
-            <section className="om-tile om-tile--full">
-              <h3>Files you shared</h3>
-              <div className="om-bento__files">
+            <Row label="Files you shared">
+              <div className="om-me__files">
                 {files.map((file: any) => (
                   <a
                     key={file.id}
@@ -430,8 +405,25 @@ const Index = () => {
                   </a>
                 ))}
               </div>
-            </section>
+            </Row>
           )}
+          <Row label="Message sounds">
+            <span className="om-me__text">Play a sound for messages on this device</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="om-switch"
+              aria-label="Message sounds"
+              checked={sounds}
+              onChange={event => onToggleSounds(event.target.checked)}
+            />
+          </Row>
+          <Row label="Password">
+            <span className="om-me__text">At least 8 characters</span>
+            <Link to="/auth-changepassword" className="om-set-btn">
+              Change
+            </Link>
+          </Row>
         </div>
       </div>
 

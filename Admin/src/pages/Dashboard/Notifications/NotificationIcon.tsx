@@ -31,7 +31,7 @@ export const NotificationIcon = ({ type }: { type: NotificationType }) => {
   const Icon = ICONS[type];
   return (
     <span className={`om-notif__type is-${type}`} aria-hidden="true">
-      <Icon size={14} strokeWidth={2.25} />
+      <Icon size={16} strokeWidth={2} />
     </span>
   );
 };
