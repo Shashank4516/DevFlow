@@ -17,6 +17,7 @@ import {
   getArchiveContact,
   readConversation,
   toggleFavouriteContact,
+  toggleArchiveContact,
 } from "../../../redux/actions";
 
 // interfaces
@@ -29,28 +30,16 @@ import AddGroupModal from "../../../components/AddGroupModal";
 import ChatUser from "./ChatUser";
 import ChatChannel from "./ChatChannel";
 import classnames from "classnames";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
-import {
-  Archive as ArchiveIcon,
-  Check,
-  ChevronLeft,
-  Ellipsis,
-  ListFilter,
-  MessageSquare,
-  Plus,
-  Search,
-  Users,
-  X,
-} from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 
-type ChatFilter = "all" | "personal" | "groups";
-const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
+/** What the list shows. Archived chats are a tab of their own, so they are never more than a click away. */
+type ChatTab = "all" | "direct" | "groups" | "archived";
+const CHAT_TABS: { id: ChatTab; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "personal", label: "Personal" },
+  { id: "direct", label: "Direct" },
   { id: "groups", label: "Groups" },
+  { id: "archived", label: "Archived" },
 ];
-import Archive from "./Archive";
-import { CHATS_TABS } from "../../../constants";
 
 /** The chat that was open last, per signed-in user, so the portal reopens it. */
 const lastChatKey = (userId: string | number) => `devflow_last_chat_${userId}`;
@@ -106,6 +95,9 @@ const Index = (props: IndexProps) => {
     }
   }, [dispatch, isFavouriteContactToggled]);
 
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<ChatTab>("all");
+
   /*
   channel creation handeling
   */
@@ -115,9 +107,16 @@ const Index = (props: IndexProps) => {
     setIsOpenCreateChannel(true);
   };
   const closeCreateChannelModal = () => {
+    newGroupRef.current = null;
     setIsOpenCreateChannel(false);
   };
+  // The group being created, so it can be opened once it shows up in the list.
+  const newGroupRef = useRef<{ name: string; known: Set<string> } | null>(null);
   const onCreateChannel = (channelData: CreateChannelPostData) => {
+    newGroupRef.current = {
+      name: channelData.name,
+      known: new Set((channels || []).map((c: any) => String(c.id))),
+    };
     dispatch(createChannel(channelData));
   };
   useEffect(() => {
@@ -149,6 +148,21 @@ const Index = (props: IndexProps) => {
     dispatch(getChatUserConversations(id));
     dispatch(changeSelectedChat(id));
   };
+
+  // A new group opens straight away, in a tab where its row can be seen.
+  useEffect(() => {
+    const created = newGroupRef.current;
+    if (!created) return;
+    const group = (channels || []).find(
+      (c: any) => c.name === created.name && !created.known.has(String(c.id)),
+    );
+    if (!group) return;
+    newGroupRef.current = null;
+    setQuery("");
+    setTab(current => (current === "groups" ? current : "all"));
+    onSelectChat(group.id, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [channels]);
 
   /*
   reopen the last chat: remember what is open, and open it again on the next visit
@@ -211,14 +225,6 @@ const Index = (props: IndexProps) => {
   }, [favourites, directMessages, channels, selectedChat, userId, waitedLongEnough]);
 
   /*
-  tab handeling
-  */
-  const [active, setActive] = useState(CHATS_TABS.DEFAULT);
-  const onChangeTab = (tab: CHATS_TABS) => {
-    setActive(tab);
-  };
-
-  /*
   archive contacts
   */
   useEffect(() => {
@@ -230,14 +236,14 @@ const Index = (props: IndexProps) => {
       dispatch(getFavourites());
       dispatch(getDirectMessages());
       dispatch(getChannels());
-      dispatch(getChatUserDetails(chatUserDetails.id));
+      // Group ids and user ids overlap, so an open group must not be looked up as a person.
+      if (chatUserDetails.id != null && !chatUserDetails.isChannel) {
+        dispatch(getChatUserDetails(chatUserDetails.id));
+      }
     }
-  }, [dispatch, isContactArchiveToggled, chatUserDetails.id]);
+  }, [dispatch, isContactArchiveToggled, chatUserDetails.id, chatUserDetails.isChannel]);
 
   /* search: filters the rows by name, role or last message */
-  const [query, setQuery] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
   const matches = (chat: any) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
@@ -285,47 +291,49 @@ const Index = (props: IndexProps) => {
   const onToggleFavourite = (id: number | string) => {
     dispatch(toggleFavouriteContact(id));
   };
+  const onToggleArchive = (id: number | string) => {
+    dispatch(toggleArchiveContact(id));
+  };
 
-  /* All / Personal / Groups, as in the design. */
-  const [filter, setFilter] = useState<ChatFilter>("all");
-  const lastTime = (chat: any) => new Date(chat?.lastMessage?.time || 0).getTime() || 0;
+  // A chat without messages yet counts from when it was made.
+  const lastTime = (chat: any) => new Date(chat?.lastMessage?.time || chat?.createdAt || 0).getTime() || 0;
   const messageRows = useMemo<{ isChannel: boolean; chat: any }[]>(() => {
     const people = directMessagesOnly.map((u: any) => ({ isChannel: false, chat: u }));
     const groups = (channels || []).map((c: any) => ({ isChannel: true, chat: c }));
-    const rows = filter === "personal" ? people : filter === "groups" ? groups : [...people, ...groups];
+    const rows = tab === "direct" ? people : tab === "groups" ? groups : [...people, ...groups];
     return rows
       .filter((row: { chat: any }) => matches(row.chat))
       .sort((a: { chat: any }, b: { chat: any }) => lastTime(b.chat) - lastTime(a.chat));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [directMessagesOnly, channels, filter, query]);
-  const pinned = (filter === "groups" ? [] : favourites || []).filter(matches);
+  }, [directMessagesOnly, channels, tab, query]);
+  const pinned = (tab === "groups" ? [] : favourites || []).filter(matches);
+  const archived = (archiveContacts || []).filter(matches);
+  // Searching everywhere includes the archive.
+  const archivedHits = tab === "all" && query.trim() ? archived : [];
+  const archivedList = (chats: any[]) => (
+    <ul className="om-chats__list">
+      {chats.map((user: any) => (
+        <ChatUser
+          key={`a-${user.id}`}
+          user={user}
+          selectedChat={selectedChat}
+          onSelectChat={onSelectChat}
+          onToggleArchive={onToggleArchive}
+          isArchived
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <>
       <div className="om-chats">
         <header className="om-panel-head">
           <h2 className="om-panel-head__title">Chats</h2>
-          <Dropdown isOpen={menuOpen} toggle={() => setMenuOpen(open => !open)}>
-            <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label="Chat list options">
-              <Ellipsis size={16} />
-            </DropdownToggle>
-            <DropdownMenu end className="app-menu">
-              <DropdownItem className="app-menu__item" onClick={openCreateChannelModal}>
-                <Users size={15} />
-                New group
-              </DropdownItem>
-              <DropdownItem
-                className="app-menu__item"
-                onClick={() => onChangeTab(active === CHATS_TABS.ARCHIVE ? CHATS_TABS.DEFAULT : CHATS_TABS.ARCHIVE)}
-              >
-                {active === CHATS_TABS.ARCHIVE ? <MessageSquare size={15} /> : <ArchiveIcon size={15} />}
-                {active === CHATS_TABS.ARCHIVE ? "Back to chats" : "Archived chats"}
-                {active !== CHATS_TABS.ARCHIVE && (archiveContacts || []).length > 0 && (
-                  <span className="app-menu__count">{archiveContacts.length}</span>
-                )}
-              </DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
+          <button type="button" className="om-chats__new" onClick={openCreateChannelModal}>
+            <Plus size={14} aria-hidden />
+            New group
+          </button>
         </header>
         <div className="om-chats__tools">
           <label className="om-chats__search">
@@ -345,36 +353,17 @@ const Index = (props: IndexProps) => {
               </button>
             )}
           </label>
-          <Dropdown isOpen={filterOpen} toggle={() => setFilterOpen(open => !open)}>
-            <DropdownToggle
-              tag="button"
-              type="button"
-              className={classnames("om-head-btn", { "is-active": filter !== "all" })}
-              aria-label={`Show: ${CHAT_FILTERS.find(f => f.id === filter)?.label}`}
-              title="Filter chats"
-            >
-              <ListFilter size={16} />
-            </DropdownToggle>
-            <DropdownMenu end className="app-menu">
-              {CHAT_FILTERS.map(f => (
-                <DropdownItem
-                  key={f.id}
-                  className="app-menu__item"
-                  active={filter === f.id}
-                  onClick={() => {
-                    setFilter(f.id);
-                    onChangeTab(CHATS_TABS.DEFAULT);
-                  }}
-                >
-                  <Check size={15} style={{ opacity: filter === f.id ? 1 : 0 }} />
-                  {f.label === "All" ? "All chats" : f.label}
-                </DropdownItem>
-              ))}
-            </DropdownMenu>
-          </Dropdown>
+        </div>
+        <div className="om-chats__tabs" role="group" aria-label="Show">
+          {CHAT_TABS.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
+              {label}
+              {id === "archived" && archiveContacts?.length > 0 && <span>{archiveContacts.length}</span>}
+            </button>
+          ))}
         </div>
         <AppSimpleBar className="om-chats__scroll">
-          {active === CHATS_TABS.DEFAULT && (
+          {tab !== "archived" ? (
             <>
               {pinned.length > 0 && (
                 <section className="om-chats__section">
@@ -387,6 +376,7 @@ const Index = (props: IndexProps) => {
                         selectedChat={selectedChat}
                         onSelectChat={onSelectChat}
                         onToggleFavourite={onToggleFavourite}
+                        onToggleArchive={onToggleArchive}
                         isFavourite
                       />
                     ))}
@@ -395,20 +385,8 @@ const Index = (props: IndexProps) => {
               )}
 
               <section className="om-chats__section">
-                <h5 className="om-chats__label">
-                  {filter === "groups" ? "Groups" : filter === "personal" ? "Direct messages" : "Recent"}
-                  {filter === "groups" && (
-                    <button
-                      type="button"
-                      className="om-head-btn"
-                      onClick={openCreateChannelModal}
-                      aria-label="Create group"
-                      title="Create group"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  )}
-                </h5>
+                {/* Nothing to tell apart when this is the only list. */}
+                {pinned.length > 0 && messageRows.length > 0 && <h5 className="om-chats__label">Recent</h5>}
                 <ul className="om-chats__list">
                   {messageRows.map(({ isChannel, chat }) =>
                     isChannel ? (
@@ -425,38 +403,39 @@ const Index = (props: IndexProps) => {
                         selectedChat={selectedChat}
                         onSelectChat={onSelectChat}
                         onToggleFavourite={onToggleFavourite}
+                        onToggleArchive={onToggleArchive}
                         isFavourite={favouriteIds.has(String(chat.id))}
                       />
                     )
                   )}
                 </ul>
-                {query && messageRows.length === 0 && pinned.length === 0 && (
+                {query && !messageRows.length && !pinned.length && !archivedHits.length && (
                   <p className="om-empty">No chats match “{query}”.</p>
                 )}
-                {!query && filter === "groups" && messageRows.length === 0 && (
+                {!query && tab === "groups" && messageRows.length === 0 && (
                   <button type="button" className="om-chats__create" onClick={openCreateChannelModal}>
                     <Plus size={14} /> Create your first group
                   </button>
                 )}
               </section>
+              {archivedHits.length > 0 && (
+                <section className="om-chats__section">
+                  <h5 className="om-chats__label">Archived</h5>
+                  {archivedList(archivedHits)}
+                </section>
+              )}
             </>
-          )}
-          {active === CHATS_TABS.ARCHIVE && (
-            <>
-              <Archive
-                archiveContacts={archiveContacts}
-                selectedChat={selectedChat}
-                onSelectChat={onSelectChat}
-              />
-              <button
-                type="button"
-                className="om-chats__create"
-                onClick={() => onChangeTab(CHATS_TABS.DEFAULT)}
-              >
-                <ChevronLeft size={14} />
-                <span>Back to chats</span>
-              </button>
-            </>
+          ) : (
+            <section className="om-chats__section">
+              {archivedList(archived)}
+              {!archived.length && (
+                <p className="om-empty">
+                  {query
+                    ? `No archived chats match “${query}”.`
+                    : "Nothing archived. To put a chat away, choose Archive chat in its ⋯ menu."}
+                </p>
+              )}
+            </section>
           )}
         </AppSimpleBar>
       </div>

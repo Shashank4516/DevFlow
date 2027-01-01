@@ -283,6 +283,7 @@ export type DemoChannel = {
   name: string;
   description: string;
   memberIds: number[];
+  createdAt?: string;
 };
 
 export const demoChannels = (): DemoChannel[] => [

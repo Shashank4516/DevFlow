@@ -162,16 +162,20 @@ const More = ({
           {pinnedCount > 0 && <span className="app-menu__count">{pinnedCount}</span>}
         </DropdownItem>
         <DropdownItem divider />
-        <DropdownItem
-          className="app-menu__item"
-          onClick={() => {
-            onToggleArchive();
-            closeMenu();
-          }}
-        >
-          {isArchive ? <ArchiveRestore size={15} /> : <Archive size={15} />}
-          {isArchive ? "Unarchive chat" : "Archive chat"}
-        </DropdownItem>
+        {/* Direct chats only. The server reads these ids as people, so for a group they would
+            archive or erase the private chat with whoever has the same number. */}
+        {!isChannel && (
+          <DropdownItem
+            className="app-menu__item"
+            onClick={() => {
+              onToggleArchive();
+              closeMenu();
+            }}
+          >
+            {isArchive ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+            {isArchive ? "Unarchive chat" : "Archive chat"}
+          </DropdownItem>
+        )}
         <DropdownItem
           className="app-menu__item"
           onClick={() => {
@@ -182,17 +186,21 @@ const More = ({
           {isMuted ? <Bell size={15} /> : <BellOff size={15} />}
           {isMuted ? "Unmute notifications" : "Mute notifications"}
         </DropdownItem>
-        <DropdownItem divider />
-        <DropdownItem
-          className="app-menu__item app-menu__item--danger"
-          onClick={() => {
-            onDelete();
-            closeMenu();
-          }}
-        >
-          <Trash2 size={15} />
-          Delete chat
-        </DropdownItem>
+        {!isChannel && (
+          <>
+            <DropdownItem divider />
+            <DropdownItem
+              className="app-menu__item app-menu__item--danger"
+              onClick={() => {
+                onDelete();
+                closeMenu();
+              }}
+            >
+              <Trash2 size={15} />
+              Delete chat
+            </DropdownItem>
+          </>
+        )}
       </DropdownMenu>
     </Dropdown>
   );

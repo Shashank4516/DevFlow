@@ -1,6 +1,6 @@
 import React from "react";
 import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "reactstrap";
-import { Ellipsis, Pin, PinOff } from "lucide-react";
+import { Archive, ArchiveRestore, Ellipsis, Pin, PinOff } from "lucide-react";
 
 // interface
 import { UserTypes } from "../../../data/chat";
@@ -14,6 +14,8 @@ interface ChatUserProps {
   onSelectChat: (id: number | string) => void;
   onToggleFavourite?: (id: number | string) => void;
   isFavourite?: boolean;
+  onToggleArchive?: (id: number | string) => void;
+  isArchived?: boolean;
 }
 
 const ChatUser = ({
@@ -22,6 +24,8 @@ const ChatUser = ({
   onSelectChat,
   onToggleFavourite,
   isFavourite = false,
+  onToggleArchive,
+  isArchived = false,
 }: ChatUserProps) => {
   const fullName = `${user.firstName} ${user.lastName}`;
   const typing = typingLabel(useTyping(typingKey(false, user.id)), false);
@@ -40,16 +44,24 @@ const ChatUser = ({
       fallback={(user as any).about || user.status || "Offline"}
       onSelect={() => onSelectChat(user.id)}
       menu={
-        onToggleFavourite && (
+        (onToggleFavourite || onToggleArchive) && (
           <UncontrolledDropdown className="om-chatrow__menu">
             <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label={`Options for ${fullName}`}>
               <Ellipsis size={15} />
             </DropdownToggle>
             <DropdownMenu end className="app-menu">
-              <DropdownItem className="app-menu__item" onClick={() => onToggleFavourite(user.id)}>
-                {isFavourite ? <PinOff size={15} /> : <Pin size={15} />}
-                {isFavourite ? "Unpin chat" : "Pin chat"}
-              </DropdownItem>
+              {onToggleFavourite && (
+                <DropdownItem className="app-menu__item" onClick={() => onToggleFavourite(user.id)}>
+                  {isFavourite ? <PinOff size={15} /> : <Pin size={15} />}
+                  {isFavourite ? "Unpin chat" : "Pin chat"}
+                </DropdownItem>
+              )}
+              {onToggleArchive && (
+                <DropdownItem className="app-menu__item" onClick={() => onToggleArchive(user.id)}>
+                  {isArchived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+                  {isArchived ? "Unarchive chat" : "Archive chat"}
+                </DropdownItem>
+              )}
             </DropdownMenu>
           </UncontrolledDropdown>
         )

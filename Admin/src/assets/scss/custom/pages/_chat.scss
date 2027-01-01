@@ -84,7 +84,66 @@
         flex: 0 0 auto;
         align-items: center;
         gap: 6px;
-        padding: 10px 12px 4px;
+        padding: 10px 12px 0;
+    }
+
+    &__new {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px 0 8px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--om-900);
+        transition: background-color 120ms ease;
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+        }
+    }
+
+    // All, Direct, Groups, Archived: the same filters as Notifications.
+    &__tabs {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        padding: 8px 12px 6px;
+
+        button {
+            @include om-button-reset;
+            @include chat-focus;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--om-500);
+            transition: background-color 120ms ease, color 120ms ease;
+
+            &:hover {
+                color: var(--om-900);
+            }
+
+            &[aria-pressed="true"] {
+                background-color: rgba(var(--om-ink-rgb), 0.08);
+                color: var(--om-900);
+            }
+
+            span {
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+                color: var(--om-500);
+            }
+        }
     }
 
     &__search {
@@ -1513,6 +1572,11 @@
 
     .om-chatrow__main {
         height: 60px;
+    }
+
+    .om-chats__new,
+    .om-chats__tabs button {
+        height: 34px;
     }
 
     .om-chats__search {

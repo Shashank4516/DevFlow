@@ -24,7 +24,7 @@ const channelMessage = (row, channelId) => toMessage(row, { receiver: channelId,
 
 router.get("/api/channels/list.php", async (req, res) => {
   const rows = await query(
-    `SELECT c.id, c.name, c.description,
+    `SELECT c.id, c.name, c.description, c.created_at,
             (SELECT count(*)::int FROM chat_channel_members cm WHERE cm.channel_id = c.id) AS member_count,
             ARRAY(
               SELECT u.profile_image FROM chat_channel_members cm JOIN users u ON u.id = cm.user_id
@@ -48,6 +48,7 @@ router.get("/api/channels/list.php", async (req, res) => {
       id: String(r.id),
       name: r.name,
       description: r.description,
+      createdAt: r.created_at,
       meta: { unRead: 0 },
       memberAvatars: r.avatars.map(fileUrl),
       memberCount: r.member_count,

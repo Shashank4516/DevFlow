@@ -531,6 +531,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
           id: channel.id,
           name: channel.name,
           description: channel.description,
+          createdAt: channel.createdAt,
           meta: { unRead: 0 },
           memberAvatars,
           memberCount: channel.memberIds.length,
@@ -571,6 +572,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
         DEMO_USER_ID,
         ...(Array.isArray(body?.members) ? body.members.map(Number) : []),
       ],
+      createdAt: new Date().toISOString(),
     });
     channelMessages[id] = [];
     return ok("Channel Created!");
