@@ -1,73 +1,76 @@
-import React from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import classnames from "classnames";
+import { startBot, type BotStatus } from "./botMotion";
 
-/** The eyes say what the task is doing. How each face moves is in _stack.scss. */
-const FACES: Record<string, React.ReactNode> = {
-  // Asleep until someone starts
-  todo: <path className="tm-bot__line" d="M5.4 10.9q1.3 1.1 2.6 0M12 10.9q1.3 1.1 2.6 0" />,
-  // Busy, reading along
-  inprogress: (
-    <g className="tm-bot__blink">
-      <rect x="6" y="7.2" width="2.5" height="5.4" rx="1.25" />
-      <rect x="11.5" y="7.2" width="2.5" height="5.4" rx="1.25" />
-    </g>
-  ),
-  // One eye wide open, the other squinting
-  review: (
-    <>
-      <g className="tm-bot__lens">
-        <circle cx="7" cy="9.8" r="3.2" />
-        <circle className="tm-bot__pupil" cx="7" cy="9.8" r="1.2" />
-      </g>
-      <rect x="12" y="9" width="3.6" height="1.7" rx="0.85" />
-    </>
-  ),
-  // Smiling
-  complete: <path className="tm-bot__line" d="M4.9 10.8q1.6-3.2 3.2 0M11.9 10.8q1.6-3.2 3.2 0" />,
+/** Each pair of eyes, drawn around 0,0. The second eye of Review squints. */
+const EYES: Record<BotStatus, React.ReactNode[]> = {
+  todo: Array(2).fill(<path className="tm-bot__line" d="M-1.5 0q1.5 1.3 3 0" />),
+  inprogress: Array(2).fill(<rect x="-1.25" y="-2.7" width="2.5" height="5.4" rx="1.25" />),
+  review: [<circle r="3.1" />, <rect x="-1.8" y="-0.85" width="3.6" height="1.7" rx="0.85" />],
+  complete: Array(2).fill(<path className="tm-bot__line" d="M-1.6 0.9q1.6-3 3.2 0" />),
 };
-
-/** Where the sparks fly, in degrees from straight up. */
-const SPARKS = [-75, -38, 0, 38, 75];
 
 interface StatusIconProps {
   status: string;
   size?: number;
-  /** Any number. Bots with different ones do not move in step. */
-  seed?: number;
-  /** The task was just moved here, so the bot reacts once. */
+  /** The task was just moved here, so the bot drops in and reacts once. */
   hasLanded?: boolean;
+  /** A card is held over the bot's column. */
+  isExcited?: boolean;
   /** Does not move, for lists where the status is a detail. */
   isStill?: boolean;
 }
 
-/** Status as a small bot: asleep, working, inspecting or celebrating. */
-export const StatusIcon = ({ status, size = 20, seed = 0, hasLanded, isStill }: StatusIconProps) => {
-  const look = FACES[status] ? status : "todo";
+/** Status as a small bot: asleep, working, inspecting or celebrating. See botMotion.ts for how it moves. */
+export const StatusIcon = ({ status, size = 20, hasLanded, isExcited = false, isStill }: StatusIconProps) => {
+  const look = (status in EYES ? status : "todo") as BotStatus;
+  const bodyRef = useRef<SVGGElement>(null);
+  const leftRef = useRef<SVGGElement>(null);
+  const rightRef = useRef<SVGGElement>(null);
+  const pupilRef = useRef<SVGGElement>(null);
+  const snoreRef = useRef<SVGGElement>(null);
+  const botRef = useRef<ReturnType<typeof startBot> | null>(null);
+
+  useLayoutEffect(() => {
+    if (!bodyRef.current || !leftRef.current || !rightRef.current) return undefined;
+    const bot = startBot(
+      { body: bodyRef.current, eyes: [leftRef.current, rightRef.current], pupil: pupilRef.current, snore: snoreRef.current },
+      look,
+      { hasLanded, isStill },
+    );
+    botRef.current = bot;
+    return bot.stop;
+  }, [look, hasLanded, isStill]);
+
+  useEffect(() => botRef.current?.excite(isExcited), [isExcited]);
+
   return (
     <svg
-      className={classnames("tm-status tm-bot", `tm-status--${look}`, { "has-landed": hasLanded, "is-still": isStill })}
-      style={{ "--bot-delay": `${-((seed * 0.83) % 4).toFixed(2)}s` } as React.CSSProperties}
+      className={classnames("tm-status tm-bot", `tm-status--${look}`)}
       width={size}
       height={size}
       viewBox="0 0 20 20"
       aria-hidden="true"
     >
-      {look === "complete" && (
-        <g className="tm-bot__sparks">
-          {SPARKS.map(turn => (
-            <g key={turn} transform={`rotate(${turn} 10 10)`}>
-              <circle cx="10" cy="1.5" r="1.1" />
-            </g>
-          ))}
-        </g>
-      )}
-      <g className="tm-bot__react">
-        <g className="tm-bot__body">
-          <circle cx="10" cy="10" r="8.8" />
-          <g className="tm-bot__face">{FACES[look]}</g>
+      <g ref={bodyRef}>
+        <circle cx="10" cy="10" r="8.8" />
+        <g className="tm-bot__face">
+          <g ref={leftRef}>
+            {EYES[look][0]}
+            {look === "review" && (
+              <g ref={pupilRef}>
+                <circle className="tm-bot__pupil" r="1.15" />
+              </g>
+            )}
+          </g>
+          <g ref={rightRef}>{EYES[look][1]}</g>
         </g>
       </g>
-      {look === "todo" && <path className="tm-bot__z" d="M16.2 1.2h3.2l-3.2 3.8h3.2" />}
+      {look === "todo" && (
+        <g ref={snoreRef}>
+          <path className="tm-bot__z" d="M0 0h3.2l-3.2 3.8h3.2" />
+        </g>
+      )}
     </svg>
   );
 };

@@ -218,7 +218,7 @@ const KanbanCard = ({
         </button>
       </div>
       <h4 className="tm-card__title">
-        <StatusIcon status={status} seed={Number(card.id) || 0} hasLanded={hasLanded} />
+        <StatusIcon status={status} hasLanded={hasLanded} />
         <span>{card.title}</span>
       </h4>
       {(progress.total > 0 || card.badges.length > 0 || card.files > 0 || card.comments > 0) && (
@@ -323,7 +323,7 @@ const KanbanColumn = ({
       aria-label={col.label}
     >
       <header className="tm-column__header">
-        <StatusIcon status={col.id} />
+        <StatusIcon status={col.id} isExcited={isOver} />
         <h3 className="tm-column__label">{col.label}</h3>
         <span className="tm-column__count">{isLoading ? "" : col.cards.length}</span>
         <button
