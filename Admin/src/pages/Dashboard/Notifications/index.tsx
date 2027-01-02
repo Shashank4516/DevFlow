@@ -124,7 +124,7 @@ const Notifications = () => {
 
   const openProject = (item: NotificationItem) => {
     if (item.projectId != null) {
-      if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""));
+      if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""), item.type === "mention");
       dispatch(setStackProjectId(item.projectId));
     }
     dispatch(changeTab(TABS.STACK));

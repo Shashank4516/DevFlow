@@ -4,6 +4,7 @@ import { Modal } from "reactstrap";
 
 import type { StackTaskTodo } from "../../../api";
 import { SkeletonLines } from "../../../components/Skeleton";
+import { useIsMobile } from "../../../hooks";
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
 import { LabelSelect } from "./LabelSelect";
 import { PillSelect } from "./PillSelect";
@@ -32,10 +33,13 @@ interface TaskDialogProps<S extends string> {
   onAddTodo: () => void;
   myUserId: number | null;
   canDeleteAllComments: boolean;
+  /** On phones the details and the comments take turns. */
+  showsComments: boolean;
+  onShowComments: (value: boolean) => void;
   onCommentCountChange: (taskId: string, count: number) => void;
 }
 
-/** One task: its details, status, assignee, labels, subtasks and comments. Changes save as they are made. */
+/** One task: its details on the left and its comments in a panel beside them. Changes save as they are made. */
 export const TaskDialog = <S extends string>({
   isOpen,
   onClose,
@@ -58,12 +62,15 @@ export const TaskDialog = <S extends string>({
   onAddTodo,
   myUserId,
   canDeleteAllComments,
+  showsComments,
+  onShowComments,
   onCommentCountChange,
 }: TaskDialogProps<S>) => {
   const listRef = useRef<HTMLUListElement>(null);
   const justAdded = useRef(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   const comments = useTaskComments(projectId, isOpen && task ? task.id : null, onCommentCountChange);
+  const count = comments.comments?.length ?? 0;
   const done = todos.filter(t => t.is_done).length;
 
   // Keep a subtask you just added in view when the list is long enough to scroll.
@@ -83,7 +90,11 @@ export const TaskDialog = <S extends string>({
       className="tm-modal tm-composer tm-task"
       contentClassName="tm-modal__card"
     >
-      <div className="tm-composer__head">
+      <button type="button" className="tm-modal__close" aria-label="Close" onClick={onClose}>
+        <i className="bx bx-x" />
+      </button>
+
+      <header className="tm-task__head">
         <p className="tm-composer__crumbs">
           {projectName && (
             <>
@@ -93,15 +104,23 @@ export const TaskDialog = <S extends string>({
           )}
           {task && `DF-${task.id}`}
         </p>
-        <button type="button" className="tm-modal__close" aria-label="Close" onClick={onClose}>
-          <i className="bx bx-x" />
-        </button>
-      </div>
-
-      <div className="tm-task__scroll">
         <h2 className="tm-task__title" id="tm-task-title">
           {task?.title}
         </h2>
+        {isMobile && (
+          <div className="om-chats__tabs tm-task__tabs" role="group" aria-label="Show">
+            <button type="button" aria-pressed={!showsComments} onClick={() => onShowComments(false)}>
+              Details
+            </button>
+            <button type="button" aria-pressed={showsComments} onClick={() => onShowComments(true)}>
+              Comments
+              {count > 0 && <span>{count}</span>}
+            </button>
+          </div>
+        )}
+      </header>
+
+      <div className="tm-task__scroll" hidden={isMobile && showsComments}>
         {task?.description && <p className="tm-task__desc">{task.description}</p>}
 
         <div className="tm-task__pills">
@@ -191,32 +210,27 @@ export const TaskDialog = <S extends string>({
             )}
           </label>
         </form>
+      </div>
 
-        <div className="tm-task__section">
-          <h3>Comments</h3>
-          {!!comments.comments?.length && <span>{comments.comments.length}</span>}
-        </div>
+      <aside className="tm-task__side" aria-label="Comments" hidden={isMobile && !showsComments}>
+        {!isMobile && (
+          <h3>
+            Comments
+            {count > 0 && <span>{count}</span>}
+          </h3>
+        )}
         <CommentList
           comments={comments.comments}
           failed={comments.failed}
+          isShown={!isMobile || showsComments}
           people={people}
           myUserId={myUserId}
           canDeleteAll={canDeleteAllComments}
           onDelete={commentId => void comments.remove(commentId)}
         />
-        <div ref={endRef} />
-      </div>
-
-      {/* A new box for each task, so a half-written comment can't end up on another one. */}
-      <CommentBox
-        key={task?.id}
-        people={people.filter(p => p.id !== myUserId)}
-        onSend={async text => {
-          const sent = await comments.add(text);
-          if (sent) endRef.current?.scrollIntoView({ block: "end" });
-          return sent;
-        }}
-      />
+        {/* A new box for each task, so a half-written comment can't end up on another one. */}
+        <CommentBox key={task?.id} people={people.filter(p => p.id !== myUserId)} onSend={comments.add} />
+      </aside>
     </Modal>
   );
 };

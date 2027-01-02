@@ -417,6 +417,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   const [loadedProjectId, setLoadedProjectId] = useState<number | null>(null);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [checklistCard, setChecklistCard] = useState<Card | null>(null);
+  const [showsComments, setShowsComments] = useState(false);
   const [checklistLoading, setChecklistLoading] = useState(false);
   const [todos, setTodos] = useState<StackTaskTodo[]>([]);
   const [newTodoText, setNewTodoText] = useState("");
@@ -634,8 +635,9 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   };
 
   const onOpenChecklist = useCallback(
-    async (card: Card) => {
+    async (card: Card, openComments = false) => {
       if (!stackProjectId || !hasBackend) return;
+      setShowsComments(openComments);
       setChecklistCard(card);
       setChecklistOpen(true);
       setChecklistLoading(true);
@@ -665,9 +667,9 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   // Arriving from a notification: open its task once this project's board has loaded.
   useEffect(() => {
     if (stackProjectId == null || loadedProjectId !== stackProjectId) return;
-    const taskId = takeTaskToOpen(stackProjectId);
-    const task = taskId && boardTasks.find(t => t.id === taskId);
-    if (task) void onOpenChecklist(taskToCard(task));
+    const request = takeTaskToOpen(stackProjectId);
+    const task = request && boardTasks.find(t => t.id === request.taskId);
+    if (task) void onOpenChecklist(taskToCard(task), request.showComments);
   }, [stackProjectId, loadedProjectId, boardTasks, onOpenChecklist]);
 
   const handleAddTodo = useCallback(
@@ -946,6 +948,8 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         onAddTodo={handleAddTodo}
         myUserId={myUserId}
         canDeleteAllComments={members.some(m => m.user_id === myUserId && m.role === "owner")}
+        showsComments={showsComments}
+        onShowComments={setShowsComments}
         onCommentCountChange={setCommentCount}
       />
 

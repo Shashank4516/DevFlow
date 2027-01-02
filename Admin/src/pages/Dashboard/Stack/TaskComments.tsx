@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import classnames from "classnames";
-import { Trash2 } from "lucide-react";
+import { AtSign, Trash2 } from "lucide-react";
 
 import { createTaskComment, deleteTaskComment, getTaskComments, type StackTaskComment } from "../../../api";
 import SendDots from "../../../components/SendDots";
@@ -9,6 +9,9 @@ import { showErrorNotification } from "../../../helpers/notifications";
 import { shortTime } from "../../../helpers/shortTime";
 import { BOARD_CHANGED, type BoardChange } from "../../../hooks/useLiveEvents";
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
+import { StatusIcon } from "./StatusIcon";
+
+const FOLLOW_UP_MS = 5 * 60 * 1000;
 
 /** The open task's comments, kept up to date while others write. `taskId` is null while no task is open. */
 export const useTaskComments = (
@@ -108,6 +111,8 @@ const renderText = (text: string, names: string[]) => {
 interface CommentListProps {
   comments: StackTaskComment[] | null;
   failed: boolean;
+  /** False behind the other tab on phones. */
+  isShown: boolean;
   people: PickerPerson[];
   myUserId: number | null;
   /** Project owners can delete anyone's comment. */
@@ -115,57 +120,108 @@ interface CommentListProps {
   onDelete: (commentId: string) => void;
 }
 
-export const CommentList = ({ comments, failed, people, myUserId, canDeleteAll, onDelete }: CommentListProps) => {
+export const CommentList = ({ comments, failed, isShown, people, myUserId, canDeleteAll, onDelete }: CommentListProps) => {
   // Deleting takes a second press on the same button.
   const [confirming, setConfirming] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lastId = useRef<string>();
+  /** Whether the newest comment was in view before this change. */
+  const atEnd = useRef(true);
+
+  // Like a chat: opens at the newest comment and follows new ones, unless you are reading further up.
+  const newest = comments?.[comments.length - 1];
+  useLayoutEffect(() => {
+    if (!isShown) {
+      lastId.current = undefined;
+      atEnd.current = true;
+      return;
+    }
+    const list = scrollRef.current;
+    if (!list || !newest || newest.id === lastId.current) return;
+    lastId.current = newest.id;
+    if (atEnd.current || newest.author.user_id === myUserId) list.scrollTop = list.scrollHeight;
+  }, [newest, myUserId, isShown]);
 
   if (!comments) {
-    return failed ? (
-      <p className="tm-comments__empty">Could not load the comments.</p>
-    ) : (
-      <SkeletonLines label="Loading comments" rows={2} />
+    return (
+      <div className="tm-comments">
+        {failed ? (
+          <p className="tm-comments__empty">Could not load the comments.</p>
+        ) : (
+          <SkeletonLines label="Loading comments" rows={3} />
+        )}
+      </div>
     );
   }
-  if (!comments.length) return <p className="tm-comments__empty">No comments yet</p>;
+  if (!comments.length) {
+    return (
+      <div className="tm-comments tm-comments__empty">
+        <StatusIcon status="inprogress" size={32} />
+        <b>No comments yet</b>
+        <span>Ask a question or share an update.</span>
+      </div>
+    );
+  }
 
   const names = people.map(p => p.name);
   return (
-    <ul className="tm-comments">
-      {comments.map(({ id, author, text, created_at }) => {
-        const isConfirming = confirming === id;
-        const index = people.findIndex(p => p.id === author.user_id);
-        return (
-          <li key={id} className="tm-comment">
-            <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
-            <div className="tm-comment__main">
-              <div className="tm-comment__head">
-                <b>{author.name}</b>
-                <time dateTime={created_at} title={new Date(created_at).toLocaleString()}>
-                  {shortTime(created_at)}
-                </time>
-                {(canDeleteAll || author.user_id === myUserId) && (
-                  <button
-                    type="button"
-                    className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
-                    aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
-                    title="Delete comment"
-                    onBlur={() => setConfirming(null)}
-                    onClick={() => {
-                      if (!isConfirming) return setConfirming(id);
-                      setConfirming(null);
-                      onDelete(id);
-                    }}
-                  >
-                    {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
-                  </button>
+    <div
+      ref={scrollRef}
+      className="tm-comments"
+      onScroll={event => {
+        const list = event.currentTarget;
+        atEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+      }}
+    >
+      <ul>
+        {comments.map(({ id, author, text, created_at }, i) => {
+          const previous = comments[i - 1];
+          // Several in a row from one person share a name and photo.
+          const isFollowUp =
+            previous?.author.user_id === author.user_id &&
+            new Date(created_at).getTime() - new Date(previous.created_at).getTime() < FOLLOW_UP_MS;
+          const isConfirming = confirming === id;
+          const index = people.findIndex(p => p.id === author.user_id);
+          const time = new Date(created_at).toLocaleString();
+          return (
+            <li key={id} className={classnames("tm-comment", { "is-follow-up": isFollowUp })}>
+              {!isFollowUp && (
+                <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
+              )}
+              <div className="tm-comment__main">
+                {!isFollowUp && (
+                  <div className="tm-comment__head">
+                    <b>{author.name}</b>
+                    <time dateTime={created_at} title={time}>
+                      {shortTime(created_at)}
+                    </time>
+                  </div>
                 )}
+                <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
+                  {renderText(text, names)}
+                </p>
               </div>
-              <p className="tm-comment__text">{renderText(text, names)}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+              {(canDeleteAll || author.user_id === myUserId) && (
+                <button
+                  type="button"
+                  className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
+                  aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
+                  title="Delete comment"
+                  onBlur={() => setConfirming(null)}
+                  onClick={() => {
+                    if (!isConfirming) return setConfirming(id);
+                    setConfirming(null);
+                    onDelete(id);
+                  }}
+                >
+                  {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 };
 
@@ -213,6 +269,15 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
     const inserted = `@${person.name} `;
     pendingCaret.current = start + inserted.length;
     setText(text.slice(0, start) + inserted + text.slice(caret));
+  };
+
+  /** The @ button: types the "@" for you, which opens the list of teammates. */
+  const startMention = () => {
+    const before = text.slice(0, caret);
+    const inserted = before && !/\s$/.test(before) ? " @" : "@";
+    pendingCaret.current = caret + inserted.length;
+    setDismissedAt(null);
+    setText(before + inserted + text.slice(caret));
   };
 
   const send = async () => {
@@ -285,7 +350,7 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
       <textarea
         ref={inputRef}
         rows={1}
-        placeholder="Write a comment, @ to mention"
+        placeholder="Write a comment…"
         aria-label="Write a comment"
         maxLength={2000}
         readOnly={isSending}
@@ -303,6 +368,17 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
           }
         }}
       />
+      <button
+        type="button"
+        className="tm-comment-box__tool"
+        aria-label="Mention a teammate"
+        title="Mention a teammate"
+        disabled={!people.length || isSending}
+        onMouseDown={event => event.preventDefault()}
+        onClick={startMention}
+      >
+        <AtSign size={16} aria-hidden />
+      </button>
       <button
         type="submit"
         className="tm-comment-box__send"
