@@ -9,7 +9,6 @@ import { createSelector } from "reselect";
 import { TABS } from "../../constants/index";
 
 // component
-import ProfileSearch from "../../components/ProfileSearch";
 import Profile from "./Profile/index";
 import Chats from "./Chats/index";
 import Calls from "./Calls/index";
@@ -51,10 +50,7 @@ const saveWidth = (width: number) => {
   }
 };
 
-interface LeftbarProps {
-  onOpenSearch: () => void;
-}
-const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
+const Leftbar = () => {
   // global store
   const { useAppSelector } = useRedux();
 
@@ -159,7 +155,6 @@ const Leftbar = ({ onOpenSearch }: LeftbarProps) => {
             onKeyDown={onHandleKeyDown}
           />
         )}
-        {activeTab !== TABS.STACK && activeTab !== TABS.USERS && <ProfileSearch onOpen={onOpenSearch} />}
         <TabContent activeTab={activeTab}>
           {/* Start Profile tab-pane */}
           <TabPane

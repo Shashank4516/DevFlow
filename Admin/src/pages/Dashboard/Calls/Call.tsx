@@ -74,7 +74,7 @@ export const CallRow = ({ person, status, time, isMissed, canCall, onOpenChat, o
         disabled={!canCall}
         onClick={onCall}
       >
-        <Video size={16} aria-hidden />
+        <Video size={20} strokeWidth={1.75} aria-hidden />
       </button>
     </li>
   );

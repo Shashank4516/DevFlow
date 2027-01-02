@@ -20,7 +20,7 @@
         height: 100dvh;
     }
 
-    // Allow TabContent and TabPane to fill remaining height after ProfileSearch
+    // Allow TabContent and TabPane to fill remaining height in the column
     .tab-content {
         flex: 1;
         min-height: 0;

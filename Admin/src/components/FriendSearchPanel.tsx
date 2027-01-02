@@ -8,7 +8,7 @@ import {
   showErrorNotification,
   showSuccessNotification,
 } from "../helpers/notifications";
-import { useProfile, useRedux } from "../hooks/index";
+import { useIsMobile, useProfile, useRedux } from "../hooks/index";
 import { SkeletonRows } from "./Skeleton";
 import {
   changeSelectedChat,
@@ -141,12 +141,14 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
     [relations, friends],
   );
 
+  const isMobile = useIsMobile();
   // Opening the panel.
   useEffect(() => {
     if (!isOpen) return undefined;
     setRecent(readRecent(recentKey));
     // Waits for the slide-in. Focusing a hidden input would do nothing.
-    const focus = window.setTimeout(() => inputRef.current?.focus(), 60);
+    // On phones it is a page of its own, and the keyboard would cover half of it.
+    const focus = isMobile ? undefined : window.setTimeout(() => inputRef.current?.focus(), 60);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -155,7 +157,7 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
       window.clearTimeout(focus);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose, recentKey]);
+  }, [isOpen, isMobile, onClose, recentKey]);
 
   // Searching.
   useEffect(() => {
@@ -446,7 +448,7 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
       aria-label="Search people"
     >
       <div className="friend-search__head">
-        <h2 className="friend-search__title">Search</h2>
+        <h2 className="friend-search__title">People</h2>
         <button
           type="button"
           className="friend-search__close"

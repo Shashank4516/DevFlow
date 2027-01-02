@@ -18,6 +18,41 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(var(--om-ink-rgb), 0.14) transparent;
     }
+
+    // Lines up with the rows in the cards above it.
+    &__out {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 4px 37px 32px;
+
+        > span {
+            min-width: 0;
+        }
+
+        b,
+        small {
+            display: block;
+            overflow: hidden;
+            font-size: 14px;
+            line-height: 20px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        b {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        small {
+            font-size: 13px;
+            color: var(--om-500);
+        }
+    }
 }
 
 .om-set-btn {
@@ -111,7 +146,7 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
     gap: 12px;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 20px 20px 12px;
 
     &__dots {
         position: absolute !important;
@@ -181,6 +216,46 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
         border-radius: 50%;
         background-color: var(--df-accent);
         color: var(--df-on-accent);
+        transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (hover: hover) {
+        &__photo:hover &__camera {
+            transform: scale(1.12);
+        }
+    }
+
+    // A quiet square, like the other icon buttons. Solid, so the dots don't show through.
+    &__edit {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background-color: #222222;
+        color: var(--om-500);
+        transition: background-color 140ms ease, color 140ms ease;
+
+        // A finger needs more room than a mouse.
+        @media (hover: none) {
+            width: 44px;
+            height: 44px;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: #2e2e2e;
+                color: var(--om-900);
+            }
+        }
+
+        &:active {
+            background-color: #383838;
+        }
     }
 
     &__id {
@@ -659,7 +734,11 @@ button.om-tile {
 @media (max-width: 991.98px) {
     .om-bento {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 16px 16px 32px;
+        padding: 16px 16px 8px;
+    }
+
+    .om-me__out {
+        padding: 4px 33px 24px;
     }
 
     .om-me .om-set-btn {
@@ -699,5 +778,56 @@ button.om-tile {
 @media (prefers-reduced-motion: reduce) {
     .om-tile {
         animation: none;
+    }
+}
+
+// On hover the pen writes its line. Lucide's PenLine: the line is the first path, the pen the second.
+.om-pen {
+    overflow: visible;
+
+    path:first-child {
+        stroke-dasharray: 8;
+    }
+
+    path:last-child {
+        transform-box: fill-box;
+        transform-origin: 0 100%;
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .om-bento__edit:hover .om-pen,
+    .om-tile:hover > h3 .om-pen {
+        path:first-child {
+            animation: om-pen-line 520ms 80ms ease-out both;
+        }
+
+        path:last-child {
+            animation: om-pen-write 600ms ease-in-out;
+        }
+    }
+}
+
+@keyframes om-pen-line {
+    from {
+        stroke-dashoffset: 8;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes om-pen-write {
+    20% {
+        transform: rotate(-10deg);
+    }
+
+    45% {
+        transform: translateX(1.5px) rotate(5deg);
+    }
+
+    70% {
+        transform: translateX(3px) rotate(-6deg);
     }
 }

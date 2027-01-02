@@ -50,11 +50,6 @@ $om-gap: 16px;
         > .Toastify {
             display: contents;
         }
-
-        // Navigation lives in the rail on desktop.
-        > .side-menu {
-            display: none !important;
-        }
     }
 
     .om-body {
@@ -162,6 +157,7 @@ $om-gap: 16px;
     flex: 0 0 $om-rail-w;
     flex-direction: column;
     align-items: center;
+    position: relative;
     width: $om-rail-w;
     height: 100%;
     padding: $om-gap 0;
@@ -170,7 +166,7 @@ $om-gap: 16px;
     font-family: $om-font;
 }
 
-// As wide as the account photo at the bottom, and centred on the card's header row next to it.
+// Centred on the card's header row next to it.
 .om-brand {
     display: inline-flex;
     flex: 0 0 auto;
@@ -185,8 +181,8 @@ $om-gap: 16px;
 
     &__logo {
         display: block;
-        width: 36px;
-        height: 36px;
+        width: 32px;
+        height: 32px;
     }
 
     &:focus-visible {
@@ -230,10 +226,6 @@ $om-gap: 16px;
 
         &:hover {
             color: var(--om-900);
-
-            .om-nav__icon {
-                background-color: var(--om-hover);
-            }
         }
 
         &:focus-visible {
@@ -247,35 +239,17 @@ $om-gap: 16px;
 
         &.is-active {
             color: var(--om-violet);
-
-            .om-nav__icon {
-                background-color: var(--om-violet-50);
-            }
         }
     }
 
     &__icon {
+        position: relative; // above the highlight (Glide.tsx)
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 44px;
         height: 32px;
         border-radius: 8px;
-        transition: background-color 120ms ease;
-    }
-
-    &__mask {
-        display: block;
-        width: 20px;
-        height: 20px;
-        background-color: currentColor;
-        -webkit-mask: no-repeat center / 20px 20px;
-        mask: no-repeat center / 20px 20px;
-    }
-
-    &__bx {
-        font-size: 20px;
-        line-height: 1;
     }
 }
 
@@ -300,15 +274,13 @@ $om-gap: 16px;
     border-radius: 8px;
     background: none;
     color: var(--om-500);
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: color 120ms ease;
 
     &:hover {
-        background-color: var(--om-hover);
         color: var(--om-900);
     }
 
     &.is-active {
-        background-color: var(--om-violet-50);
         color: var(--om-violet);
     }
 
@@ -316,18 +288,43 @@ $om-gap: 16px;
         outline: 2px solid var(--om-violet);
         outline-offset: 1px;
     }
+}
 
-    // Unread notifications: a small red dot.
-    &__dot {
+// The bell and its number of unread notifications, in the sidebar and the phone's tab bar.
+.om-round-btn.is-active {
+    --om-bell-behind: color-mix(in srgb, #fff 9%, var(--om-bar));
+}
+
+.om-bell {
+    position: relative;
+    display: inline-flex;
+    line-height: 1;
+
+    &__count {
         position: absolute;
-        top: 9px;
-        right: 10px;
-        width: 7px;
-        height: 7px;
-        border: 1.5px solid var(--om-bar);
-        border-radius: 50%;
-        background-color: var(--om-red);
-        box-sizing: content-box;
+        top: -6px;
+        left: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 14px;
+        height: 14px;
+        padding: 0 3.5px;
+        border-radius: 7px;
+        background-color: var(--om-900);
+        // Cuts a clean gap out of the bell behind it.
+        box-shadow: 0 0 0 1.5px var(--om-bell-behind, var(--om-bar));
+        font-family: $om-font;
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        color: var(--om-page);
+        animation: om-bell-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
     }
 }
 
@@ -382,5 +379,104 @@ $om-gap: 16px;
     .om-nav__item {
         font-size: 0;
         gap: 0;
+    }
+}
+
+// The phone's tab bar.
+.om-tabbar {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    :root {
+        --om-tabbar-height: calc(60px + env(safe-area-inset-bottom));
+    }
+
+    .om-tabbar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 98;
+        display: flex;
+        height: var(--om-tabbar-height);
+        padding: 0 4px env(safe-area-inset-bottom);
+        border-top: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+        font-family: $om-font;
+
+        &__item {
+            display: flex;
+            // "Notifications" needs more room than the rest.
+            flex: 1 1 auto;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 14px;
+            color: var(--om-500);
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: color 120ms ease;
+
+            &.is-active {
+                color: var(--om-violet);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--om-violet);
+                outline-offset: -4px;
+                border-radius: 10px;
+            }
+        }
+
+        &__icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 30px;
+            border-radius: 8px;
+        }
+
+        &__item.is-active &__icon {
+            --om-bell-behind: color-mix(in srgb, #fff 9%, var(--om-bar));
+        }
+
+        // Some chats have unread messages. How many is next to each chat.
+        &__dot {
+            position: absolute;
+            top: 3px;
+            left: 32px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--om-900);
+            box-shadow: 0 0 0 2px var(--om-bell-behind, var(--om-bar));
+        }
+
+        &__photo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        &__item.is-active &__photo {
+            box-shadow: 0 0 0 1.5px var(--om-violet);
+        }
+    }
+
+    // Typing: the keyboard needs the room.
+    html[data-keyboard="open"] .om-tabbar {
+        display: none;
     }
 }

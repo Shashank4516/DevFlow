@@ -501,7 +501,7 @@ body .dropdown-menu.app-menu.account-menu {
 
 .om-callrow {
     .om-chatrow__main {
-        padding-right: 48px;
+        padding-right: 52px;
     }
 
     &__detail {
@@ -532,10 +532,11 @@ body .dropdown-menu.app-menu.account-menu {
 
     &__call {
         position: absolute;
-        top: 12px;
+        top: 9px;
         right: 8px;
-        width: 30px;
-        height: 30px;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
     }
 }
 
@@ -690,6 +691,12 @@ body .dropdown-menu.app-menu.account-menu {
 
     .dropdown {
         display: inline-flex;
+    }
+
+    .om-head-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
     }
 }
 
@@ -1815,6 +1822,22 @@ body .dropdown-menu.app-menu.account-menu {
     .om-head-btn {
         width: 36px;
         height: 36px;
+    }
+
+    .om-chat-head__actions {
+        gap: 0;
+
+        .om-head-btn {
+            width: 40px;
+            height: 44px;
+        }
+    }
+
+    .om-callrow__call {
+        top: 8px;
+        right: 4px;
+        width: 44px;
+        height: 44px;
     }
 
     .om-chatrow__main {

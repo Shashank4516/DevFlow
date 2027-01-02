@@ -19,7 +19,11 @@ import VideoCallModal from "../../components/VideoCallModal";
 import GroupVideoCallModal from "../../components/GroupVideoCallModal";
 import FriendSearchPanel from "../../components/FriendSearchPanel";
 import { changeTab, toggleUserDetailsTab } from "../../redux/actions";
-import { OPEN_PEOPLE_SEARCH } from "../../layouts/Default/TopBar";
+import {
+  CLOSE_PEOPLE_SEARCH,
+  OPEN_PEOPLE_SEARCH,
+  PEOPLE_SEARCH_CHANGED,
+} from "../../layouts/Default/peopleSearch";
 import { SkeletonChat } from "../../components/Skeleton";
 import { useProfile, useIsFirstChatsLoad, useIsMobile } from "../../hooks";
 import {
@@ -71,21 +75,24 @@ const Index = (props: IndexProps) => {
   const currentUserId = userProfile?.id || userProfile?.uid || "";
 
   const onCloseSearch = useCallback(() => setIsSearchOpen(false), []);
-  const onOpenSearch = () => {
-    // Both panels live on the right, so only one is open at a time.
-    dispatch(toggleUserDetailsTab(false));
-    setIsSearchOpen(true);
-  };
-  // "People" in the top bar opens the search panel, over the chats.
+  // "People" in the navigation opens the search panel, over the chats.
   useEffect(() => {
     const open = () => {
       if (activeTab === TABS.STACK || activeTab === TABS.GITHUB) dispatch(changeTab(TABS.CHAT));
+      // Both panels live on the right, so only one is open at a time.
       dispatch(toggleUserDetailsTab(false));
       setIsSearchOpen(true);
     };
     window.addEventListener(OPEN_PEOPLE_SEARCH, open);
-    return () => window.removeEventListener(OPEN_PEOPLE_SEARCH, open);
-  }, [activeTab, dispatch]);
+    window.addEventListener(CLOSE_PEOPLE_SEARCH, onCloseSearch);
+    return () => {
+      window.removeEventListener(OPEN_PEOPLE_SEARCH, open);
+      window.removeEventListener(CLOSE_PEOPLE_SEARCH, onCloseSearch);
+    };
+  }, [activeTab, dispatch, onCloseSearch]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(PEOPLE_SEARCH_CHANGED, { detail: isSearchOpen }));
+  }, [isSearchOpen]);
   useEffect(() => {
     if (isOpenUserDetails) setIsSearchOpen(false);
   }, [isOpenUserDetails]);
@@ -125,7 +132,7 @@ const Index = (props: IndexProps) => {
 
   return (
     <>
-      <Leftbar onOpenSearch={onOpenSearch} />
+      <Leftbar />
 
       <div
         className={classnames("user-chat", "w-100", "overflow-hidden", {

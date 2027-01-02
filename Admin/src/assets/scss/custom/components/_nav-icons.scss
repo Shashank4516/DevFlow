@@ -1,0 +1,249 @@
+:root {
+    // Springs, sampled from a damped oscillation. The first overshoots a touch, the second rings out.
+    --om-spring: linear(0, 0.064, 0.206, 0.374, 0.537, 0.679, 0.792, 0.877, 0.937, 0.977, 1.001, 1.014, 1.019, 1.02, 1.018, 1.015, 1.011, 1.008, 1.006, 1.004, 1.002, 1.001, 1, 1, 1);
+    --om-spring-loose: linear(0, 0.096, 0.328, 0.612, 0.881, 1.091, 1.222, 1.273, 1.26, 1.203, 1.126, 1.05, 0.987, 0.946, 0.926, 0.926, 0.94, 0.96, 0.981, 1, 1.013, 1.019, 1.021, 1.018, 1.012, 1.007, 1.001, 0.997, 0.995, 0.994, 0.995, 0.996, 1);
+}
+
+// The highlight that slides between the items of a navigation (Glide.tsx).
+.om-glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 8px;
+    background-color: var(--om-violet-50);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 420ms var(--om-spring), width 420ms var(--om-spring),
+        height 420ms var(--om-spring);
+
+    &[data-shown] {
+        opacity: 1;
+    }
+
+    // Follows the mouse, so it has to be quicker.
+    &--hover {
+        background-color: var(--om-hover);
+        transition-duration: 160ms, 260ms, 260ms, 260ms;
+    }
+}
+
+// The icons move a little, in their own way, and spring back (NavIcons.tsx sets data-playing).
+.om-icon,
+.om-bell__icon {
+    display: block;
+    overflow: visible;
+    transition: transform 420ms var(--om-spring);
+
+    * {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+}
+
+.om-bell__body.is-filled {
+    fill: currentColor;
+}
+
+// Only seen while the phone rings.
+.om-icon__wave {
+    opacity: 0;
+    stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-glide,
+    .om-icon,
+    .om-bell__icon {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    // Gives under the finger.
+    .om-nav__item:active .om-icon,
+    .om-tabbar__item:active .om-icon,
+    .om-tabbar__item:active .om-bell__icon,
+    .om-round-btn:active .om-bell__icon {
+        transform: scale(0.88);
+        transition-duration: 90ms;
+    }
+
+    [data-playing] {
+        .om-icon__bubble {
+            transform-origin: 50% 100%;
+            animation: om-icon-pop 700ms;
+        }
+
+        .om-icon__line {
+            stroke-dasharray: 1;
+            animation: om-icon-draw 340ms 80ms cubic-bezier(0.65, 0, 0.35, 1) both;
+
+            &.is-second {
+                animation-delay: 220ms;
+            }
+        }
+
+        .om-icon__lens {
+            animation: om-icon-look 800ms;
+        }
+
+        .om-icon__top {
+            animation: om-icon-grow 800ms;
+        }
+
+        .om-icon__bottom {
+            animation: om-icon-shrink 800ms;
+        }
+
+        .om-icon__phone {
+            animation: om-icon-tip 850ms;
+        }
+
+        .om-icon__wave {
+            animation: om-icon-wave 620ms 60ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+            &.is-second {
+                animation-delay: 170ms;
+            }
+        }
+
+        // Turns where the tail meets the body.
+        .om-icon__tail {
+            transform-origin: 100% 84%;
+            animation: om-icon-flick 850ms;
+        }
+
+        // Hangs from its top. The clapper is heavier, so it follows late.
+        .om-bell__icon {
+            transform-origin: 50% 8%;
+            animation: om-icon-swing 880ms;
+        }
+
+        .om-bell__clapper {
+            animation: om-icon-clapper 820ms 60ms;
+        }
+    }
+}
+
+// Each one leans into a pose quickly, then the spring brings it back.
+@keyframes om-icon-pop {
+    18% {
+        transform: scale(0.93);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}
+
+@keyframes om-icon-draw {
+    from {
+        stroke-dashoffset: 1;
+        // A dash of no length still shows its round end.
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes om-icon-look {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    32% {
+        transform: translate(-1.2px, -1.6px) scale(1.16) rotate(-8deg);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}
+
+@keyframes om-icon-grow {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    32% {
+        height: 10.2px;
+        animation-timing-function: var(--om-spring);
+    }
+}
+
+@keyframes om-icon-shrink {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    32% {
+        y: 14.37px;
+        height: 3.96px;
+        animation-timing-function: var(--om-spring);
+    }
+}
+
+@keyframes om-icon-tip {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    20% {
+        transform: rotate(-11deg);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}
+
+@keyframes om-icon-wave {
+    from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    55% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes om-icon-flick {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    22% {
+        transform: rotate(24deg);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}
+
+@keyframes om-icon-swing {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    18% {
+        transform: rotate(11deg);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}
+
+@keyframes om-icon-clapper {
+    0% {
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    22% {
+        transform: translateX(-18px);
+        animation-timing-function: var(--om-spring-loose);
+    }
+}

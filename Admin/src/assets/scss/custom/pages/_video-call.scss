@@ -116,8 +116,13 @@
         }
 
         .vc-controls .vc-btn {
-            min-width: 48px;
-            height: 44px;
+            min-width: 52px;
+            height: 48px;
+
+            > svg {
+                width: 22px;
+                height: 22px;
+            }
         }
     }
 }
@@ -873,9 +878,31 @@
         display: none;
     }
 
-    .vc-screen .vc-btn.is-end {
-        margin-left: 0;
-        padding: 0 12px;
+    // Full width between them, so that they are easy to hit and "End" always fits.
+    .vc-screen .vc-controls {
+        flex: 1 1 100%;
+        width: 100%;
+        padding: 0 8px;
+
+        .vc-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            gap: 4px;
+            max-width: 60px;
+            height: 48px;
+            padding: 0 !important;
+
+            > svg {
+                flex: 0 0 auto;
+            }
+        }
+
+        .vc-btn.is-end {
+            flex: 0 0 auto;
+            max-width: none;
+            margin-left: 0;
+            padding: 0 12px !important;
+        }
     }
 }
 
