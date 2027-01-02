@@ -852,35 +852,14 @@ $om-num: "Inter", $om-font;
         }
     }
 
-    // One colour for each kind of news, from the same set as the group bots:
-    // blue talk, purple work, yellow review, orange code, green people, red missed.
+    // One quiet grey, so the words come first. Only a missed call stands out.
     .om-notif__type {
-        --tone: #4d9fff;
-        display: flex;
         flex-shrink: 0;
-        margin-right: -5px;
-        color: var(--tone);
-
-        &.is-task_assigned,
-        &.is-project_added {
-            --tone: #a98bff;
-        }
-
-        &.is-review_requested {
-            --tone: #ffd84d;
-        }
-
-        &.is-github_push {
-            --tone: #ff9838;
-        }
-
-        &.is-friend_request,
-        &.is-channel_added {
-            --tone: #4fe0b5;
-        }
+        margin-right: -4px;
+        color: var(--om-500);
 
         &.is-missed_call {
-            --tone: #ff6259;
+            color: var(--om-tone-red);
         }
     }
 
