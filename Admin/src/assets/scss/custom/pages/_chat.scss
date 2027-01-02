@@ -1468,8 +1468,9 @@ body .dropdown-menu.app-menu.account-menu {
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background-color: var(--df-accent);
-    color: var(--df-on-accent);
+    // Quiet: the plane lights up when there is something to send, not the button.
+    background-color: #222;
+    color: var(--om-900);
     transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
 
     &:active:not(:disabled) {
@@ -1483,11 +1484,11 @@ body .dropdown-menu.app-menu.account-menu {
     }
 
     &:hover:not(:disabled) {
-        background-color: var(--df-accent-hover);
+        background-color: #2e2e2e;
     }
 
     &:disabled {
-        background-color: rgba(var(--om-ink-rgb), 0.07);
+        background-color: transparent;
         color: var(--om-400);
     }
 }
