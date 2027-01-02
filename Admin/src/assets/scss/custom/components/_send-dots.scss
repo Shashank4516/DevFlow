@@ -5,7 +5,7 @@
     overflow: visible;
     fill: currentColor;
     pointer-events: none;
-    transition: transform 320ms var(--om-spring);
+    transition: transform 200ms ease-out;
 
     &__plane {
         rotate: -45deg;
@@ -16,11 +16,6 @@
     circle {
         transform-box: fill-box;
         transform-origin: center;
-    }
-
-    // Something to send: it lifts its nose, then hovers.
-    button:not(:disabled) > & &__plane {
-        animation: om-send-ready 620ms var(--om-spring-loose), om-send-hover 2.4s 620ms ease-in-out infinite;
     }
 
     &.is-sending circle {
@@ -41,19 +36,6 @@
         circle {
             animation: om-send-run 420ms calc(var(--step) * 40ms) ease-in-out;
         }
-    }
-}
-
-@keyframes om-send-ready {
-    from {
-        rotate: 20deg;
-    }
-}
-
-@keyframes om-send-hover {
-    50% {
-        rotate: -39deg;
-        translate: 0.25px 0.35px;
     }
 }
 
@@ -107,7 +89,6 @@
 @media (prefers-reduced-motion: reduce) {
     .om-send-dots,
     .om-send-dots.is-launched,
-    button > .om-send-dots .om-send-dots__plane,
     button > .om-send-dots circle {
         transition: none;
         animation: none !important;
