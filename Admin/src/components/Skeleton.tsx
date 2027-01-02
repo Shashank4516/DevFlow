@@ -198,15 +198,15 @@ export const SkeletonCards = ({ count }: { count: number }) => (
 );
 
 /** GitHub's lists: repositories, commits and files. */
-export const SkeletonTable = ({ label = "Loading", rows = 9 }: { label?: string; rows?: number }) => (
+export const SkeletonTable = ({ label = "Loading", rows = 9, isRepos }: { label?: string; rows?: number; isRepos?: boolean }) => (
   <Skeleton label={label}>
     <div className="gh-group om-skeleton__group">
       <Bone w={92} />
     </div>
     {times(rows).map(i => (
-      <div key={i} className="gh-row">
+      <div key={i} className={isRepos ? "gh-row gh-row--repo" : "gh-row"}>
         <div className="gh-row__main">
-          <Bone w={20} h={20} isRound />
+          <Bone w={isRepos ? 30 : 20} h={isRepos ? 30 : 20} isRound />
           <Bone w={`${TEXTS[i % 7] / 2}%`} />
           <span className="om-skeleton__end">
             <Bone w={64} h={8} />

@@ -296,6 +296,40 @@ body[data-bs-theme="dark"] .github-main-workspace {
   }
 }
 
+// A repository's bot (GroupBot.tsx), which says what kind of repository it is.
+.gh-bot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.gh-row--repo {
+  .gh-row__main {
+    gap: 14px;
+    height: 56px;
+  }
+
+  .gh-bot {
+    width: 30px;
+    height: 30px;
+  }
+
+  .gh-row__access {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+// It reacts when any part of its row is pointed at.
+@media (hover: hover) {
+  :is(.gh-row--repo, .tm-modal__pill, .tm-modal__option):hover .gh-bot .om-bot {
+    transform: scale(1.08) rotate(-5deg);
+
+    @include dot-face-hover;
+  }
+}
+
 .gh-avatar {
   position: relative;
   display: inline-flex;
