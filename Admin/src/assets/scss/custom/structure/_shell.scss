@@ -166,7 +166,7 @@ $om-gap: 16px;
     font-family: $om-font;
 }
 
-// As wide as the account photo at the bottom, and centred on the card's header row next to it.
+// Centred on the card's header row next to it.
 .om-brand {
     display: inline-flex;
     flex: 0 0 auto;
@@ -179,10 +179,11 @@ $om-gap: 16px;
     text-decoration: none;
     color: var(--df-accent);
 
+    // Nine dots across at 3px each, so that they stay sharp.
     &__logo {
         display: block;
-        width: 36px;
-        height: 36px;
+        width: 27px;
+        height: 27px;
     }
 
     &:focus-visible {
