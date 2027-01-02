@@ -31,8 +31,8 @@ interface SendDotsProps {
 const SendDots = ({ isSending }: SendDotsProps) => (
   <svg
     className={classnames("om-send-dots", { "is-sending": isSending })}
-    width={22}
-    height={22}
+    width={18}
+    height={18}
     viewBox={`0 0 ${SIZE} ${SIZE}`}
     aria-hidden
   >
