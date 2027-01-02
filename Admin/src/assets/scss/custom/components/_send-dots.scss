@@ -1,63 +1,74 @@
-// The dotted arrow on the send buttons (SendDots.tsx).
+// The dotted paper plane on the send buttons (SendDots.tsx).
 .om-send-dots {
     display: block;
     fill: currentColor;
+    pointer-events: none;
 
     circle {
-        opacity: 0.16;
         transform-box: fill-box;
         transform-origin: center;
-        transition: opacity 160ms ease;
-    }
-
-    // Lights up from the bottom row to the tip when there is something to send.
-    @for $row from 1 through 5 {
-        g:nth-child(#{$row}) circle {
-            --row: #{5 - $row};
-
-            transition-delay: #{(5 - $row) * 28}ms;
-        }
-    }
-
-    .is-lit {
-        opacity: 1;
-    }
-
-    button:disabled & .is-lit {
-        opacity: 0.9;
     }
 
     &.is-sending circle {
-        animation: om-send-run 900ms calc(var(--row) * 90ms) ease-in-out infinite;
+        animation: om-send-run 1s calc(var(--step) * 50ms) ease-in-out infinite;
     }
 }
 
+// The plane leaves through the corner of its button.
+button:has(> .om-send-dots) {
+    overflow: hidden;
+}
+
+// Flies off and glides back in from behind.
 @media (hover: hover) {
-    button:hover:not(:disabled) .om-send-dots:not(.is-sending) circle {
-        animation: om-send-run 420ms calc(var(--row) * 45ms) ease-in-out;
+    button:hover:not(:disabled) > .om-send-dots:not(.is-sending) {
+        animation: om-send-fly 620ms both;
     }
 }
 
-// A wave of small dots runs from the bottom row to the tip.
+@keyframes om-send-fly {
+    0% {
+        transform: none;
+        animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+    }
+
+    38% {
+        transform: translate(130%, -130%);
+        animation-timing-function: step-end;
+    }
+
+    39% {
+        transform: translate(-130%, 130%);
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+// A wave of small dots runs from the tail to the tip.
 @keyframes om-send-run {
-    40% {
+    0%,
+    60%,
+    100% {
         opacity: 1;
+        transform: none;
+    }
+
+    30% {
+        opacity: 0.35;
         transform: scale(0.45);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .om-send-dots circle,
-    button:hover:not(:disabled) .om-send-dots:not(.is-sending) circle {
-        transition: none;
+    button:hover:not(:disabled) > .om-send-dots:not(.is-sending),
+    .om-send-dots.is-sending circle {
         animation: none;
     }
 
     .om-send-dots.is-sending {
         opacity: 0.5;
-    }
-
-    .om-send-dots.is-sending circle {
-        animation: none;
     }
 }

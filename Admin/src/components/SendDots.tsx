@@ -1,23 +1,43 @@
 import React from "react";
 import classnames from "classnames";
 
-/** An arrow up, in lights: "#" is lit. */
-const ARROW = ["..#..", ".###.", "#.#.#", "..#..", "..#.."];
+/** A paper plane on its way up, with the fold down its middle left dark. */
+const PLANE = [
+  "......###",
+  "....#####",
+  "..####.##",
+  "#####.##.",
+  ".###.###.",
+  "..#.###..",
+  "...####..",
+  "....##...",
+  ".....#...",
+];
+const SIZE = PLANE.length;
+
+const DOTS = PLANE.flatMap((dots, row) =>
+  Array.from(dots).flatMap((dot, col) =>
+    // `step` counts from the tail to the tip, for the wave that runs through the plane.
+    dot === "#" ? [{ cx: col + 0.5, cy: row + 0.5, step: col + SIZE - 1 - row }] : []
+  )
+);
 
 interface SendDotsProps {
-  /** The dots keep running upwards while the message is on its way. */
+  /** A wave keeps running from tail to tip while the message is on its way. */
   isSending?: boolean;
 }
 
-/** The icon of every send button: a small board of dots with an arrow lit up on it (see _send-dots.scss). */
+/** The icon of every send button: a paper plane in dots (see _send-dots.scss). */
 const SendDots = ({ isSending }: SendDotsProps) => (
-  <svg className={classnames("om-send-dots", { "is-sending": isSending })} width={20} height={20} viewBox="0 0 5 5" aria-hidden>
-    {ARROW.map((dots, row) => (
-      <g key={row}>
-        {Array.from(dots).map((dot, col) => (
-          <circle key={col} className={dot === "#" ? "is-lit" : undefined} cx={col + 0.5} cy={row + 0.5} r={0.4} />
-        ))}
-      </g>
+  <svg
+    className={classnames("om-send-dots", { "is-sending": isSending })}
+    width={22}
+    height={22}
+    viewBox={`0 0 ${SIZE} ${SIZE}`}
+    aria-hidden
+  >
+    {DOTS.map(({ cx, cy, step }) => (
+      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={0.43} style={{ "--step": step } as React.CSSProperties} />
     ))}
   </svg>
 );
