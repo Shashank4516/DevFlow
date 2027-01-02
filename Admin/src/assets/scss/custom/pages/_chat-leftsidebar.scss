@@ -785,58 +785,6 @@ button.chat-archive-link {
             color: var(--calls-red);
         }
     }
-
-    &__skeleton {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 24px;
-
-        i,
-        b {
-            display: block;
-            background-color: var(--imsg-received-bg);
-            animation: calls-skeleton 1.2s ease-in-out infinite;
-        }
-
-        i {
-            flex-shrink: 0;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-        }
-
-        span {
-            flex: 1 1 auto;
-        }
-
-        b {
-            height: 12px;
-            border-radius: 6px;
-
-            &:first-child {
-                width: 60%;
-                margin-bottom: 8px;
-            }
-
-            &:last-child {
-                width: 40%;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            i,
-            b {
-                animation: none;
-            }
-        }
-    }
-}
-
-@keyframes calls-skeleton {
-    50% {
-        opacity: 0.45;
-    }
 }
 
 .call-row {

@@ -13,7 +13,7 @@ import {
   getFavourites,
 } from "../../../redux/actions";
 
-import { useProfile } from "../../../hooks";
+import { useIsSwitchingChat, useProfile } from "../../../hooks";
 import { isDemoMode } from "../../../demo";
 
 import UserHead from "./UserHead";
@@ -43,6 +43,9 @@ interface IndexProps {
 
 // Often enough in the demo for its typing bubble to appear promptly.
 const POLL_MS = isDemoMode ? 700 : 2000;
+
+const NO_MESSAGES: MessagesTypes[] = [];
+const NO_CONVERSATION = {};
 
 const Index = ({ isChannel }: IndexProps) => {
   const { dispatch, useAppSelector } = useRedux();
@@ -74,6 +77,9 @@ const Index = ({ isChannel }: IndexProps) => {
     count: 0,
     isSeen: false,
   });
+  // The chat whose messages are here. Another chat's are never shown in its place.
+  const [loadedChat, setLoadedChat] = useState<string | null>(null);
+  const openChatRef = useRef<string | null>(null);
   const [chatError, setChatError] = useState<string | null>(null);
   const [peerMutedNotify, setPeerMutedNotify] = useState(false);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
@@ -116,6 +122,10 @@ const Index = ({ isChannel }: IndexProps) => {
     if (!myUid || !peerIdStr) return null;
     return `dm_${[myUid, peerIdStr].sort().join("__")}`;
   }, [isChannel, myUid, peerIdStr]);
+
+  openChatRef.current = conversationId;
+  const isSwitching = useIsSwitchingChat();
+  const isLoading = isSwitching || (!!conversationId && loadedChat !== conversationId && !chatError);
 
   const [replyData, setReplyData] = useState<
     null | MessagesTypes | undefined
@@ -193,6 +203,7 @@ const Index = ({ isChannel }: IndexProps) => {
       const data: any = isChannel
         ? await getChannelMessagesApi(peerIdStr)
         : await getChatUserConversationsApi(peerIdStr);
+      if (openChatRef.current !== conversationId) return; // Another chat was opened meanwhile.
       // A new message, or my last one being seen, changes this chat's row in the list.
       const count = Array.isArray(data?.messages) ? data.messages.length : 0;
       const known = lastCountRef.current;
@@ -212,8 +223,10 @@ const Index = ({ isChannel }: IndexProps) => {
       );
       // Optional in the response. Nothing shows until the backend sends it.
       setTypingUsers(Array.isArray(data?.typing) ? data.typing : []);
+      setLoadedChat(conversationId);
       setChatError(null);
     } catch (e: any) {
+      if (openChatRef.current !== conversationId) return;
       setChatError(e?.message || String(e) || "Failed to load messages");
     }
   };
@@ -341,7 +354,8 @@ const Index = ({ isChannel }: IndexProps) => {
       <UserHead
         chatUserDetails={chatUserDetails}
         currentUser={userProfile}
-        pinnedMessages={pinnedMessages}
+        pinnedMessages={isLoading ? NO_MESSAGES : pinnedMessages}
+        isLoading={isSwitching}
         onTogglePinMessage={onTogglePinMessage}
         onOpenUserDetails={onOpenUserDetails}
         onDelete={onDeleteUserMessages}
@@ -352,7 +366,8 @@ const Index = ({ isChannel }: IndexProps) => {
       />
       <Conversation
         typingUsers={allTypers}
-        chatUserConversations={chatUserConversations}
+        chatUserConversations={isLoading ? NO_CONVERSATION : chatUserConversations}
+        isLoading={isLoading}
         chatUserDetails={chatUserDetails}
         onDelete={onDeleteMessage}
         onTogglePin={onTogglePinMessage}
@@ -364,7 +379,7 @@ const Index = ({ isChannel }: IndexProps) => {
         replyData={replyData}
         onSetReplyData={onSetReplyData}
         chatUserDetails={chatUserDetails}
-        disabled={!!chatError}
+        disabled={!!chatError || isSwitching}
         disabledReason={chatError || undefined}
         typingTarget={typingTarget}
       />

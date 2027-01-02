@@ -5,6 +5,7 @@ import { authLoginApiResponseSuccess } from "../../redux/auth/login/actions";
 import { AuthLoginActionTypes } from "../../redux/auth/login/types";
 import { setSettingsFromAuthUser, setGithubStatus } from "../../redux/actions";
 import { setLoggeedInUser } from "../../helpers/firebase_helper";
+import { AppSkeleton } from "../../components/Skeleton";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
@@ -61,14 +62,7 @@ const LoginCallback = () => {
   }, [dispatch, navigate]);
 
   if (status === "loading") {
-    return (
-      <div className="d-flex align-items-center justify-content-center min-vh-100">
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status" />
-          <p className="mt-2">Signing you in...</p>
-        </div>
-      </div>
-    );
+    return <AppSkeleton label="Signing you in" />;
   }
 
   if (status === "error") {

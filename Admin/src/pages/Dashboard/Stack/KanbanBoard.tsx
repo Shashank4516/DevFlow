@@ -31,6 +31,7 @@ import {
   type TaskAssignee,
 } from "../../../api";
 import { showErrorNotification } from "../../../helpers/notifications";
+import { Bone, SkeletonCards } from "../../../components/Skeleton";
 import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { NewTaskComposer } from "./NewTaskComposer";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
@@ -289,6 +290,9 @@ const DraggableKanbanCard = ({
   );
 };
 
+/** Uneven columns, like a real board. */
+const SKELETON_CARDS: Record<ColumnKey, number> = { todo: 3, inprogress: 2, review: 2, complete: 1 };
+
 /* ─── Kanban Column ───────────────────────────────────────── */
 const KanbanColumn = ({
   col,
@@ -328,7 +332,7 @@ const KanbanColumn = ({
       </header>
       <div className="tm-column__cards" aria-busy={isLoading}>
         {isLoading ? (
-          [0, 1].map(i => <div key={i} className="tm-column__skeleton" />)
+          <SkeletonCards count={SKELETON_CARDS[col.id]} />
         ) : col.cards.length === 0 ? (
           <p className="tm-column__empty">{emptyText}</p>
         ) : (
@@ -822,7 +826,7 @@ const KanbanBoard = () => {
         <nav className="tm-breadcrumb" aria-label="Breadcrumb">
           <span className="tm-breadcrumb__item tm-breadcrumb__item--muted">Projects</span>
           <ChevronRightSm />
-          <h1 className="tm-breadcrumb__item">{projectName || "…"}</h1>
+          <h1 className="tm-breadcrumb__item">{projectName || (boardLoading ? <Bone w={120} h={12} /> : "…")}</h1>
         </nav>
         <div className="tm-topbar__right">
           <div className="tm-avatar-group">

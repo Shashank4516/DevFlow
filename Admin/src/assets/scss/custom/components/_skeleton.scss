@@ -1,0 +1,202 @@
+// Loading placeholders (Skeleton.tsx).
+
+.om-bone {
+    display: block;
+    flex: 0 0 auto;
+    max-width: 100%;
+    border-radius: 5px;
+    // Fixed to the window, so one band of light runs across the whole page, not one per bar.
+    background: linear-gradient(
+            100deg,
+            rgba(255, 255, 255, 0.06) 40%,
+            rgba(255, 255, 255, 0.13) 50%,
+            rgba(255, 255, 255, 0.06) 60%
+        )
+        fixed;
+    background-size: 200vw 100vh;
+    animation: om-bone-light 1.6s linear infinite;
+}
+
+@keyframes om-bone-light {
+    from {
+        background-position: 150vw 0;
+    }
+
+    to {
+        background-position: -50vw 0;
+    }
+}
+
+// Data that arrives at once never shows a skeleton.
+.om-skeleton,
+.om-skeleton-app {
+    pointer-events: none;
+    animation: om-skeleton-in 160ms 120ms ease-out both;
+}
+
+@keyframes om-skeleton-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.om-skeleton {
+    .om-chatrow__main {
+        cursor: default;
+    }
+
+    // These shapes only borrow the size of the real thing.
+    .om-tile {
+        animation: none;
+    }
+
+    .tm-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &--rows {
+        padding: 4px 8px;
+    }
+
+    &--who > div,
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        > span:last-child {
+            display: grid;
+            gap: 7px;
+        }
+    }
+
+    &--cards > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    &--lines > div {
+        display: grid;
+        gap: 14px;
+        padding: 8px 4px;
+
+        > div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    }
+
+    &--fill,
+    &--fill > div {
+        height: 100%;
+    }
+
+    &--fill {
+        width: 100%;
+    }
+
+    &--cover {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background-color: var(--om-card);
+        // Covers the previous person's details straight away.
+        animation: none;
+    }
+
+    &__chat {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+    }
+
+    &__head {
+        flex: 0 0 55px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--om-line);
+    }
+
+    &__thread {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+        background-color: var(--om-chat-bg);
+    }
+
+    &__composer {
+        flex: 0 0 78px;
+        margin: 0 16px 16px;
+        border: 1px solid var(--om-field-line);
+        border-radius: 8px;
+    }
+
+    &__person {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px 24px;
+    }
+
+    &__facts {
+        display: grid;
+        gap: 16px;
+        padding: 16px;
+        border-top: 1px solid var(--om-line);
+
+        > div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    }
+
+    &__between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__chips {
+        display: flex;
+        gap: 6px;
+    }
+
+    &__group {
+        align-items: center;
+        height: 37px;
+    }
+
+    &__end {
+        margin-left: auto;
+    }
+
+    &__tools {
+        padding: 12px 16px 8px;
+    }
+}
+
+.om-skeleton,
+.om-skeleton-app {
+    .om-msg__body {
+        display: grid;
+        gap: 9px;
+        padding: 5px 0;
+    }
+}
+
+.om-skeleton-app .om-nav__item {
+    gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-bone {
+        background: rgba(255, 255, 255, 0.08);
+        animation: none;
+    }
+}

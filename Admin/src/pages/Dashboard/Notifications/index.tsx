@@ -5,6 +5,7 @@ import { Bell, Check, CheckCheck, Video } from "lucide-react";
 import { useDispatch } from "react-redux";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import { SkeletonRows } from "../../../components/Skeleton";
 import VideoCallModal from "../../../components/VideoCallModal";
 import { TABS } from "../../../constants";
 import { useFriendRequests } from "../../../contexts/FriendRequestsContext";
@@ -98,7 +99,7 @@ const Notifications = () => {
   const dispatch = useDispatch();
   const { userProfile } = useProfile();
   const { removeRequest } = useFriendRequests();
-  const { items, unreadCount, markRead, markAllRead } = useNotifications();
+  const { items, unreadCount, isLoading, markRead, markAllRead } = useNotifications();
   const myName = `${userProfile?.firstName || ""} ${userProfile?.lastName || ""}`.trim();
   const [filter, setFilter] = useState<Filter>("all");
   const [actingId, setActingId] = useState<number | null>(null);
@@ -309,7 +310,8 @@ const Notifications = () => {
         ))}
       </div>
       <AppSimpleBar className="om-notif__list">
-        {shown.length === 0 && (
+        {isLoading && shown.length === 0 && <SkeletonRows label="Loading notifications" />}
+        {!isLoading && shown.length === 0 && (
           <div className="om-notif__empty">
             <Bell size={22} strokeWidth={1.5} aria-hidden="true" />
             <strong>{EMPTY_TEXT[filter].title}</strong>

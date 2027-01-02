@@ -25,6 +25,7 @@ import {
 
 // hooks
 import GroupBot from "../../../components/GroupBot";
+import { SkeletonWho } from "../../../components/Skeleton";
 import StatusBot, { statusLook } from "../../../components/StatusBot";
 import { useRedux } from "../../../hooks/index";
 
@@ -207,6 +208,8 @@ interface UserHeadProps {
   onToggleArchive: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  /** Another chat was picked and its details are on their way. */
+  isLoading?: boolean;
 }
 const UserHead = ({
   chatUserDetails,
@@ -219,6 +222,7 @@ const UserHead = ({
   onToggleArchive,
   isMuted,
   onToggleMute,
+  isLoading,
 }: UserHeadProps) => {
   // global store
   const { dispatch } = useRedux();
@@ -300,12 +304,17 @@ const UserHead = ({
   return (
     <div className="user-chat-topbar om-chat-head">
       <div className="om-chat-head__row">
-        <ProfileImage
-          chatUserDetails={chatUserDetails}
-          onCloseConversation={onCloseConversation}
-          onOpenUserDetails={onOpenUserDetails}
-          isChannel={isChannel}
-        />
+        {/* Only this part: an open call lives in this component and must not be taken away. */}
+        {isLoading ? (
+          <SkeletonWho />
+        ) : (
+          <ProfileImage
+            chatUserDetails={chatUserDetails}
+            onCloseConversation={onCloseConversation}
+            onOpenUserDetails={onOpenUserDetails}
+            isChannel={isChannel}
+          />
+        )}
         <div className="om-chat-head__actions">
           {isFinding && (
             <form

@@ -3,6 +3,7 @@ import classnames from "classnames";
 import { Modal } from "reactstrap";
 
 import type { StackTaskTodo } from "../../../api";
+import { SkeletonLines } from "../../../components/Skeleton";
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
 import { PillSelect } from "./PillSelect";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
@@ -130,10 +131,7 @@ export const TaskDialog = <S extends string>({
         </div>
 
         {isLoading && todos.length === 0 ? (
-          <div className="tm-task__loading" aria-busy="true">
-            <span />
-            <span />
-          </div>
+          <SkeletonLines label="Loading subtasks" rows={2} />
         ) : (
           <ul ref={listRef}>
             {todos.map(t => (

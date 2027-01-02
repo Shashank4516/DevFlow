@@ -767,15 +767,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     text-align: center;
     color: $tm-dark-gray;
   }
-
-  &__skeleton {
-    flex-shrink: 0;
-    height: 96px;
-    border-radius: 8px;
-    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
-    background-size: 200% 100%;
-    animation: tm-checklist-shimmer 1.2s linear infinite;
-  }
 }
 
 // ── Drag & drop ───────────────────────────────────────────
@@ -1928,24 +1919,4 @@ body[data-bs-theme="dark"] .tm-modal {
       color: $tm-gray;
     }
   }
-
-  &__loading span {
-    display: block;
-    height: 26px;
-    margin: 8px 0;
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.03), rgba(var(--om-ink-rgb), 0.07), rgba(var(--om-ink-rgb), 0.03));
-    background-size: 200% 100%;
-    animation: tm-checklist-shimmer 1.2s linear infinite;
-  }
-}
-
-@keyframes tm-checklist-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tm-task__loading span,
-  .tm-column__skeleton { animation: none; }
 }

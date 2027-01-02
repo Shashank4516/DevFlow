@@ -5,6 +5,7 @@ import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../hooks";
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import { SkeletonRows } from "../../../components/Skeleton";
 import StatusBot, { statusLook } from "../../../components/StatusBot";
 import VideoCallModal from "../../../components/VideoCallModal";
 import Call, { CallRow, describeCall, isMissedCall, nameOf } from "./Call";
@@ -236,19 +237,7 @@ const Index = () => {
           </section>
         )}
 
-        {isLoading && (
-          <div aria-label="Loading call history" role="status">
-            {[0, 1, 2, 3].map(key => (
-              <div key={key} className="om-calls__skeleton">
-                <i />
-                <span>
-                  <b />
-                  <b />
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        {isLoading && <SkeletonRows label="Loading call history" />}
         {!isLoading && hasError && (
           <div className="om-calls__empty is-error" role="alert">
             <CircleAlert size={22} strokeWidth={1.5} aria-hidden />

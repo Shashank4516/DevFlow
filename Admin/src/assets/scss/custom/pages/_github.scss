@@ -624,26 +624,6 @@ body[data-bs-theme="dark"] .github-main-workspace {
   }
 }
 
-.gh-skeleton {
-  padding: 4px 20px;
-
-  span {
-    display: block;
-    height: 12px;
-    margin: 20px 0;
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(var(--om-ink-rgb), 0.04), rgba(var(--om-ink-rgb), 0.09), rgba(var(--om-ink-rgb), 0.04));
-    background-size: 200% 100%;
-    animation: tm-checklist-shimmer 1.2s linear infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gh-skeleton span {
-    animation: none;
-  }
-}
-
 // ── Not connected ────────────────────────────────────────
 .gh-connect {
   align-items: center;

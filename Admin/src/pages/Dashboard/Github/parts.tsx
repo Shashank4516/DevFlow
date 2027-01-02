@@ -67,11 +67,3 @@ export const Failed = ({ message, onRetry }: { message: string; onRetry: () => v
     </button>
   </div>
 );
-
-export const Skeleton = ({ rows = 6 }: { rows?: number }) => (
-  <div className="gh-skeleton" role="status" aria-label="Loading">
-    {Array.from({ length: rows }, (_, i) => (
-      <span key={i} style={{ width: `${[62, 48, 71, 55, 66, 43][i % 6]}%` }} />
-    ))}
-  </div>
-);

@@ -69,6 +69,8 @@ export type NotificationItem = {
 type NotificationsContextValue = {
   items: NotificationItem[];
   unreadCount: number;
+  /** Until the first answer. */
+  isLoading: boolean;
   markRead: (id: string) => void;
   markAllRead: () => void;
 };
@@ -92,6 +94,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const storageKey = `devflow_read_notifications_${userProfile?.id ?? userProfile?.uid ?? "me"}`;
   const [readIds, setReadIds] = useState<string[]>(() => readSavedIds(storageKey));
   const [feed, setFeed] = useState<NotificationItem[]>([]);
+  const [isLoading, setIsLoading] = useState(HAS_NOTIFICATION_FEED);
 
   useEffect(() => {
     if (!HAS_NOTIFICATION_FEED) return undefined;
@@ -104,6 +107,8 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
         }
       } catch {
         // Keeps showing what it has. The next poll tries again.
+      } finally {
+        setIsLoading(false);
       }
     };
     load();
@@ -168,10 +173,11 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     () => ({
       items,
       unreadCount: items.filter(item => !item.isRead).length,
+      isLoading,
       markRead,
       markAllRead,
     }),
-    [items, markRead, markAllRead],
+    [items, isLoading, markRead, markAllRead],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

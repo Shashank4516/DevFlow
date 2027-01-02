@@ -10,7 +10,7 @@ import { useProfile } from "../../../hooks";
 import { createSelector } from "reselect";
 // components
 import AppSimpleBar from "../../../components/AppSimpleBar";
-import Loader from "../../../components/Loader";
+import { SkeletonMessages } from "../../../components/Skeleton";
 import Message from "./Message";
 import { isChatPeerMuted } from "../../../helpers/chatMute";
 import { playReceiveSound, playSendSound } from "../../../helpers/chatSounds";
@@ -156,6 +156,8 @@ interface ConversationProps {
   onTogglePin: (messageId: string | number) => void;
   onSetReplyData: (reply: null | MessagesTypes | undefined) => void;
   isChannel: boolean;
+  /** The messages of this chat are on their way. */
+  isLoading?: boolean;
 }
 const Conversation = ({
   typingUsers = [],
@@ -165,6 +167,7 @@ const Conversation = ({
   onTogglePin,
   onSetReplyData,
   isChannel,
+  isLoading,
 }: ConversationProps) => {
   // global store
   const { dispatch, useAppSelector } = useRedux();
@@ -174,12 +177,11 @@ const Conversation = ({
   const errorData = createSelector(
     (state : any) => state.Chats,
     (state) => ({
-      getUserConversationsLoading: state.getUserConversationsLoading,
       isMessageForwarded: state.isMessageForwarded,
     })
   );
   // Inside your component
-  const { getUserConversationsLoading,isMessageForwarded } = useAppSelector(errorData);
+  const { isMessageForwarded } = useAppSelector(errorData);
 
   const messages =
     chatUserConversations.messages && chatUserConversations.messages.length
@@ -422,7 +424,7 @@ const Conversation = ({
       scrollRef={ref}
       className="chat-conversation om-thread"
     >
-      {getUserConversationsLoading && <Loader />}
+      {isLoading && <SkeletonMessages />}
       <ul
         ref={listRef}
         className="om-thread__list"

@@ -9,6 +9,7 @@ import {
   showSuccessNotification,
 } from "../helpers/notifications";
 import { useProfile, useRedux } from "../hooks/index";
+import { SkeletonRows } from "./Skeleton";
 import {
   changeSelectedChat,
   changeTab,
@@ -487,11 +488,7 @@ const FriendSearchPanel = ({ isOpen, onClose }: FriendSearchPanelProps) => {
       <div className="friend-search__body">
         {isSearching ? (
           <>
-            {loading && results.length === 0 && (
-              <div className="friend-search__message" role="status">
-                <span className="spinner-border spinner-border-sm" /> Searching…
-              </div>
-            )}
+            {loading && results.length === 0 && <SkeletonRows label="Searching" rows={5} />}
             {!loading && error && (
               <div className="friend-search__message is-error" role="alert">
                 {error === "auth"
