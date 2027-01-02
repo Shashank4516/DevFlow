@@ -409,6 +409,35 @@ describe("projects", () => {
     assert.equal(await countOnBoard(), 1);
   });
 
+  it("keeps a history of what really changed on a task", async () => {
+    const task = (await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "History", badges: ["Bug"] })).data.task;
+    const ids = { project_id: projectId, task_id: task.id };
+    const post = (who, path, body) => who.c.post(`/api/projects/${path}.php`, { ...ids, ...body });
+    await post(friend, "task_move", { column_key: "inprogress" });
+    await post(friend, "task_move", { column_key: "inprogress" });
+    await post(owner, "task_update", { assignee_user_id: friend.id });
+    await post(owner, "task_update", { assignee_user_id: friend.id, title: "History 2" });
+    await post(owner, "task_update", { badges: ["Feature"] });
+    await post(owner, "task_update", { badges: ["Feature"] });
+    await post(owner, "task_update", { assignee_user_id: null });
+    const todo = (await post(owner, "task_todos_create", { text: "Step" })).data.todo;
+    await post(friend, "task_todos_toggle", { todo_id: todo.id, is_done: true });
+    await post(friend, "task_todos_toggle", { todo_id: todo.id, is_done: true });
+
+    const { events } = (await owner.c.get(`/api/projects/task_comments_list.php?project_id=${projectId}&task_id=${task.id}`)).data;
+    assert.deepEqual(
+      events.map(e => [e.type, e.actor.user_id, e.data]),
+      [
+        ["created", owner.id, {}],
+        ["moved", friend.id, { from: "todo", to: "inprogress" }],
+        ["assigned", owner.id, { userId: friend.id, name: "Fred Friend" }],
+        ["labels", owner.id, { added: ["Feature"], removed: ["Bug"] }],
+        ["assigned", owner.id, { userId: null, name: null }],
+        ["subtask", friend.id, { text: "Step", done: true }],
+      ],
+    );
+  });
+
   it("lets only owners link repositories", async () => {
     const repos = [{ repo_full_name: "acme/launch", default_branch: "main" }];
     assert.equal((await friend.c.post("/api/projects/repos_config.php", { project_id: projectId, repos })).status, 403);
@@ -436,6 +465,9 @@ describe("projects", () => {
     assert.equal(res.status, 200);
     const board = await owner.c.get(`/api/projects/board.php?project_id=${projectId}`);
     assert.equal(board.data.tasks.find(t => t.id === id).column_key, "complete");
+
+    const { events } = (await owner.c.get(`/api/projects/task_comments_list.php?project_id=${projectId}&task_id=${id}`)).data;
+    assert.deepEqual([events.at(-1).type, events.at(-1).actor, events.at(-1).data.github, events.at(-1).data.to], ["moved", null, true, "complete"]);
 
     // Never moves a card backwards.
     await send({ ...merged, action: "opened", pull_request: { title: `DF-${id}`, draft: false } }, "test-webhook-secret");

@@ -1,25 +1,25 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
-import { AtSign, Trash2 } from "lucide-react";
+import { AtSign, Ellipsis, Trash2 } from "lucide-react";
 
-import { createTaskComment, deleteTaskComment, getTaskComments, type StackTaskComment } from "../../../api";
+import { createTaskComment, deleteTaskComment, getTaskComments, type StackTaskComment, type StackTaskEvent } from "../../../api";
 import SendDots from "../../../components/SendDots";
 import { SkeletonLines } from "../../../components/Skeleton";
 import { showErrorNotification } from "../../../helpers/notifications";
 import { shortTime } from "../../../helpers/shortTime";
 import { BOARD_CHANGED, type BoardChange } from "../../../hooks/useLiveEvents";
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
-import { StatusIcon } from "./StatusIcon";
+import { TASK_CHANGED } from "./stackEvents";
+import { buildTimeline, CLOSE_MS, TaskEvent, type TimelineItem } from "./TaskEvent";
 
-const FOLLOW_UP_MS = 5 * 60 * 1000;
-
-/** The open task's comments, kept up to date while others write. `taskId` is null while no task is open. */
+/** The open task's comments and history, kept up to date while others write. `taskId` is null while no task is open. */
 export const useTaskComments = (
   projectId: number | null,
   taskId: string | null,
   onCountChange: (taskId: string, count: number) => void
 ) => {
   const [comments, setComments] = useState<StackTaskComment[] | null>(null);
+  const [events, setEvents] = useState<StackTaskEvent[]>([]);
   const [failed, setFailed] = useState(false);
   // Only the newest answer counts: an older one may miss a comment sent since.
   const latest = useRef(0);
@@ -34,6 +34,7 @@ export const useTaskComments = (
       const res = await getTaskComments({ project_id: projectId, task_id: Number(taskId) });
       if (request !== latest.current) return;
       setComments(res.comments);
+      setEvents(res.events ?? []);
       setFailed(false);
       onCount.current(taskId, res.comments.length);
     } catch {
@@ -43,6 +44,7 @@ export const useTaskComments = (
 
   useEffect(() => {
     setComments(null);
+    setEvents([]);
     setFailed(false);
     void load();
     const onBoardChanged = (event: Event) => {
@@ -52,9 +54,11 @@ export const useTaskComments = (
       void load();
     };
     window.addEventListener(BOARD_CHANGED, onBoardChanged);
+    window.addEventListener(TASK_CHANGED, load);
     return () => {
       latest.current += 1;
       window.removeEventListener(BOARD_CHANGED, onBoardChanged);
+      window.removeEventListener(TASK_CHANGED, load);
     };
   }, [load, projectId, taskId]);
 
@@ -81,7 +85,7 @@ export const useTaskComments = (
     await load();
   };
 
-  return { comments, failed, add, remove };
+  return { comments, events, failed, add, remove };
 };
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -108,8 +112,9 @@ const renderText = (text: string, names: string[]) => {
   });
 };
 
-interface CommentListProps {
+interface TaskTimelineProps {
   comments: StackTaskComment[] | null;
+  events: StackTaskEvent[];
   failed: boolean;
   /** False behind the other tab on phones. */
   isShown: boolean;
@@ -120,50 +125,141 @@ interface CommentListProps {
   onDelete: (commentId: string) => void;
 }
 
-export const CommentList = ({ comments, failed, isShown, people, myUserId, canDeleteAll, onDelete }: CommentListProps) => {
+/** More changes in a row than this fold away, so they don't bury the conversation. */
+const MAX_IN_A_ROW = 4;
+
+/** The comments, with what happened to the task in between. */
+export const TaskTimeline = ({
+  comments,
+  events,
+  failed,
+  isShown,
+  people,
+  myUserId,
+  canDeleteAll,
+  onDelete,
+}: TaskTimelineProps) => {
   // Deleting takes a second press on the same button.
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [showsAll, setShowsAll] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const lastId = useRef<string>();
-  /** Whether the newest comment was in view before this change. */
+  const lastSeen = useRef<string>();
+  /** Whether the newest entry was in view before this change. */
   const atEnd = useRef(true);
+  const timeline = useMemo(() => buildTimeline(comments ?? [], events), [comments, events]);
 
-  // Like a chat: opens at the newest comment and follows new ones, unless you are reading further up.
-  const newest = comments?.[comments.length - 1];
+  // Like a chat: opens at the newest entry and follows new ones, unless you are reading further up.
+  const newest = timeline[timeline.length - 1];
+  const newestKey = comments && newest ? `${newest.kind}-${newest.id}` : undefined;
+  const isMyComment = newest?.kind === "comment" && newest.author.user_id === myUserId;
   useLayoutEffect(() => {
-    if (!isShown) {
-      lastId.current = undefined;
+    if (!isShown || !newestKey) {
+      lastSeen.current = undefined;
       atEnd.current = true;
       return;
     }
     const list = scrollRef.current;
-    if (!list || !newest || newest.id === lastId.current) return;
-    lastId.current = newest.id;
-    if (atEnd.current || newest.author.user_id === myUserId) list.scrollTop = list.scrollHeight;
-  }, [newest, myUserId, isShown]);
+    if (!list || newestKey === lastSeen.current) return;
+    lastSeen.current = newestKey;
+    if (atEnd.current || isMyComment) list.scrollTop = list.scrollHeight;
+  }, [newestKey, isMyComment, isShown]);
 
   if (!comments) {
     return (
       <div className="tm-comments">
         {failed ? (
-          <p className="tm-comments__empty">Could not load the comments.</p>
+          <p className="tm-comments__failed">Could not load the activity.</p>
         ) : (
-          <SkeletonLines label="Loading comments" rows={3} />
+          <SkeletonLines label="Loading activity" rows={3} />
         )}
-      </div>
-    );
-  }
-  if (!comments.length) {
-    return (
-      <div className="tm-comments tm-comments__empty">
-        <StatusIcon status="inprogress" size={32} />
-        <b>No comments yet</b>
-        <span>Ask a question or share an update.</span>
       </div>
     );
   }
 
   const names = people.map(p => p.name);
+
+  const renderComment = ({ id, author, text, created_at }: StackTaskComment, previous?: TimelineItem) => {
+    // Several in a row from one person share a name and photo.
+    const isFollowUp =
+      previous?.kind === "comment" &&
+      previous.author.user_id === author.user_id &&
+      new Date(created_at).getTime() - new Date(previous.created_at).getTime() < CLOSE_MS;
+    const isConfirming = confirming === id;
+    const index = people.findIndex(p => p.id === author.user_id);
+    const time = new Date(created_at).toLocaleString();
+    return (
+      <li key={`comment-${id}`} className={classnames("tm-comment", { "is-follow-up": isFollowUp })}>
+        {!isFollowUp && (
+          <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
+        )}
+        <div className="tm-comment__main">
+          {!isFollowUp && (
+            <div className="tm-comment__head">
+              <b>{author.name}</b>
+              <time dateTime={created_at} title={time}>
+                {shortTime(created_at)}
+              </time>
+            </div>
+          )}
+          <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
+            {renderText(text, names)}
+          </p>
+        </div>
+        {(canDeleteAll || author.user_id === myUserId) && (
+          <button
+            type="button"
+            className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
+            aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
+            title="Delete comment"
+            onBlur={() => setConfirming(null)}
+            onClick={() => {
+              if (!isConfirming) return setConfirming(id);
+              setConfirming(null);
+              onDelete(id);
+            }}
+          >
+            {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
+          </button>
+        )}
+      </li>
+    );
+  };
+
+  const rows: React.ReactNode[] = [];
+  for (let i = 0; i < timeline.length; i += 1) {
+    const item = timeline[i];
+    if (item.kind === "comment") {
+      rows.push(renderComment(item, timeline[i - 1]));
+      continue;
+    }
+    let end = i;
+    while (end < timeline.length && timeline[end].kind === "event") end += 1;
+    // The newest two stay; "created" always does, as the start of the line.
+    const first = item.type === "created" ? i + 1 : i;
+    const hidden = end - first - (MAX_IN_A_ROW - 2);
+    const folds = !showsAll && end - i > MAX_IN_A_ROW;
+    for (let j = i; j < end; j += 1) {
+      const event = timeline[j];
+      if (folds && j >= first && j < first + hidden) {
+        if (j === first) {
+          rows.push(
+            <li key={`more-${event.id}`} className="tm-event">
+              <span className="tm-event__icon" aria-hidden="true">
+                <Ellipsis size={14} />
+              </span>
+              <button type="button" onClick={() => setShowsAll(true)}>
+                Show {hidden} more changes
+              </button>
+            </li>
+          );
+        }
+      } else if (event.kind === "event") {
+        rows.push(<TaskEvent key={`event-${event.id}`} event={event} myUserId={myUserId} />);
+      }
+    }
+    i = end - 1;
+  }
+
   return (
     <div
       ref={scrollRef}
@@ -173,54 +269,7 @@ export const CommentList = ({ comments, failed, isShown, people, myUserId, canDe
         atEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
       }}
     >
-      <ul>
-        {comments.map(({ id, author, text, created_at }, i) => {
-          const previous = comments[i - 1];
-          // Several in a row from one person share a name and photo.
-          const isFollowUp =
-            previous?.author.user_id === author.user_id &&
-            new Date(created_at).getTime() - new Date(previous.created_at).getTime() < FOLLOW_UP_MS;
-          const isConfirming = confirming === id;
-          const index = people.findIndex(p => p.id === author.user_id);
-          const time = new Date(created_at).toLocaleString();
-          return (
-            <li key={id} className={classnames("tm-comment", { "is-follow-up": isFollowUp })}>
-              {!isFollowUp && (
-                <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
-              )}
-              <div className="tm-comment__main">
-                {!isFollowUp && (
-                  <div className="tm-comment__head">
-                    <b>{author.name}</b>
-                    <time dateTime={created_at} title={time}>
-                      {shortTime(created_at)}
-                    </time>
-                  </div>
-                )}
-                <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
-                  {renderText(text, names)}
-                </p>
-              </div>
-              {(canDeleteAll || author.user_id === myUserId) && (
-                <button
-                  type="button"
-                  className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
-                  aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
-                  title="Delete comment"
-                  onBlur={() => setConfirming(null)}
-                  onClick={() => {
-                    if (!isConfirming) return setConfirming(id);
-                    setConfirming(null);
-                    onDelete(id);
-                  }}
-                >
-                  {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <ul>{rows}</ul>
     </div>
   );
 };

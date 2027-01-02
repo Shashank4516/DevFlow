@@ -22,6 +22,7 @@ import {
   demoRepos,
   demoStrangers,
   demoTaskComments,
+  demoTaskEvents,
   newMessageId,
   newTodoId,
   type DemoComment,
@@ -49,6 +50,9 @@ const channels = demoChannels();
 const channelMessages = demoChannelMessages();
 const projects = demoProjects();
 let taskComments = demoTaskComments();
+const taskEvents = demoTaskEvents();
+/** When the sample tasks without a history were made. */
+const SAMPLES_CREATED_AT = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
 const pendingRequests = demoPendingRequests();
 const notifications = demoNotifications();
 const strangerStatuses: Record<string, { status: string; request_id: number | null }> = {};
@@ -234,6 +238,25 @@ const serializeComment = (comment: DemoComment) => ({
   created_at: comment.created_at,
   author: assigneeOf(comment.authorId),
 });
+
+const addTaskEvent = (task: DemoTask, type: string, data: Record<string, unknown> = {}) =>
+  taskEvents.push({
+    id: newId(),
+    taskId: task.id,
+    actorId: DEMO_USER_ID,
+    type,
+    data,
+    created_at: new Date().toISOString(),
+  });
+
+const historyOf = (task: DemoTask) => {
+  const events = taskEvents
+    .filter(e => e.taskId === task.id)
+    .map(e => ({ id: String(e.id), type: e.type, data: e.data, created_at: e.created_at, actor: assigneeOf(e.actorId) }));
+  return events.some(e => e.type === "created")
+    ? events
+    : [{ id: "created", type: "created", data: {}, created_at: SAMPLES_CREATED_AT, actor: null }, ...events];
+};
 
 const serializeTask = (task: DemoTask) => ({
   id: String(task.id),
@@ -720,6 +743,7 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
         todos: [],
       };
       project.tasks.push(task);
+      addTaskEvent(task, "created");
       return ok({ task: serializeTask(task) });
     }
     case "/api/projects/repos_config.php": {
@@ -749,16 +773,26 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
 
   switch (path) {
     case "/api/projects/task_move.php":
+      if (task.column !== body?.column_key) addTaskEvent(task, "moved", { from: task.column, to: body?.column_key });
       task.column = body?.column_key;
       return ok({ ok: true });
     case "/api/projects/task_update.php":
-      if ("assignee_user_id" in (body || {})) task.assignee = body.assignee_user_id;
+      if ("assignee_user_id" in (body || {})) {
+        const userId = body.assignee_user_id ?? null;
+        if (userId !== task.assignee) addTaskEvent(task, "assigned", { userId, name: assigneeOf(userId)?.name ?? null });
+        task.assignee = userId;
+      }
       if (typeof body?.title === "string") task.title = body.title;
       if (typeof body?.description === "string") task.description = body.description;
-      if (Array.isArray(body?.badges)) task.badges = body.badges;
+      if (Array.isArray(body?.badges)) {
+        const added = body.badges.filter((l: string) => !task.badges.includes(l));
+        const removed = task.badges.filter(l => !body.badges.includes(l));
+        if (added.length || removed.length) addTaskEvent(task, "labels", { added, removed });
+        task.badges = body.badges;
+      }
       return ok({ ok: true, task: serializeTask(task) });
     case "/api/projects/task_comments_list.php":
-      return ok({ comments: taskComments.filter(c => c.taskId === task.id).map(serializeComment) });
+      return ok({ comments: taskComments.filter(c => c.taskId === task.id).map(serializeComment), events: historyOf(task) });
     case "/api/projects/task_comments_create.php": {
       const comment: DemoComment = {
         id: newId(),
@@ -787,6 +821,7 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
     case "/api/projects/task_todos_toggle.php": {
       const todo = task.todos.find(t => t.id === String(body?.todo_id));
       if (!todo) return fail(404, "todo_not_found");
+      if (todo.is_done !== !!body?.is_done) addTaskEvent(task, "subtask", { text: todo.text, done: !!body?.is_done });
       todo.is_done = !!body?.is_done;
       return ok({ ok: true, progress: progressOf(task) });
     }

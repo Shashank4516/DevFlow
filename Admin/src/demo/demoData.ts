@@ -420,6 +420,40 @@ export type DemoComment = { id: number; taskId: number; authorId: number; text: 
 export const demoTaskComments = (): DemoComment[] =>
   TASK_COMMENTS.map(([taskId, authorId, age, text], i) => ({ id: i + 1, taskId, authorId, text, created_at: ago(age) }));
 
+/** What happened to the sample tasks, oldest first: task, person (null: GitHub), age, type, details. */
+const TASK_EVENTS: [number, number | null, number, string, Record<string, unknown>][] = [
+  [101, DEMO_USER_ID, 3 * DAY, "created", {}],
+  [101, DEMO_USER_ID, 3 * DAY - HOUR, "labels", { added: ["Backend", "Automation"], removed: [] }],
+  [101, DEMO_USER_ID, 2 * DAY + 2 * HOUR, "assigned", { userId: 9002, name: "Aarav Sharma" }],
+  [104, 9002, 4 * DAY, "created", {}],
+  [104, 9002, 4 * DAY - HOUR, "assigned", { userId: 9002, name: "Aarav Sharma" }],
+  [104, 9002, 3 * DAY, "moved", { from: "todo", to: "inprogress" }],
+  [104, 9002, 2 * DAY + HOUR, "subtask", { text: "Add a database session handler", done: true }],
+  [104, 9002, DAY + 2 * HOUR, "subtask", { text: "Set secure cookie flags", done: true }],
+  [104, null, DAY + HOUR, "moved", { from: "inprogress", to: "review", github: true }],
+  [105, 9004, 3 * DAY, "created", {}],
+  [105, null, 9 * HOUR, "moved", { from: "todo", to: "inprogress", github: true }],
+  [105, 9004, 8 * HOUR, "subtask", { text: "Optimistic column updates", done: true }],
+  [107, 9004, 2 * DAY, "created", {}],
+  [107, 9004, 2 * DAY - HOUR, "assigned", { userId: DEMO_USER_ID, name: "Shashank Malik" }],
+  [107, DEMO_USER_ID, DAY, "moved", { from: "todo", to: "inprogress" }],
+  [107, DEMO_USER_ID, 5.5 * HOUR, "subtask", { text: "Create the counts endpoint", done: true }],
+  [204, 9003, 4 * DAY, "created", {}],
+  [204, 9003, DAY, "moved", { from: "inprogress", to: "review" }],
+];
+
+export type DemoTaskEvent = {
+  id: number;
+  taskId: number;
+  actorId: number | null;
+  type: string;
+  data: Record<string, unknown>;
+  created_at: string;
+};
+
+export const demoTaskEvents = (): DemoTaskEvent[] =>
+  TASK_EVENTS.map(([taskId, actorId, age, type, data], i) => ({ id: i + 1, taskId, actorId, type, data, created_at: ago(age) }));
+
 let nextTodoId = 3000;
 export const newTodoId = () => String(++nextTodoId);
 

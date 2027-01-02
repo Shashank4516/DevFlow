@@ -192,6 +192,16 @@ const run = async () => {
       ]);
     }
 
+    for (const e of seed.demoTaskEvents()) {
+      await q("INSERT INTO project_task_events (task_id, actor_id, type, data, created_at) VALUES ($1, $2, $3, $4::jsonb, $5)", [
+        taskIds.get(e.taskId),
+        e.actorId && id(e.actorId),
+        e.type,
+        JSON.stringify({ ...e.data, ...(e.data.userId && { userId: id(e.data.userId) }) }),
+        e.created_at,
+      ]);
+    }
+
     /* ─── Notifications ─────────────────────────────────────── */
     // Sample ids ("DF-107", channel "501", project 101) become the real database ids,
     // so clicking a notification opens the right task, channel or project.

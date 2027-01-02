@@ -9,7 +9,7 @@ import { PersonAvatar, type PickerPerson } from "./BoardModal";
 import { LabelSelect } from "./LabelSelect";
 import { PillSelect } from "./PillSelect";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
-import { CommentBox, CommentList, useTaskComments } from "./TaskComments";
+import { CommentBox, TaskTimeline, useTaskComments } from "./TaskComments";
 
 interface TaskDialogProps<S extends string> {
   isOpen: boolean;
@@ -39,7 +39,7 @@ interface TaskDialogProps<S extends string> {
   onCommentCountChange: (taskId: string, count: number) => void;
 }
 
-/** One task: its details on the left and its comments in a panel beside them. Changes save as they are made. */
+/** One task: its details on the left and its comments and history in a panel beside them. Changes save as they are made. */
 export const TaskDialog = <S extends string>({
   isOpen,
   onClose,
@@ -113,7 +113,7 @@ export const TaskDialog = <S extends string>({
               Details
             </button>
             <button type="button" aria-pressed={showsComments} onClick={() => onShowComments(true)}>
-              Comments
+              Activity
               {count > 0 && <span>{count}</span>}
             </button>
           </div>
@@ -212,15 +212,16 @@ export const TaskDialog = <S extends string>({
         </form>
       </div>
 
-      <aside className="tm-task__side" aria-label="Comments" hidden={isMobile && !showsComments}>
+      <aside className="tm-task__side" aria-label="Activity" hidden={isMobile && !showsComments}>
         {!isMobile && (
           <h3>
-            Comments
-            {count > 0 && <span>{count}</span>}
+            Activity
+            {count > 0 && <span>{count === 1 ? "1 comment" : `${count} comments`}</span>}
           </h3>
         )}
-        <CommentList
+        <TaskTimeline
           comments={comments.comments}
+          events={comments.events}
           failed={comments.failed}
           isShown={!isMobile || showsComments}
           people={people}

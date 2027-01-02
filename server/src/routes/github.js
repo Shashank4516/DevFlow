@@ -9,6 +9,7 @@ import { safeEqual } from "../lib/crypto.js";
 import * as sample from "../seed.js";
 import { notify, taskRef } from "../lib/notifications.js";
 import { publishBoardChange } from "../lib/projectEvents.js";
+import { recordTaskEvent } from "../lib/taskEvents.js";
 
 const router = Router();
 
@@ -152,6 +153,7 @@ const moveForward = async (taskId, repo, target) => {
       WHERE id = $1`,
     [taskId, target, task.project_id],
   );
+  await recordTaskEvent(taskId, null, "moved", { from: task.column_key, to: target, github: true });
   // Boards open on this project move the card straight away.
   await publishBoardChange(task.project_id, { taskId });
   return { task_id: taskId, project_id: task.project_id, moved: true, from: task.column_key, to: target };

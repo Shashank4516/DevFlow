@@ -8,6 +8,7 @@ import { areFriends } from "../lib/social.js";
 import { fullName, initials } from "../lib/users.js";
 import { notify, taskRef } from "../lib/notifications.js";
 import { publishBoardChange } from "../lib/projectEvents.js";
+import { recordTaskEvent } from "../lib/taskEvents.js";
 
 const router = Router();
 
@@ -233,6 +234,7 @@ router.post("/api/projects/task_create.php", async (req, res) => {
     [project.id, title, description, column, assignee, badges],
   );
   const task = await loadTask(created.id, project.id);
+  await recordTaskEvent(task.id, req.userId, "created");
   await notifyAssignee(task, project.id, req.userId);
   res.json({ task: toTask(task) });
   void publishBoardChange(project.id, { taskId: task.id, actorId: req.userId });
@@ -254,6 +256,7 @@ router.post("/api/projects/task_move.php", async (req, res) => {
     [taskId, project.id, column],
   );
   if (!moved) throw notFound("task_not_found");
+  if (column !== moved.before) await recordTaskEvent(taskId, req.userId, "moved", { from: moved.before, to: column });
   if (column === "review" && moved.before !== "review") {
     // Project owners review the work.
     const owners = await query("SELECT user_id FROM project_members WHERE project_id = $1 AND role = 'owner'", [project.id]);
@@ -289,6 +292,14 @@ router.post("/api/projects/task_update.php", async (req, res) => {
     await query(`UPDATE project_tasks SET ${sets.join(", ")}, updated_at = now() WHERE id = $1 AND project_id = $2`, params);
   }
   const task = await loadTask(taskId, project.id);
+  if (task.assignee_user_id !== before.assignee_user_id) {
+    const person = toTask(task).assignee;
+    await recordTaskEvent(taskId, req.userId, "assigned", { userId: person?.user_id ?? null, name: person?.name ?? null });
+  }
+  const [oldLabels, newLabels] = [before, task].map(t => toTask(t).badges.map(b => b.label));
+  const added = newLabels.filter(label => !oldLabels.includes(label));
+  const removed = oldLabels.filter(label => !newLabels.includes(label));
+  if (added.length || removed.length) await recordTaskEvent(taskId, req.userId, "labels", { added, removed });
   if (task.assignee_user_id && task.assignee_user_id !== before.assignee_user_id) {
     await notifyAssignee(task, project.id, req.userId);
   }
@@ -326,12 +337,15 @@ router.post("/api/projects/task_todos_toggle.php", async (req, res) => {
   const taskId = idParam(req.body?.task_id, "task_id");
   const todoId = idParam(req.body?.todo_id, "todo_id");
   await loadTask(taskId, project.id);
-  const updated = await one("UPDATE project_task_todos SET is_done = $3 WHERE id = $1 AND task_id = $2 RETURNING id", [
+  const updated = await one("UPDATE project_task_todos SET is_done = $3 WHERE id = $1 AND task_id = $2 RETURNING text, is_done, (SELECT is_done FROM project_task_todos WHERE id = $1) AS before", [
     todoId,
     taskId,
     !!req.body?.is_done,
   ]);
   if (!updated) throw notFound("todo_not_found");
+  if (updated.is_done !== updated.before) {
+    await recordTaskEvent(taskId, req.userId, "subtask", { text: updated.text, done: updated.is_done });
+  }
   res.json({ ok: true, progress: await progressOf(taskId) });
   void publishBoardChange(project.id, { taskId, actorId: req.userId });
 });
@@ -347,6 +361,14 @@ const toComment = r => ({
   text: r.body,
   created_at: new Date(r.created_at).toISOString(),
   author: toPerson(r.author_id, r.first_name, r.last_name, r.profile_image),
+});
+
+const toTaskEvent = r => ({
+  id: String(r.id),
+  type: r.type,
+  data: r.data,
+  created_at: new Date(r.created_at).toISOString(),
+  actor: r.actor_id ? toPerson(r.actor_id, r.first_name, r.last_name, r.profile_image) : null,
 });
 
 /** "@First Last" tells that member; the assignee and everyone who commented before hear about it too. */
@@ -378,8 +400,22 @@ router.get("/api/projects/task_comments_list.php", async (req, res) => {
   const project = await projectFrom(req);
   const taskId = idParam(req.query.task_id, "task_id");
   await loadTask(taskId, project.id);
-  const comments = await query(`${COMMENT_SELECT} WHERE c.task_id = $1 ORDER BY c.id`, [taskId]);
-  res.json({ comments: comments.map(toComment) });
+  const [comments, events, task] = await Promise.all([
+    query(`${COMMENT_SELECT} WHERE c.task_id = $1 ORDER BY c.id`, [taskId]),
+    query(
+      `SELECT e.id, e.type, e.data, e.created_at, e.actor_id, u.first_name, u.last_name, u.profile_image
+         FROM project_task_events e LEFT JOIN users u ON u.id = e.actor_id
+        WHERE e.task_id = $1 ORDER BY e.id`,
+      [taskId],
+    ),
+    one("SELECT created_at FROM project_tasks WHERE id = $1", [taskId]),
+  ]);
+  const history = events.map(toTaskEvent);
+  // Tasks from before the history was kept.
+  if (!history.some(e => e.type === "created")) {
+    history.unshift({ id: "created", type: "created", data: {}, created_at: new Date(task.created_at).toISOString(), actor: null });
+  }
+  res.json({ comments: comments.map(toComment), events: history });
 });
 
 router.post("/api/projects/task_comments_create.php", async (req, res) => {

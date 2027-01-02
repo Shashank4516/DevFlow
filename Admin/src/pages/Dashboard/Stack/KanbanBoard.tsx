@@ -39,7 +39,7 @@ import { NewTaskComposer } from "./NewTaskComposer";
 import { PhoneBoard } from "./PhoneBoard";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
 import { TaskDialog } from "./TaskDialog";
-import { STACK_COUNTS_REFRESH, takeTaskToOpen } from "./stackEvents";
+import { STACK_COUNTS_REFRESH, TASK_CHANGED, takeTaskToOpen } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
 import ProjectWorkGraph from "./ProjectWorkGraph";
 
@@ -580,6 +580,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
           task_id: parseInt(cardId, 10),
           column_key: targetColumnKey,
         });
+        window.dispatchEvent(new Event(TASK_CHANGED));
         window.dispatchEvent(new Event(STACK_COUNTS_REFRESH));
       } catch {
         setBoardTasks(prevTasks);
@@ -718,6 +719,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
           todo_id: parseInt(todo.id, 10),
           is_done: next,
         });
+        window.dispatchEvent(new Event(TASK_CHANGED));
         setBoardTasks(prev =>
           patchTaskProgress(prev, checklistCard.id, {
             done: res.progress?.done ?? 0,
@@ -755,6 +757,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         task_id: parseInt(taskId, 10),
         assignee_user_id: userId === "" ? null : userId,
       });
+      window.dispatchEvent(new Event(TASK_CHANGED));
       if (res.task) {
         setBoardTasks(prev => prev.map(t => (t.id === taskId ? res.task : t)));
       }
@@ -786,6 +789,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
     labelSaves.current = labelSaves.current.then(async () => {
       try {
         await updateProjectTask({ project_id: projectId, task_id: parseInt(taskId, 10), badges: labels });
+        window.dispatchEvent(new Event(TASK_CHANGED));
       } catch {
         showErrorNotification("Could not save the labels. Please try again.");
         void loadBoard({ silent: true });

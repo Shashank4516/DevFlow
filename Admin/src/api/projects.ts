@@ -47,6 +47,26 @@ export type StackTaskComment = {
   author: TaskAssignee;
 };
 
+/** Something that happened to a task. `data` holds what its type needs. */
+export type StackTaskEvent = {
+  id: string;
+  type: "created" | "moved" | "assigned" | "labels" | "subtask";
+  data: {
+    from?: string;
+    to?: string;
+    /** A push or pull request did it. */
+    github?: boolean;
+    userId?: number | null;
+    name?: string | null;
+    added?: string[];
+    removed?: string[];
+    text?: string;
+    done?: boolean;
+  };
+  created_at: string;
+  actor: TaskAssignee | null;
+};
+
 export const listProjects = (): Promise<{ projects: StackProject[] }> => {
   return asData(api.get(url.GET_PROJECTS_LIST));
 };
@@ -182,7 +202,7 @@ export const toggleTaskTodo = (payload: {
 export const getTaskComments = (payload: {
   project_id: number;
   task_id: number;
-}): Promise<{ comments: StackTaskComment[] }> => {
+}): Promise<{ comments: StackTaskComment[]; events?: StackTaskEvent[] }> => {
   return asData(api.get(url.GET_PROJECT_TASK_COMMENTS, { params: payload }));
 };
 
