@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import { createSelector } from "reselect";
 import { Link } from "react-router-dom";
-import { Camera, Check, Copy, Download, FileText, LoaderCircle, LogOut, MapPin, Pencil } from "lucide-react";
+import { Camera, Check, Copy, Download, FileText, LoaderCircle, LogOut, MapPin, PenLine } from "lucide-react";
 
 import { useRedux } from "../../../hooks/index";
 import GroupBot, { type BotMood } from "../../../components/GroupBot";
@@ -274,8 +274,14 @@ const Index = () => {
                   {isUploading ? <LoaderCircle size={14} className="om-spin" /> : <Camera size={14} />}
                 </span>
               </label>
-              <button type="button" className="om-set-btn" onClick={() => setEditing("firstName")}>
-                <Pencil size={13} aria-hidden /> Edit profile
+              <button
+                type="button"
+                className="om-bento__edit"
+                aria-label="Edit profile"
+                title="Edit profile"
+                onClick={() => setEditing("firstName")}
+              >
+                <PenLine size={16} strokeWidth={1.75} className="om-pen" aria-hidden />
               </button>
             </div>
             <div className="om-bento__id">
@@ -336,7 +342,7 @@ const Index = () => {
 
           <button type="button" className="om-tile" onClick={() => setEditing("description")}>
             <h3>
-              Bio <Pencil size={13} aria-hidden />
+              Bio <PenLine size={13} className="om-pen" aria-hidden />
             </h3>
             <p className={classnames("om-bento__bio", { "is-empty": !fields.description })}>
               {fields.description || "Say what you work on."}
