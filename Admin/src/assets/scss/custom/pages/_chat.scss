@@ -1729,41 +1729,36 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-// Recording a voice note, then listening to it, in place of the text box: the sound on top,
-// what you can do with it below. The same height for both.
+// Recording a voice note, then listening to it: one slim row in place of the text box.
 .om-recorder {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0 8px;
     overflow: hidden;
     border: 1px solid var(--om-field-line);
     border-radius: 10px;
     background-color: var(--om-card);
 
-    &__stage {
-        display: flex;
-        align-items: center;
-        height: 84px;
-        padding: 0 14px;
+    .om-head-btn {
+        width: 32px;
+        height: 32px;
 
-        &:has(.om-recorder__head) {
-            align-items: flex-start;
-            padding-top: 12px;
+        &:disabled {
+            opacity: 0.4;
         }
     }
 
-    &__head {
-        display: flex;
-        flex: 1 1 auto;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-        font-size: 13px;
-        line-height: 20px;
-    }
-
-    &__live {
+    &__clock {
         display: inline-flex;
+        flex: 0 0 auto;
         align-items: center;
         gap: 8px;
-        font-weight: 500;
+        padding: 0 8px 0 4px;
+        font-family: $om-num;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
         color: var(--om-900);
 
         &::before {
@@ -1775,78 +1770,16 @@ body .dropdown-menu.app-menu.account-menu {
         }
     }
 
-    &__clock {
-        font-family: $om-num;
-        font-variant-numeric: tabular-nums;
-        color: var(--om-500);
-    }
-
-    &__mic {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+    &__lane {
+        flex: 1 1 auto;
+        align-self: stretch;
         min-width: 0;
-        margin-left: auto;
-        padding-left: 12px;
-        font-size: 12px;
-        color: var(--om-400);
+        // The pixels thin out towards the time and the buttons.
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
 
-        svg {
-            flex: 0 0 auto;
-        }
-
-        span {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
-    &__bar {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 48px;
-        padding: 0 8px;
-        border-top: 1px solid var(--om-line);
-    }
-
-    &__btn {
-        @include om-button-reset;
-        @include chat-focus;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        height: 32px;
-        padding: 0 10px;
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 500;
-        white-space: nowrap;
-        color: var(--om-500);
-        transition: background-color 120ms ease, color 120ms ease;
-
-        &:hover:not(:disabled) {
-            background-color: rgba(var(--om-ink-rgb), 0.07);
-            color: var(--om-900);
-        }
-
-        &:disabled {
-            opacity: 0.4;
-        }
-
-        &.is-main {
-            margin-left: auto;
-            background-color: rgba(var(--om-ink-rgb), 0.07);
-            color: var(--om-900);
-
-            &:hover:not(:disabled) {
-                background-color: rgba(var(--om-ink-rgb), 0.12);
-            }
-        }
-
-        @media (hover: none) {
-            height: 36px;
+        > div:first-of-type {
+            height: 46px;
         }
     }
 }
