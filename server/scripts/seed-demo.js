@@ -184,8 +184,9 @@ const run = async () => {
     }
 
     for (const c of seed.demoTaskComments()) {
-      await q("INSERT INTO project_task_comments (task_id, author_id, body, created_at) VALUES ($1, $2, $3, $4)", [
-        taskIds.get(c.taskId),
+      await q("INSERT INTO project_task_comments (task_id, project_id, author_id, body, created_at) VALUES ($1, $2, $3, $4, $5)", [
+        taskIds.get(c.taskId) ?? null,
+        projectIds.get(c.projectId) ?? null,
         id(c.authorId),
         c.text,
         c.created_at,

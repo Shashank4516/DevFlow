@@ -380,6 +380,28 @@ describe("projects", () => {
     }
   });
 
+  it("takes comments on the board itself, without a task", async () => {
+    const create = (who, body) => who.c.post("/api/projects/task_comments_create.php", { project_id: projectId, ...body });
+    assert.equal((await create(outsider, { text: "hi" })).status, 403);
+    const made = await create(owner, { text: "@Fred Friend standup in five" });
+    assert.equal(made.status, 200);
+    const everywhere = (await friend.c.get(`/api/projects/comments_list.php?project_id=${projectId}`)).data.comments;
+    assert.deepEqual(everywhere.filter(c => c.task_id === null).map(c => c.text), ["@Fred Friend standup in five"]);
+
+    const { notifications } = (await friend.c.get("/api/notifications/list.php")).data;
+    const mention = notifications.find(n => n.quote === "@Fred Friend standup in five");
+    assert.equal(mention.type, "mention");
+    assert.equal(mention.projectId, projectId);
+    assert.equal(mention.task, undefined);
+
+    const remove = (who, project) =>
+      who.c.post("/api/projects/task_comments_delete.php", { project_id: project, comment_id: made.data.comment.id });
+    const other = (await outsider.c.post("/api/projects/create.php", { name: "Elsewhere" })).data.project.id;
+    assert.equal((await remove(outsider, other)).status, 404);
+    assert.equal((await remove(friend, projectId)).status, 403);
+    assert.equal((await remove(owner, projectId)).status, 200);
+  });
+
   it("keeps comments within the project, and lets only the author or an owner delete them", async () => {
     const task = (await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Discuss" })).data.task;
     const ids = { project_id: projectId, task_id: task.id };

@@ -124,7 +124,9 @@ const Notifications = () => {
 
   const openProject = (item: NotificationItem) => {
     if (item.projectId != null) {
-      if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""), item.type === "mention");
+      const taskId = item.task ? item.task.code.replace("DF-", "") : null;
+      // A mention without a task was written beside the board.
+      if (taskId || item.type === "mention") requestOpenTask(item.projectId, taskId, item.type === "mention");
       dispatch(setStackProjectId(item.projectId));
     }
     dispatch(changeTab(TABS.STACK));
@@ -142,8 +144,8 @@ const Notifications = () => {
           dispatch(changeTab(TABS.CHAT));
           dispatch(getChannelDetails(item.channelId));
           dispatch(changeSelectedChat(item.channelId));
-        } else if (item.task) {
-          openProject(item); // A comment on a task.
+        } else if (item.type === "mention" && item.projectId != null) {
+          openProject(item); // A comment on a task or its board.
         }
         break;
       case "task_assigned":

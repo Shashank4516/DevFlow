@@ -415,10 +415,21 @@ const TASK_COMMENTS: [number, number, number, string][] = [
   [301, 9005, 8 * HOUR, "I can take the results slides."],
 ];
 
-export type DemoComment = { id: number; taskId: number; authorId: number; text: string; created_at: string };
+/** Comments on the board itself: project, author, age, text. */
+const BOARD_COMMENTS: [number, number, number, string][] = [
+  [101, 9003, 8 * HOUR, "Morning all. What is left before Friday's release?"],
+  [101, DEMO_USER_ID, 150 * MINUTE, "Only the regression pass and session handling. Everything else can wait."],
+  [101, 9002, 2 * HOUR, "Session handling is done by lunch 🚀"],
+];
+
+/** On a task, or on the project's board. */
+export type DemoComment = { id: number; taskId?: number; projectId?: number; authorId: number; text: string; created_at: string };
 
 export const demoTaskComments = (): DemoComment[] =>
-  TASK_COMMENTS.map(([taskId, authorId, age, text], i) => ({ id: i + 1, taskId, authorId, text, created_at: ago(age) }));
+  [
+    ...TASK_COMMENTS.map(([taskId, authorId, age, text]) => ({ taskId, authorId, text, created_at: ago(age) })),
+    ...BOARD_COMMENTS.map(([projectId, authorId, age, text]) => ({ projectId, authorId, text, created_at: ago(age) })),
+  ].map((comment, i) => ({ id: i + 1, ...comment }));
 
 /** What happened to the sample tasks, oldest first: task, person (null: GitHub), age, type, details. */
 const TASK_EVENTS: [number, number | null, number, string, Record<string, unknown>][] = [

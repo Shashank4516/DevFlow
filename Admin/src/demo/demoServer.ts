@@ -718,10 +718,25 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
     case "/api/projects/comments_list.php":
       return ok({
         comments: taskComments
-          .filter(c => project.tasks.some(t => t.id === c.taskId))
+          .filter(c => c.projectId === project.id || project.tasks.some(t => t.id === c.taskId))
           .sort((a, b) => a.created_at.localeCompare(b.created_at))
-          .map(c => ({ ...serializeComment(c), task_id: String(c.taskId) })),
+          .map(c => ({ ...serializeComment(c), task_id: c.taskId ? String(c.taskId) : null })),
       });
+    case "/api/projects/task_comments_create.php": {
+      const comment: DemoComment = {
+        id: newId(),
+        // Without a task, it is on the board itself.
+        ...(body?.task_id == null ? { projectId: project.id } : { taskId: Number(body.task_id) }),
+        authorId: DEMO_USER_ID,
+        text: String(body?.text || "").trim(),
+        created_at: new Date().toISOString(),
+      };
+      taskComments.push(comment);
+      return ok({ comment: serializeComment(comment) });
+    }
+    case "/api/projects/task_comments_delete.php":
+      taskComments = taskComments.filter(c => c.id !== Number(body?.comment_id));
+      return ok({ ok: true });
     case "/api/projects/category_counts.php":
       return ok({ counts: categoryCounts(project) });
     case "/api/projects/members.php":
@@ -800,20 +815,6 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
       return ok({ ok: true, task: serializeTask(task) });
     case "/api/projects/task_comments_list.php":
       return ok({ comments: taskComments.filter(c => c.taskId === task.id).map(serializeComment), events: historyOf(task) });
-    case "/api/projects/task_comments_create.php": {
-      const comment: DemoComment = {
-        id: newId(),
-        taskId: task.id,
-        authorId: DEMO_USER_ID,
-        text: String(body?.text || "").trim(),
-        created_at: new Date().toISOString(),
-      };
-      taskComments.push(comment);
-      return ok({ comment: serializeComment(comment) });
-    }
-    case "/api/projects/task_comments_delete.php":
-      taskComments = taskComments.filter(c => c.id !== Number(body?.comment_id));
-      return ok({ ok: true });
     case "/api/projects/task_todos_list.php":
       return ok({ todos: task.todos, progress: progressOf(task) });
     case "/api/projects/task_todos_create.php": {

@@ -2126,6 +2126,7 @@ body[data-bs-theme="dark"] .tm-modal {
     -webkit-box-decoration-break: clone;
   }
 
+  button.tm-comment__reply,
   button.tm-comment__delete {
     position: absolute;
     top: 5px;
@@ -2155,6 +2156,10 @@ body[data-bs-theme="dark"] .tm-modal {
     }
   }
 
+  button.tm-comment__reply {
+    right: 34px;
+  }
+
   .is-follow-up button.tm-comment__delete {
     top: 0;
   }
@@ -2165,6 +2170,7 @@ body[data-bs-theme="dark"] .tm-modal {
       background: rgba(var(--om-ink-rgb), 0.035);
     }
 
+    .tm-comment:not(:hover) button.tm-comment__reply:not(:focus-visible),
     .tm-comment:not(:hover) button.tm-comment__delete:not(:focus-visible):not(.is-confirming) {
       opacity: 0;
     }
@@ -2254,7 +2260,7 @@ body[data-bs-theme="dark"] .tm-modal {
   }
 }
 
-// ── The comments of all tasks, beside the board ──
+// ── The comments beside the board ──
 .tm-talk {
   display: flex;
   flex: 0 0 332px;
@@ -2319,7 +2325,7 @@ body[data-bs-theme="dark"] .tm-modal {
     scrollbar-width: thin;
     scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
 
-    > :not(section):not(.tm-talk__empty) {
+    > :not(ul):not(.tm-talk__empty) {
       margin: 16px 8px;
     }
   }
@@ -2350,129 +2356,98 @@ body[data-bs-theme="dark"] .tm-modal {
     }
   }
 
-  &__thread {
-    padding: 10px 0;
+  .tm-comment {
+    padding: 7px 8px;
 
-    & + & {
-      border-top: 1px solid $tm-border;
-    }
-
-    // No line between photos here: each conversation is already on its own.
-    .tm-comment::after {
+    // No line between photos here: it is one conversation, not a history.
+    &::after {
       display: none;
     }
 
-    .tm-comment {
-      padding: 6px 8px;
+    &.is-follow-up {
+      margin-top: -5px;
+      padding: 0 8px 7px 42px;
+    }
 
-      &.is-follow-up {
-        margin-top: -4px;
-        padding: 0 8px 6px 42px;
-      }
-
-      > .tm-modal__avatar {
-        width: 24px;
-        height: 24px;
-        font-size: 9px;
-      }
+    > .tm-modal__avatar {
+      width: 24px;
+      height: 24px;
+      font-size: 9px;
     }
   }
 
+  // The task a comment is on
   button.tm-talk__task {
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 5px 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
+    gap: 6px;
+    max-width: 100%;
+    margin: 1px 0;
+    padding: 0;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 20px;
-    text-align: left;
-    color: $tm-white;
-    transition: background-color 120ms ease;
+    color: $tm-gray;
+    transition: color 120ms ease;
 
     > span {
-      flex: 1 1 auto;
       overflow: hidden;
       min-width: 0;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    small {
-      flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 400;
-      color: $tm-gray;
-    }
-
     &:hover {
-      background: rgba(var(--om-ink-rgb), 0.05);
-    }
-  }
-
-  // Lines up with the text of the comments
-  button.tm-talk__link {
-    display: block;
-    margin-left: 42px;
-    padding: 2px 0;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 18px;
-    color: $tm-gray;
-
-    &:hover,
-    &[aria-pressed="true"] {
       color: $tm-white;
     }
   }
 
   button.tm-talk__task,
-  button.tm-talk__link,
-  &__reply p button {
+  button.tm-talk__clear {
     &:focus-visible {
       outline: 0;
-      border-radius: 6px;
       box-shadow: var(--tm-ring);
     }
   }
 
-  &__reply {
+  &__write {
     flex-shrink: 0;
     border-top: 1px solid $tm-border;
+  }
 
-    p {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0;
-      padding: 8px 12px 6px 16px;
+  // What the next comment is about
+  &__about {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 4px;
+
+    button.tm-modal__pill {
+      max-width: 270px;
+      height: 24px;
+      padding: 0 8px;
+      border-color: transparent;
+      background: none;
       font-size: 12px;
-      line-height: 18px;
       color: $tm-gray;
 
-      span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      b {
-        font-weight: 500;
+      &:hover,
+      &[aria-expanded="true"] {
         color: $tm-white;
       }
+    }
+  }
 
-      button {
-        display: inline-flex;
-        flex-shrink: 0;
-        padding: 3px;
+  button.tm-talk__clear {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 5px;
+    border-radius: 6px;
+    color: $tm-gray;
 
-        &:hover {
-          color: $tm-white;
-        }
-      }
+    &:hover {
+      color: $tm-white;
     }
   }
 
@@ -2506,12 +2481,12 @@ body[data-bs-theme="dark"] .tm-modal {
     }
 
     button.tm-talk__task {
-      padding-block: 8px;
-      font-size: 14px;
+      padding-block: 3px;
+      font-size: 13px;
     }
 
-    button.tm-talk__link {
-      padding-block: 7px;
+    .tm-talk__about button {
+      min-height: 32px;
       font-size: 13px;
     }
   }

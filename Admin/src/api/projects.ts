@@ -47,7 +47,10 @@ export type StackTaskComment = {
   author: TaskAssignee;
 };
 
-export type StackProjectComment = StackTaskComment & { task_id: string };
+export type StackProjectComment = StackTaskComment & {
+  /** null: on the board itself. */
+  task_id: string | null;
+};
 
 /** Something that happened to a task. `data` holds what its type needs. */
 export type StackTaskEvent = {
@@ -201,7 +204,7 @@ export const toggleTaskTodo = (payload: {
   return asData(api.create(url.POST_PROJECT_TASK_TODO_TOGGLE, payload));
 };
 
-/** The newest comments on all tasks of a project, oldest first. */
+/** The newest comments on a project's board and all its tasks, oldest first. */
 export const getProjectComments = (projectId: number): Promise<{ comments: StackProjectComment[] }> => {
   return asData(api.get(url.GET_PROJECT_COMMENTS, { params: { project_id: projectId } }));
 };
@@ -215,7 +218,8 @@ export const getTaskComments = (payload: {
 
 export const createTaskComment = (payload: {
   project_id: number;
-  task_id: number;
+  /** Left out: a comment on the board itself. */
+  task_id?: number;
   text: string;
 }): Promise<{ comment: StackTaskComment }> => {
   return asData(api.create(url.POST_PROJECT_TASK_COMMENT_CREATE, payload));
@@ -223,7 +227,8 @@ export const createTaskComment = (payload: {
 
 export const deleteTaskComment = (payload: {
   project_id: number;
-  task_id: number;
+  /** Left out: a comment on the board itself. */
+  task_id?: number;
   comment_id: number;
 }): Promise<{ ok: boolean }> => {
   return asData(api.create(url.POST_PROJECT_TASK_COMMENT_DELETE, payload));

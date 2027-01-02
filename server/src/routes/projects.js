@@ -371,14 +371,14 @@ const toTaskEvent = r => ({
   actor: r.actor_id ? toPerson(r.actor_id, r.first_name, r.last_name, r.profile_image) : null,
 });
 
-/** "@First Last" tells that member; the assignee and everyone who commented before hear about it too. */
+/** "@First Last" tells that member; the assignee and everyone who commented on the task before hear about it too. */
 const notifyComment = async (task, project, authorId, body) => {
   const members = await query(
     `SELECT u.id, u.first_name, u.last_name,
             (u.id = $3 OR EXISTS (SELECT 1 FROM project_task_comments c WHERE c.task_id = $2 AND c.author_id = u.id)) AS follows
        FROM project_members pm JOIN users u ON u.id = pm.user_id
       WHERE pm.project_id = $1 AND u.id <> $4`,
-    [project.id, task.id, task.assignee_user_id, authorId],
+    [project.id, task?.id ?? null, task?.assignee_user_id ?? null, authorId],
   );
   const lower = body.toLowerCase();
   const isMentioned = m => !!fullName(m) && lower.includes(`@${fullName(m).toLowerCase()}`);
@@ -390,27 +390,27 @@ const notifyComment = async (task, project, authorId, body) => {
       type: "mention",
       text: words,
       quote: body,
-      data: { task: taskRef(task), projectId: project.id },
+      data: { ...(task && { task: taskRef(task) }), projectId: project.id },
     });
-  await send(members.filter(isMentioned), "mentioned you in a comment");
+  await send(members.filter(isMentioned), task ? "mentioned you in a comment" : `mentioned you in ${project.name}`);
   await send(members.filter(m => m.follows && !isMentioned(m)), "left a comment");
 };
 
-/** The newest comments on any task of the project, oldest first, for the board's sidebar. */
+/** The newest comments on the board and on any of its tasks, oldest first, for the board's sidebar. */
 router.get("/api/projects/comments_list.php", async (req, res) => {
   const project = await projectFrom(req);
   const comments = await query(
     `SELECT * FROM (
        SELECT c.id, c.task_id, c.body, c.created_at, c.author_id, u.first_name, u.last_name, u.profile_image
          FROM project_task_comments c
-         JOIN project_tasks t ON t.id = c.task_id
+         LEFT JOIN project_tasks t ON t.id = c.task_id
          JOIN users u ON u.id = c.author_id
-        WHERE t.project_id = $1
-        ORDER BY c.id DESC LIMIT 200) newest
-      ORDER BY id`,
+        WHERE c.project_id = $1 OR t.project_id = $1
+        ORDER BY c.created_at DESC, c.id DESC LIMIT 200) newest
+      ORDER BY created_at, id`,
     [project.id],
   );
-  res.json({ comments: comments.map(c => ({ ...toComment(c), task_id: String(c.task_id) })) });
+  res.json({ comments: comments.map(c => ({ ...toComment(c), task_id: c.task_id && String(c.task_id) })) });
 });
 
 router.get("/api/projects/task_comments_list.php", async (req, res) => {
@@ -435,33 +435,38 @@ router.get("/api/projects/task_comments_list.php", async (req, res) => {
   res.json({ comments: comments.map(toComment), events: history });
 });
 
+/** The task a comment is on, or null for one on the board itself. */
+const commentTask = async (req, project) =>
+  req.body?.task_id == null ? null : loadTask(idParam(req.body.task_id, "task_id"), project.id);
+
 router.post("/api/projects/task_comments_create.php", async (req, res) => {
   const project = await projectFrom(req);
-  const taskId = idParam(req.body?.task_id, "task_id");
-  const task = await loadTask(taskId, project.id);
+  const task = await commentTask(req, project);
   const body = text(req.body?.text, "text", { max: 2000, required: true });
-  const { id } = await one("INSERT INTO project_task_comments (task_id, author_id, body) VALUES ($1, $2, $3) RETURNING id", [
-    taskId,
+  const { id } = await one("INSERT INTO project_task_comments (task_id, project_id, author_id, body) VALUES ($1, $2, $3, $4) RETURNING id", [
+    task?.id ?? null,
+    task ? null : project.id,
     req.userId,
     body,
   ]);
   await notifyComment(task, project, req.userId, body);
   res.json({ comment: toComment(await one(`${COMMENT_SELECT} WHERE c.id = $1`, [id])) });
-  void publishBoardChange(project.id, { taskId, actorId: req.userId });
+  void publishBoardChange(project.id, { taskId: task?.id, actorId: req.userId });
 });
 
 router.post("/api/projects/task_comments_delete.php", async (req, res) => {
   const project = await projectFrom(req);
-  const taskId = idParam(req.body?.task_id, "task_id");
   const commentId = idParam(req.body?.comment_id, "comment_id");
-  await loadTask(taskId, project.id);
-  const comment = await one("SELECT author_id FROM project_task_comments WHERE id = $1 AND task_id = $2", [commentId, taskId]);
+  const task = await commentTask(req, project);
+  const comment = task
+    ? await one("SELECT author_id FROM project_task_comments WHERE id = $1 AND task_id = $2", [commentId, task.id])
+    : await one("SELECT author_id FROM project_task_comments WHERE id = $1 AND project_id = $2", [commentId, project.id]);
   if (!comment) throw notFound("comment_not_found");
   // Your own, or any comment in a project you own.
   if (comment.author_id !== req.userId && !project.canManage) throw forbidden();
   await query("DELETE FROM project_task_comments WHERE id = $1", [commentId]);
   res.json({ ok: true });
-  void publishBoardChange(project.id, { taskId, actorId: req.userId });
+  void publishBoardChange(project.id, { taskId: task?.id, actorId: req.userId });
 });
 
 /* ─── Linked repositories ──────────────────────────────────── */

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
-import { AtSign, Ellipsis, Trash2 } from "lucide-react";
+import { AtSign, Ellipsis, Reply, Trash2 } from "lucide-react";
 
 import { createTaskComment, deleteTaskComment, getTaskComments, type StackTaskComment, type StackTaskEvent } from "../../../api";
 import { LargeBots, onlyBots } from "../../../components/botEmoji";
@@ -125,9 +125,12 @@ interface CommentRowProps {
   names: string[];
   canDelete: boolean;
   onDelete: () => void;
+  /** Where several tasks are mixed: the task it is on. */
+  about?: React.ReactNode;
+  onReply?: () => void;
 }
 
-export const CommentRow = ({ comment, previous, people, names, canDelete, onDelete }: CommentRowProps) => {
+export const CommentRow = ({ comment, previous, people, names, canDelete, onDelete, about, onReply }: CommentRowProps) => {
   // Deleting takes a second press on the same button.
   const [isConfirming, setIsConfirming] = useState(false);
   const { author, text, created_at } = comment;
@@ -152,10 +155,16 @@ export const CommentRow = ({ comment, previous, people, names, canDelete, onDele
             </time>
           </div>
         )}
+        {!isFollowUp && about}
         <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
           {largeBots ? <LargeBots bots={largeBots} /> : renderText(text, names)}
         </p>
       </div>
+      {onReply && !isFollowUp && !isConfirming && (
+        <button type="button" className="tm-comment__reply" aria-label="Reply" title="Reply" onClick={onReply}>
+          <Reply size={14} aria-hidden />
+        </button>
+      )}
       {canDelete && (
         <button
           type="button"
@@ -300,14 +309,16 @@ export const TaskTimeline = ({
 };
 
 interface CommentBoxProps {
-  autoFocus?: boolean;
+  placeholder?: string;
+  /** The cursor moves into the box when this changes. */
+  focusOn?: unknown;
   /** Who "@" offers. */
   people: PickerPerson[];
   /** Resolves to true once the comment is saved. */
   onSend: (text: string) => Promise<boolean>;
 }
 
-export const CommentBox = ({ autoFocus, people, onSend }: CommentBoxProps) => {
+export const CommentBox = ({ placeholder = "Write a comment…", focusOn, people, onSend }: CommentBoxProps) => {
   const [text, setText] = useState("");
   const [caret, setCaret] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -338,6 +349,13 @@ export const CommentBox = ({ autoFocus, people, onSend }: CommentBoxProps) => {
     inputRef.current?.setSelectionRange(next, next);
     setCaret(next);
   }, [text]);
+
+  const focusedOn = useRef(focusOn);
+  useEffect(() => {
+    if (focusedOn.current === focusOn) return;
+    focusedOn.current = focusOn;
+    inputRef.current?.focus();
+  }, [focusOn]);
 
   const mention = (person: PickerPerson) => {
     if (start === null) return;
@@ -429,10 +447,8 @@ export const CommentBox = ({ autoFocus, people, onSend }: CommentBoxProps) => {
       )}
       <textarea
         ref={inputRef}
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- it appears because Reply was pressed
-        autoFocus={autoFocus}
         rows={1}
-        placeholder="Write a comment…"
+        placeholder={placeholder}
         aria-label="Write a comment"
         maxLength={2000}
         readOnly={isSending}

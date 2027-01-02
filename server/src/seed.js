@@ -287,8 +287,16 @@ const TASK_COMMENTS = [
   [204, 9008, 20 * HOUR, "The column indicator helped everyone in the test group."],
   [301, 9005, 8 * HOUR, "I can take the results slides."],
 ];
-const demoTaskComments = () =>
-  TASK_COMMENTS.map(([taskId, authorId, age, text]) => ({ taskId, authorId, text, created_at: ago(age) }));
+/** Comments on the board itself: project, author, age, text. */
+const BOARD_COMMENTS = [
+  [101, 9003, 8 * HOUR, "Morning all. What is left before Friday's release?"],
+  [101, DEMO_USER_ID, 150 * MINUTE, "Only the regression pass and session handling. Everything else can wait."],
+  [101, 9002, 2 * HOUR, "Session handling is done by lunch 🚀"],
+];
+const demoTaskComments = () => [
+  ...TASK_COMMENTS.map(([taskId, authorId, age, text]) => ({ taskId, authorId, text, created_at: ago(age) })),
+  ...BOARD_COMMENTS.map(([projectId, authorId, age, text]) => ({ projectId, authorId, text, created_at: ago(age) })),
+];
 /** What happened to the sample tasks, oldest first: task, person (null: GitHub), age, type, details. */
 const TASK_EVENTS = [
   [101, DEMO_USER_ID, 3 * DAY, "created", {}],

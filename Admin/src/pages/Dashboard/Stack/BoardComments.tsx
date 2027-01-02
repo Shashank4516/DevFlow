@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, X } from "lucide-react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, Users, X } from "lucide-react";
 
 import {
   createTaskComment,
@@ -12,12 +12,13 @@ import { SkeletonLines } from "../../../components/Skeleton";
 import { showErrorNotification } from "../../../helpers/notifications";
 import { BOARD_CHANGED, type BoardChange } from "../../../hooks/useLiveEvents";
 import type { PickerPerson } from "./BoardModal";
+import { PillSelect } from "./PillSelect";
 import { StatusIcon } from "./StatusIcon";
 import { COMMENTS_CHANGED } from "./stackEvents";
 import { CommentBox, CommentRow } from "./TaskComments";
 
-/** How many of a task's comments show before "Show earlier". */
-const SHOWN = 2;
+/** Written for everyone, not about one task. */
+const BOARD = "";
 
 const seenKey = (projectId: number) => `devflow-comments-seen-${projectId}`;
 const readSeen = (projectId: number): number | null => {
@@ -107,10 +108,12 @@ interface BoardCommentsProps {
   /** Phones: covers the board, with a way back. */
   isFullScreen?: boolean;
   onOpenTask: (task: StackBoardTask) => void;
+  /** How many comments a task has now. */
+  onCountChange: (taskId: string, comments: number) => void;
   onClose: () => void;
 }
 
-/** The conversations of all tasks beside the board, latest first, so no task has to be opened to read or answer them. */
+/** One running conversation beside the board: write to everyone straight away, or about a task. */
 export const BoardComments = ({
   projectId,
   comments,
@@ -121,36 +124,47 @@ export const BoardComments = ({
   canDeleteAll,
   isFullScreen,
   onOpenTask,
+  onCountChange,
   onClose,
 }: BoardCommentsProps) => {
-  const [expanded, setExpanded] = useState<string[]>([]);
-  const [replyTo, setReplyTo] = useState<string | null>(null);
+  /** What the next comment is about, and how often that was chosen: choosing it again also returns to the box. */
+  const [target, setTarget] = useState({ taskId: BOARD, count: 0 });
+  const writeAbout = (taskId: string) => setTarget(({ count }) => ({ taskId, count: count + 1 }));
+  const listRef = useRef<HTMLDivElement>(null);
+  const isAtEnd = useRef(true);
 
-  const threads = useMemo(() => {
-    const byTask = new Map<string, StackProjectComment[]>();
-    (comments ?? []).forEach(comment => {
-      // Moved to the end: the task someone wrote on last comes first below.
-      const thread = byTask.get(comment.task_id) ?? [];
-      byTask.delete(comment.task_id);
-      byTask.set(comment.task_id, [...thread, comment]);
-    });
-    return Array.from(byTask, ([taskId, list]) => ({ task: tasks.find(t => t.id === taskId), list }))
-      .filter((thread): thread is { task: StackBoardTask; list: StackProjectComment[] } => !!thread.task)
-      .reverse();
-  }, [comments, tasks]);
-
+  const byId = useMemo(() => new Map(tasks.map(task => [task.id, task])), [tasks]);
+  const shown = (comments ?? []).filter(c => c.task_id === null || byId.has(c.task_id));
   const names = people.map(p => p.name);
-  const replyTask = tasks.find(t => t.id === replyTo);
+  const targetTask = byId.get(target.taskId);
 
-  const send = async (taskId: string, text: string) => {
+  // Stays at the newest comment, unless you scrolled up to read: also when the box or the text changes height.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const stay = () => {
+      if (isAtEnd.current) list.scrollTop = list.scrollHeight;
+    };
+    const observer = new ResizeObserver(stay);
+    [list, ...Array.from(list.children)].forEach(element => observer.observe(element));
+    stay();
+    return () => observer.disconnect();
+  }, [shown.length]);
+
+  const send = async (text: string) => {
     try {
-      await createTaskComment({ project_id: projectId, task_id: Number(taskId), text });
+      await createTaskComment({
+        project_id: projectId,
+        ...(targetTask && { task_id: Number(targetTask.id) }),
+        text,
+      });
     } catch {
       showErrorNotification("Could not send the comment. Please try again.");
       return false;
     }
+    isAtEnd.current = true;
+    if (targetTask) onCountChange(targetTask.id, targetTask.comments + 1);
     window.dispatchEvent(new Event(COMMENTS_CHANGED));
-    setReplyTo(null);
     return true;
   };
 
@@ -158,12 +172,15 @@ export const BoardComments = ({
     try {
       await deleteTaskComment({
         project_id: projectId,
-        task_id: Number(comment.task_id),
+        ...(comment.task_id && { task_id: Number(comment.task_id) }),
         comment_id: Number(comment.id),
       });
     } catch {
       showErrorNotification("Could not delete the comment. Please try again.");
+      return;
     }
+    const task = comment.task_id && byId.get(comment.task_id);
+    if (task) onCountChange(task.id, Math.max(0, task.comments - 1));
     window.dispatchEvent(new Event(COMMENTS_CHANGED));
   };
 
@@ -183,89 +200,92 @@ export const BoardComments = ({
         )}
       </header>
 
-      <div className="tm-talk__list">
+      <div
+        ref={listRef}
+        className="tm-talk__list"
+        onScroll={event => {
+          const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+          isAtEnd.current = scrollHeight - scrollTop - clientHeight < 40;
+        }}
+      >
         {!comments && !failed && <SkeletonLines label="Loading comments" rows={5} />}
         {!comments && failed && <p className="tm-talk__failed">Could not load the comments.</p>}
-        {comments && !threads.length && (
+        {comments && !shown.length && (
           <div className="tm-talk__empty">
             <StatusIcon status="inprogress" size={32} />
             <b>No comments yet</b>
-            <span>Open a task to start a conversation.</span>
+            <span>Write the first one below.</span>
           </div>
         )}
-        {threads.map(({ task, list }) => {
-          const isExpanded = expanded.includes(task.id);
-          const shown = isExpanded ? list : list.slice(-SHOWN);
-          const hidden = list.length - shown.length;
-          return (
-            <section
-              key={task.id}
-              className={replyTo === task.id ? "tm-talk__thread is-active" : "tm-talk__thread"}
-              aria-label={task.title}
-            >
-              <button
-                type="button"
-                className="tm-talk__task"
-                title={`Open DF-${task.id}`}
-                onClick={() => onOpenTask(task)}
-              >
-                <StatusIcon status={task.column_key} size={16} isStill />
-                <span>{task.title}</span>
-                <small>DF-{task.id}</small>
-              </button>
-              {hidden > 0 && (
-                <button
-                  type="button"
-                  className="tm-talk__link"
-                  onClick={() => setExpanded(open => [...open, task.id])}
-                >
-                  Show {hidden} earlier
-                </button>
-              )}
-              <ul>
-                {shown.map((comment, i) => (
-                  <CommentRow
-                    key={comment.id}
-                    comment={comment}
-                    previous={shown[i - 1]}
-                    people={people}
-                    names={names}
-                    canDelete={canDeleteAll || comment.author.user_id === myUserId}
-                    onDelete={() => void remove(comment)}
-                  />
-                ))}
-              </ul>
-              <button
-                type="button"
-                className="tm-talk__link"
-                aria-pressed={replyTo === task.id}
-                onClick={() => setReplyTo(replyTo === task.id ? null : task.id)}
-              >
-                Reply
-              </button>
-            </section>
-          );
-        })}
+        <ul>
+          {shown.map((comment, i) => {
+            const task = comment.task_id ? byId.get(comment.task_id) : undefined;
+            const previous = shown[i - 1];
+            return (
+              <CommentRow
+                key={comment.id}
+                comment={comment}
+                previous={previous?.task_id === comment.task_id ? previous : undefined}
+                people={people}
+                names={names}
+                canDelete={canDeleteAll || comment.author.user_id === myUserId}
+                onDelete={() => void remove(comment)}
+                onReply={task && (() => writeAbout(task.id))}
+                about={
+                  task && (
+                    <button
+                      type="button"
+                      className="tm-talk__task"
+                      title={`Open DF-${task.id}: ${task.title}`}
+                      onClick={() => onOpenTask(task)}
+                    >
+                      <StatusIcon status={task.column_key} size={14} isStill />
+                      <span>{task.title}</span>
+                    </button>
+                  )
+                }
+              />
+            );
+          })}
+        </ul>
       </div>
 
-      {replyTask && (
-        <div className="tm-talk__reply">
-          <p>
-            <span>
-              Reply on <b>{replyTask.title}</b>
-            </span>
-            <button type="button" aria-label="Cancel reply" title="Cancel" onClick={() => setReplyTo(null)}>
+      <div className="tm-talk__write">
+        <div className="tm-talk__about">
+          <PillSelect
+            label="Write about"
+            searchPlaceholder="Find a task…"
+            menuWidth={300}
+            value={targetTask ? targetTask.id : BOARD}
+            options={[
+              { value: BOARD, label: "Whole board", media: <Users size={14} aria-hidden /> },
+              ...tasks.map(task => ({
+                value: task.id,
+                label: `DF-${task.id} ${task.title}`,
+                media: <StatusIcon status={task.column_key} size={14} isStill />,
+              })),
+            ]}
+            onChange={writeAbout}
+          />
+          {targetTask && (
+            <button
+              type="button"
+              className="tm-talk__clear"
+              aria-label="Write to the whole board"
+              title="Write to the whole board"
+              onClick={() => writeAbout(BOARD)}
+            >
               <X size={14} aria-hidden />
             </button>
-          </p>
-          <CommentBox
-            key={replyTask.id}
-            autoFocus
-            people={people.filter(p => p.id !== myUserId)}
-            onSend={text => send(replyTask.id, text)}
-          />
+          )}
         </div>
-      )}
+        <CommentBox
+          placeholder={targetTask ? "Comment on this task…" : "Write to everyone…"}
+          focusOn={target.count}
+          people={people.filter(p => p.id !== myUserId)}
+          onSend={send}
+        />
+      </div>
     </aside>
   );
 };

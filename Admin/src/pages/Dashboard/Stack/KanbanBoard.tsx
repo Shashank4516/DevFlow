@@ -700,6 +700,11 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   useEffect(() => {
     if (stackProjectId == null || loadedProjectId !== stackProjectId) return;
     const request = takeTaskToOpen(stackProjectId);
+    if (request?.taskId === null) {
+      setShowsTalk(true);
+      setShowsPhoneTalk(true);
+      return;
+    }
     const task = request && boardTasks.find(t => t.id === request.taskId);
     if (task) void onOpenChecklist(taskToCard(task), request.showComments);
   }, [stackProjectId, loadedProjectId, boardTasks, onOpenChecklist]);
@@ -923,6 +928,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
       canDeleteAll={canDeleteAllComments}
       isFullScreen={isMobile}
       onOpenTask={task => void onOpenChecklist(taskToCard(task), true)}
+      onCountChange={setCommentCount}
       onClose={toggleTalk}
     />
   );
@@ -1160,7 +1166,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
             className={classnames("tm-tool-btn", { "is-active": showsTalk })}
             aria-pressed={showsTalk}
             onClick={toggleTalk}
-            title={showsTalk ? "Hide the comments" : "Show the comments of all tasks"}
+            title={showsTalk ? "Hide the comments" : "Show the comments"}
           >
             <MessageSquareText size={15} aria-hidden />
             <span>Comments</span>
