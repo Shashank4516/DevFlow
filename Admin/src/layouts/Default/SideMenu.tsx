@@ -32,7 +32,6 @@ import NotificationBell from "./NotificationBell";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
-/** Bell from notification.svg: inherits `currentColor` (blue when nav active); dot only when `showDot`. */
 /** Stack icon: inline SVG so it inherits nav link `color` like Boxicons (e.g. GitHub). */
 const StackSidebarIcon = () => (
   <svg
@@ -112,11 +111,16 @@ const MenuNavItem = ({
     e.preventDefault();
     if (item.tabId) onChangeTab(item.tabId);
   };
+  const tooltipText =
+    item.tabId === TABS.NOTIFICATIONS && friendRequestPendingCount > 0
+      ? `${item.tooltipTitle} (${friendRequestPendingCount} new)`
+      : item.tooltipTitle;
   const iconEl =
     item.tabId === TABS.NOTIFICATIONS ? (
-      <span className="position-relative d-inline-flex align-items-center justify-content-center">
-        <NotificationBell count={friendRequestPendingCount} />
-      </span>
+      <>
+        <NotificationBell count={friendRequestPendingCount} isActive={selectedTab === item.tabId} />
+        <span className="visually-hidden">{tooltipText}</span>
+      </>
     ) : item.key === "pills-chat-tab" ? (
       <ChatSidebarIcon />
     ) : item.key === "pills-stack-tab" ? (
@@ -126,10 +130,6 @@ const MenuNavItem = ({
     ) : (
       <i className={item.icon}></i>
     );
-  const tooltipText =
-    item.tabId === TABS.NOTIFICATIONS && friendRequestPendingCount > 0
-      ? `${item.tooltipTitle} (${friendRequestPendingCount} new)`
-      : item.tooltipTitle;
   return (
     <>
       <NavItem className={item.className} id={`${item.key}-container`}>

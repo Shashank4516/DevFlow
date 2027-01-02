@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import classnames from "classnames";
 import { Dropdown, DropdownToggle } from "reactstrap";
 import { createSelector } from "reselect";
-import { Bell } from "lucide-react";
 
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
@@ -18,6 +17,7 @@ import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import AccountMenu from "./AccountMenu";
+import NotificationBell from "./NotificationBell";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
 // Desktop navigation rail (icons from Omega - HR Chat Dashboard, 228:4257).
@@ -170,8 +170,7 @@ const TopBar = () => {
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
           title="Notifications"
         >
-          <Bell size={20} strokeWidth={1.5} aria-hidden />
-          {unreadCount > 0 && <span className="om-round-btn__dot" />}
+          <NotificationBell count={unreadCount} isActive={activeTab === TABS.NOTIFICATIONS} />
         </button>
 
         <Dropdown
