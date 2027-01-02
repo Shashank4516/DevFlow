@@ -19,8 +19,7 @@ import { MessagesTypes } from "../../../../data/messages";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
-/** Bars in the moving waveform while recording, and in the preview afterwards. */
-const LIVE_BARS = 48;
+/** Bars in the waveform of a finished recording. */
 const PREVIEW_BARS = 48;
 
 /** Shrinks the loudness samples to `count` bars, keeping each group's peak. */
@@ -109,7 +108,8 @@ const Index = ({
   } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [liveLevels, setLiveLevels] = useState<number[]>([]);
+  // The microphone while it records, for the moving pixels.
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [sendWhenReady, setSendWhenReady] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordingStartedAtRef = useRef<number>(0);
@@ -173,10 +173,9 @@ const Index = ({
       sendAfterStopRef.current = false;
       recordingStartedAtRef.current = Date.now();
       setRecordingSeconds(0);
-      setLiveLevels([]);
       recorderRef.current = recorder;
 
-      // Measures how loud the microphone is, for the moving waveform.
+      // Measures how loud the microphone is, for the waveform of the finished recording.
       let analyser: AnalyserNode | null = null;
       const AudioContextClass =
         window.AudioContext || (window as any).webkitAudioContext;
@@ -203,7 +202,7 @@ const Index = ({
         closeAudioContext();
         stream.getTracks().forEach(track => track.stop());
         setIsRecording(false);
-        setLiveLevels([]);
+        setLiveStream(null);
         if (discardRecordingRef.current) {
           recordingChunksRef.current = [];
           return;
@@ -228,6 +227,7 @@ const Index = ({
       };
 
       recorder.start();
+      setLiveStream(stream);
       setIsRecording(true);
       recordingTimerRef.current = window.setInterval(() => {
         setRecordingSeconds(Math.floor((Date.now() - recordingStartedAtRef.current) / 1000));
@@ -242,7 +242,6 @@ const Index = ({
           level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
         }
         recordingLevelsRef.current.push(level);
-        setLiveLevels(recordingLevelsRef.current.slice(-LIVE_BARS));
       }, 100);
     } catch (e: any) {
       closeAudioContext();
@@ -489,7 +488,8 @@ const Index = ({
           <VoiceRecorderBar
             mode={isRecording ? "recording" : "preview"}
             seconds={isRecording ? recordingSeconds : voiceMessage?.duration || 0}
-            levels={isRecording ? liveLevels : voiceMessage?.levels || []}
+            stream={liveStream}
+            levels={voiceMessage?.levels || []}
             previewUrl={voiceMessage?.url}
             sending={isSending || sendWhenReady}
             sendDisabled={!!transportDisabled}

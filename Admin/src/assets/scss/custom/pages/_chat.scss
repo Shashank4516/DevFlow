@@ -1787,10 +1787,14 @@ body .dropdown-menu.app-menu.account-menu {
         background-color: var(--om-400);
     }
 
-    &__wave span.is-played,
-    &__wave.is-live span {
+    &__wave span.is-played {
         background-color: var(--df-accent);
         opacity: 1;
+    }
+
+    // Room for the pixels to rise.
+    &.voice-recorder--recording {
+        min-height: 84px;
     }
 }
 

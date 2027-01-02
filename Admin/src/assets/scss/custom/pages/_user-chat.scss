@@ -1322,14 +1322,6 @@ body[data-bs-theme="dark"] {
         }
 
         // Newest sound at the right edge, older bars sliding off to the left.
-        &.is-live {
-            justify-content: flex-end;
-
-            span {
-                background-color: $danger;
-                opacity: 0.75;
-            }
-        }
     }
 
     .chat-input-links .links-list-item > .btn.chat-send {
