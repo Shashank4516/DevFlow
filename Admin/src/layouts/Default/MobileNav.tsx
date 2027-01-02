@@ -6,7 +6,7 @@ import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
-import { CallsIcon, ChatsIcon, PeopleIcon } from "./NavIcons";
+import { CallsIcon, ChatsIcon, iconPlayer, PeopleIcon } from "./NavIcons";
 import NotificationBell from "./NotificationBell";
 import { CLOSE_PEOPLE_SEARCH, OPEN_PEOPLE_SEARCH, PEOPLE_SEARCH_CHANGED } from "./peopleSearch";
 
@@ -94,6 +94,7 @@ const MobileNav = () => {
           aria-current={current === id ? "page" : undefined}
           aria-label={unread ? `${label}, ${unread} unread` : label}
           onClick={() => goTo(id)}
+          {...iconPlayer}
         >
           <span className="om-tabbar__icon">{icon}</span>
           {label}

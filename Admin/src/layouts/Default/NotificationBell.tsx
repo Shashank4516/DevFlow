@@ -15,7 +15,7 @@ interface NotificationBellProps {
 /** The bell in the sidebar and in the phone's tab bar, with the number of unread notifications. */
 const NotificationBell = ({ count, isActive }: NotificationBellProps) => (
   <span className="om-bell">
-    <svg width={22} height={22} viewBox="0 0 256 256" fill="currentColor" aria-hidden>
+    <svg className="om-bell__icon" width={22} height={22} viewBox="0 0 256 256" fill="currentColor" aria-hidden>
       <path d={isActive ? FILLED : OUTLINE} />
     </svg>
     {count > 0 && (

@@ -18,7 +18,7 @@ import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import AccountMenu from "./AccountMenu";
 import NotificationBell from "./NotificationBell";
-import { CallsIcon, ChatsIcon, GithubIcon, PeopleIcon, ProjectsIcon } from "./NavIcons";
+import { CallsIcon, ChatsIcon, GithubIcon, iconPlayer, PeopleIcon, ProjectsIcon } from "./NavIcons";
 import { OPEN_PEOPLE_SEARCH } from "./peopleSearch";
 import ConnectGitHubModal from "../../components/ConnectGitHubModal";
 
@@ -114,6 +114,7 @@ const TopBar = () => {
               aria-current={isActive ? "page" : undefined}
               title={item.label}
               onClick={item.onClick || (() => goTo(item.tab!))}
+              {...iconPlayer}
             >
               <span className="om-nav__icon">{item.icon}</span>
               {item.label}
@@ -127,6 +128,7 @@ const TopBar = () => {
           type="button"
           className={classnames("om-round-btn", { "is-active": activeTab === TABS.NOTIFICATIONS })}
           onClick={() => goTo(TABS.NOTIFICATIONS)}
+          {...iconPlayer}
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
           title="Notifications"
         >

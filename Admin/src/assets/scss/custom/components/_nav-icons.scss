@@ -1,0 +1,189 @@
+// The navigation icons act out what they stand for (NavIcons.tsx sets data-playing for one second).
+// Every animation starts and ends at rest, so an icon never jumps.
+
+.om-icon {
+    display: block;
+    overflow: visible;
+
+    * {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    // Only seen while the phone rings.
+    &__wave {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-playing] {
+        .om-icon__line {
+            stroke-dasharray: 1;
+            animation: om-icon-type 380ms 60ms ease-out both;
+
+            &.is-second {
+                animation-delay: 440ms;
+                animation-duration: 280ms;
+            }
+        }
+
+        .om-icon__lens {
+            animation: om-icon-search 900ms ease-in-out;
+        }
+
+        .om-icon__card {
+            animation: om-icon-pick-up 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+
+            &.is-second {
+                animation-delay: 140ms;
+            }
+
+            &.is-third {
+                animation-delay: 280ms;
+            }
+        }
+
+        .om-icon__phone {
+            animation: om-icon-ring 900ms linear;
+        }
+
+        .om-icon__wave {
+            animation: om-icon-wave 450ms ease-out 2;
+
+            &.is-second {
+                animation-delay: 90ms;
+            }
+        }
+
+        // Turns where the tail meets the body.
+        .om-icon__tail {
+            transform-origin: 100% 84%;
+            animation: om-icon-wag 900ms ease-in-out;
+        }
+
+        // Hangs from its top, and comes to rest like a real bell.
+        .om-bell__icon {
+            transform-origin: 50% 8%;
+            animation: om-icon-swing 950ms ease-in-out;
+        }
+    }
+}
+
+@keyframes om-icon-type {
+    from {
+        stroke-dashoffset: 1;
+        // A dash of no length still shows its round end.
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes om-icon-search {
+    25% {
+        transform: translate(-2.5px, -1px);
+    }
+
+    50% {
+        transform: translate(-1.5px, -4px) scale(1.08);
+    }
+
+    75% {
+        transform: translate(1px, -2.5px);
+    }
+}
+
+@keyframes om-icon-pick-up {
+    45% {
+        transform: translateY(-2.5px);
+    }
+
+    75% {
+        transform: translateY(0.5px);
+    }
+}
+
+@keyframes om-icon-ring {
+    0%,
+    40%,
+    50%,
+    90%,
+    100% {
+        transform: rotate(0);
+    }
+
+    6%,
+    18%,
+    30%,
+    56%,
+    68%,
+    80% {
+        transform: rotate(-9deg);
+    }
+
+    12%,
+    24%,
+    36%,
+    62%,
+    74%,
+    86% {
+        transform: rotate(9deg);
+    }
+}
+
+@keyframes om-icon-wave {
+    from {
+        opacity: 0;
+        transform: translate(-1.5px, 1.5px);
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(0.5px, -0.5px);
+    }
+}
+
+@keyframes om-icon-wag {
+    15%,
+    55% {
+        transform: rotate(30deg);
+    }
+
+    35%,
+    75% {
+        transform: rotate(-22deg);
+    }
+}
+
+@keyframes om-icon-swing {
+    15% {
+        transform: rotate(16deg);
+    }
+
+    32% {
+        transform: rotate(-13deg);
+    }
+
+    49% {
+        transform: rotate(9deg);
+    }
+
+    66% {
+        transform: rotate(-6deg);
+    }
+
+    83% {
+        transform: rotate(3deg);
+    }
+}

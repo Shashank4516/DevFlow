@@ -258,20 +258,6 @@ $om-gap: 16px;
         border-radius: 8px;
         transition: background-color 120ms ease;
     }
-
-    &__mask {
-        display: block;
-        width: 20px;
-        height: 20px;
-        background-color: currentColor;
-        -webkit-mask: no-repeat center / 20px 20px;
-        mask: no-repeat center / 20px 20px;
-    }
-
-    &__bx {
-        font-size: 20px;
-        line-height: 1;
-    }
 }
 
 .om-rail__foot {
