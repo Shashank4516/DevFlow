@@ -852,11 +852,11 @@ $om-num: "Inter", $om-font;
         }
     }
 
-    // One quiet grey, so the words come first. Only a missed call stands out.
+    // White in two tones. Only a missed call has a colour.
     .om-notif__type {
         flex-shrink: 0;
         margin-right: -4px;
-        color: var(--om-500);
+        color: var(--om-900);
 
         &.is-missed_call {
             color: var(--om-tone-red);
