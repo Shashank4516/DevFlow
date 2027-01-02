@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowRight, BookMarked, ChevronRight, ExternalLink, GitBranch, Lock, Search, X } from "lucide-react";
+import { ArrowRight, BookMarked, ChevronRight, ExternalLink, GitBranch, GitCommitHorizontal, Lock, Search, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { createSelector } from "reselect";
 
@@ -19,7 +19,7 @@ import {
   type ContentItem,
   type Repo,
 } from "./api";
-import { SkeletonTable } from "../../../components/Skeleton";
+import { SkeletonDiff, SkeletonTable } from "../../../components/Skeleton";
 import { Empty, Failed } from "./parts";
 
 const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
@@ -124,6 +124,13 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
       : options;
   };
 
+  const commitPill = (sha: string) => (
+    <>
+      <GitCommitHorizontal size={14} strokeWidth={1.75} aria-hidden="true" />
+      <code>{sha.slice(0, 7)}</code>
+    </>
+  );
+
   const renderCommits = () => {
     if (history.isLoading) return <SkeletonTable />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
@@ -131,10 +138,10 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
   };
 
   const renderChanges = () => {
-    if (history.isLoading || compare.isLoading) return <SkeletonTable />;
+    if (history.isLoading || compare.isLoading) return <SkeletonDiff />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
     if (compare.error) return <Failed message={compare.error} onRetry={compare.retry} />;
-    if (compare.data) return <Changes data={compare.data} commit={singleCommit} />;
+    if (compare.data) return <Changes key={`${base}-${head}`} data={compare.data} commit={singleCommit} />;
     if (headCommit) {
       return (
         <Empty title="Nothing to compare with">
@@ -246,17 +253,19 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
             <div className="tm-pills gh-range">
               <PillSelect<string>
                 label="Compare from"
+                trigger={commitPill(base)}
                 searchPlaceholder="Search commits…"
-                menuWidth={360}
+                menuWidth={420}
                 options={commitOptions(base)}
                 value={base}
                 onChange={next => setRange({ base: next, head })}
               />
-              <ArrowRight size={14} strokeWidth={1.75} aria-label="to" />
+              <ArrowRight size={13} strokeWidth={1.75} aria-label="to" />
               <PillSelect<string>
                 label="Compare to"
+                trigger={commitPill(head)}
                 searchPlaceholder="Search commits…"
-                menuWidth={360}
+                menuWidth={420}
                 options={commitOptions(head)}
                 value={head}
                 onChange={next => setRange({ base, head: next })}

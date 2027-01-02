@@ -194,6 +194,35 @@
     gap: 8px;
 }
 
+// The shapes of a commit's changes (see _github.scss).
+.om-skeleton--diff {
+    height: 100%;
+
+    .gh-changes__about,
+    .gh-files,
+    .om-skeleton__code {
+        display: grid;
+        align-content: center;
+        gap: 12px;
+    }
+
+    .gh-files {
+        align-content: start;
+        gap: 20px;
+        padding: 22px 18px;
+    }
+
+    .gh-diff__head {
+        padding-left: 16px;
+    }
+
+    .om-skeleton__code {
+        gap: 14px;
+        padding: 18px 16px;
+        border-top: 1px solid var(--om-line);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .om-bone {
         background: rgba(255, 255, 255, 0.08);

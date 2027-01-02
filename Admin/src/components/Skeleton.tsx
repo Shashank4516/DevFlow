@@ -217,6 +217,42 @@ export const SkeletonTable = ({ label = "Loading", rows = 9 }: { label?: string;
   </Skeleton>
 );
 
+/** What a commit changed: its title, the files, and their lines. */
+export const SkeletonDiff = () => (
+  <Skeleton label="Loading changes" className="om-skeleton--diff">
+    <div className="gh-changes__head">
+      <Bone w={32} h={32} isRound />
+      <div className="gh-changes__about">
+        <Bone w={280} h={12} />
+        <Bone w={180} h={8} />
+      </div>
+    </div>
+    <div className="gh-changes__split">
+      <div className="gh-files">
+        {times(4).map(i => (
+          <Bone key={i} w={`${TEXTS[i]}%`} />
+        ))}
+      </div>
+      <div className="gh-pane">
+        <div className="gh-pane__cards">
+          {[7, 4].map(lines => (
+            <div key={lines} className="gh-diff">
+              <div className="gh-diff__head">
+                <Bone w={150} />
+              </div>
+              <div className="om-skeleton__code">
+                {times(lines).map(i => (
+                  <Bone key={i} w={`${TEXTS[i % 7] - 20}%`} h={8} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </Skeleton>
+);
+
 /** Short lines of text: projects, subtasks. */
 export const SkeletonLines = ({ label, rows = 3 }: { label: string; rows?: number }) => (
   <Skeleton label={label} className="om-skeleton--lines">

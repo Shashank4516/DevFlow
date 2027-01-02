@@ -1,14 +1,21 @@
 // ─────────────────────────────────────────────────────────
 //  GitHub tab. One pane that shares the project board's header,
 //  toolbar, search and dropdowns (.tm-*, see _stack.scss).
-//  Colour is only for additions and deletions.
+//  Colour is only for additions, deletions and, softly, code.
 // ─────────────────────────────────────────────────────────
 
 .github-main-workspace {
   --gh-add: #1a7f37;
   --gh-del: #cf222e;
-  --gh-add-bg: rgba(46, 160, 67, 0.12);
-  --gh-del-bg: rgba(248, 81, 73, 0.1);
+  --gh-add-bg: rgba(63, 185, 80, 0.08);
+  --gh-del-bg: rgba(248, 81, 73, 0.08);
+  --gh-add-mark: rgba(63, 185, 80, 0.26);
+  --gh-del-mark: rgba(248, 81, 73, 0.28);
+  --gh-code: #c9c9c9;
+  --gh-comment: #858585;
+  --gh-string: #a5c8ee;
+  --gh-keyword: #c0aef2;
+  --gh-number: #e2bd8c;
   --gh-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   position: absolute;
@@ -127,6 +134,8 @@ body[data-bs-theme="dark"] .github-main-workspace {
 .gh-icon-btn,
 .gh-row__main,
 .gh-path button,
+.gh-layout button,
+.gh-diff__toggle,
 .gh-files button {
   &:focus-visible {
     outline: 2px solid rgba(var(--df-accent-rgb), 0.5);
@@ -359,56 +368,79 @@ body[data-bs-theme="dark"] .github-main-workspace {
 }
 
 // ── Changes ──────────────────────────────────────────────
-.gh-changes {
+.gh-changes,
+.om-skeleton--diff > div {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
 
+.gh-changes {
   &__head {
+    display: flex;
     flex-shrink: 0;
+    gap: 12px;
     padding: 16px 20px;
     border-bottom: 1px solid $tm-border;
+
+    .gh-avatar {
+      width: 36px;
+      height: 36px;
+      font-size: 12px;
+    }
 
     h2 {
       margin: 0;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
-      line-height: 22px;
+      line-height: 20px;
       letter-spacing: -0.01em;
       overflow-wrap: anywhere;
       color: $tm-white;
-
-      span {
-        margin-right: 8px;
-        font-weight: 400;
-        color: $tm-dark-gray;
-      }
     }
   }
 
-  &__body {
-    overflow-y: auto;
-    max-height: 96px;
-    margin: 6px 0 0;
-    line-height: 20px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    color: $tm-gray;
+  &__about {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   &__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 16px;
-    margin-top: 8px;
-    line-height: 20px;
+    line-height: 18px;
     color: $tm-gray;
 
-    .gh-avatar {
-      margin-right: -8px;
+    > span + span::before {
+      content: "·";
+      margin: 0 7px;
+      color: $tm-dark-gray;
     }
+  }
+
+  &__task {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__body {
+    overflow-y: auto;
+    max-height: 96px;
+    margin: 8px 0 0;
+    line-height: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: $tm-gray;
+  }
+
+  &__side {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    height: 36px;
   }
 
   &__split {
@@ -423,107 +455,244 @@ body[data-bs-theme="dark"] .github-main-workspace {
   flex-shrink: 0;
   gap: 6px;
   font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
+.gh-balance {
+  display: inline-flex;
+  gap: 3px;
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.gh-layout {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 2px;
+  border: 1px solid $tm-border;
+  border-radius: 8px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    transition: background-color 120ms ease, color 120ms ease;
+
+    &:not([aria-pressed="true"]):not(:hover) {
+      color: $tm-gray;
+    }
+
+    &[aria-pressed="true"] {
+      background: rgba(var(--om-ink-rgb), 0.1);
+    }
+  }
+}
+
+// The two commits being compared, as one control.
+.gh-range.tm-pills {
+  gap: 0;
+  height: 30px;
+  padding: 0 2px;
+  border: 1px solid $tm-border;
+  border-radius: 8px;
+
+  button.tm-modal__pill {
+    height: 24px;
+    padding: 0 8px;
+    border-color: transparent;
+    border-radius: 6px;
+  }
+}
+
+// The changed files, folder by folder.
 .gh-files {
-  flex: 0 0 280px;
+  flex: 0 0 272px;
   overflow-y: auto;
+  padding: 12px 8px;
+  border-right: 1px solid $tm-border;
   scrollbar-width: thin;
   scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
 
-  .gh-changes & {
-    padding: 8px;
-    border-right: 1px solid $tm-border;
+  section + section {
+    margin-top: 12px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 26px;
+    color: $tm-gray;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      overflow: hidden;
+      direction: rtl;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   button {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     width: 100%;
-    padding: 7px 10px;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    text-align: left;
+    transition: background-color 120ms ease;
+
+    > svg {
+      flex-shrink: 0;
+
+      &:not(.is-add):not(.is-del) {
+        color: $tm-gray;
+      }
+    }
+
+    &:hover {
+      background: rgba(var(--om-ink-rgb), 0.04);
+    }
+
+    &[aria-current="true"] {
+      background: rgba(var(--om-ink-rgb), 0.08);
+    }
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Every file's changes, one card after the other.
+.gh-pane {
+  flex: 1 1 0;
+  overflow-y: auto;
+  min-width: 0;
+  background: var(--om-page);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+}
+
+.gh-diff {
+  // Not "hidden", which would stop the header from sticking.
+  overflow: clip;
+  flex-shrink: 0;
+  border: 1px solid $tm-border;
+  border-radius: 10px;
+  background: $tm-bg;
+  scroll-margin-top: 16px;
+
+  &__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 42px;
+    padding: 0 10px 0 6px;
+    background: $tm-card-bg;
+
+    .gh-counts {
+      margin: 0 6px;
+    }
+  }
+
+  &__toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
     border: 0;
     border-radius: 6px;
     background: none;
     text-align: left;
 
-    &:hover {
-      background: rgba(var(--om-ink-rgb), 0.05);
-    }
-
-    &.is-active {
-      background: rgba(var(--om-ink-rgb), 0.08);
-    }
-  }
-
-  &__status {
-    flex-shrink: 0;
-    width: 10px;
-    font-family: var(--gh-mono);
-    font-size: 12px;
-    font-weight: 600;
-
-    &:not(.is-add):not(.is-del) {
-      color: $tm-dark-gray;
-    }
-  }
-
-  &__name {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    font-weight: 500;
-    line-height: 18px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    small {
-      display: block;
-      overflow: hidden;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 16px;
-      text-overflow: ellipsis;
-      color: $tm-dark-gray;
-    }
-  }
-}
-
-.gh-diff {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-width: 0;
-
-  &__head {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 12px 0 16px;
-    border-bottom: 1px solid $tm-border;
-  }
-
-  &__name {
-    flex: 1 1 auto;
-    overflow: hidden;
-    min-width: 0;
-    font-family: var(--gh-mono);
-    font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    span {
+    > svg {
+      flex-shrink: 0;
       color: $tm-gray;
+      transition: transform 160ms ease;
     }
+
+    &[aria-expanded="false"] > svg {
+      transform: rotate(-90deg);
+    }
+
+    &:hover > svg {
+      color: $tm-white;
+    }
+  }
+
+  &__name {
+    flex: 0 0 auto;
+    overflow: hidden;
+    max-width: 70%;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__folder {
+    flex: 1 1 0;
+    overflow: hidden;
+    min-width: 0;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: $tm-gray;
+  }
+
+  &__none {
+    margin: 0;
+    padding: 20px;
+    border-top: 1px solid $tm-border;
+    color: $tm-gray;
   }
 
   &__scroll {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: auto;
+    overflow-x: auto;
+    border-top: 1px solid $tm-border;
     outline: 0;
     scrollbar-width: thin;
     scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
@@ -534,70 +703,155 @@ body[data-bs-theme="dark"] .github-main-workspace {
   }
 
   table {
-    min-width: 100%;
+    width: 100%;
     border-collapse: collapse;
     font-family: var(--gh-mono);
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 12.5px;
+    line-height: 22px;
+
+    // Two equal halves, with long lines wrapped inside them.
+    &.is-split {
+      table-layout: fixed;
+      min-width: 760px;
+
+      .gh-diff__code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      td:nth-child(3) {
+        border-left: 1px solid $tm-border;
+      }
+    }
   }
 
-  td {
-    padding: 0;
+  &__numcol {
+    width: 52px;
   }
 
   &__num {
     width: 1%;
     min-width: 44px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     text-align: right;
+    vertical-align: top;
     color: $tm-dark-gray;
     user-select: none;
 
     .gh-diff & {
-      padding: 0 8px 0 12px;
+      padding: 0 10px 0 12px;
+    }
+
+    &.is-add,
+    &.is-del {
+      color: $tm-gray;
+    }
+
+    // A thin edge says what the line is, so the tint can stay faint.
+    &.is-add:first-child,
+    .is-split &.is-add {
+      box-shadow: inset 2px 0 var(--gh-add);
+    }
+
+    &.is-del:first-child {
+      box-shadow: inset 2px 0 var(--gh-del);
     }
   }
 
   &__sign {
-    width: 1%;
+    display: inline-block;
+    width: 20px;
     user-select: none;
 
-    .gh-diff & {
-      padding: 0 6px;
+    .is-split & {
+      margin-left: -20px;
     }
   }
 
   &__code {
     white-space: pre;
+    vertical-align: top;
     tab-size: 4;
 
+    // Outranks the workspace's green and red, which are for the signs and counts only.
     .gh-diff & {
-      padding-right: 20px;
+      padding: 0 20px 0 6px;
+      color: var(--gh-code);
     }
-  }
 
-  tr.is-add {
-    background: var(--gh-add-bg);
-    color: $tm-white;
+    .gh-diff .is-split & {
+      padding-left: 26px;
+    }
 
-    .gh-diff__sign {
+    &.is-add .gh-diff__sign {
       color: var(--gh-add);
     }
-  }
 
-  tr.is-del {
-    background: var(--gh-del-bg);
-    color: $tm-white;
-
-    .gh-diff__sign {
+    &.is-del .gh-diff__sign {
       color: var(--gh-del);
+    }
+
+    .is-comment {
+      color: var(--gh-comment);
+    }
+
+    .is-string {
+      color: var(--gh-string);
+    }
+
+    .is-keyword {
+      color: var(--gh-keyword);
+    }
+
+    .is-number {
+      color: var(--gh-number);
+    }
+
+    .is-call {
+      color: $tm-white;
+    }
+
+    .is-marked {
+      padding: 2px 0;
+    }
+
+    &.is-add .is-marked {
+      background: var(--gh-add-mark);
+    }
+
+    &.is-del .is-marked {
+      background: var(--gh-del-mark);
     }
   }
 
-  tr.is-hunk {
-    background: rgba(var(--om-ink-rgb), 0.035);
-    line-height: 28px;
-    color: $tm-dark-gray;
+  td.is-add {
+    background: var(--gh-add-bg);
+  }
+
+  td.is-del {
+    background: var(--gh-del-bg);
+  }
+
+  td.is-blank {
+    background: rgba(var(--om-ink-rgb), 0.02);
+  }
+
+  tr.is-hunk td {
+    padding: 0 16px;
+    background: rgba(var(--om-ink-rgb), 0.025);
+    font-size: 12px;
+    line-height: 30px;
+    white-space: nowrap;
+    color: $tm-gray;
+  }
+
+  tr.is-hunk:not(:first-child) td {
+    border-top: 1px solid $tm-border;
+  }
+
+  tr.is-hunk td {
+    border-bottom: 1px solid $tm-border;
   }
 }
 
