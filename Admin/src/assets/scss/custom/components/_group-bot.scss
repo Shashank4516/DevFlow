@@ -120,6 +120,7 @@ $bot-colors: (
 
     // On a photo: a ring in the bot's own shape cuts it out of the picture.
     .om-chatrow__avatar > &,
+    .om-chat-who__avatar > &,
     .om-calls__photo > &,
     .om-rows__photo > &,
     .om-about__avatar > & {

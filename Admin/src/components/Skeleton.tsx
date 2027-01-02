@@ -103,7 +103,7 @@ export const SkeletonMessages = ({ count }: { count?: number }) => (
 /** Who the chat is with, in its header. */
 export const SkeletonWho = () => (
   <Skeleton label="Loading chat" className="om-skeleton--who">
-    <Bone w={32} h={32} isRound />
+    <Bone w={36} h={36} isRound />
     <span>
       <Bone w={124} />
       <Bone w={72} h={8} />

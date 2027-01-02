@@ -83,13 +83,13 @@ const ProfileImage = ({
         ) : (
           initials || "?"
         )}
+        {!isChannel && <StatusBot status={chatUserDetails.status} isDecorative />}
       </button>
       <div className="om-chat-who__text">
         <h6 className="om-chat-who__line">
           <Link to="#" onClick={onOpenUserDetails} className="om-chat-who__name user-profile-show">
             {fullName}
           </Link>
-          {role && <span className="om-chat-who__role">{role}</span>}
         </h6>
         <p className={classnames("om-chat-who__status", { "is-typing": !!typing })}>
           {typing ? (
@@ -97,12 +97,18 @@ const ProfileImage = ({
               <TypingDots />
               {typing}
             </span>
-          ) : isChannel ? (
-            <span>{members} {members === 1 ? "member" : "members"}</span>
           ) : (
             <>
-              <StatusBot status={chatUserDetails.status} isDecorative />
-              <span>{statusLook(chatUserDetails.status).label}</span>
+              <span className="om-chat-who__state">
+                {isChannel
+                  ? `${members} ${members === 1 ? "member" : "members"}`
+                  : statusLook(chatUserDetails.status).label}
+              </span>
+              {role && (
+                <span className="om-chat-who__role" title={role}>
+                  {role}
+                </span>
+              )}
             </>
           )}
         </p>
