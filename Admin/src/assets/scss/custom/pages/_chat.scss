@@ -1359,36 +1359,40 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-.om-msg-voice {
+// A voice note: play, a wave of small pixels, and the time.
+.om-voice {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
-    gap: 12px;
-    width: 320px;
-    max-width: 100%;
-    height: 44px;
-    padding: 0 12px 0 8px;
-    border: 1px solid var(--om-line);
-    border-radius: 8px;
-    background-color: var(--om-card);
+    gap: 10px;
+    min-width: 0;
 
-    button {
+    &__play {
         @include om-button-reset;
         @include chat-focus;
         display: inline-flex;
-        flex: 0 0 28px;
+        flex: 0 0 32px;
         align-items: center;
         justify-content: center;
-        height: 28px;
+        height: 32px;
         border-radius: 6px;
-        background-color: var(--df-accent);
-        color: var(--df-on-accent);
+        color: var(--om-900);
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+        }
+
+        @media (hover: none) {
+            flex-basis: 40px;
+            height: 40px;
+        }
     }
 
     &__wave {
         position: relative;
         flex: 1 1 auto;
         min-width: 0;
-        height: 28px;
+        height: 26px;
         border-radius: 4px;
 
         &:has(input:focus-visible) {
@@ -1396,48 +1400,52 @@ body .dropdown-menu.app-menu.account-menu {
             outline-offset: 2px;
         }
 
-        input {
+        svg {
             position: absolute;
             inset: 0;
+            fill: rgba(var(--om-ink-rgb), 0.32);
+        }
+
+        svg + svg {
+            fill: var(--om-900);
+        }
+
+        &:hover svg:first-child {
+            fill: rgba(var(--om-ink-rgb), 0.45);
+        }
+
+        input {
+            position: absolute;
+            inset: -6px 0;
             width: 100%;
-            height: 100%;
+            height: calc(100% + 12px);
             margin: 0;
             opacity: 0;
             cursor: pointer;
         }
     }
 
-    // Two copies of the wave: grey underneath, and the played part on top.
-    &__bars {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        i {
-            flex: 0 0 2px;
-            border-radius: 1px;
-            background-color: rgba(var(--om-ink-rgb), 0.28);
-            transition: height 240ms ease-out;
-        }
-
-        & + & {
-            clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
-
-            i {
-                background-color: var(--df-accent);
-            }
-        }
-    }
-
     &__time {
         flex: 0 0 auto;
+        min-width: 28px;
         font-family: $om-num;
         font-size: 12px;
         font-variant-numeric: tabular-nums;
+        text-align: right;
         color: var(--om-500);
     }
+}
+
+.om-msg-voice {
+    display: flex;
+    align-items: center;
+    width: 340px;
+    max-width: 100%;
+    height: 48px;
+    padding: 0 14px 0 8px;
+    border: 1px solid var(--om-line);
+    border-radius: 10px;
+    background-color: var(--om-card);
 }
 
 // ─── Message box ─────────────────────────────────────────────────────────────
@@ -1721,80 +1729,56 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-// Recording or reviewing a voice message: takes the message box's place.
-.om-composer-wrap .voice-recorder {
-    gap: 8px;
-    min-height: 46px;
-    padding: 8px;
+// Recording a voice note, then listening to it: in place of the text box, same height for both.
+.om-recorder {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 64px;
+    padding: 0 9px 0 10px;
     border: 1px solid var(--om-field-line);
     border-radius: 10px;
     background-color: var(--om-card);
 
-    &__icon-btn {
-        width: 28px;
-        height: 28px;
+    &__btn {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 32px;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
         border-radius: 6px;
         color: var(--om-500);
 
         &:hover:not(:disabled) {
             background-color: rgba(var(--om-ink-rgb), 0.07);
+            color: var(--om-900);
         }
 
-        &:active:not(:disabled) {
-            transform: none;
+        &:disabled {
+            opacity: 0.4;
         }
-    }
 
-    &__discard:hover:not(:disabled),
-    &__stop {
-        color: var(--om-red);
-    }
+        &.is-stop,
+        &.is-delete:hover:not(:disabled) {
+            color: var(--om-red);
+        }
 
-    &__stop {
-        border: 1px solid var(--om-line);
-    }
-
-    &__track,
-    &.voice-recorder--recording .voice-recorder__track {
-        height: 28px;
-        padding: 0 4px;
-        border: 0;
-        border-radius: 0;
-        background: none;
-    }
-
-    &__dot {
-        width: 7px;
-        height: 7px;
-        background-color: var(--om-red);
-    }
-
-    &__play {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background-color: var(--df-accent);
+        @media (hover: none) {
+            flex-basis: 40px;
+            height: 40px;
+        }
     }
 
     &__clock {
+        flex: 1 1 auto;
+        padding-left: 4px;
         font-family: $om-num;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 500;
-        color: var(--om-800);
-    }
-
-    &__wave span {
-        background-color: var(--om-400);
-    }
-
-    &__wave span.is-played {
-        background-color: var(--df-accent);
-        opacity: 1;
-    }
-
-    // Room for the pixels to rise.
-    &.voice-recorder--recording {
-        min-height: 84px;
+        font-variant-numeric: tabular-nums;
+        color: var(--om-900);
     }
 }
 

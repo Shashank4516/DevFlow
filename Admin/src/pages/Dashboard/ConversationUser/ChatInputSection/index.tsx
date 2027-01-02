@@ -19,19 +19,6 @@ import { MessagesTypes } from "../../../../data/messages";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
 
-/** Bars in the waveform of a finished recording. */
-const PREVIEW_BARS = 48;
-
-/** Shrinks the loudness samples to `count` bars, keeping each group's peak. */
-const summariseLevels = (levels: number[], count: number) => {
-  if (levels.length === 0) return Array.from({ length: count }, () => 0.1);
-  if (levels.length <= count) return levels;
-  const size = levels.length / count;
-  return Array.from({ length: count }, (_, i) =>
-    Math.max(...levels.slice(Math.floor(i * size), Math.max(Math.floor((i + 1) * size), Math.floor(i * size) + 1))),
-  );
-};
-
 interface GithubRepoSuggestion {
   id: number;
   name: string;
@@ -103,8 +90,6 @@ const Index = ({
     blob: Blob;
     duration: number;
     url: string;
-    /** Loudness bars for the preview waveform. */
-    levels: number[];
   } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -115,8 +100,6 @@ const Index = ({
   const recordingStartedAtRef = useRef<number>(0);
   const recordingChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const recordingLevelsRef = useRef<number[]>([]);
   // Set before stopping the recorder when the recording should be thrown away.
   const discardRecordingRef = useRef(false);
   // Set when Send is pressed mid-recording: the message goes as soon as the file is ready.
@@ -150,11 +133,6 @@ const Index = ({
     }
   };
 
-  const closeAudioContext = () => {
-    audioContextRef.current?.close().catch(() => undefined);
-    audioContextRef.current = null;
-  };
-
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       alert("Voice recording is not supported in this browser.");
@@ -168,29 +146,11 @@ const Index = ({
       );
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       recordingChunksRef.current = [];
-      recordingLevelsRef.current = [];
       discardRecordingRef.current = false;
       sendAfterStopRef.current = false;
       recordingStartedAtRef.current = Date.now();
       setRecordingSeconds(0);
       recorderRef.current = recorder;
-
-      // Measures how loud the microphone is, for the waveform of the finished recording.
-      let analyser: AnalyserNode | null = null;
-      const AudioContextClass =
-        window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioContextClass) {
-        try {
-          const context: AudioContext = new AudioContextClass();
-          analyser = context.createAnalyser();
-          analyser.fftSize = 512;
-          context.createMediaStreamSource(stream).connect(analyser);
-          audioContextRef.current = context;
-        } catch {
-          analyser = null;
-        }
-      }
-      const samples = analyser ? new Uint8Array(analyser.fftSize) : null;
 
       recorder.ondataavailable = event => {
         if (event.data.size > 0) {
@@ -199,7 +159,6 @@ const Index = ({
       };
       recorder.onstop = () => {
         stopRecordingTimer();
-        closeAudioContext();
         stream.getTracks().forEach(track => track.stop());
         setIsRecording(false);
         setLiveStream(null);
@@ -218,7 +177,6 @@ const Index = ({
           blob,
           duration,
           url: URL.createObjectURL(blob),
-          levels: summariseLevels(recordingLevelsRef.current, PREVIEW_BARS),
         });
         if (sendAfterStopRef.current) {
           sendAfterStopRef.current = false;
@@ -231,20 +189,8 @@ const Index = ({
       setIsRecording(true);
       recordingTimerRef.current = window.setInterval(() => {
         setRecordingSeconds(Math.floor((Date.now() - recordingStartedAtRef.current) / 1000));
-        let level = 0.15;
-        if (analyser && samples) {
-          analyser.getByteTimeDomainData(samples);
-          let sum = 0;
-          for (let i = 0; i < samples.length; i += 1) {
-            const value = (samples[i] - 128) / 128;
-            sum += value * value;
-          }
-          level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
-        }
-        recordingLevelsRef.current.push(level);
       }, 100);
     } catch (e: any) {
-      closeAudioContext();
       setIsRecording(false);
       alert(
         e?.name === "NotAllowedError"
@@ -280,7 +226,6 @@ const Index = ({
         discardRecordingRef.current = true;
         recorderRef.current.stop();
       }
-      closeAudioContext();
       if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -489,7 +434,6 @@ const Index = ({
             mode={isRecording ? "recording" : "preview"}
             seconds={isRecording ? recordingSeconds : voiceMessage?.duration || 0}
             stream={liveStream}
-            levels={voiceMessage?.levels || []}
             previewUrl={voiceMessage?.url}
             sending={isSending || sendWhenReady}
             sendDisabled={!!transportDisabled}
