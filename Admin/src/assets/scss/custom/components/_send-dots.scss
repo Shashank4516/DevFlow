@@ -10,11 +10,11 @@
     }
 
     &.is-sending circle {
-        animation: om-send-run 1s calc(var(--step) * 50ms) ease-in-out infinite;
+        animation: om-send-run 1s calc(var(--step) * 80ms) ease-in-out infinite;
     }
 }
 
-// The plane leaves through the corner of its button.
+// The plane leaves through the side of its button.
 button:has(> .om-send-dots) {
     overflow: hidden;
 }
@@ -33,12 +33,12 @@ button:has(> .om-send-dots) {
     }
 
     38% {
-        transform: translate(130%, -130%);
+        transform: translateX(150%);
         animation-timing-function: step-end;
     }
 
     39% {
-        transform: translate(-130%, 130%);
+        transform: translateX(-150%);
         animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
 

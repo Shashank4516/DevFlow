@@ -1,24 +1,23 @@
 import React from "react";
 import classnames from "classnames";
 
-/** A paper plane on its way up, with the fold down its middle left dark. */
+/** A paper plane pointing right, with a slit from its tail almost to the tip. */
 const PLANE = [
-  "......###",
-  "....#####",
-  "..####.##",
-  "#####.##.",
-  ".###.###.",
-  "..#.###..",
-  "...####..",
-  "....##...",
-  ".....#...",
+  ".##......",
+  ".####....",
+  ".######..",
+  "########.",
+  ".......##",
+  "########.",
+  ".######..",
+  ".####....",
+  ".##......",
 ];
 const SIZE = PLANE.length;
 
 const DOTS = PLANE.flatMap((dots, row) =>
   Array.from(dots).flatMap((dot, col) =>
-    // `step` counts from the tail to the tip, for the wave that runs through the plane.
-    dot === "#" ? [{ cx: col + 0.5, cy: row + 0.5, step: col + SIZE - 1 - row }] : []
+    dot === "#" ? [{ cx: col + 0.5, cy: row + 0.5, col }] : []
   )
 );
 
@@ -36,8 +35,9 @@ const SendDots = ({ isSending }: SendDotsProps) => (
     viewBox={`0 0 ${SIZE} ${SIZE}`}
     aria-hidden
   >
-    {DOTS.map(({ cx, cy, step }) => (
-      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={0.43} style={{ "--step": step } as React.CSSProperties} />
+    {DOTS.map(({ cx, cy, col }) => (
+      // The wave runs through the plane column by column.
+      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={0.43} style={{ "--step": col } as React.CSSProperties} />
     ))}
   </svg>
 );
