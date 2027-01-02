@@ -210,6 +210,14 @@ const Index = ({
     setVoiceMessage(null);
   };
 
+  /** The old recording is kept until the new one has really started. */
+  const onRecordAgain = async () => {
+    await startRecording();
+    if (recorderRef.current?.state !== "recording") return;
+    if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
+    setVoiceMessage(null);
+  };
+
   const onSendVoice = () => {
     if (isRecording) {
       sendAfterStopRef.current = true;
@@ -439,6 +447,7 @@ const Index = ({
             sendDisabled={!!transportDisabled}
             onCancel={onDiscardVoice}
             onStop={stopRecording}
+            onRecordAgain={onRecordAgain}
             onSend={onSendVoice}
           />
         ) : null}

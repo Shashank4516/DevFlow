@@ -1729,27 +1729,102 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-// Recording a voice note, then listening to it: in place of the text box, same height for both.
+// Recording a voice note, then listening to it, in place of the text box: the sound on top,
+// what you can do with it below. The same height for both.
 .om-recorder {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 64px;
-    padding: 0 9px 0 10px;
+    overflow: hidden;
     border: 1px solid var(--om-field-line);
     border-radius: 10px;
     background-color: var(--om-card);
+
+    &__stage {
+        display: flex;
+        align-items: center;
+        height: 84px;
+        padding: 0 14px;
+
+        &:has(.om-recorder__head) {
+            align-items: flex-start;
+            padding-top: 12px;
+        }
+    }
+
+    &__head {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    &__live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        color: var(--om-900);
+
+        &::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--om-red);
+        }
+    }
+
+    &__clock {
+        font-family: $om-num;
+        font-variant-numeric: tabular-nums;
+        color: var(--om-500);
+    }
+
+    &__mic {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin-left: auto;
+        padding-left: 12px;
+        font-size: 12px;
+        color: var(--om-400);
+
+        svg {
+            flex: 0 0 auto;
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 48px;
+        padding: 0 8px;
+        border-top: 1px solid var(--om-line);
+    }
 
     &__btn {
         @include om-button-reset;
         @include chat-focus;
         display: inline-flex;
-        flex: 0 0 32px;
         align-items: center;
-        justify-content: center;
+        gap: 7px;
         height: 32px;
+        padding: 0 10px;
         border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
         color: var(--om-500);
+        transition: background-color 120ms ease, color 120ms ease;
 
         &:hover:not(:disabled) {
             background-color: rgba(var(--om-ink-rgb), 0.07);
@@ -1760,25 +1835,19 @@ body .dropdown-menu.app-menu.account-menu {
             opacity: 0.4;
         }
 
-        &.is-stop,
-        &.is-delete:hover:not(:disabled) {
-            color: var(--om-red);
+        &.is-main {
+            margin-left: auto;
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+            color: var(--om-900);
+
+            &:hover:not(:disabled) {
+                background-color: rgba(var(--om-ink-rgb), 0.12);
+            }
         }
 
         @media (hover: none) {
-            flex-basis: 40px;
-            height: 40px;
+            height: 36px;
         }
-    }
-
-    &__clock {
-        flex: 1 1 auto;
-        padding-left: 4px;
-        font-family: $om-num;
-        font-size: 14px;
-        font-weight: 500;
-        font-variant-numeric: tabular-nums;
-        color: var(--om-900);
     }
 }
 
