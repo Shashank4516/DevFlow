@@ -396,6 +396,23 @@ const notifyComment = async (task, project, authorId, body) => {
   await send(members.filter(m => m.follows && !isMentioned(m)), "left a comment");
 };
 
+/** The newest comments on any task of the project, oldest first, for the board's sidebar. */
+router.get("/api/projects/comments_list.php", async (req, res) => {
+  const project = await projectFrom(req);
+  const comments = await query(
+    `SELECT * FROM (
+       SELECT c.id, c.task_id, c.body, c.created_at, c.author_id, u.first_name, u.last_name, u.profile_image
+         FROM project_task_comments c
+         JOIN project_tasks t ON t.id = c.task_id
+         JOIN users u ON u.id = c.author_id
+        WHERE t.project_id = $1
+        ORDER BY c.id DESC LIMIT 200) newest
+      ORDER BY id`,
+    [project.id],
+  );
+  res.json({ comments: comments.map(c => ({ ...toComment(c), task_id: String(c.task_id) })) });
+});
+
 router.get("/api/projects/task_comments_list.php", async (req, res) => {
   const project = await projectFrom(req);
   const taskId = idParam(req.query.task_id, "task_id");

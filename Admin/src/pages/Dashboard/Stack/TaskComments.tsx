@@ -11,7 +11,7 @@ import { showErrorNotification } from "../../../helpers/notifications";
 import { shortTime } from "../../../helpers/shortTime";
 import { BOARD_CHANGED, type BoardChange } from "../../../hooks/useLiveEvents";
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
-import { TASK_CHANGED } from "./stackEvents";
+import { COMMENTS_CHANGED, TASK_CHANGED } from "./stackEvents";
 import { buildTimeline, CLOSE_MS, TaskEvent, type TimelineItem } from "./TaskEvent";
 
 /** The open task's comments and history, kept up to date while others write. `taskId` is null while no task is open. */
@@ -73,6 +73,7 @@ export const useTaskComments = (
       showErrorNotification("Could not send the comment. Please try again.");
       return false;
     }
+    window.dispatchEvent(new Event(COMMENTS_CHANGED));
     await load();
     return true;
   };
@@ -84,6 +85,7 @@ export const useTaskComments = (
     } catch {
       showErrorNotification("Could not delete the comment. Please try again.");
     }
+    window.dispatchEvent(new Event(COMMENTS_CHANGED));
     await load();
   };
 
@@ -114,6 +116,65 @@ const renderText = (text: string, names: string[]) => {
   });
 };
 
+interface CommentRowProps {
+  comment: StackTaskComment;
+  /** The comment right above it. */
+  previous?: StackTaskComment;
+  people: PickerPerson[];
+  /** Who can be mentioned. */
+  names: string[];
+  canDelete: boolean;
+  onDelete: () => void;
+}
+
+export const CommentRow = ({ comment, previous, people, names, canDelete, onDelete }: CommentRowProps) => {
+  // Deleting takes a second press on the same button.
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { author, text, created_at } = comment;
+  // Several in a row from one person share a name and photo.
+  const isFollowUp =
+    previous?.author.user_id === author.user_id &&
+    new Date(created_at).getTime() - new Date(previous.created_at).getTime() < CLOSE_MS;
+  const largeBots = onlyBots(text);
+  const index = people.findIndex(p => p.id === author.user_id);
+  const time = new Date(created_at).toLocaleString();
+  return (
+    <li className={classnames("tm-comment", { "is-follow-up": isFollowUp })}>
+      {!isFollowUp && (
+        <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
+      )}
+      <div className="tm-comment__main">
+        {!isFollowUp && (
+          <div className="tm-comment__head">
+            <b>{author.name}</b>
+            <time dateTime={created_at} title={time}>
+              {shortTime(created_at)}
+            </time>
+          </div>
+        )}
+        <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
+          {largeBots ? <LargeBots bots={largeBots} /> : renderText(text, names)}
+        </p>
+      </div>
+      {canDelete && (
+        <button
+          type="button"
+          className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
+          aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
+          title="Delete comment"
+          onBlur={() => setIsConfirming(false)}
+          onClick={() => {
+            setIsConfirming(!isConfirming);
+            if (isConfirming) onDelete();
+          }}
+        >
+          {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
+        </button>
+      )}
+    </li>
+  );
+};
+
 interface TaskTimelineProps {
   comments: StackTaskComment[] | null;
   events: StackTaskEvent[];
@@ -141,8 +202,6 @@ export const TaskTimeline = ({
   canDeleteAll,
   onDelete,
 }: TaskTimelineProps) => {
-  // Deleting takes a second press on the same button.
-  const [confirming, setConfirming] = useState<string | null>(null);
   const [showsAll, setShowsAll] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastSeen = useRef<string>();
@@ -180,59 +239,22 @@ export const TaskTimeline = ({
 
   const names = people.map(p => p.name);
 
-  const renderComment = ({ id, author, text, created_at }: StackTaskComment, previous?: TimelineItem) => {
-    // Several in a row from one person share a name and photo.
-    const isFollowUp =
-      previous?.kind === "comment" &&
-      previous.author.user_id === author.user_id &&
-      new Date(created_at).getTime() - new Date(previous.created_at).getTime() < CLOSE_MS;
-    const isConfirming = confirming === id;
-    const largeBots = onlyBots(text);
-    const index = people.findIndex(p => p.id === author.user_id);
-    const time = new Date(created_at).toLocaleString();
-    return (
-      <li key={`comment-${id}`} className={classnames("tm-comment", { "is-follow-up": isFollowUp })}>
-        {!isFollowUp && (
-          <PersonAvatar name={author.name} image={author.profileImage || undefined} index={Math.max(0, index)} />
-        )}
-        <div className="tm-comment__main">
-          {!isFollowUp && (
-            <div className="tm-comment__head">
-              <b>{author.name}</b>
-              <time dateTime={created_at} title={time}>
-                {shortTime(created_at)}
-              </time>
-            </div>
-          )}
-          <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
-            {largeBots ? <LargeBots bots={largeBots} /> : renderText(text, names)}
-          </p>
-        </div>
-        {(canDeleteAll || author.user_id === myUserId) && (
-          <button
-            type="button"
-            className={classnames("tm-comment__delete", { "is-confirming": isConfirming })}
-            aria-label={isConfirming ? "Confirm deleting this comment" : "Delete comment"}
-            title="Delete comment"
-            onBlur={() => setConfirming(null)}
-            onClick={() => {
-              if (!isConfirming) return setConfirming(id);
-              setConfirming(null);
-              onDelete(id);
-            }}
-          >
-            {isConfirming ? "Delete?" : <Trash2 size={14} aria-hidden />}
-          </button>
-        )}
-      </li>
-    );
-  };
-
   const rows: React.ReactNode[] = [];
   for (let i = 0; i < timeline.length; i += 1) {
     const item = timeline[i];
     if (item.kind === "comment") {
-      rows.push(renderComment(item, timeline[i - 1]));
+      const previous = timeline[i - 1];
+      rows.push(
+        <CommentRow
+          key={`comment-${item.id}`}
+          comment={item}
+          previous={previous?.kind === "comment" ? previous : undefined}
+          people={people}
+          names={names}
+          canDelete={canDeleteAll || item.author.user_id === myUserId}
+          onDelete={() => onDelete(item.id)}
+        />
+      );
       continue;
     }
     let end = i;
@@ -278,13 +300,14 @@ export const TaskTimeline = ({
 };
 
 interface CommentBoxProps {
+  autoFocus?: boolean;
   /** Who "@" offers. */
   people: PickerPerson[];
   /** Resolves to true once the comment is saved. */
   onSend: (text: string) => Promise<boolean>;
 }
 
-export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
+export const CommentBox = ({ autoFocus, people, onSend }: CommentBoxProps) => {
   const [text, setText] = useState("");
   const [caret, setCaret] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -406,6 +429,8 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
       )}
       <textarea
         ref={inputRef}
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- it appears because Reply was pressed
+        autoFocus={autoFocus}
         rows={1}
         placeholder="Write a comment…"
         aria-label="Write a comment"

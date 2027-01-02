@@ -12,7 +12,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import classnames from "classnames";
-import { UserPlus } from "lucide-react";
+import { MessageSquareText, UserPlus } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useRedux, useProfile, useIsMobile } from "../../../hooks";
@@ -33,6 +33,7 @@ import {
 } from "../../../api";
 import { showErrorNotification } from "../../../helpers/notifications";
 import { Bone, SkeletonCards } from "../../../components/Skeleton";
+import { BoardComments, useProjectComments } from "./BoardComments";
 import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { InviteModal } from "./InviteModal";
 import { NewTaskComposer } from "./NewTaskComposer";
@@ -378,6 +379,18 @@ const KanbanColumn = ({
   );
 };
 
+/** Whether the comments show beside the board: as you left it, and at first where there is plenty of room. */
+const TALK_KEY = "devflow-board-comments";
+const startsWithComments = () => {
+  try {
+    const saved = localStorage.getItem(TALK_KEY);
+    if (saved !== null) return saved === "open";
+  } catch {
+    // Storage is off.
+  }
+  return window.innerWidth >= 1440;
+};
+
 /* ─── Main KanbanBoard ────────────────────────────────────── */
 interface KanbanBoardProps {
   /** Desktop: the open project's name, as a menu of projects. */
@@ -434,6 +447,24 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
     const n = Number(raw);
     return Number.isFinite(n) ? n : null;
   }, [userProfile]);
+
+  // On phones the comments cover the board, so they never start open there.
+  const [showsTalk, setShowsTalk] = useState(startsWithComments);
+  const [showsPhoneTalk, setShowsPhoneTalk] = useState(false);
+  const isTalkOpen = isMobile ? showsPhoneTalk : showsTalk;
+  const talk = useProjectComments(hasBackend ? stackProjectId : null, myUserId, isTalkOpen);
+  const toggleTalk = () => {
+    if (isMobile) {
+      setShowsPhoneTalk(!showsPhoneTalk);
+      return;
+    }
+    setShowsTalk(!showsTalk);
+    try {
+      localStorage.setItem(TALK_KEY, showsTalk ? "closed" : "open");
+    } catch {
+      // Storage is off: it opens the usual way next time.
+    }
+  };
 
   const searchTerm = search.trim().toLowerCase();
   const onlyMine = filterMyTasks && myUserId != null;
@@ -879,6 +910,22 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   const emptyText = searchTerm || onlyMine ? "No matching tasks" : "No tasks";
   // No project yet: the list is still on its way.
   const isWaiting = boardLoading || stackProjectId == null;
+  const canDeleteAllComments = members.some(m => m.user_id === myUserId && m.role === "owner");
+  const comments = isTalkOpen && stackProjectId != null && (
+    <BoardComments
+      key={stackProjectId}
+      projectId={stackProjectId}
+      comments={talk.comments}
+      failed={talk.failed}
+      tasks={boardTasks}
+      people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+      myUserId={myUserId}
+      canDeleteAll={canDeleteAllComments}
+      isFullScreen={isMobile}
+      onOpenTask={task => void onOpenChecklist(taskToCard(task), true)}
+      onClose={toggleTalk}
+    />
+  );
   // The windows over the board are the same on every screen size.
   const dialogs = (
     <>
@@ -951,7 +998,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         onNewTodoChange={setNewTodoText}
         onAddTodo={handleAddTodo}
         myUserId={myUserId}
-        canDeleteAllComments={members.some(m => m.user_id === myUserId && m.role === "owner")}
+        canDeleteAllComments={canDeleteAllComments}
         showsComments={showsComments}
         onShowComments={setShowsComments}
         onCommentCountChange={setCommentCount}
@@ -1001,7 +1048,10 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
           onlyMine={filterMyTasks}
           onToggleMine={() => setFilterMyTasks(f => !f)}
           onAddTask={openNewTask}
+          newComments={talk.newCount}
+          onShowComments={toggleTalk}
         />
+        {comments}
         {dialogs}
       </>
     );
@@ -1105,37 +1155,51 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
             <i className="bx bx-user-check" aria-hidden />
             <span>My tasks</span>
           </button>
+          <button
+            type="button"
+            className={classnames("tm-tool-btn", { "is-active": showsTalk })}
+            aria-pressed={showsTalk}
+            onClick={toggleTalk}
+            title={showsTalk ? "Hide the comments" : "Show the comments of all tasks"}
+          >
+            <MessageSquareText size={15} aria-hidden />
+            <span>Comments</span>
+            {talk.newCount > 0 && <b aria-label={`${talk.newCount} new`}>{talk.newCount}</b>}
+          </button>
         </div>
       </div>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        onDragCancel={handleDragCancel}
-      >
-        <div className="tm-board">
-          {columns.map(col => (
-            <KanbanColumn
-              key={col.id}
-              col={col}
-              isLoading={isWaiting}
-              emptyText={emptyText}
-              onOpen={onOpenChecklist}
-              onOpenAssign={onOpenAssign}
-              onAddTask={openNewTask}
-            />
-          ))}
-        </div>
-        <DragOverlay dropAnimation={null}>
-          {activeDragPayload ? (
-            <div className="tm-drag-overlay-card">
-              <KanbanCard card={activeDragPayload.card} status={activeDragPayload.col.id} />
-            </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+      <div className="tm-board-row">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <div className="tm-board">
+            {columns.map(col => (
+              <KanbanColumn
+                key={col.id}
+                col={col}
+                isLoading={isWaiting}
+                emptyText={emptyText}
+                onOpen={onOpenChecklist}
+                onOpenAssign={onOpenAssign}
+                onAddTask={openNewTask}
+              />
+            ))}
+          </div>
+          <DragOverlay dropAnimation={null}>
+            {activeDragPayload ? (
+              <div className="tm-drag-overlay-card">
+                <KanbanCard card={activeDragPayload.card} status={activeDragPayload.col.id} />
+              </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
+        {comments}
+      </div>
 
       {dialogs}
     </div>

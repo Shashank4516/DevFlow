@@ -371,9 +371,17 @@ $tm-font: "DevFlow Bots", "Manrope", "Plus Jakarta Sans", sans-serif;
 // ─────────────────────────────────────────────────────────
 //  KANBAN BOARD
 // ─────────────────────────────────────────────────────────
+// The board, and the comments beside it
+.tm-board-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .tm-board {
   display: flex;
   flex: 1;
+  min-width: 0;
   align-items: stretch; // columns fill the board and scroll on their own
   gap: 8px;
   min-height: 0;
@@ -1935,8 +1943,8 @@ body[data-bs-theme="dark"] .tm-modal {
   }
 }
 
-// ── Comments on a task: the panel beside its details ──
-.tm-modal {
+// ── Comments on a task: in the panel beside its details, and beside the board ──
+:is(.tm-modal, .tm-talk) {
   .tm-comments {
     flex: 1 1 auto;
     min-height: 0;
@@ -2243,6 +2251,309 @@ body[data-bs-theme="dark"] .tm-modal {
     &:hover {
       color: $tm-white;
     }
+  }
+}
+
+// ── The comments of all tasks, beside the board ──
+.tm-talk {
+  display: flex;
+  flex: 0 0 332px;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 12px 12px 0;
+  border: 1px solid $tm-border;
+  border-radius: 10px;
+  background: var(--om-card);
+  font-family: $tm-font;
+  color: $tm-white;
+  animation: tm-talk-in 160ms ease-out;
+
+  button:not(.om-head-btn) {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  ul {
+    padding: 0;
+  }
+
+  textarea {
+    outline: 0;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    color: $tm-white;
+    resize: none;
+
+    &::placeholder {
+      color: $tm-dark-gray;
+    }
+  }
+
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 8px 0 16px;
+
+    h2 {
+      margin: 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 20px;
+      color: $tm-white;
+    }
+  }
+
+  &__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 8px 8px;
+    border-top: 1px solid $tm-border;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--om-ink-rgb), 0.18) transparent;
+
+    > :not(section):not(.tm-talk__empty) {
+      margin: 16px 8px;
+    }
+  }
+
+  &__failed {
+    font-size: 13px;
+    color: $tm-gray;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
+    color: $tm-gray;
+
+    svg {
+      margin-bottom: 12px;
+    }
+
+    b {
+      font-weight: 600;
+      color: $tm-white;
+    }
+  }
+
+  &__thread {
+    padding: 10px 0;
+
+    & + & {
+      border-top: 1px solid $tm-border;
+    }
+
+    // No line between photos here: each conversation is already on its own.
+    .tm-comment::after {
+      display: none;
+    }
+
+    .tm-comment {
+      padding: 6px 8px;
+
+      &.is-follow-up {
+        margin-top: -4px;
+        padding: 0 8px 6px 42px;
+      }
+
+      > .tm-modal__avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+      }
+    }
+  }
+
+  button.tm-talk__task {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: left;
+    color: $tm-white;
+    transition: background-color 120ms ease;
+
+    > span {
+      flex: 1 1 auto;
+      overflow: hidden;
+      min-width: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 400;
+      color: $tm-gray;
+    }
+
+    &:hover {
+      background: rgba(var(--om-ink-rgb), 0.05);
+    }
+  }
+
+  // Lines up with the text of the comments
+  button.tm-talk__link {
+    display: block;
+    margin-left: 42px;
+    padding: 2px 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: $tm-gray;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      color: $tm-white;
+    }
+  }
+
+  button.tm-talk__task,
+  button.tm-talk__link,
+  &__reply p button {
+    &:focus-visible {
+      outline: 0;
+      border-radius: 6px;
+      box-shadow: var(--tm-ring);
+    }
+  }
+
+  &__reply {
+    flex-shrink: 0;
+    border-top: 1px solid $tm-border;
+
+    p {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 12px 6px 16px;
+      font-size: 12px;
+      line-height: 18px;
+      color: $tm-gray;
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      b {
+        font-weight: 500;
+        color: $tm-white;
+      }
+
+      button {
+        display: inline-flex;
+        flex-shrink: 0;
+        padding: 3px;
+
+        &:hover {
+          color: $tm-white;
+        }
+      }
+    }
+  }
+
+  // Phones: over the whole screen, under the task window
+  &.is-full {
+    position: fixed;
+    inset: 0;
+    z-index: 1030;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 0;
+
+    .tm-talk__head {
+      justify-content: flex-start;
+      gap: 4px;
+      height: 56px;
+      padding: 0 8px;
+
+      h2 {
+        font-size: 16px;
+      }
+    }
+
+    .tm-talk__list {
+      padding-inline: 12px;
+    }
+
+    textarea {
+      font-size: 16px;
+    }
+
+    button.tm-talk__task {
+      padding-block: 8px;
+      font-size: 14px;
+    }
+
+    button.tm-talk__link {
+      padding-block: 7px;
+      font-size: 13px;
+    }
+  }
+}
+
+// New comments: a count on the button, or a dot where there is no room for one
+.tm-tool-btn > b {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: $tm-primary;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  color: $tm-on-primary;
+}
+
+.tm-talk-btn {
+  position: relative;
+
+  > i {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $tm-white;
+  }
+}
+
+@keyframes tm-talk-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-talk {
+    animation: none;
   }
 }
 

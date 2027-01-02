@@ -715,6 +715,13 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
         project: serializeProject(project),
         tasks: project.tasks.map(serializeTask),
       });
+    case "/api/projects/comments_list.php":
+      return ok({
+        comments: taskComments
+          .filter(c => project.tasks.some(t => t.id === c.taskId))
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(c => ({ ...serializeComment(c), task_id: String(c.taskId) })),
+      });
     case "/api/projects/category_counts.php":
       return ok({ counts: categoryCounts(project) });
     case "/api/projects/members.php":

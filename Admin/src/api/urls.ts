@@ -70,6 +70,7 @@ export const GET_PROJECT_SUGGEST_ASSIGNEE = "/api/projects/suggest_assignee.php"
 export const GET_PROJECT_TASK_TODOS = "/api/projects/task_todos_list.php";
 export const POST_PROJECT_TASK_TODO_CREATE = "/api/projects/task_todos_create.php";
 export const POST_PROJECT_TASK_TODO_TOGGLE = "/api/projects/task_todos_toggle.php";
+export const GET_PROJECT_COMMENTS = "/api/projects/comments_list.php";
 export const GET_PROJECT_TASK_COMMENTS = "/api/projects/task_comments_list.php";
 export const POST_PROJECT_TASK_COMMENT_CREATE = "/api/projects/task_comments_create.php";
 export const POST_PROJECT_TASK_COMMENT_DELETE = "/api/projects/task_comments_delete.php";

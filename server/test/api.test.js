@@ -398,6 +398,12 @@ describe("projects", () => {
     assert.deepEqual((await list()).data.comments.map(c => c.text), ["First", "<b>Second</b>"]);
     assert.equal(await countOnBoard(), 2);
 
+    // All of the project's comments at once, for its members only.
+    const everywhere = `/api/projects/comments_list.php?project_id=${projectId}`;
+    const all = (await friend.c.get(everywhere)).data.comments.filter(c => c.task_id === task.id);
+    assert.deepEqual(all.map(c => [c.text, c.author.name]), [["First", "Olivia Owner"], ["<b>Second</b>", "Fred Friend"]]);
+    assert.equal((await outsider.c.get(everywhere)).status, 403);
+
     // A comment can't be reached through someone else's project, or another task.
     const other = (await outsider.c.post("/api/projects/create.php", { name: "Other" })).data.project.id;
     const otherTask = (await outsider.c.post("/api/projects/task_create.php", { project_id: other, title: "x" })).data.task.id;

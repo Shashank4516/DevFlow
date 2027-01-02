@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Plus, Search, UserCheck, X } from "lucide-react";
+import { MessageSquareText, Plus, Search, UserCheck, X } from "lucide-react";
 
 export interface PhoneColumn<K extends string> {
   id: K;
@@ -15,6 +15,9 @@ interface PhoneBoardProps<K extends string> {
   onlyMine: boolean;
   onToggleMine: () => void;
   onAddTask: (columnId: K) => void;
+  /** Comments from others since they were last looked at. */
+  newComments: number;
+  onShowComments: () => void;
 }
 
 /** The board on a phone: one column at a time. Swipe to the next one, or tap its tab. */
@@ -25,6 +28,8 @@ export const PhoneBoard = <K extends string>({
   onlyMine,
   onToggleMine,
   onAddTask,
+  newComments,
+  onShowComments,
 }: PhoneBoardProps<K>) => {
   const [current, setCurrent] = useState(0);
   const pagesRef = useRef<HTMLDivElement>(null);
@@ -101,6 +106,16 @@ export const PhoneBoard = <K extends string>({
           onClick={onToggleMine}
         >
           <UserCheck size={18} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="om-head-btn tm-talk-btn"
+          aria-label={newComments ? `Comments, ${newComments} new` : "Comments"}
+          title="Comments"
+          onClick={onShowComments}
+        >
+          <MessageSquareText size={18} aria-hidden />
+          {newComments > 0 && <i aria-hidden="true" />}
         </button>
         <button
           type="button"

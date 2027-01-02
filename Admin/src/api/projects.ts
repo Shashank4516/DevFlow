@@ -47,6 +47,8 @@ export type StackTaskComment = {
   author: TaskAssignee;
 };
 
+export type StackProjectComment = StackTaskComment & { task_id: string };
+
 /** Something that happened to a task. `data` holds what its type needs. */
 export type StackTaskEvent = {
   id: string;
@@ -197,6 +199,11 @@ export const toggleTaskTodo = (payload: {
   is_done: boolean;
 }): Promise<{ ok: boolean; progress: { done: number; total: number } }> => {
   return asData(api.create(url.POST_PROJECT_TASK_TODO_TOGGLE, payload));
+};
+
+/** The newest comments on all tasks of a project, oldest first. */
+export const getProjectComments = (projectId: number): Promise<{ comments: StackProjectComment[] }> => {
+  return asData(api.get(url.GET_PROJECT_COMMENTS, { params: { project_id: projectId } }));
 };
 
 export const getTaskComments = (payload: {
