@@ -183,6 +183,15 @@ const run = async () => {
       }
     }
 
+    for (const c of seed.demoTaskComments()) {
+      await q("INSERT INTO project_task_comments (task_id, author_id, body, created_at) VALUES ($1, $2, $3, $4)", [
+        taskIds.get(c.taskId),
+        id(c.authorId),
+        c.text,
+        c.created_at,
+      ]);
+    }
+
     /* ─── Notifications ─────────────────────────────────────── */
     // Sample ids ("DF-107", channel "501", project 101) become the real database ids,
     // so clicking a notification opens the right task, channel or project.

@@ -375,6 +375,7 @@ type TaskSeed = {
   assignee: number | null;
   badges: string[];
   files: number;
+  /** Not shown: the count comes from demoTaskComments. */
   comments: number;
   /** Checklist items. A leading "x " marks an item as done. */
   todos: string[];
@@ -392,6 +393,32 @@ export type DemoProject = {
   repos: { id: number; repo_full_name: string; default_branch: string }[];
   tasks: DemoTask[];
 };
+
+/** Comments on the sample tasks, oldest first: task, author, age, text. */
+const TASK_COMMENTS: [number, number, number, string][] = [
+  [101, 9003, 2 * DAY, "Should a card move on the commit, or only once the PR is merged?"],
+  [101, 9002, 2 * DAY - HOUR, "Commit moves it to In Progress, an open PR to Review, and a merge to Complete."],
+  [101, 9003, DAY, "Makes sense. @Aarav Sharma please put that in the README too."],
+  [102, 9004, 9 * HOUR, "With five people the last tile stretches across the whole row. Can we centre it instead?"],
+  [103, 9005, 3 * DAY, "Muting a channel should still let direct mentions through."],
+  [104, 9006, 2 * DAY, "Sessions survived two redeploys on staging."],
+  [104, 9002, DAY, "@Shashank Malik ready for your review when you have a minute."],
+  [105, 9005, 7 * HOUR, "Dragging feels great on desktop. On a tablet the card sometimes scrolls the page."],
+  [105, 9004, 5 * HOUR, "Good catch, I'll add a small press delay for touch."],
+  [106, 9002, 4 * HOUR, "The index alone takes the query from 480 ms to 12 ms."],
+  [107, 9004, 6 * HOUR, "Could the counts update when someone else moves a card?"],
+  [107, DEMO_USER_ID, 5 * HOUR, "Yes, they listen to the same live updates as the board."],
+  [108, 9005, 3 * HOUR, "Chrome and Firefox pass. Safari needs another look at voice notes."],
+  [110, 9003, 6 * DAY, "Pinned messages look great."],
+  [202, 9007, 2 * DAY, "Three steps is the limit. Let's not add a fourth."],
+  [204, 9008, 20 * HOUR, "The column indicator helped everyone in the test group."],
+  [301, 9005, 8 * HOUR, "I can take the results slides."],
+];
+
+export type DemoComment = { id: number; taskId: number; authorId: number; text: string; created_at: string };
+
+export const demoTaskComments = (): DemoComment[] =>
+  TASK_COMMENTS.map(([taskId, authorId, age, text], i) => ({ id: i + 1, taskId, authorId, text, created_at: ago(age) }));
 
 let nextTodoId = 3000;
 export const newTodoId = () => String(++nextTodoId);

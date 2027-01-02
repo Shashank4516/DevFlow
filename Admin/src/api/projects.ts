@@ -40,6 +40,13 @@ export type StackTaskTodo = {
   is_done: boolean;
 };
 
+export type StackTaskComment = {
+  id: string;
+  text: string;
+  created_at: string;
+  author: TaskAssignee;
+};
+
 export const listProjects = (): Promise<{ projects: StackProject[] }> => {
   return asData(api.get(url.GET_PROJECTS_LIST));
 };
@@ -116,6 +123,7 @@ export const createProjectTask = (payload: {
   description?: string;
   column_key?: string;
   assignee_user_id?: number | null;
+  badges?: string[];
 }): Promise<{ task: StackBoardTask }> => {
   return asData(api.create(url.POST_PROJECT_TASK_CREATE, payload));
 };
@@ -126,6 +134,7 @@ export const updateProjectTask = (payload: {
   assignee_user_id?: number | null;
   title?: string;
   description?: string;
+  badges?: string[];
 }): Promise<{ ok: boolean; task: StackBoardTask }> => {
   return asData(api.create(url.POST_PROJECT_TASK_UPDATE, payload));
 };
@@ -168,6 +177,29 @@ export const toggleTaskTodo = (payload: {
   is_done: boolean;
 }): Promise<{ ok: boolean; progress: { done: number; total: number } }> => {
   return asData(api.create(url.POST_PROJECT_TASK_TODO_TOGGLE, payload));
+};
+
+export const getTaskComments = (payload: {
+  project_id: number;
+  task_id: number;
+}): Promise<{ comments: StackTaskComment[] }> => {
+  return asData(api.get(url.GET_PROJECT_TASK_COMMENTS, { params: payload }));
+};
+
+export const createTaskComment = (payload: {
+  project_id: number;
+  task_id: number;
+  text: string;
+}): Promise<{ comment: StackTaskComment }> => {
+  return asData(api.create(url.POST_PROJECT_TASK_COMMENT_CREATE, payload));
+};
+
+export const deleteTaskComment = (payload: {
+  project_id: number;
+  task_id: number;
+  comment_id: number;
+}): Promise<{ ok: boolean }> => {
+  return asData(api.create(url.POST_PROJECT_TASK_COMMENT_DELETE, payload));
 };
 
 export type ProjectRepoLink = {

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Modal } from "reactstrap";
 
 import { PersonAvatar, type PickerPerson } from "./BoardModal";
+import { LabelSelect } from "./LabelSelect";
 import { PillSelect } from "./PillSelect";
 import { StatusIcon } from "./StatusIcon";
 
@@ -21,6 +22,9 @@ interface NewTaskComposerProps<S extends string> {
   people: PickerPerson[];
   assignee: number | "";
   onAssigneeChange: (value: number | "") => void;
+  labels: string[];
+  onLabelsChange: (value: string[]) => void;
+  usedLabels: string[];
   onSuggest: () => void;
   /** Why the current assignee was suggested. */
   suggestionReason?: string;
@@ -44,6 +48,9 @@ export const NewTaskComposer = <S extends string>({
   people,
   assignee,
   onAssigneeChange,
+  labels,
+  onLabelsChange,
+  usedLabels,
   onSuggest,
   suggestionReason,
   isBusy,
@@ -161,6 +168,7 @@ export const NewTaskComposer = <S extends string>({
             value={assignee}
             onChange={onAssigneeChange}
           />
+          <LabelSelect value={labels} onChange={onLabelsChange} used={usedLabels} />
           <button
             type="button"
             className="tm-modal__pill is-quiet"

@@ -407,6 +407,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   const [newTaskDesc, setNewTaskDesc] = useState("");
   const [newTaskAssignee, setNewTaskAssignee] = useState<number | "">("");
   const [newTaskColumn, setNewTaskColumn] = useState<ColumnKey>("todo");
+  const [newTaskLabels, setNewTaskLabels] = useState<string[]>([]);
   const [suggestion, setSuggestion] = useState<{ userId: number; reason: string } | null>(null);
   const [isSavingTask, setIsSavingTask] = useState(false);
   const [inviteModal, setInviteModal] = useState(false);
@@ -772,6 +773,29 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
     setAssignCard(null);
   };
 
+  // One save at a time, in order, so quick changes can't overtake each other.
+  const labelSaves = useRef(Promise.resolve());
+  const changeLabels = (taskId: string, labels: string[]) => {
+    if (!stackProjectId) return;
+    const projectId = stackProjectId;
+    setBoardTasks(prev =>
+      prev.map(t => (t.id === taskId ? { ...t, badges: labels.map(label => ({ label })) } : t))
+    );
+    labelSaves.current = labelSaves.current.then(async () => {
+      try {
+        await updateProjectTask({ project_id: projectId, task_id: parseInt(taskId, 10), badges: labels });
+      } catch {
+        showErrorNotification("Could not save the labels. Please try again.");
+        void loadBoard({ silent: true });
+      }
+    });
+  };
+
+  const setCommentCount = (taskId: string, comments: number) =>
+    setBoardTasks(prev => prev.map(t => (t.id === taskId ? { ...t, comments } : t)));
+
+  const usedLabels = boardTasks.flatMap(t => (t.badges ?? []).map(b => b.label));
+
   // The open task as it is on the board now, so moves and live updates show in the dialog.
   const openTask = boardTasks.find(t => t.id === checklistCard?.id);
   const openCard = openTask ? taskToCard(openTask) : checklistCard;
@@ -802,6 +826,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
 
   const openNewTask = useCallback((columnId: ColumnKey = "todo") => {
     setNewTaskAssignee("");
+    setNewTaskLabels([]);
     setSuggestion(null);
     setNewTaskColumn(columnId);
     setTaskModal(true);
@@ -818,6 +843,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         column_key: newTaskColumn,
         assignee_user_id:
           newTaskAssignee === "" ? undefined : Number(newTaskAssignee),
+        badges: newTaskLabels,
       });
       if (res.task) {
         setBoardTasks(prev => [...prev, res.task]);
@@ -867,6 +893,9 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
         assignee={newTaskAssignee}
         onAssigneeChange={setNewTaskAssignee}
+        labels={newTaskLabels}
+        onLabelsChange={setNewTaskLabels}
+        usedLabels={usedLabels}
         onSuggest={() => void applySuggestedAssignee()}
         suggestionReason={
           suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
@@ -898,6 +927,7 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
       <TaskDialog
         isOpen={checklistOpen}
         onClose={() => setChecklistOpen(false)}
+        projectId={stackProjectId}
         projectName={projectName}
         task={openCard}
         statuses={COLUMN_ORDER.map(id => ({ id, label: COLUMN_LABELS[id] }))}
@@ -906,12 +936,17 @@ const KanbanBoard = ({ picker }: KanbanBoardProps) => {
         people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
         assignee={openCard?.assignee?.user_id ?? ""}
         onAssigneeChange={userId => openCard && void assignTask(openCard.id, userId)}
+        onLabelsChange={labels => openCard && changeLabels(openCard.id, labels)}
+        usedLabels={usedLabels}
         todos={openTodos}
         isLoading={checklistLoading}
         onToggle={handleToggleTodo}
         newTodo={newTodoText}
         onNewTodoChange={setNewTodoText}
         onAddTodo={handleAddTodo}
+        myUserId={myUserId}
+        canDeleteAllComments={members.some(m => m.user_id === myUserId && m.role === "owner")}
+        onCommentCountChange={setCommentCount}
       />
 
       <BoardModal

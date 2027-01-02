@@ -366,6 +366,49 @@ describe("projects", () => {
     assert.equal(suggestion.data.suggested_user_id, owner.id);
   });
 
+  it("saves labels, tidied up", async () => {
+    const created = await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Labelled", badges: [" Feature ", "feature", "Bug"] });
+    assert.deepEqual(created.data.task.badges, [{ label: "Feature" }, { label: "Bug" }]);
+    const ids = { project_id: projectId, task_id: created.data.task.id };
+    const updated = await friend.c.post("/api/projects/task_update.php", { ...ids, badges: ["UI/UX"] });
+    assert.deepEqual(updated.data.task.badges, [{ label: "UI/UX" }]);
+    const renamed = await friend.c.post("/api/projects/task_update.php", { ...ids, title: "Renamed" });
+    assert.deepEqual(renamed.data.task.badges, [{ label: "UI/UX" }], "other edits keep the labels");
+
+    for (const badges of ["Bug", ["x".repeat(31)], [""], Array.from({ length: 11 }, (_, i) => `l${i}`)]) {
+      assert.equal((await owner.c.post("/api/projects/task_update.php", { ...ids, badges })).status, 400);
+    }
+  });
+
+  it("keeps comments within the project, and lets only the author or an owner delete them", async () => {
+    const task = (await owner.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Discuss" })).data.task;
+    const ids = { project_id: projectId, task_id: task.id };
+    const list = () => owner.c.get(`/api/projects/task_comments_list.php?project_id=${projectId}&task_id=${task.id}`);
+    const countOnBoard = async () =>
+      (await owner.c.get(`/api/projects/board.php?project_id=${projectId}`)).data.tasks.find(t => t.id === task.id).comments;
+
+    assert.equal((await outsider.c.post("/api/projects/task_comments_create.php", { ...ids, text: "hi" })).status, 403);
+    assert.equal((await outsider.c.get(`/api/projects/task_comments_list.php?project_id=${projectId}&task_id=${task.id}`)).status, 403);
+    assert.equal((await owner.c.post("/api/projects/task_comments_create.php", { ...ids, text: "   " })).status, 400);
+    assert.equal((await owner.c.post("/api/projects/task_comments_create.php", { ...ids, text: "x".repeat(2001) })).status, 400);
+
+    const mine = (await owner.c.post("/api/projects/task_comments_create.php", { ...ids, text: "First" })).data.comment;
+    const theirs = (await friend.c.post("/api/projects/task_comments_create.php", { ...ids, text: "<b>Second</b>" })).data.comment;
+    assert.equal(theirs.author.name, "Fred Friend");
+    assert.deepEqual((await list()).data.comments.map(c => c.text), ["First", "<b>Second</b>"]);
+    assert.equal(await countOnBoard(), 2);
+
+    // A comment can't be reached through someone else's project, or another task.
+    const other = (await outsider.c.post("/api/projects/create.php", { name: "Other" })).data.project.id;
+    const otherTask = (await outsider.c.post("/api/projects/task_create.php", { project_id: other, title: "x" })).data.task.id;
+    assert.equal((await outsider.c.post("/api/projects/task_comments_delete.php", { project_id: other, task_id: otherTask, comment_id: mine.id })).status, 404);
+
+    assert.equal((await friend.c.post("/api/projects/task_comments_delete.php", { ...ids, comment_id: mine.id })).status, 403);
+    assert.equal((await owner.c.post("/api/projects/task_comments_delete.php", { ...ids, comment_id: theirs.id })).status, 200);
+    assert.equal((await owner.c.post("/api/projects/task_comments_delete.php", { ...ids, comment_id: theirs.id })).status, 404);
+    assert.equal(await countOnBoard(), 1);
+  });
+
   it("lets only owners link repositories", async () => {
     const repos = [{ repo_full_name: "acme/launch", default_branch: "main" }];
     assert.equal((await friend.c.post("/api/projects/repos_config.php", { project_id: projectId, repos })).status, 403);
@@ -479,6 +522,21 @@ describe("notifications", () => {
     const mention = (await feed(lead)).notifications.find(n => n.type === "mention");
     assert.equal(mention.quote, "@Lena Lead can you check this?");
     assert.equal(mention.channelId, String(channelId));
+  });
+
+  it("tells the mentioned, the assignee and earlier commenters about a comment, once each", async () => {
+    const task = (await lead.c.post("/api/projects/task_create.php", { project_id: projectId, title: "Talk", assignee_user_id: dev.id })).data.task;
+    const say = (who, text) => who.c.post("/api/projects/task_comments_create.php", { project_id: projectId, task_id: task.id, text });
+    const about = async who => (await feed(who)).notifications.filter(n => n.task?.code === `DF-${task.id}` && n.type === "mention");
+
+    await say(lead, "How is it going?");
+    let rows = await about(dev);
+    assert.deepEqual(rows.map(n => [n.text, n.quote, n.projectId]), [["left a comment", "How is it going?", projectId]]);
+    assert.equal((await about(lead)).length, 0, "not about your own comment");
+
+    await say(dev, "@Lena Lead almost done");
+    rows = await about(lead);
+    assert.deepEqual(rows.map(n => n.text), ["mentioned you in a comment"]);
   });
 
   it("stores read state and keeps each feed private", async () => {

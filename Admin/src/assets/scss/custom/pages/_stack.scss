@@ -1690,14 +1690,11 @@ body[data-bs-theme="dark"] .tm-modal {
     align-items: center;
     gap: 8px;
     margin-top: 16px;
-  }
 
-  // Plain, so labels don't look clickable next to the two dropdowns
-  &__label {
-    padding: 0 4px;
-    font-size: 13px;
-    line-height: 28px;
-    color: $tm-gray;
+    button.tm-modal__pill svg {
+      flex-shrink: 0;
+      color: $tm-gray;
+    }
   }
 
   &__section {
@@ -1790,11 +1787,7 @@ body[data-bs-theme="dark"] .tm-modal {
     overflow-wrap: anywhere;
   }
 
-  // Below the scrolling part, so it stays in reach on a long list
   &__add {
-    flex-shrink: 0;
-    padding: 0 20px 14px;
-
     .tm-task__row {
       align-items: center;
       cursor: text;
@@ -1838,6 +1831,180 @@ body[data-bs-theme="dark"] .tm-modal {
       font-family: inherit;
       font-size: 12px;
       color: $tm-gray;
+    }
+  }
+}
+
+// ── Comments on a task ──
+.tm-modal {
+  .tm-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 6px 0 16px;
+  }
+
+  .tm-comments__empty {
+    margin: 0;
+    padding: 2px 0 16px;
+    font-size: 13px;
+    line-height: 20px;
+    color: $tm-gray;
+  }
+
+  .tm-comment {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+
+    > .tm-modal__avatar {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      font-size: 9px;
+    }
+  }
+
+  .tm-comment__main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .tm-comment__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    font-size: 13px;
+
+    b {
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: $tm-white;
+    }
+
+    time {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: $tm-gray;
+    }
+  }
+
+  button.tm-comment__delete {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 24px;
+    margin-left: auto;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: $tm-gray;
+    transition: opacity 120ms ease, color 120ms ease;
+
+    &:hover {
+      color: $tm-white;
+    }
+
+    &.is-confirming {
+      color: var(--om-red);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: var(--tm-ring);
+    }
+  }
+
+  // With a mouse it appears over its comment; on a touch screen it is always there.
+  @media (hover: hover) {
+    .tm-comment:not(:hover) button.tm-comment__delete:not(:focus-visible):not(.is-confirming) {
+      opacity: 0;
+    }
+  }
+
+  .tm-comment__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 21px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: $tm-white;
+
+    a {
+      color: inherit;
+      text-decoration: underline !important; // over the theme's plain links
+      text-underline-offset: 2px;
+    }
+  }
+
+  .tm-comment__mention {
+    font-weight: 600;
+  }
+
+  // Below the scrolling part, so it stays in reach however long the task is
+  .tm-comment-box {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 8px 12px 8px 20px;
+    border-top: 1px solid $tm-border;
+
+    .tm-modal__popover {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 16px;
+      width: 232px;
+    }
+
+    // Grows with the text where the browser supports it, then scrolls.
+    textarea {
+      field-sizing: content;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 32px;
+      max-height: 120px;
+      padding: 6px 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      font-size: 14px;
+      line-height: 20px;
+      resize: none;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        box-shadow: none;
+      }
+    }
+  }
+
+  button.tm-comment-box__send {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: $tm-white;
+
+    &:disabled {
+      color: $tm-dark-gray;
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: var(--tm-ring);
     }
   }
 }

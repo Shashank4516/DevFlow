@@ -21,8 +21,10 @@ import {
   demoProjects,
   demoRepos,
   demoStrangers,
+  demoTaskComments,
   newMessageId,
   newTodoId,
+  type DemoComment,
   type DemoMessage,
   type DemoProject,
   type DemoTask,
@@ -46,6 +48,7 @@ const dms = demoDmMessages();
 const channels = demoChannels();
 const channelMessages = demoChannelMessages();
 const projects = demoProjects();
+let taskComments = demoTaskComments();
 const pendingRequests = demoPendingRequests();
 const notifications = demoNotifications();
 const strangerStatuses: Record<string, { status: string; request_id: number | null }> = {};
@@ -225,6 +228,13 @@ const assigneeOf = (userId: number | null) => {
   };
 };
 
+const serializeComment = (comment: DemoComment) => ({
+  id: String(comment.id),
+  text: comment.text,
+  created_at: comment.created_at,
+  author: assigneeOf(comment.authorId),
+});
+
 const serializeTask = (task: DemoTask) => ({
   id: String(task.id),
   title: task.title,
@@ -232,7 +242,7 @@ const serializeTask = (task: DemoTask) => ({
   column_key: task.column,
   progress: progressOf(task),
   files: task.files,
-  comments: task.comments,
+  comments: taskComments.filter(c => c.taskId === task.id).length,
   badges: task.badges.map(label => ({ label })),
   assignee: assigneeOf(task.assignee),
 });
@@ -704,7 +714,7 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
         description: String(body?.description || ""),
         column: body?.column_key || "todo",
         assignee: body?.assignee_user_id ?? null,
-        badges: ["Task"],
+        badges: body?.badges ?? [],
         files: 0,
         comments: 0,
         todos: [],
@@ -745,7 +755,24 @@ const handleProjects = (req: DemoRequest): DemoResponse | null => {
       if ("assignee_user_id" in (body || {})) task.assignee = body.assignee_user_id;
       if (typeof body?.title === "string") task.title = body.title;
       if (typeof body?.description === "string") task.description = body.description;
+      if (Array.isArray(body?.badges)) task.badges = body.badges;
       return ok({ ok: true, task: serializeTask(task) });
+    case "/api/projects/task_comments_list.php":
+      return ok({ comments: taskComments.filter(c => c.taskId === task.id).map(serializeComment) });
+    case "/api/projects/task_comments_create.php": {
+      const comment: DemoComment = {
+        id: newId(),
+        taskId: task.id,
+        authorId: DEMO_USER_ID,
+        text: String(body?.text || "").trim(),
+        created_at: new Date().toISOString(),
+      };
+      taskComments.push(comment);
+      return ok({ comment: serializeComment(comment) });
+    }
+    case "/api/projects/task_comments_delete.php":
+      taskComments = taskComments.filter(c => c.id !== Number(body?.comment_id));
+      return ok({ ok: true });
     case "/api/projects/task_todos_list.php":
       return ok({ todos: task.todos, progress: progressOf(task) });
     case "/api/projects/task_todos_create.php": {

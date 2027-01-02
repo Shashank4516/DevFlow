@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import classnames from "classnames";
-import { differenceInMinutes, formatDistanceToNowStrict, isToday, isYesterday } from "date-fns";
+import { isToday, isYesterday } from "date-fns";
 import { Bell, Check, CheckCheck, Video } from "lucide-react";
 import { useDispatch } from "react-redux";
 
@@ -18,6 +18,7 @@ import {
   showErrorNotification,
   showSuccessNotification,
 } from "../../../helpers/notifications";
+import { shortTime } from "../../../helpers/shortTime";
 import { useProfile } from "../../../hooks";
 import {
   changeSelectedChat,
@@ -55,13 +56,6 @@ const STATUS_IDS: Record<string, string> = {
   "In Progress": "inprogress",
   Review: "review",
   Complete: "complete",
-};
-
-const shortTime = (time: string) => {
-  if (differenceInMinutes(new Date(), new Date(time)) < 1) return "now";
-  const text = formatDistanceToNowStrict(new Date(time));
-  const [amount, unit] = text.split(" ");
-  return `${amount}${unit.startsWith("mo") ? "mo" : unit.charAt(0)}`;
 };
 
 /** Days rather than "New" and "Earlier", so a row stays where it is once it's read. */
@@ -128,6 +122,14 @@ const Notifications = () => {
     dispatch(changeSelectedChat(userId));
   };
 
+  const openProject = (item: NotificationItem) => {
+    if (item.projectId != null) {
+      if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""));
+      dispatch(setStackProjectId(item.projectId));
+    }
+    dispatch(changeTab(TABS.STACK));
+  };
+
   const onOpen = (item: NotificationItem) => {
     markRead(item.id);
     switch (item.type) {
@@ -140,16 +142,14 @@ const Notifications = () => {
           dispatch(changeTab(TABS.CHAT));
           dispatch(getChannelDetails(item.channelId));
           dispatch(changeSelectedChat(item.channelId));
+        } else if (item.task) {
+          openProject(item); // A comment on a task.
         }
         break;
       case "task_assigned":
       case "review_requested":
       case "project_added":
-        if (item.projectId != null) {
-          if (item.task) requestOpenTask(item.projectId, item.task.code.replace("DF-", ""));
-          dispatch(setStackProjectId(item.projectId));
-        }
-        dispatch(changeTab(TABS.STACK));
+        openProject(item);
         break;
       case "github_push":
         dispatch(changeTab(TABS.GITHUB));

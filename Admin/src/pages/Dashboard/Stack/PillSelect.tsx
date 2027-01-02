@@ -19,6 +19,8 @@ interface PillSelectProps<T extends string | number> {
   trigger?: React.ReactNode;
   /** Placeholder for a search box above the options. Leave out for short lists. */
   searchPlaceholder?: string;
+  /** Lets a search that is not in the list be added as a new option, up to this many letters. */
+  createMaxLength?: number;
   menuWidth?: number;
 }
 
@@ -37,6 +39,7 @@ export const PillSelect = <T extends string | number>({
   onChange,
   trigger,
   searchPlaceholder,
+  createMaxLength,
   menuWidth = 232,
 }: PillSelectProps<T>) => {
   const id = useId();
@@ -55,6 +58,9 @@ export const PillSelect = <T extends string | number>({
   const isChosen = (option: SelectOption<T>) => (values ? values.includes(option.value) : option.value === value);
   const term = search.trim().toLowerCase();
   const shown = options.filter(option => option.label.toLowerCase().includes(term));
+  if (createMaxLength && term && !options.some(option => option.label.toLowerCase() === term)) {
+    shown.push({ value: search.trim() as T, label: `Create “${search.trim()}”`, media: <i className="bx bx-plus" aria-hidden="true" /> });
+  }
 
   const open = () => {
     setSearch("");
@@ -203,6 +209,7 @@ export const PillSelect = <T extends string | number>({
                 aria-label={searchPlaceholder}
                 placeholder={searchPlaceholder}
                 autoComplete="off"
+                maxLength={createMaxLength}
                 value={search}
                 onChange={event => {
                   setSearch(event.target.value);
