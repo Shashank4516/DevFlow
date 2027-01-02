@@ -22,9 +22,9 @@ const kindIn = (text: string) => {
 /** What a repository is for. Its name says it best; the description is the next best guess. */
 export const repoKind = (repo: Repo): RepoKind => kindIn(repo.name) ?? kindIn(repo.description) ?? "other";
 
-/** A repository as a bot in the shape of what it is: a laptop, a phone, a server … */
+/** A repository as one of the board's bots, with lights that say what it is: code, signal bars, a terminal … */
 export const RepoBot = ({ repo }: { repo: Repo }) => (
   <span className="gh-bot">
-    <GroupBot id={repo.id} repo={repoKind(repo)} />
+    <GroupBot repo={repoKind(repo)} />
   </span>
 );

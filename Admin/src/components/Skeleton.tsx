@@ -206,7 +206,7 @@ export const SkeletonTable = ({ label = "Loading", rows = 9, isRepos }: { label?
     {times(rows).map(i => (
       <div key={i} className={isRepos ? "gh-row gh-row--repo" : "gh-row"}>
         <div className="gh-row__main">
-          <Bone w={isRepos ? 30 : 20} h={isRepos ? 30 : 20} isRound />
+          <Bone w={isRepos ? 28 : 20} h={isRepos ? 28 : 20} isRound />
           <Bone w={`${TEXTS[i % 7] / 2}%`} />
           <span className="om-skeleton__end">
             <Bone w={64} h={8} />
