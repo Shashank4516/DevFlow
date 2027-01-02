@@ -1532,6 +1532,10 @@ body .dropdown-menu.app-menu.account-menu {
         align-items: center;
         gap: 2px;
         padding: 4px 8px 8px;
+
+        .om-composer__send {
+            margin-left: auto;
+        }
     }
 
     &__tool {
@@ -1563,33 +1567,6 @@ body .dropdown-menu.app-menu.account-menu {
             opacity: 0.4;
             cursor: not-allowed;
         }
-    }
-
-    // Only while writing, so the resting box stays quiet.
-    &__hint {
-        margin: 0 10px 0 auto;
-        font-size: 11px;
-        color: var(--om-400);
-        opacity: 0;
-        transition: opacity 120ms ease;
-
-        kbd {
-            padding: 1px 5px;
-            border: 1px solid var(--om-line);
-            border-radius: 4px;
-            background: none;
-            font-family: inherit;
-            font-size: 10px;
-            color: var(--om-500);
-        }
-
-        @media (max-width: 991.98px) {
-            visibility: hidden;
-        }
-    }
-
-    &:has(.om-composer__input:focus:not(:placeholder-shown)) &__hint {
-        opacity: 1;
     }
 
     &__reply {

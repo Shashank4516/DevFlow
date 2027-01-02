@@ -598,9 +598,6 @@ const Index = ({
             >
               <Mic size={16} />
             </button>
-            <span className="om-composer__hint" aria-hidden>
-              <kbd>Shift</kbd> <kbd>Enter</kbd> for a new line
-            </span>
             <button
               type="submit"
               className="om-composer__send"
