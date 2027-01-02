@@ -27,14 +27,10 @@
         animation: om-send-run 1s calc(var(--step) * 80ms) ease-in-out infinite;
     }
 
-    // Takes off through the corner, and comes back for the next message.
+    // Takes off and fades away, then comes back for the next message.
     &.is-launched {
         animation: om-send-launch 760ms both;
     }
-}
-
-button:has(> .om-send-dots) {
-    overflow: hidden;
 }
 
 // Eager to go: it edges forward and a wave runs to its tip.
@@ -63,27 +59,32 @@ button:has(> .om-send-dots) {
 
 @keyframes om-send-launch {
     0% {
+        opacity: 1;
         transform: none;
         animation-timing-function: ease-out;
     }
 
     // Pulls back first.
     22% {
+        opacity: 1;
         transform: translate(-14%, 14%);
         animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
     }
 
     52% {
-        transform: translate(150%, -150%);
+        opacity: 0;
+        transform: translate(110%, -110%);
         animation-timing-function: step-end;
     }
 
     53% {
-        transform: translate(-150%, 150%);
+        opacity: 0;
+        transform: translate(-60%, 60%);
         animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     100% {
+        opacity: 1;
         transform: none;
     }
 }

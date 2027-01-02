@@ -1468,10 +1468,9 @@ body .dropdown-menu.app-menu.account-menu {
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    // Quiet: the plane lights up when there is something to send, not the button.
-    background-color: #222;
+    // No background: the plane itself lights up when there is something to send.
     color: var(--om-900);
-    transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+    transition: color 160ms ease, transform 120ms ease;
 
     &:active:not(:disabled) {
         transform: scale(0.92);
@@ -1483,12 +1482,7 @@ body .dropdown-menu.app-menu.account-menu {
         height: 38px;
     }
 
-    &:hover:not(:disabled) {
-        background-color: #2e2e2e;
-    }
-
     &:disabled {
-        background-color: transparent;
         color: var(--om-400);
     }
 }
