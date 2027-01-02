@@ -1,5 +1,0 @@
-DevFlow uses work by others:
-
-Notification icons: Solar Icons by 480 Design
-Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-Changes: converted to React and resized.
