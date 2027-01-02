@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useCallback, useState } from "react";
+import { Pin, X } from "lucide-react";
 import { differenceInCalendarDays, format, isSameDay, isToday, isYesterday } from "date-fns";
 
 // hooks
@@ -21,7 +22,7 @@ import {
   settleList,
   slideListUp,
 } from "./messageAnimations";
-import PinnedBar from "./PinnedBar";
+import { messageSummary } from "./RepliedMessage";
 
 // interface
 import { MessagesTypes } from "../../../data/messages";
@@ -40,8 +41,6 @@ const formatTimeLabel = (time: string | number | Date) => {
   if (differenceInCalendarDays(new Date(), date) < 7) return format(date, "EEEE");
   return format(date, "MMM d, yyyy");
 };
-
-const pinTime = (message: MessagesTypes) => new Date(message.pinnedAt || message.time).getTime();
 
 const isNewDay = (earlier?: MessagesTypes, later?: MessagesTypes) =>
   !earlier || !later || !isSameDay(new Date(earlier.time), new Date(later.time));
@@ -86,6 +85,69 @@ const TypingIndicator = ({ user, continues }: { user: TypingUser; continues: boo
   );
 };
 
+/**
+ * One pinned message at a time, above the chat. Clicking it scrolls to that message and
+ * moves on to the next pin, so several pins cycle in place instead of stacking up.
+ */
+const PinnedBar = ({
+  messages,
+  senderName,
+  onUnpin,
+  listRef,
+}: {
+  messages: MessagesTypes[];
+  senderName: (message: MessagesTypes) => string;
+  onUnpin: (messageId: string | number) => void;
+  listRef: React.RefObject<HTMLUListElement>;
+}) => {
+  const [index, setIndex] = useState(0);
+  const current = messages[Math.min(index, messages.length - 1)];
+  const total = messages.length;
+  const position = Math.min(index, total - 1) + 1;
+  const name = senderName(current);
+
+  const jump = () => {
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `li[data-mid="${CSS.escape(String(current.mId))}"]`,
+    );
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      const bubble = row.querySelector<HTMLElement>(".om-msg__row");
+      if (bubble) {
+        bubble.classList.remove("om-pin-flash");
+        void bubble.offsetWidth;
+        bubble.classList.add("om-pin-flash");
+      }
+    }
+    setIndex(i => (i + 1) % total);
+  };
+
+  return (
+    <div className="om-pinned">
+      <button type="button" className="om-pinned__main" onClick={jump} title="Go to pinned message">
+        <Pin size={14} aria-hidden />
+        <span className="om-pinned__preview">
+          {name && <strong>{name}</strong>}
+          {messageSummary(current)}
+        </span>
+        {total > 1 && <span className="om-pinned__count">{position} of {total}</span>}
+      </button>
+      <button
+        type="button"
+        className="om-pinned__close"
+        aria-label="Unpin message"
+        title="Unpin"
+        onClick={() => {
+          onUnpin(current.mId);
+          setIndex(0);
+        }}
+      >
+        <X size={15} />
+      </button>
+    </div>
+  );
+};
+
 interface ConversationProps {
   typingUsers?: TypingUser[];
   chatUserConversations: any;
@@ -93,10 +155,6 @@ interface ConversationProps {
   onDelete: (messageId: string | number) => any;
   onTogglePin: (messageId: string | number) => void;
   onSetReplyData: (reply: null | MessagesTypes | undefined) => void;
-  /** The message being answered in the message box, if any. */
-  replyingToId?: string | number;
-  isPinListOpen: boolean;
-  onTogglePinList: (isOpen: boolean) => void;
   isChannel: boolean;
   /** The messages of this chat are on their way. */
   isLoading?: boolean;
@@ -108,9 +166,6 @@ const Conversation = ({
   onDelete,
   onTogglePin,
   onSetReplyData,
-  replyingToId,
-  isPinListOpen,
-  onTogglePinList,
   isChannel,
   isLoading,
 }: ConversationProps) => {
@@ -133,10 +188,7 @@ const Conversation = ({
       ? chatUserConversations.messages
       : [];
   const lastMessage: MessagesTypes = messages[messages.length - 1];
-  // Newest pin first.
-  const pinnedMessages: MessagesTypes[] = messages
-    .filter((message: MessagesTypes) => message.isPinned)
-    .sort((a: MessagesTypes, b: MessagesTypes) => pinTime(b) - pinTime(a));
+  const pinnedMessages = messages.filter((message: MessagesTypes) => message.isPinned);
   const pinnedSenderName = (message: MessagesTypes): string => {
     if (isMine(message)) return "You";
     if (!isChannel) return chatUserDetails?.firstName || "";
@@ -360,14 +412,14 @@ const Conversation = ({
   return (
     <>
       {/* Under the chat header, outside the scrolling messages. */}
-      <PinnedBar
-        key={chatId}
-        messages={pinnedMessages}
-        senderName={pinnedSenderName}
-        onUnpin={onTogglePin}
-        isListOpen={isPinListOpen}
-        onToggleList={onTogglePinList}
-      />
+      {pinnedMessages.length > 0 && (
+        <PinnedBar
+          messages={pinnedMessages}
+          senderName={pinnedSenderName}
+          onUnpin={onTogglePin}
+          listRef={listRef}
+        />
+      )}
       <AppSimpleBar
       scrollRef={ref}
       className="chat-conversation om-thread"
@@ -400,7 +452,6 @@ const Conversation = ({
                   previous?.meta.sender !== message.meta.sender ||
                   gapIsLong(previous, message)
                 }
-                isReplying={String(message.mId) === String(replyingToId)}
                 isLatestFromMe={index === lastMineIndex}
               />
             </React.Fragment>

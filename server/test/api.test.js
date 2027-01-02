@@ -201,31 +201,6 @@ describe("friends and messages", () => {
     assert.equal(res.status, 403);
   });
 
-  it("keeps the quoted message with a reply, and only quotes this chat", async () => {
-    const original = (await alice.c.post("/api/messages/send.php", { to_user_id: bob.id, text: "Lunch?" })).data.message;
-    const reply = await bob.c.post("/api/messages/send.php", { to_user_id: alice.id, text: "Yes", reply_to_id: original.mId });
-    assert.equal(reply.data.message.replyOf.mId, original.mId);
-    assert.equal(reply.data.message.replyOf.text, "Lunch?");
-    const last = async () => (await alice.c.get(`/api/messages/list.php?with_user_id=${bob.id}`)).data.messages.at(-1);
-    assert.equal((await last()).replyOf.meta.sender, String(alice.id));
-
-    // Pinning a reply keeps its quote.
-    const pinned = await bob.c.post("/api/messages/pin_toggle.php", { with_user_id: alice.id, message_id: reply.data.message.mId });
-    assert.equal(pinned.data.message.replyOf.text, "Lunch?");
-
-    // Deleting the original keeps the reply.
-    await alice.c.del(`/delete-message/${bob.id}/${original.mId}`);
-    assert.equal((await last()).text, "Yes");
-    assert.equal((await last()).replyOf, undefined);
-
-    // A message that is gone, or nonsense, sends without a quote.
-    for (const reply_to_id of [original.mId, "abc", -1, { a: 1 }]) {
-      const sent = await bob.c.post("/api/messages/send.php", { to_user_id: alice.id, text: "x", reply_to_id });
-      assert.equal(sent.status, 200);
-      assert.equal(sent.data.message.replyOf, undefined);
-    }
-  });
-
   it("refuses attachments that are not files uploaded here", async () => {
     const bad = await alice.c.post("/api/messages/send.php", {
       to_user_id: bob.id,
@@ -274,26 +249,6 @@ describe("friends and messages", () => {
     assert.equal(msg.data.message.meta.userData.firstName, "Bob");
     assert.equal((await carol.c.get(`/api/channels/messages_list.php?channel_id=${channelId}`)).status, 403);
     assert.equal((await carol.c.post("/api/channels/messages_send.php", { channel_id: channelId, text: "let me in" })).status, 403);
-
-    const answer = await alice.c.post("/api/channels/messages_send.php", {
-      channel_id: channelId,
-      text: "hello",
-      reply_to_id: msg.data.message.mId,
-    });
-    assert.equal(answer.data.message.replyOf.meta.userData.firstName, "Bob");
-    const thread = await bob.c.get(`/api/channels/messages_list.php?channel_id=${channelId}`);
-    assert.equal(thread.data.messages.at(-1).replyOf.text, "hi team");
-
-    // Another channel's messages cannot be quoted: that would show them to outsiders.
-    await alice.c.post("/api/channels/create.php", { name: "private", description: "", members: [bob.id] });
-    const other = (await alice.c.get("/api/channels/list.php")).data.find(c => c.name === "private");
-    const leak = await alice.c.post("/api/channels/messages_send.php", {
-      channel_id: other.id,
-      text: "look",
-      reply_to_id: msg.data.message.mId,
-    });
-    assert.equal(leak.status, 200);
-    assert.equal(leak.data.message.replyOf, undefined);
   });
 });
 

@@ -26,11 +26,7 @@ import {
   isChatPeerMuted,
   toggleMuteChatPeer,
 } from "../../../helpers/chatMute";
-import {
-  showErrorNotification,
-  showSuccessNotification,
-  showUndoNotification,
-} from "../../../helpers/notifications";
+import { showSuccessNotification } from "../../../helpers/notifications";
 import {
   getChatUserConversations as getChatUserConversationsApi,
   sendMessage as sendMessageApi,
@@ -137,12 +133,6 @@ const Index = ({ isChannel }: IndexProps) => {
   const onSetReplyData = (reply: null | MessagesTypes | undefined) => {
     setReplyData(reply);
   };
-  const [isPinListOpen, setIsPinListOpen] = useState(false);
-  // Both belong to the chat they were opened in.
-  useEffect(() => {
-    setReplyData(null);
-    setIsPinListOpen(false);
-  }, [conversationId]);
 
   const onSend = async (data: any) => {
     if (!conversationId || !myUid || !peerIdStr) return;
@@ -181,20 +171,17 @@ const Index = ({ isChannel }: IndexProps) => {
       }
 
       if (!text && attachments.length === 0) return;
-      const reply_to_id = replyData?.mId;
       if (isChannel) {
         await sendChannelMessageApi({
           channel_id: peerIdStr,
           text,
           attachments,
-          reply_to_id,
         });
       } else {
         await sendMessageApi({
           to_user_id: peerIdStr,
           text,
           attachments,
-          reply_to_id,
         });
       }
       setChatError(null);
@@ -279,44 +266,57 @@ const Index = ({ isChannel }: IndexProps) => {
     dispatch(deleteMessage(chatUserDetails.id, messageId));
   };
 
-  const conversationsRef = useRef(chatUserConversations);
-  conversationsRef.current = chatUserConversations;
-
-  /** Pins or unpins. Shown at once, and put back if the server refuses. */
-  const onTogglePinMessage = async (messageId: string | number, isUndo = false) => {
+  const onTogglePinMessage = async (messageId: string | number) => {
     if (!peerIdStr) return;
-    const isSame = (message: MessagesTypes) => String(message.mId) === String(messageId);
-    const isPinnedNow = !!conversationsRef.current?.messages?.find(isSame)?.isPinned;
-    const showPinned = (isPinned: boolean) => {
-      const open = conversationsRef.current;
-      if (openChatRef.current !== conversationId || !Array.isArray(open?.messages)) return;
-      dispatch(
-        setChatUserConversations({
-          ...open,
-          messages: open.messages.map((message: MessagesTypes) =>
-            isSame(message)
-              ? { ...message, isPinned, pinnedAt: isPinned ? new Date().toISOString() : null }
-              : message,
-          ),
-        }),
-      );
-    };
+    const existingMessages = Array.isArray(chatUserConversations?.messages)
+      ? chatUserConversations.messages
+      : [];
+    const previous = existingMessages.find(
+      (message: MessagesTypes) => String(message.mId) === String(messageId),
+    );
+    const nextPinned = !previous?.isPinned;
 
-    const willPin = isUndo || !isPinnedNow;
-    showPinned(willPin);
+    // Optimistically reflect pin state so user sees it instantly.
+    dispatch(
+      setChatUserConversations({
+        ...chatUserConversations,
+        messages: existingMessages.map((message: MessagesTypes) =>
+          String(message.mId) === String(messageId)
+            ? {
+                ...message,
+                isPinned: nextPinned,
+                pinnedAt: nextPinned ? new Date().toISOString() : null,
+              }
+            : message,
+        ),
+      }),
+    );
+
     try {
       if (isChannel) {
-        await toggleChannelMessagePinApi({ channel_id: peerIdStr, message_id: messageId });
+        await toggleChannelMessagePinApi({
+          channel_id: peerIdStr,
+          message_id: messageId,
+        });
       } else {
-        await toggleMessagePinApi({ with_user_id: peerIdStr, message_id: messageId });
-      }
-      if (!willPin) {
-        showUndoNotification("Message unpinned", () => onTogglePinMessage(messageId, true));
+        await toggleMessagePinApi({
+          with_user_id: peerIdStr,
+          message_id: messageId,
+        });
       }
       await loadMessages();
-    } catch {
-      showPinned(!willPin);
-      showErrorNotification(willPin ? "Couldn't pin the message. Try again." : "Couldn't unpin the message. Try again.");
+    } catch (e: any) {
+      // Roll back optimistic update if server rejects toggle.
+      dispatch(
+        setChatUserConversations({
+          ...chatUserConversations,
+          messages: existingMessages,
+        }),
+      );
+      const msg = e?.message || "Failed to toggle pin";
+      setChatError(msg);
+      // eslint-disable-next-line no-alert
+      alert(msg);
     }
   };
 
@@ -356,7 +356,7 @@ const Index = ({ isChannel }: IndexProps) => {
         currentUser={userProfile}
         pinnedMessages={isLoading ? NO_MESSAGES : pinnedMessages}
         isLoading={isSwitching}
-        onOpenPinned={() => setIsPinListOpen(true)}
+        onTogglePinMessage={onTogglePinMessage}
         onOpenUserDetails={onOpenUserDetails}
         onDelete={onDeleteUserMessages}
         isChannel={isChannel}
@@ -372,9 +372,6 @@ const Index = ({ isChannel }: IndexProps) => {
         onDelete={onDeleteMessage}
         onTogglePin={onTogglePinMessage}
         onSetReplyData={onSetReplyData}
-        replyingToId={replyData?.mId}
-        isPinListOpen={isPinListOpen && !isLoading}
-        onTogglePinList={setIsPinListOpen}
         isChannel={isChannel}
       />
       <ChatInputSection

@@ -8,7 +8,7 @@ const MAX_PX = 96;
 const AXIS_LOCK_PX = 10;
 
 /** Controls inside a message that should keep their own touch behaviour. */
-const IGNORE_SELECTOR = "button:not(.om-quote), a, input, textarea, select, audio, video, [role='slider'], [data-no-swipe]";
+const IGNORE_SELECTOR = "button, a, input, textarea, select, audio, video, [role='slider'], [data-no-swipe]";
 
 /**
  * WhatsApp-style swipe to reply on touch screens: drag a message to the right,

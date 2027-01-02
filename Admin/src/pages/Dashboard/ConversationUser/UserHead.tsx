@@ -32,6 +32,7 @@ import { useRedux } from "../../../hooks/index";
 // components
 import VideoCallModal from "../../../components/VideoCallModal";
 import GroupVideoCallModal from "../../../components/GroupVideoCallModal";
+import AddPinnedTabModal from "../../../components/AddPinnedTabModal";
 
 import { MessagesTypes } from "../../../data/messages";
 
@@ -112,7 +113,7 @@ const ProfileImage = ({
 
 interface MoreProps {
   onOpenUserDetails: () => void;
-  onOpenPinned: () => void;
+  onOpenPinnedTab: () => void;
   pinnedCount: number;
   onDelete: () => void;
   isArchive: boolean;
@@ -123,7 +124,7 @@ interface MoreProps {
 }
 const More = ({
   onOpenUserDetails,
-  onOpenPinned,
+  onOpenPinnedTab,
   pinnedCount,
   onDelete,
   isArchive,
@@ -146,7 +147,7 @@ const More = ({
           <Info size={15} />
           {isChannel ? "Channel info" : "Contact info"}
         </DropdownItem>
-        <DropdownItem className="app-menu__item" onClick={onOpenPinned}>
+        <DropdownItem className="app-menu__item" onClick={onOpenPinnedTab}>
           <Pin size={15} />
           Pinned messages
           {pinnedCount > 0 && <span className="app-menu__count">{pinnedCount}</span>}
@@ -200,7 +201,7 @@ interface UserHeadProps {
   chatUserDetails: any;
   currentUser: any;
   pinnedMessages: MessagesTypes[];
-  onOpenPinned: () => void;
+  onTogglePinMessage: (messageId: string | number) => void;
   onOpenUserDetails: () => void;
   onDelete: () => void;
   isChannel: boolean;
@@ -214,7 +215,7 @@ const UserHead = ({
   chatUserDetails,
   currentUser,
   pinnedMessages,
-  onOpenPinned,
+  onTogglePinMessage,
   onOpenUserDetails,
   onDelete,
   isChannel,
@@ -239,6 +240,18 @@ const UserHead = ({
   const [isOpenGroupVideoModal, setIsOpenGroupVideoModal] = useState<boolean>(false);
   const onOpenGroupVideo = () => setIsOpenGroupVideoModal(true);
   const onCloseGroupVideo = () => setIsOpenGroupVideoModal(false);
+
+  /*
+  pinned tab modal
+  */
+  const [isOpenPinnedTabModal, setIsOpenPinnedTabModal] =
+    useState<boolean>(false);
+  const onOpenPinnedTab = () => {
+    setIsOpenPinnedTabModal(true);
+  };
+  const onClosePinnedTab = () => {
+    setIsOpenPinnedTabModal(false);
+  };
 
   /*
   mobile menu chat conversation close
@@ -358,7 +371,7 @@ const UserHead = ({
           </button>
           <More
             onOpenUserDetails={onOpenUserDetails}
-            onOpenPinned={onOpenPinned}
+            onOpenPinnedTab={onOpenPinnedTab}
             pinnedCount={pinnedMessages.length}
             onDelete={onDelete}
             isArchive={chatUserDetails.isArchived}
@@ -385,6 +398,14 @@ const UserHead = ({
           channel={chatUserDetails}
           currentUser={currentUser}
           direction="outgoing"
+        />
+      )}
+      {isOpenPinnedTabModal && (
+        <AddPinnedTabModal
+          isOpen={isOpenPinnedTabModal}
+          onClose={onClosePinnedTab}
+          pinnedMessages={pinnedMessages}
+          onTogglePin={onTogglePinMessage}
         />
       )}
     </div>

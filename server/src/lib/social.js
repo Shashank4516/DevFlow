@@ -137,25 +137,6 @@ export const toMessage = (row, { receiver, read, readAt }) => {
   return message;
 };
 
-/** The id of the message being answered, or null for an ordinary message. */
-export const readReplyId = raw => {
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-};
-
-/**
- * Turns rows into messages and adds `replyOf`, the quoted original, to the replies.
- * `loadOriginals(ids)` returns the rows of those messages.
- */
-export const withReplies = async (rows, toShape, loadOriginals) => {
-  const ids = [...new Set(rows.map(row => row.reply_to_id).filter(Boolean))];
-  const originals = new Map((ids.length ? await loadOriginals(ids) : []).map(row => [row.id, toShape(row)]));
-  return rows.map(row => {
-    const replyOf = originals.get(row.reply_to_id);
-    return replyOf ? { ...toShape(row), replyOf } : toShape(row);
-  });
-};
-
 /** Chat list preview: last message of a conversation. */
 export const toLastMessage = (row, me, isGroup) => {
   if (!row?.last_created_at) return undefined;

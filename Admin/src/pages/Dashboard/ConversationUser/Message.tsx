@@ -71,8 +71,6 @@ interface MessageProps {
   isGroupStart: boolean;
   /** My newest message. In a direct chat it says whether it has been seen. */
   isLatestFromMe: boolean;
-  /** The message box is answering this message. */
-  isReplying: boolean;
 }
 
 const Message = ({
@@ -86,7 +84,6 @@ const Message = ({
   isChannel,
   isGroupStart,
   isLatestFromMe,
-  isReplying,
 }: MessageProps) => {
   const { userProfile } = useProfile();
   const sender = isFromMe ? userProfile : isChannel ? message.meta.userData : chatUserDetails;
@@ -104,12 +101,12 @@ const Message = ({
 
   const isPinned = !!message.isPinned;
   const time = formateDate(message.time, "h:mm a");
-  const onReply = () => onSetReplyData({ ...message }); // a new object each time puts the cursor back in the box
+  const onReply = () => onSetReplyData(message);
   const { rowRef, iconRef } = useSwipeToReply<HTMLDivElement, HTMLSpanElement>(onReply);
 
   return (
     <li
-      className={classnames("om-msg", { "is-start": isGroupStart, "is-pinned": isPinned, "is-replying": isReplying })}
+      className={classnames("om-msg", { "is-start": isGroupStart, "is-pinned": isPinned })}
       data-mid={message.mId}
     >
       <span className="om-msg__swipe" ref={iconRef} aria-hidden="true">
@@ -120,10 +117,7 @@ const Message = ({
           {isGroupStart ? (
             <img src={sender?.profileImage || imagePlaceholder} alt="" />
           ) : (
-            <>
-              {isPinned && <Pin className="om-msg__pin" size={12} role="img" aria-label="Pinned" />}
-              <time dateTime={new Date(message.time).toISOString()}>{formateDate(message.time, "h:mm")}</time>
-            </>
+            <time dateTime={new Date(message.time).toISOString()}>{formateDate(message.time, "h:mm")}</time>
           )}
         </div>
 
@@ -132,14 +126,20 @@ const Message = ({
             <div className="om-msg__head">
               <span className="om-msg__name">{senderName}</span>
               <time dateTime={new Date(message.time).toISOString()}>{time}</time>
-              {isPinned && <Pin className="om-msg__pin" size={12} role="img" aria-label="Pinned" />}
             </div>
           )}
-          {message.meta.isForwarded && (
+          {(isPinned || message.meta.isForwarded) && (
             <div className="om-msg__tags">
-              <span>
-                <Forward size={12} aria-hidden /> Forwarded
-              </span>
+              {isPinned && (
+                <span>
+                  <Pin size={11} aria-hidden /> Pinned
+                </span>
+              )}
+              {message.meta.isForwarded && (
+                <span>
+                  <Forward size={12} aria-hidden /> Forwarded
+                </span>
+              )}
             </div>
           )}
           {replyOf && <RepliedMessage message={replyOf} name={replyName()} />}
