@@ -6,6 +6,7 @@ import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
+import Glide from "./Glide";
 import { CallsIcon, ChatsIcon, iconPlayer, PeopleIcon } from "./NavIcons";
 import NotificationBell from "./NotificationBell";
 import { CLOSE_PEOPLE_SEARCH, OPEN_PEOPLE_SEARCH, PEOPLE_SEARCH_CHANGED } from "./peopleSearch";
@@ -86,6 +87,7 @@ const MobileNav = () => {
 
   return (
     <nav className="om-tabbar" aria-label="Main">
+      <Glide current={current} />
       {tabs.map(({ id, label, icon, unread }) => (
         <button
           key={id}
@@ -96,7 +98,7 @@ const MobileNav = () => {
           onClick={() => goTo(id)}
           {...iconPlayer}
         >
-          <span className="om-tabbar__icon">{icon}</span>
+          <span className="om-tabbar__icon" data-glide>{icon}</span>
           {label}
         </button>
       ))}

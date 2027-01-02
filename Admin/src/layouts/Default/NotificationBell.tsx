@@ -1,11 +1,5 @@
 import React from "react";
 
-/** From Phosphor Icons (MIT, © 2023 Phosphor Icons): in outline, and filled while the page is open. */
-const OUTLINE =
-  "M221.8 175.94c-5.55-9.56-13.8-36.61-13.8-71.94a80 80 0 1 0-160 0c0 35.34-8.26 62.38-13.81 71.94A16 16 0 0 0 48 200h40.81a40 40 0 0 0 78.38 0H208a16 16 0 0 0 13.8-24.06M128 216a24 24 0 0 1-22.62-16h45.24A24 24 0 0 1 128 216m-80-32c7.7-13.24 16-43.92 16-80a64 64 0 1 1 128 0c0 36.05 8.28 66.73 16 80Z";
-const FILLED =
-  "M221.8 175.94c-5.55-9.56-13.8-36.61-13.8-71.94a80 80 0 1 0-160 0c0 35.34-8.26 62.38-13.81 71.94A16 16 0 0 0 48 200h40.81a40 40 0 0 0 78.38 0H208a16 16 0 0 0 13.8-24.06M128 216a24 24 0 0 1-22.62-16h45.24A24 24 0 0 1 128 216";
-
 interface NotificationBellProps {
   /** How many notifications are unread. */
   count: number;
@@ -15,8 +9,24 @@ interface NotificationBellProps {
 /** The bell in the sidebar and in the phone's tab bar, with the number of unread notifications. */
 const NotificationBell = ({ count, isActive }: NotificationBellProps) => (
   <span className="om-bell">
-    <svg className="om-bell__icon" width={22} height={22} viewBox="0 0 256 256" fill="currentColor" aria-hidden>
-      <path d={isActive ? FILLED : OUTLINE} />
+    {/* Phosphor's bell (MIT, © 2023 Phosphor Icons), in two parts so that the clapper can swing. */}
+    <svg
+      className="om-bell__icon"
+      width={22}
+      height={22}
+      viewBox="0 0 256 256"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={16}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path className="om-bell__clapper" d="M96 192a32 32 0 0 0 64 0" />
+      <path
+        className={isActive ? "om-bell__body is-filled" : "om-bell__body"}
+        d="M56 104a72 72 0 0 1 144 0c0 35.82 8.3 64.6 14.9 76a8 8 0 0 1-6.9 12H48a8 8 0 0 1-6.88-12C47.71 168.6 56 139.81 56 104Z"
+      />
     </svg>
     {count > 0 && (
       // Keyed by the count, so that the number pops once each time it changes.

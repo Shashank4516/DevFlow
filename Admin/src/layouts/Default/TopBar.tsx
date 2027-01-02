@@ -17,6 +17,7 @@ import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import AccountMenu from "./AccountMenu";
+import Glide from "./Glide";
 import NotificationBell from "./NotificationBell";
 import { CallsIcon, ChatsIcon, GithubIcon, iconPlayer, PeopleIcon, ProjectsIcon } from "./NavIcons";
 import { OPEN_PEOPLE_SEARCH } from "./peopleSearch";
@@ -93,6 +94,7 @@ const TopBar = () => {
 
   return (
     <header className="om-rail">
+      <Glide current={activeTab} />
       <Link
         to="/dashboard"
         className="om-brand"
@@ -116,7 +118,7 @@ const TopBar = () => {
               onClick={item.onClick || (() => goTo(item.tab!))}
               {...iconPlayer}
             >
-              <span className="om-nav__icon">{item.icon}</span>
+              <span className="om-nav__icon" data-glide>{item.icon}</span>
               {item.label}
             </button>
           );
@@ -127,6 +129,7 @@ const TopBar = () => {
         <button
           type="button"
           className={classnames("om-round-btn", { "is-active": activeTab === TABS.NOTIFICATIONS })}
+          data-glide
           onClick={() => goTo(TABS.NOTIFICATIONS)}
           {...iconPlayer}
           aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}

@@ -157,6 +157,7 @@ $om-gap: 16px;
     flex: 0 0 $om-rail-w;
     flex-direction: column;
     align-items: center;
+    position: relative;
     width: $om-rail-w;
     height: 100%;
     padding: $om-gap 0;
@@ -225,10 +226,6 @@ $om-gap: 16px;
 
         &:hover {
             color: var(--om-900);
-
-            .om-nav__icon {
-                background-color: var(--om-hover);
-            }
         }
 
         &:focus-visible {
@@ -242,21 +239,17 @@ $om-gap: 16px;
 
         &.is-active {
             color: var(--om-violet);
-
-            .om-nav__icon {
-                background-color: var(--om-violet-50);
-            }
         }
     }
 
     &__icon {
+        position: relative; // above the highlight (Glide.tsx)
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 44px;
         height: 32px;
         border-radius: 8px;
-        transition: background-color 120ms ease;
     }
 }
 
@@ -281,15 +274,13 @@ $om-gap: 16px;
     border-radius: 8px;
     background: none;
     color: var(--om-500);
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: color 120ms ease;
 
     &:hover {
-        background-color: var(--om-hover);
         color: var(--om-900);
     }
 
     &.is-active {
-        background-color: var(--om-violet-50);
         color: var(--om-violet);
     }
 
@@ -454,13 +445,10 @@ $om-gap: 16px;
             width: 52px;
             height: 30px;
             border-radius: 8px;
-            transition: background-color 120ms ease;
         }
 
-        &__item:active &__icon,
         &__item.is-active &__icon {
             --om-bell-behind: color-mix(in srgb, #fff 9%, var(--om-bar));
-            background-color: var(--om-violet-50);
         }
 
         // Some chats have unread messages. How many is next to each chat.
