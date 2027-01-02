@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
-import { ArrowUp, Image as ImageIcon, Loader2, Mic, Paperclip } from "lucide-react";
+import { Image as ImageIcon, Mic, Paperclip } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../../hooks";
+import SendDots from "../../../../components/SendDots";
 import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
 // components
@@ -607,7 +608,7 @@ const Index = ({
               aria-label="Send message"
               title="Send"
             >
-              {isSending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+              <SendDots isSending={isSending} />
             </button>
           </div>
         </div>

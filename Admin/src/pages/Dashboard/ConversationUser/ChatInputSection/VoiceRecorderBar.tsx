@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import classnames from "classnames";
+import { Pause, Play, Square, Trash2 } from "lucide-react";
 
-import { ArrowUp, Loader2, Pause, Play, Square, Trash2 } from "lucide-react";
+import SendDots from "../../../../components/SendDots";
 
 export const formatVoiceClock = (seconds: number) => {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -150,7 +151,7 @@ const VoiceRecorderBar = ({
         title="Send voice message"
         aria-label="Send voice message"
       >
-        {sending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+        <SendDots isSending={sending} />
       </button>
     </div>
   );

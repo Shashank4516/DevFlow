@@ -1,0 +1,63 @@
+// The dotted arrow on the send buttons (SendDots.tsx).
+.om-send-dots {
+    display: block;
+    fill: currentColor;
+
+    circle {
+        opacity: 0.16;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: opacity 160ms ease;
+    }
+
+    // Lights up from the bottom row to the tip when there is something to send.
+    @for $row from 1 through 5 {
+        g:nth-child(#{$row}) circle {
+            --row: #{5 - $row};
+
+            transition-delay: #{(5 - $row) * 28}ms;
+        }
+    }
+
+    .is-lit {
+        opacity: 1;
+    }
+
+    button:disabled & .is-lit {
+        opacity: 0.9;
+    }
+
+    &.is-sending circle {
+        animation: om-send-run 900ms calc(var(--row) * 90ms) ease-in-out infinite;
+    }
+}
+
+@media (hover: hover) {
+    button:hover:not(:disabled) .om-send-dots:not(.is-sending) circle {
+        animation: om-send-run 420ms calc(var(--row) * 45ms) ease-in-out;
+    }
+}
+
+// A wave of small dots runs from the bottom row to the tip.
+@keyframes om-send-run {
+    40% {
+        opacity: 1;
+        transform: scale(0.45);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-send-dots circle,
+    button:hover:not(:disabled) .om-send-dots:not(.is-sending) circle {
+        transition: none;
+        animation: none;
+    }
+
+    .om-send-dots.is-sending {
+        opacity: 0.5;
+    }
+
+    .om-send-dots.is-sending circle {
+        animation: none;
+    }
+}
