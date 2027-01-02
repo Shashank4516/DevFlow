@@ -451,25 +451,25 @@ const Controls = ({
         "M",
         !micEnabled,
         onToggleMic,
-        micEnabled ? <Mic size={18} aria-hidden /> : <MicOff size={18} aria-hidden />,
+        micEnabled ? <Mic size={20} strokeWidth={1.75} aria-hidden /> : <MicOff size={20} strokeWidth={1.75} aria-hidden />,
       )}
       {toggle(
         cameraEnabled ? "Turn camera off" : "Turn camera on",
         "V",
         !cameraEnabled,
         onToggleCamera,
-        cameraEnabled ? <Video size={18} aria-hidden /> : <VideoOff size={18} aria-hidden />,
+        cameraEnabled ? <Video size={20} strokeWidth={1.75} aria-hidden /> : <VideoOff size={20} strokeWidth={1.75} aria-hidden />,
       )}
       {toggle(
         speakerMuted ? "Turn sound on" : "Turn sound off",
         "S",
         speakerMuted,
         onToggleSpeaker,
-        speakerMuted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />,
+        speakerMuted ? <VolumeX size={20} strokeWidth={1.75} aria-hidden /> : <Volume2 size={20} strokeWidth={1.75} aria-hidden />,
       )}
       {children}
       <button type="button" className="vc-btn is-end" aria-label="End call" onClick={onEnd}>
-        <PhoneOff size={17} aria-hidden /> End
+        <PhoneOff size={18} aria-hidden /> End
       </button>
     </div>
   );
@@ -743,7 +743,7 @@ const VideoCallFullScreen = (props: ViewProps) => {
           title="Back to the small window (Esc)"
           onClick={onSwitch}
         >
-          <Minimize2 size={16} aria-hidden />
+          <Minimize2 size={17} aria-hidden />
         </button>
       </header>
 
@@ -758,14 +758,14 @@ const VideoCallFullScreen = (props: ViewProps) => {
             "chat",
             "Chat",
             "C",
-            <MessageSquare size={18} aria-hidden />,
+            <MessageSquare size={20} strokeWidth={1.75} aria-hidden />,
             hasUnread && <span className="vc-btn__dot" aria-label="New messages" />,
           )}
           {panelButton(
             "people",
             "People",
             "P",
-            <Users size={18} aria-hidden />,
+            <Users size={20} strokeWidth={1.75} aria-hidden />,
             <span className="vc-btn__count">{people.length}</span>,
           )}
         </Controls>
@@ -881,7 +881,7 @@ const VideoCallWindow = (props: ViewProps) => {
           title="Open full screen"
           onClick={onSwitch}
         >
-          <Maximize2 size={15} aria-hidden />
+          <Maximize2 size={17} aria-hidden />
         </button>
       </div>
       <CallStage {...props} max={6} />

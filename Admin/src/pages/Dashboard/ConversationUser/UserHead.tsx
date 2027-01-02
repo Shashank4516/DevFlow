@@ -140,7 +140,7 @@ const More = ({
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggle}>
       <DropdownToggle tag="button" type="button" className="om-head-btn" aria-label="More options">
-        <Ellipsis size={16} />
+        <Ellipsis size={18} />
       </DropdownToggle>
       <DropdownMenu end className="app-menu">
         <DropdownItem className="app-menu__item user-profile-show" onClick={onOpenUserDetails}>
@@ -357,7 +357,7 @@ const UserHead = ({
             aria-label={isChannel ? "Group video call" : "Video call"}
             title={isChannel ? "Group video call" : "Video call"}
           >
-            <Video size={17} />
+            <Video size={20} strokeWidth={1.75} />
           </button>
           <button
             type="button"
@@ -367,7 +367,7 @@ const UserHead = ({
             aria-pressed={isFinding}
             title="Find in chat"
           >
-            <Search size={16} />
+            <Search size={18} strokeWidth={1.75} />
           </button>
           <More
             onOpenUserDetails={onOpenUserDetails}
