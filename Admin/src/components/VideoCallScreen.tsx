@@ -520,6 +520,7 @@ const ChatPanel = ({
   title,
 }: ReturnType<typeof useCallChat> & { people: VideoCallTile[]; title: string }) => {
   const [draft, setDraft] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const count = messages?.length ?? 0;
@@ -533,11 +534,14 @@ const ChatPanel = ({
     const text = draft.trim();
     if (!text) return;
     setDraft("");
+    setIsSending(true);
     try {
       await send(text);
     } catch {
       setDraft(text);
       toast.error("Could not send your message.");
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -603,7 +607,7 @@ const ChatPanel = ({
           onChange={event => setDraft(event.target.value)}
         />
         <button type="submit" className="is-send" aria-label="Send message" disabled={!draft.trim()}>
-          <SendDots />
+          <SendDots isSending={isSending} />
         </button>
         <input ref={fileRef} type="file" hidden onChange={onAttachFile} />
       </form>

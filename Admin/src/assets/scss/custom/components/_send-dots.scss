@@ -1,44 +1,85 @@
-// The dotted paper plane on the send buttons (SendDots.tsx).
+// The dotted paper plane on the send buttons (SendDots.tsx). The svg moves it about and the
+// group inside tilts it, so that the two never get in each other's way.
 .om-send-dots {
     display: block;
+    overflow: visible;
     fill: currentColor;
     pointer-events: none;
+    transition: transform 320ms var(--om-spring);
+
+    &__plane {
+        rotate: -45deg;
+        transform-box: view-box;
+        transform-origin: center;
+    }
 
     circle {
         transform-box: fill-box;
         transform-origin: center;
     }
 
+    // Something to send: it lifts its nose, then hovers.
+    button:not(:disabled) > & &__plane {
+        animation: om-send-ready 620ms var(--om-spring-loose), om-send-hover 2.4s 620ms ease-in-out infinite;
+    }
+
     &.is-sending circle {
         animation: om-send-run 1s calc(var(--step) * 80ms) ease-in-out infinite;
     }
+
+    // Takes off through the corner, and comes back for the next message.
+    &.is-launched {
+        animation: om-send-launch 760ms both;
+    }
 }
 
-// The plane leaves through the side of its button.
 button:has(> .om-send-dots) {
     overflow: hidden;
 }
 
-// Flies off and glides back in from behind.
+// Eager to go: it edges forward and a wave runs to its tip.
 @media (hover: hover) {
     button:hover:not(:disabled) > .om-send-dots:not(.is-sending) {
-        animation: om-send-fly 620ms both;
+        transform: translate(1.5px, -1.5px);
+
+        circle {
+            animation: om-send-run 420ms calc(var(--step) * 40ms) ease-in-out;
+        }
     }
 }
 
-@keyframes om-send-fly {
+@keyframes om-send-ready {
+    from {
+        rotate: 20deg;
+    }
+}
+
+@keyframes om-send-hover {
+    50% {
+        rotate: -39deg;
+        translate: 0.25px 0.35px;
+    }
+}
+
+@keyframes om-send-launch {
     0% {
         transform: none;
-        animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+        animation-timing-function: ease-out;
     }
 
-    38% {
-        transform: translateX(150%);
+    // Pulls back first.
+    22% {
+        transform: translate(-14%, 14%);
+        animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+
+    52% {
+        transform: translate(150%, -150%);
         animation-timing-function: step-end;
     }
 
-    39% {
-        transform: translateX(-150%);
+    53% {
+        transform: translate(-150%, 150%);
         animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -63,9 +104,12 @@ button:has(> .om-send-dots) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    button:hover:not(:disabled) > .om-send-dots:not(.is-sending),
-    .om-send-dots.is-sending circle {
-        animation: none;
+    .om-send-dots,
+    .om-send-dots.is-launched,
+    button > .om-send-dots .om-send-dots__plane,
+    button > .om-send-dots circle {
+        transition: none;
+        animation: none !important;
     }
 
     .om-send-dots.is-sending {
