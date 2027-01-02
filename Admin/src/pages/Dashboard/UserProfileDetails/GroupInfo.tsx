@@ -17,13 +17,17 @@ import AppSimpleBar from "../../../components/AppSimpleBar";
 import GroupBot from "../../../components/GroupBot";
 import StatusBot, { statusLook } from "../../../components/StatusBot";
 import VideoCallModal from "../../../components/VideoCallModal";
-import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
+import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
+import { DetailHeader, DetailProfile, DetailSection, Fact, PinnedList, SharedSection, ShowAll } from "./DetailCards";
+
+/** Shown before "Show all". */
+const MEMBER_LIMIT = 6;
 
 interface GroupInfoProps {
   chatUserDetails: any;
 }
 
-/** The side panel for a channel. Figma: WordSnap - Message Dashboard, 22:3320 and 22:3364. */
+/** The side panel for a group. */
 const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
   const { dispatch, useAppSelector } = useRedux();
   const { userProfile } = useProfile();
@@ -40,6 +44,7 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
   const { directMessages, favourites, archiveContacts, chatUserConversations } =
     useAppSelector(chatData);
 
+  const [showAllMembers, setShowAllMembers] = useState(false);
   const [callingMember, setCallingMember] = useState<any>(null);
 
   const allMembers: any[] = chatUserDetails.members || [];
@@ -65,7 +70,10 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
       name,
       isMe: String(member.id) === myId,
       status,
-      photo: member.profileImage || friend?.profileImage,
+      photo:
+        member.profileImage ||
+        friend?.profileImage ||
+        (String(member.id) === myId ? userProfile?.profileImage : undefined),
       presence: (status === STATUS_TYPES.AWAY && seen) || statusLook(status).label,
     };
   });
@@ -101,39 +109,39 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
           }
         />
 
-        <DetailSection title="Group detail" defaultOpen>
-          <InfoRow icon={<i className="bx bx-info-circle" />} label="Description">
-            {chatUserDetails.description || "No description yet."}
-          </InfoRow>
-          {chatUserDetails.link && (
-            <InfoRow icon={<i className="bx bx-link" />} label="Link" tone="link" copy={chatUserDetails.link}>
+        {chatUserDetails.description && <p className="om-about__note">{chatUserDetails.description}</p>}
+        {chatUserDetails.link && (
+          <dl className="om-facts">
+            <Fact label="Link" copy={chatUserDetails.link}>
               <a href={chatUserDetails.link} target="_blank" rel="noreferrer">
                 {chatUserDetails.link.replace(/^https?:\/\//, "")}
               </a>
-            </InfoRow>
-          )}
-        </DetailSection>
+            </Fact>
+          </dl>
+        )}
 
         <DetailSection title="Members" count={members.length}>
-          <ul className="ws-member-list om-member-list">
-            {members.map(member => (
-              <li key={member.id} className="ws-member-list__item">
-                <span className="ws-member-list__avatar">
-                  {member.photo ? <img src={member.photo} alt="" /> : member.name.charAt(0).toUpperCase()}
-                  <StatusBot status={member.status} isDecorative />
-                </span>
-                <span className="ws-member-list__text">
-                  <span className="ws-member-list__name">
-                    {member.name}
-                    {member.isMe && " (You)"}
+          <ul className="om-rows">
+            {(showAllMembers ? members : members.slice(0, MEMBER_LIMIT)).map(member => (
+              <li key={member.id}>
+                <div className="om-rows__main">
+                  <span className="om-rows__photo">
+                    <img src={member.photo || imagePlaceholder} alt="" />
+                    <StatusBot status={member.status} isDecorative />
                   </span>
-                  <span className="ws-member-list__presence">{member.presence}</span>
-                </span>
+                  <span className="om-rows__text">
+                    <span className="om-rows__name">
+                      {member.name}
+                      {member.isMe && <small> (You)</small>}
+                    </span>
+                    <span className="om-rows__sub">{member.presence}</span>
+                  </span>
+                </div>
                 {!member.isMe && (
-                  <span className="ws-member-list__actions">
+                  <span className="om-rows__actions">
                     <button
                       type="button"
-                      className="ws-member-list__btn"
+                      className="om-head-btn"
                       aria-label={`Video call ${member.firstName}`}
                       title="Video call"
                       onClick={() => setCallingMember({ ...member, profileImage: member.photo })}
@@ -142,25 +150,38 @@ const GroupInfo = ({ chatUserDetails }: GroupInfoProps) => {
                     </button>
                     <button
                       type="button"
-                      className="ws-member-list__btn"
+                      className="om-head-btn"
                       aria-label={`Message ${member.firstName}`}
                       title="Message"
                       onClick={() => onOpenChat(member)}
                     >
-                      <MessageSquare size={15} />
+                      <MessageSquare size={16} />
                     </button>
                   </span>
                 )}
               </li>
             ))}
           </ul>
+          {!showAllMembers && members.length > MEMBER_LIMIT && (
+            <ShowAll count={members.length} onClick={() => setShowAllMembers(true)} />
+          )}
         </DetailSection>
 
-        <DetailSection title="Pinned messages" count={pinned.length}>
-          <PinnedList messages={pinned} />
-        </DetailSection>
+        {pinned.length > 0 && (
+          <DetailSection title="Pinned messages" count={pinned.length}>
+            <PinnedList
+              messages={pinned}
+              nameOf={m =>
+                String(m.meta.sender) === myId
+                  ? "You"
+                  : members.find(member => String(member.id) === String(m.meta.sender))?.name ||
+                    [m.meta.userData?.firstName, m.meta.userData?.lastName].filter(Boolean).join(" ")
+              }
+            />
+          </DetailSection>
+        )}
 
-        <MediaSection messages={messages} />
+        <SharedSection messages={messages} />
       </AppSimpleBar>
 
       {callingMember && (

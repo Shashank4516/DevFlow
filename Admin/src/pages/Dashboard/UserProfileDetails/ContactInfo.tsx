@@ -1,5 +1,6 @@
 import React from "react";
 import { createSelector } from "reselect";
+import { Pin, PinOff } from "lucide-react";
 
 import { useRedux } from "../../../hooks/index";
 import {
@@ -9,11 +10,10 @@ import {
 } from "../../../redux/actions";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import GroupBot from "../../../components/GroupBot";
 import StatusBot, { statusLook } from "../../../components/StatusBot";
-import { DetailHeader, DetailProfile, DetailSection, InfoRow, MediaSection, PinnedList } from "./DetailCards";
+import { DetailHeader, DetailProfile, DetailSection, Fact, PinnedList, SharedSection } from "./DetailCards";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
-import emailIcon from "../../../assets/images/omega/d-sms.svg";
-import mapIcon from "../../../assets/images/omega/d-map.svg";
 
 interface ContactInfoProps {
   chatUserDetails: any;
@@ -21,7 +21,7 @@ interface ContactInfoProps {
   onToggleFavourite: () => void;
 }
 
-/** The side panel for a one-to-one chat. Same cards as a channel's ("Detail group"). */
+/** The side panel for a one-to-one chat. Same parts as a group's. */
 const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInfoProps) => {
   const { dispatch, useAppSelector } = useRedux();
   const conversation = createSelector(
@@ -45,28 +45,38 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
   const messages: any[] = chatUserConversations?.messages || [];
   const pinned = messages.filter((m: any) => m.isPinned);
 
+  const PinIcon = chatUserDetails.isFavourite ? PinOff : Pin;
+  const pinLabel = chatUserDetails.isFavourite ? "Unpin chat" : "Pin chat";
+
   return (
     <div className="om-detail">
       <DetailHeader onClose={onClose} />
       <AppSimpleBar className="ws-detail-panel om-detail__scroll">
         <DetailProfile
           name={fullName}
-          subtitle={chatUserDetails.about || statusLook(chatUserDetails.status).label}
+          subtitle={chatUserDetails.about}
           avatar={
             <>
               <img src={chatUserDetails.profileImage || imagePlaceholder} alt="" />
-              <StatusBot status={chatUserDetails.status} className="om-detail-profile__status" />
+              <StatusBot status={chatUserDetails.status} isDecorative />
             </>
+          }
+          action={
+            <button
+              type="button"
+              className="om-head-btn"
+              onClick={onToggleFavourite}
+              aria-label={pinLabel}
+              title={pinLabel}
+            >
+              <PinIcon size={16} />
+            </button>
           }
         />
 
-        <DetailSection title="Contact detail" defaultOpen>
-          <InfoRow
-            icon={<img src={emailIcon} alt="" width={16} height={16} />}
-            label="Email"
-            tone={chatUserDetails.email ? "link" : "muted"}
-            copy={chatUserDetails.email || undefined}
-          >
+        <dl className="om-facts">
+          <Fact label="Status">{statusLook(chatUserDetails.status).label}</Fact>
+          <Fact label="Email" copy={chatUserDetails.email || undefined} isMuted={!chatUserDetails.email}>
             {chatUserDetails.email ? (
               <a href={`mailto:${chatUserDetails.email}`} title={chatUserDetails.email}>
                 {chatUserDetails.email}
@@ -74,41 +84,37 @@ const ContactInfo = ({ chatUserDetails, onClose, onToggleFavourite }: ContactInf
             ) : (
               "Not shared"
             )}
-          </InfoRow>
-          {chatUserDetails.location && (
-            <InfoRow icon={<img src={mapIcon} alt="" width={16} height={16} />} label="Location">
-              {chatUserDetails.location}
-            </InfoRow>
-          )}
-          <InfoRow icon={<i className="bx bx-pulse" />} label="Status" tone="plain">
-            {statusLook(chatUserDetails.status).label}
-          </InfoRow>
-        </DetailSection>
+          </Fact>
+          {chatUserDetails.location && <Fact label="Location">{chatUserDetails.location}</Fact>}
+        </dl>
 
-        <DetailSection title="Pinned messages" count={pinned.length}>
-          <PinnedList messages={pinned} />
-        </DetailSection>
-
-        {channels.length > 0 && (
-          <DetailSection title="Groups in common" count={channels.length}>
-            <div className="ws-chip-row om-chip-row">
-              {channels.map((c: any) => (
-                <button key={c.id} type="button" className="ws-chip" onClick={() => openChannel(c.id)}>
-                  # {c.name}
-                </button>
-              ))}
-            </div>
+        {pinned.length > 0 && (
+          <DetailSection title="Pinned messages" count={pinned.length}>
+            <PinnedList
+              messages={pinned}
+              nameOf={m => (String(m.meta.sender) === String(chatUserDetails.id) ? fullName : "You")}
+            />
           </DetailSection>
         )}
 
-        <MediaSection messages={messages} />
+        {channels.length > 0 && (
+          <DetailSection title="Groups in common" count={channels.length}>
+            <ul className="om-rows">
+              {channels.map((c: any) => (
+                <li key={c.id}>
+                  <button type="button" className="om-rows__main" onClick={() => openChannel(c.id)}>
+                    <span className="om-rows__photo">
+                      <GroupBot id={c.id} />
+                    </span>
+                    <span className="om-rows__name">{c.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </DetailSection>
+        )}
 
-        <div className="om-detail__footer">
-          <button type="button" className="om-link-btn" onClick={onToggleFavourite} aria-pressed={!!chatUserDetails.isFavourite}>
-            <i className={chatUserDetails.isFavourite ? "bx bxs-pin" : "bx bx-pin"} />
-            {chatUserDetails.isFavourite ? "Unpin chat" : "Pin chat"}
-          </button>
-        </div>
+        <SharedSection messages={messages} />
       </AppSimpleBar>
     </div>
   );

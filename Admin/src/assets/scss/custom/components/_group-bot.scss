@@ -121,8 +121,8 @@ $bot-colors: (
     // On a photo: a ring in the bot's own shape cuts it out of the picture.
     .om-chatrow__avatar > &,
     .om-calls__photo > &,
-    .ws-member-list__avatar > &,
-    &.om-detail-profile__status {
+    .om-rows__photo > &,
+    .om-about__avatar > & {
         position: absolute;
         right: -5px;
         bottom: -4px;
@@ -141,15 +141,16 @@ $bot-colors: (
         }
     }
 
-    &.om-detail-profile__status {
-        right: 0;
-        bottom: 0;
-        width: 28px;
-        height: 28px;
+    .om-rows__photo > & {
+        width: 17px;
+        height: 17px;
+    }
 
-        .om-bot__zzz {
-            display: block;
-        }
+    .om-about__avatar > & {
+        right: -4px;
+        bottom: -3px;
+        width: 22px;
+        height: 22px;
     }
 }
 
