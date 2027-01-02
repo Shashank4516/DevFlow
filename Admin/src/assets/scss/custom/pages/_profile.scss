@@ -190,7 +190,7 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
         }
     }
 
-    // As big as the camera next to the photo; the two belong together.
+    // A quiet square, like the other icon buttons. Solid, so the dots don't show through.
     &__edit {
         @include om-button-reset;
         @include chat-focus;
@@ -200,12 +200,10 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
         justify-content: center;
         width: 36px;
         height: 36px;
-        border: 1px solid var(--om-field-line);
-        border-radius: 50%;
-        background-color: var(--om-raised);
-        color: var(--om-800);
-        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
-            transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        border-radius: 8px;
+        background-color: #222222;
+        color: var(--om-500);
+        transition: background-color 140ms ease, color 140ms ease;
 
         // A finger needs more room than a mouse.
         @media (hover: none) {
@@ -215,15 +213,13 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
 
         @media (hover: hover) {
             &:hover {
-                border-color: var(--df-accent);
-                background-color: var(--df-accent);
-                color: var(--df-on-accent);
-                transform: scale(1.06);
+                background-color: #2e2e2e;
+                color: var(--om-900);
             }
         }
 
         &:active {
-            transform: scale(0.94);
+            background-color: #383838;
         }
     }
 
