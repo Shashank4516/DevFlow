@@ -14,6 +14,7 @@ import Chats from "./Chats/index";
 import Calls from "./Calls/index";
 import Notifications from "./Notifications/index";
 import Stack from "./Stack/index";
+import PhoneProjects from "./Stack/PhoneProjects";
 
 const DEFAULT_WIDTH = 345;
 const MAX_WIDTH = 520;
@@ -191,7 +192,8 @@ const Leftbar = () => {
             tabId={TABS.STACK}
             role="tabpanel"
           >
-            {isDesktop && <Stack />}
+            {/* On a phone the board is here too, so that the tab bar stays in reach. */}
+            {isDesktop ? <Stack /> : activeTab === TABS.STACK && <PhoneProjects />}
           </TabPane>
         </TabContent>
       </div>

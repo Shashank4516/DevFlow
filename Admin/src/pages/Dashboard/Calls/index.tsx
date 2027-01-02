@@ -5,6 +5,7 @@ import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../hooks";
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import ProfileButton from "../../../components/ProfileButton";
 import { SkeletonRows } from "../../../components/Skeleton";
 import StatusBot, { statusLook } from "../../../components/StatusBot";
 import VideoCallModal from "../../../components/VideoCallModal";
@@ -154,6 +155,7 @@ const Index = () => {
     <div className="om-calls">
       <header className="om-panel-head">
         <h2 className="om-panel-head__title">Calls</h2>
+        <ProfileButton />
       </header>
       <div className="om-chats__tools">
         <label className="om-chats__search">

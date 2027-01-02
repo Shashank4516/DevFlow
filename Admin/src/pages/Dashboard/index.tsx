@@ -63,9 +63,10 @@ const Index = (props: IndexProps) => {
   const { activeTab: storeTab } = useAppSelector(layoutData);
   const isMobile = useIsMobile();
   const isFirstLoad = useIsFirstChatsLoad();
-  // Stack (Kanban) and GitHub are desktop-only.
-  const activeTab =
-    isMobile && (storeTab === TABS.STACK || storeTab === TABS.GITHUB) ? TABS.CHAT : storeTab;
+  // GitHub is desktop-only.
+  const activeTab = isMobile && storeTab === TABS.GITHUB ? TABS.CHAT : storeTab;
+  // On phones the board is in the left panel, like every other tab (see Leftbar).
+  const isPhoneBoard = isMobile && activeTab === TABS.STACK;
 
 
   // Profile fills the card on desktop, so no chat is open (and marked as read) behind it.
@@ -137,7 +138,7 @@ const Index = (props: IndexProps) => {
       <div
         className={classnames("user-chat", "w-100", "overflow-hidden", {
           // GitHub has no left sidebar, so its pane must stay visible on small screens.
-          "user-chat-show": selectedChat || activeTab === TABS.GITHUB,
+          "user-chat-show": (selectedChat && !isPhoneBoard) || activeTab === TABS.GITHUB,
           "user-chat--github": activeTab === TABS.GITHUB,
           "is-search-open": isSearchOpen,
           "d-none": isProfilePage,
@@ -145,7 +146,7 @@ const Index = (props: IndexProps) => {
         id="user-chat"
       >
         <div className="user-chat-overlay" id="user-chat-overlay"></div>
-        {isProfilePage ? null : activeTab === TABS.STACK ? (
+        {isProfilePage || isPhoneBoard ? null : activeTab === TABS.STACK ? (
           <div className="tm-main-wrapper">
             <KanbanBoard />
           </div>

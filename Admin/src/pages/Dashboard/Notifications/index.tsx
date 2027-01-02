@@ -5,6 +5,7 @@ import { Bell, Check, CheckCheck, Video } from "lucide-react";
 import { useDispatch } from "react-redux";
 
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import ProfileButton from "../../../components/ProfileButton";
 import { SkeletonRows } from "../../../components/Skeleton";
 import VideoCallModal from "../../../components/VideoCallModal";
 import { TABS } from "../../../constants";
@@ -295,6 +296,7 @@ const Notifications = () => {
           <CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" />
           Mark all read
         </button>
+        <ProfileButton />
       </header>
       <div className="om-notif__filters" role="group" aria-label="Show notifications">
         {FILTERS.map(({ key, label }) => (

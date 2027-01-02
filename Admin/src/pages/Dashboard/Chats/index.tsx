@@ -25,6 +25,7 @@ import { CreateChannelPostData } from "../../../redux/actions";
 
 // components
 import AppSimpleBar from "../../../components/AppSimpleBar";
+import ProfileButton from "../../../components/ProfileButton";
 import AddGroupModal from "../../../components/AddGroupModal";
 import { SkeletonRows } from "../../../components/Skeleton";
 
@@ -334,6 +335,7 @@ const Index = (props: IndexProps) => {
       <div className="om-chats">
         <header className="om-panel-head">
           <h2 className="om-panel-head__title">Chats</h2>
+          <ProfileButton />
         </header>
         <div className="om-chats__tools">
           <label className="om-chats__search">

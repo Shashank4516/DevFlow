@@ -463,20 +463,50 @@ $om-gap: 16px;
             box-shadow: 0 0 0 2px var(--om-bell-behind, var(--om-bar));
         }
 
-        &__photo {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        &__item.is-active &__photo {
-            box-shadow: 0 0 0 1.5px var(--om-violet);
-        }
     }
 
     // Typing: the keyboard needs the room.
     html[data-keyboard="open"] .om-tabbar {
         display: none;
+    }
+}
+
+// My photo at the top of each page, on phones. On desktop it is in the rail.
+.om-profile-btn {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .om-profile-btn {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        // The photo is 28px; the rest is room for a finger.
+        width: 40px;
+        height: 40px;
+        margin: -8px -6px -8px 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        -webkit-tap-highlight-color: transparent;
+
+        img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--om-violet);
+            outline-offset: -4px;
+        }
+    }
+
+    // Next to my photo, not halfway.
+    .om-panel-head > .om-notif__mark-all {
+        margin-left: auto;
     }
 }

@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import classnames from "classnames";
 
-import { useProfile, useRedux } from "../../hooks/index";
+import { useRedux } from "../../hooks/index";
 import { changeTab } from "../../redux/actions";
 import { TABS } from "../../constants/index";
 import { useNotifications } from "../../contexts/NotificationsContext";
-import avatarFallback from "../../assets/images/users/user-dummy-img.jpg";
 import Glide from "./Glide";
-import { CallsIcon, ChatsIcon, iconPlayer, PeopleIcon } from "./NavIcons";
+import { CallsIcon, ChatsIcon, iconPlayer, PeopleIcon, ProjectsIcon } from "./NavIcons";
 import NotificationBell from "./NotificationBell";
 import { CLOSE_PEOPLE_SEARCH, OPEN_PEOPLE_SEARCH, PEOPLE_SEARCH_CHANGED } from "./peopleSearch";
 
@@ -20,10 +19,12 @@ const countUnreadChats = ({ Chats }: any) => {
   return new Set(unread.map((chat: any) => String(chat.id))).size;
 };
 
-/** The phone's tab bar. Projects and GitHub need a bigger screen, so they are only in the desktop rail. */
+/**
+ * The phone's tab bar. GitHub needs a bigger screen, so it is only in the desktop rail. My profile opens
+ * from my photo at the top of each page (ProfileButton).
+ */
 const MobileNav = () => {
   const { dispatch, useAppSelector } = useRedux();
-  const { userProfile } = useProfile();
   const { unreadCount } = useNotifications();
   const activeTab = useAppSelector((state: any) => state.Layout.activeTab);
   const unreadChats = useAppSelector(countUnreadChats);
@@ -35,10 +36,6 @@ const MobileNav = () => {
     window.addEventListener(PEOPLE_SEARCH_CHANGED, onChange);
     return () => window.removeEventListener(PEOPLE_SEARCH_CHANGED, onChange);
   }, []);
-
-  const image = typeof userProfile?.profileImage === "string" ? userProfile.profileImage.trim() : "";
-  const [photo, setPhoto] = useState(image || avatarFallback);
-  useEffect(() => setPhoto(image || avatarFallback), [image]);
 
   const current = isPeopleOpen ? PEOPLE : activeTab;
   const tabs = [
@@ -54,25 +51,13 @@ const MobileNav = () => {
       ),
     },
     { id: PEOPLE, label: "People", icon: <PeopleIcon /> },
+    { id: TABS.STACK, label: "Projects", icon: <ProjectsIcon /> },
     { id: TABS.CALLS, label: "Calls", icon: <CallsIcon /> },
     {
       id: TABS.NOTIFICATIONS,
       label: "Notifications",
       unread: unreadCount,
       icon: <NotificationBell count={unreadCount} isActive={current === TABS.NOTIFICATIONS} />,
-    },
-    {
-      id: TABS.USERS,
-      label: "Profile",
-      icon: (
-        <img
-          src={photo}
-          alt=""
-          className="om-tabbar__photo"
-          onError={() => setPhoto(avatarFallback)}
-          referrerPolicy="no-referrer"
-        />
-      ),
     },
   ];
 

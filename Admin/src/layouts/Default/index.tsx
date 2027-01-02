@@ -53,9 +53,9 @@ const Index = (props: IndexProps) => {
   );
   const isMobile = useIsMobile();
 
-  // The Kanban board (Stack) and GitHub are desktop-only; fall back to Chats on small screens.
+  // GitHub is desktop-only; fall back to Chats on small screens.
   useEffect(() => {
-    if (isMobile && (activeTab === TABS.STACK || activeTab === TABS.GITHUB)) {
+    if (isMobile && activeTab === TABS.GITHUB) {
       dispatch(changeTab(TABS.CHAT));
     }
   }, [isMobile, activeTab, dispatch]);

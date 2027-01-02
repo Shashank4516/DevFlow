@@ -14,7 +14,7 @@ import {
 import classnames from "classnames";
 import { createSelector } from "reselect";
 
-import { useRedux, useProfile } from "../../../hooks";
+import { useRedux, useProfile, useIsMobile } from "../../../hooks";
 import {
   createProjectTask,
   getProjectBoard,
@@ -34,6 +34,7 @@ import { showErrorNotification } from "../../../helpers/notifications";
 import { Bone, SkeletonCards } from "../../../components/Skeleton";
 import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
 import { NewTaskComposer } from "./NewTaskComposer";
+import { PhoneBoard } from "./PhoneBoard";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
 import { TaskDialog } from "./TaskDialog";
 import { STACK_COUNTS_REFRESH, takeTaskToOpen } from "./stackEvents";
@@ -202,19 +203,25 @@ const KanbanCard = ({
         >
           DF-{card.id}
         </span>
-        <button
-          type="button"
-          className="tm-card__assignee"
-          aria-label={assignLabel}
-          title={assignLabel}
-          onPointerDown={e => e.stopPropagation()}
-          onClick={e => {
-            e.stopPropagation();
-            onOpenAssign?.(card);
-          }}
-        >
-          <PersonAvatar name={assignee?.name} image={assignee?.profileImage || undefined} />
-        </button>
+        {onOpenAssign ? (
+          <button
+            type="button"
+            className="tm-card__assignee"
+            aria-label={assignLabel}
+            title={assignLabel}
+            onPointerDown={e => e.stopPropagation()}
+            onClick={e => {
+              e.stopPropagation();
+              onOpenAssign(card);
+            }}
+          >
+            <PersonAvatar name={assignee?.name} image={assignee?.profileImage || undefined} />
+          </button>
+        ) : (
+          <span className="tm-card__assignee">
+            <PersonAvatar name={assignee?.name} image={assignee?.profileImage || undefined} />
+          </span>
+        )}
       </div>
       <h4 className="tm-card__title">
         <StatusIcon status={status} />
@@ -290,6 +297,24 @@ const DraggableKanbanCard = ({
   );
 };
 
+/** On phones a card is only tapped: dragging would get in the way of scrolling. */
+const TapCard = ({ card, status, onOpen }: { card: Card; status: ColumnKey; onOpen: (card: Card) => void }) => (
+  <div
+    className="tm-card-tap"
+    role="button"
+    tabIndex={0}
+    onClick={() => onOpen(card)}
+    onKeyDown={e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onOpen(card);
+      }
+    }}
+  >
+    <KanbanCard card={card} status={status} />
+  </div>
+);
+
 /** Uneven columns, like a real board. */
 const SKELETON_CARDS: Record<ColumnKey, number> = { todo: 3, inprogress: 2, review: 2, complete: 1 };
 
@@ -355,6 +380,7 @@ const KanbanColumn = ({
 const KanbanBoard = () => {
   const { useAppSelector } = useRedux();
   const { userProfile } = useProfile();
+  const isMobile = useIsMobile();
 
   const layoutSel = createSelector(
     (state: any) => state.Layout,
@@ -810,13 +836,132 @@ const KanbanBoard = () => {
     );
   }
 
-  if (stackProjectId == null) {
+  if (stackProjectId == null && !isMobile) {
     return (
       <div className="tm-main d-flex align-items-center justify-content-center p-4">
         <p className="text-muted text-center mb-0">
           {boardLoading ? "Loading…" : "Create or select a project in the Stack sidebar."}
         </p>
       </div>
+    );
+  }
+
+  const emptyText = searchTerm || onlyMine ? "No matching tasks" : "No tasks";
+  // The windows over the board are the same on every screen size.
+  const dialogs = (
+    <>
+      <NewTaskComposer
+        isOpen={taskModal}
+        onClose={() => setTaskModal(false)}
+        projectName={projectName}
+        title={newTaskTitle}
+        onTitleChange={setNewTaskTitle}
+        description={newTaskDesc}
+        onDescriptionChange={setNewTaskDesc}
+        statuses={COLUMN_ORDER.map(id => ({
+          id,
+          label: COLUMN_LABELS[id],
+        }))}
+        status={newTaskColumn}
+        onStatusChange={setNewTaskColumn}
+        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+        assignee={newTaskAssignee}
+        onAssigneeChange={setNewTaskAssignee}
+        onSuggest={() => void applySuggestedAssignee()}
+        suggestionReason={
+          suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
+        }
+        isBusy={isSavingTask}
+        onCreate={handleCreateTask}
+      />
+
+      <BoardModal
+        isOpen={assignModal}
+        onClose={() => setAssignModal(false)}
+        title="Assign task"
+        subtitle="Choose who is working on this."
+        submitLabel="Save"
+        canSubmit
+        isBusy={isSavingTask}
+        onSubmit={handleSaveAssign}
+      >
+        {assignCard && <div className="tm-modal__task-preview">{assignCard.title}</div>}
+        <PersonPicker
+          label="Assign to"
+          allowNone
+          people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+          value={assignSelect}
+          onChange={setAssignSelect}
+        />
+      </BoardModal>
+
+      <TaskDialog
+        isOpen={checklistOpen}
+        onClose={() => setChecklistOpen(false)}
+        projectName={projectName}
+        task={openCard}
+        statuses={COLUMN_ORDER.map(id => ({ id, label: COLUMN_LABELS[id] }))}
+        status={(openTask?.column_key ?? "todo") as ColumnKey}
+        onStatusChange={handleStatusChange}
+        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
+        assignee={openCard?.assignee?.user_id ?? ""}
+        onAssigneeChange={userId => openCard && void assignTask(openCard.id, userId)}
+        todos={openTodos}
+        isLoading={checklistLoading}
+        onToggle={handleToggleTodo}
+        newTodo={newTodoText}
+        onNewTodoChange={setNewTodoText}
+        onAddTodo={handleAddTodo}
+      />
+
+      <BoardModal
+        isOpen={completeConfirmOpen}
+        onClose={() => {
+          setCompleteConfirmOpen(false);
+          setCompleteConfirmPending(null);
+        }}
+        title="Move to Complete?"
+        submitLabel="Move anyway"
+        canSubmit
+        onSubmit={() => {
+          const p = completeConfirmPending;
+          setCompleteConfirmOpen(false);
+          setCompleteConfirmPending(null);
+          if (p) void performMoveToColumn(p.cardId, "complete");
+        }}
+      >
+        <p className="tm-modal__message" data-autofocus tabIndex={-1}>
+          Some subtasks are still open. You can finish them later.
+        </p>
+      </BoardModal>
+    </>
+  );
+
+  if (isMobile) {
+    const isWaiting = boardLoading || stackProjectId == null;
+    return (
+      <>
+        <PhoneBoard
+          columns={columns.map(({ id, label, cards }) => ({
+            id,
+            label,
+            count: isWaiting ? null : cards.length,
+            cards: isWaiting ? (
+              <SkeletonCards count={SKELETON_CARDS[id]} />
+            ) : cards.length === 0 ? (
+              <p className="tm-column__empty">{emptyText}</p>
+            ) : (
+              cards.map(card => <TapCard key={card.id} card={card} status={id} onOpen={onOpenChecklist} />)
+            ),
+          }))}
+          search={search}
+          onSearchChange={setSearch}
+          onlyMine={filterMyTasks}
+          onToggleMine={() => setFilterMyTasks(f => !f)}
+          onAddTask={openNewTask}
+        />
+        {dialogs}
+      </>
     );
   }
 
@@ -915,7 +1060,7 @@ const KanbanBoard = () => {
               key={col.id}
               col={col}
               isLoading={boardLoading}
-              emptyText={searchTerm || onlyMine ? "No matching tasks" : "No tasks"}
+              emptyText={emptyText}
               onOpen={onOpenChecklist}
               onOpenAssign={onOpenAssign}
               onAddTask={openNewTask}
@@ -931,90 +1076,7 @@ const KanbanBoard = () => {
         </DragOverlay>
       </DndContext>
 
-      <NewTaskComposer
-        isOpen={taskModal}
-        onClose={() => setTaskModal(false)}
-        projectName={projectName}
-        title={newTaskTitle}
-        onTitleChange={setNewTaskTitle}
-        description={newTaskDesc}
-        onDescriptionChange={setNewTaskDesc}
-        statuses={COLUMN_ORDER.map(id => ({
-          id,
-          label: COLUMN_LABELS[id],
-        }))}
-        status={newTaskColumn}
-        onStatusChange={setNewTaskColumn}
-        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
-        assignee={newTaskAssignee}
-        onAssigneeChange={setNewTaskAssignee}
-        onSuggest={() => void applySuggestedAssignee()}
-        suggestionReason={
-          suggestion && suggestion.userId === newTaskAssignee ? suggestion.reason : undefined
-        }
-        isBusy={isSavingTask}
-        onCreate={handleCreateTask}
-      />
-
-      <BoardModal
-        isOpen={assignModal}
-        onClose={() => setAssignModal(false)}
-        title="Assign task"
-        subtitle="Choose who is working on this."
-        submitLabel="Save"
-        canSubmit
-        isBusy={isSavingTask}
-        onSubmit={handleSaveAssign}
-      >
-        {assignCard && <div className="tm-modal__task-preview">{assignCard.title}</div>}
-        <PersonPicker
-          label="Assign to"
-          allowNone
-          people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
-          value={assignSelect}
-          onChange={setAssignSelect}
-        />
-      </BoardModal>
-
-      <TaskDialog
-        isOpen={checklistOpen}
-        onClose={() => setChecklistOpen(false)}
-        projectName={projectName}
-        task={openCard}
-        statuses={COLUMN_ORDER.map(id => ({ id, label: COLUMN_LABELS[id] }))}
-        status={(openTask?.column_key ?? "todo") as ColumnKey}
-        onStatusChange={handleStatusChange}
-        people={members.map(m => ({ id: m.user_id, name: m.name, image: m.profileImage }))}
-        assignee={openCard?.assignee?.user_id ?? ""}
-        onAssigneeChange={userId => openCard && void assignTask(openCard.id, userId)}
-        todos={openTodos}
-        isLoading={checklistLoading}
-        onToggle={handleToggleTodo}
-        newTodo={newTodoText}
-        onNewTodoChange={setNewTodoText}
-        onAddTodo={handleAddTodo}
-      />
-
-      <BoardModal
-        isOpen={completeConfirmOpen}
-        onClose={() => {
-          setCompleteConfirmOpen(false);
-          setCompleteConfirmPending(null);
-        }}
-        title="Move to Complete?"
-        submitLabel="Move anyway"
-        canSubmit
-        onSubmit={() => {
-          const p = completeConfirmPending;
-          setCompleteConfirmOpen(false);
-          setCompleteConfirmPending(null);
-          if (p) void performMoveToColumn(p.cardId, "complete");
-        }}
-      >
-        <p className="tm-modal__message" data-autofocus tabIndex={-1}>
-          Some subtasks are still open. You can finish them later.
-        </p>
-      </BoardModal>
+      {dialogs}
     </div>
   );
 };

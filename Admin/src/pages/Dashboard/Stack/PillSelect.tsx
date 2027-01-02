@@ -22,6 +22,9 @@ interface PillSelectProps<T extends string | number> {
   menuWidth?: number;
 }
 
+/** On a touch screen, focusing the search box would open the keyboard over the list. */
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
 const GAP = 4;
 const EDGE = 8;
 
@@ -91,7 +94,7 @@ export const PillSelect = <T extends string | number>({
         ? { bottom: window.innerHeight - trigger.top + GAP }
         : { top: trigger.bottom + GAP }),
     });
-    (searchRef.current ?? listRef.current)?.focus({ preventScroll: true });
+    ((!isTouch() && searchRef.current) || listRef.current)?.focus({ preventScroll: true });
     // Picking several can resize the dialog and move the pill, so the list follows it.
   }, [isOpen, menuWidth, values?.length]);
 
@@ -100,9 +103,16 @@ export const PillSelect = <T extends string | number>({
     const dismiss = (event: Event) => {
       const target = event.target as Node;
       if (popoverRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      // The phone moves the page to make room for the keyboard: not a reason to close the search.
+      if (event.type === "scroll" && isTouch() && document.activeElement === searchRef.current) return;
       setIsOpen(false);
     };
-    const onResize = () => setIsOpen(false);
+    const { innerWidth } = window;
+    const onResize = () => {
+      // Only the height changed: the phone's keyboard opened or closed.
+      if (isTouch() && window.innerWidth === innerWidth) return;
+      setIsOpen(false);
+    };
     document.addEventListener("mousedown", dismiss);
     document.addEventListener("scroll", dismiss, true);
     window.addEventListener("resize", onResize);

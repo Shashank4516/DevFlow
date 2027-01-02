@@ -1,23 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useRedux, useProfile } from "../../../hooks";
-import { createSelector } from "reselect";
+import { useProfile } from "../../../hooks";
 import {
-  createProject,
   getCategoryCounts,
   getDirectMessages,
   getProjectMembers,
   inviteProjectMember,
-  listProjects,
   type StackMember,
-  type StackProject,
 } from "../../../api";
 import { showErrorNotification, showSuccessNotification } from "../../../helpers/notifications";
 import { SkeletonLines } from "../../../components/Skeleton";
 import { BoardModal, PersonPicker } from "./BoardModal";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
-import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
-import { setStackProjectId } from "../../../redux/layout/actions";
+import { NewProjectModal } from "./NewProjectModal";
+import { useProjects } from "./useProjects";
 
 /* ── Category colour map ─────────────────────────────────── */
 const CAT_COLORS: Record<string, string> = {
@@ -51,73 +47,18 @@ const PlusIcon = () => (
 );
 
 const Stack = () => {
-  const { dispatch, useAppSelector } = useRedux();
   const { userProfile } = useProfile();
 
-  const layoutSel = createSelector(
-    (state: any) => state.Layout,
-    (l: any) => ({ stackProjectId: l.stackProjectId as number | null })
-  );
-  const { stackProjectId } = useAppSelector(layoutSel);
-
-  const [projects, setProjects] = useState<StackProject[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadErr, setLoadErr] = useState<string | null>(null);
+  const { projects, projectId: stackProjectId, isLoading, error, select, create } = useProjects();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [members, setMembers] = useState<StackMember[]>([]);
   const [modalCreate, setModalCreate] = useState(false);
   const [modalInvite, setModalInvite] = useState(false);
-  const [newName, setNewName] = useState("");
   const [inviteFriendId, setInviteFriendId] = useState<number | "">("");
   const [friends, setFriends] = useState<any[]>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const selectAfterRefreshRef = useRef<number | null>(null);
 
   const hasBackend = !!import.meta.env.VITE_BACKEND_URL;
-
-  const refreshProjects = useCallback(async () => {
-    if (!hasBackend) {
-      setLoading(false);
-      setLoadErr("Set VITE_BACKEND_URL in Admin/.env to load projects.");
-      return;
-    }
-    setLoading(true);
-    setLoadErr(null);
-    try {
-      const res = await listProjects();
-      setProjects(res.projects || []);
-    } catch (e: any) {
-      setLoadErr(typeof e === "string" ? e : "Could not load projects.");
-      setProjects([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [hasBackend]);
-
-  useEffect(() => {
-    refreshProjects();
-  }, [refreshProjects]);
-
-  useEffect(() => {
-    // A new project is selected once the refreshed list includes it. Selecting it any
-    // sooner would make the check below jump back to the first project.
-    if (selectAfterRefreshRef.current != null) {
-      const id = selectAfterRefreshRef.current;
-      if (projects.some(p => p.id === id)) {
-        selectAfterRefreshRef.current = null;
-        dispatch(setStackProjectId(id));
-      }
-      return;
-    }
-    if (!projects.length) {
-      dispatch(setStackProjectId(null));
-      return;
-    }
-    const exists = stackProjectId != null && projects.some(p => p.id === stackProjectId);
-    if (!exists) {
-      dispatch(setStackProjectId(projects[0].id));
-    }
-  }, [projects, stackProjectId, dispatch]);
 
   const refreshCountsAndMembers = useCallback(async () => {
     if (!hasBackend || stackProjectId == null) {
@@ -152,16 +93,6 @@ const Stack = () => {
     return () => window.removeEventListener(STACK_COUNTS_REFRESH, onBoardChange);
   }, [refreshCountsAndMembers]);
 
-  // Live: someone added you to a project you don't have in the list yet.
-  useEffect(() => {
-    const onChange = (e: Event) => {
-      const c = (e as CustomEvent<BoardChange>).detail || {};
-      if (c.projectId == null || !projects.some(p => p.id === c.projectId)) void refreshProjects();
-    };
-    window.addEventListener(BOARD_CHANGED, onChange);
-    return () => window.removeEventListener(BOARD_CHANGED, onChange);
-  }, [projects, refreshProjects]);
-
   const workspaceTitle = useMemo(() => {
     if (userProfile?.displayName || userProfile?.firstName) {
       return (userProfile.displayName || `${userProfile.firstName || ""} ${userProfile.lastName || ""}`).trim();
@@ -170,24 +101,6 @@ const Stack = () => {
   }, [userProfile]);
 
   const workspaceSub = userProfile?.email || "Signed in";
-
-  const handleCreate = async () => {
-    const name = newName.trim();
-    if (!name || !hasBackend) return;
-    setIsSaving(true);
-    try {
-      const res = await createProject(name);
-      setNewName("");
-      setModalCreate(false);
-      selectAfterRefreshRef.current = res.project.id;
-      await refreshProjects();
-      showSuccessNotification(`Project "${name}" created.`);
-    } catch {
-      showErrorNotification("Could not create the project. Please try again.");
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const inviteOptions = useMemo(() => {
     const memberIds = new Set(members.map(m => m.user_id));
@@ -258,16 +171,16 @@ const Stack = () => {
             <PlusIcon />
           </button>
         </div>
-        {loadErr && (
-          <p className="px-3 small text-danger mb-2">{loadErr}</p>
+        {error && (
+          <p className="px-3 small text-danger mb-2">{error}</p>
         )}
-        {loading && !projects.length && <SkeletonLines label="Loading projects" />}
+        {isLoading && !projects.length && <SkeletonLines label="Loading projects" />}
         <ul className="tm-sidebar__list">
           {projects.map(p => (
             <li
               key={p.id}
               className={`tm-sidebar__list-item ${p.id === stackProjectId ? "is-active" : ""}`}
-              onClick={() => dispatch(setStackProjectId(p.id))}
+              onClick={() => select(p.id)}
             >
               <span className="tm-sidebar__item-content">
                 <FolderIcon />
@@ -276,7 +189,7 @@ const Stack = () => {
             </li>
           ))}
         </ul>
-        {!loading && !projects.length && hasBackend && (
+        {!isLoading && !projects.length && hasBackend && (
           <p className="px-3 small text-muted">No projects yet. Click + to create one.</p>
         )}
       </div>
@@ -339,31 +252,7 @@ const Stack = () => {
         )}
       </div>
 
-      <BoardModal
-        isOpen={modalCreate}
-        onClose={() => setModalCreate(false)}
-        title="New project"
-        subtitle="A board for your team's tasks."
-        submitLabel="Create project"
-        canSubmit={!!newName.trim()}
-        isBusy={isSaving}
-        onSubmit={handleCreate}
-      >
-        <div className="tm-modal__field">
-          <label className="tm-modal__label" htmlFor="tm-project-name">
-            Project name
-          </label>
-          <input
-            id="tm-project-name"
-            data-autofocus
-            type="text"
-            placeholder="e.g. Website redesign"
-            autoComplete="off"
-            value={newName}
-            onChange={e => setNewName(e.target.value)}
-          />
-        </div>
-      </BoardModal>
+      <NewProjectModal isOpen={modalCreate} onClose={() => setModalCreate(false)} onCreate={create} />
 
       <BoardModal
         isOpen={modalInvite}
