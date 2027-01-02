@@ -3,7 +3,6 @@
 //  Design tokens from Figma spec
 // ─────────────────────────────────────────────────────────
 $tm-bg: var(--om-card);
-$tm-sidebar-bg: var(--om-bar);
 $tm-card-bg: var(--om-raised);
 $tm-border: var(--om-line);
 $tm-white: var(--om-900); // main text (the board was dark; the name is kept so rules stay readable in diffs)
@@ -22,358 +21,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
   background: $tm-bg;
   overflow: hidden;
   z-index: 1;
-}
-
-// ─────────────────────────────────────────────────────────
-//  LEFT SIDEBAR  (shown in chat-leftsidebar > TabPane)
-// ─────────────────────────────────────────────────────────
-.tm-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  height: 100%;
-  background: $tm-bg;
-  font-family: $tm-font;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: $tm-border transparent;
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: $tm-border;
-    border-radius: 3px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &__workspace {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 20px;
-    background: $tm-bg;
-  }
-
-  &__ws-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__ws-title {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.14;
-    color: $tm-white;
-  }
-
-  &__ws-sub {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.33;
-    color: $tm-gray;
-  }
-
-  &__ws-icon {
-    flex-shrink: 0;
-    opacity: 0.8;
-    cursor: pointer;
-    &:hover {
-      opacity: 1;
-    }
-  }
-
-  &__divider {
-    height: 1px;
-    background: $tm-border;
-    margin: 0;
-    flex-shrink: 0;
-  }
-
-  &__section {
-    padding: 16px 20px 8px;
-  }
-
-  &__section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  &__section-title {
-    font-size: 14px;
-    font-weight: 400;
-    color: $tm-dark-gray;
-    letter-spacing: -0.02em;
-  }
-
-  &__icon-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    color: $tm-gray;
-    display: flex;
-    align-items: center;
-    &:hover {
-      color: $tm-white;
-    }
-  }
-
-  // Projects list
-  &__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__list-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 4px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.15s;
-    color: $tm-gray;
-    &:hover {
-      background: rgba(var(--om-ink-rgb), 0.04);
-      color: $tm-white;
-    }
-    &.is-active {
-      color: $tm-white;
-    }
-  }
-
-  &__item-content {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__item-label {
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__chevron {
-    flex-shrink: 0;
-    color: $tm-gray;
-    display: flex;
-    align-items: center;
-    transition: transform 0.2s;
-    &.is-open {
-      transform: rotate(90deg);
-    }
-  }
-
-  // Sub-list — tree “lineings” (spine + rounded elbows per Figma-style explorer)
-  &__sub-list {
-    list-style: none;
-    padding: 4px 0 8px 20px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: relative;
-
-    // Short vertical from parent row into first child connector
-    &::before {
-      content: "";
-      position: absolute;
-      left: 5px;
-      top: -6px;
-      width: 1px;
-      height: 10px;
-      background: $tm-border;
-      border-radius: 1px;
-      opacity: 0.85;
-    }
-  }
-
-  &__sub-item {
-    position: relative;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    padding: 6px 12px;
-    border-radius: 6px;
-    color: $tm-gray;
-    cursor: pointer;
-    transition: background 0.15s;
-
-    // Rounded elbow: vertical (top half of row) + horizontal branch with smooth corner
-    &::before {
-      content: "";
-      position: absolute;
-      left: -15px;
-      top: 0;
-      width: 14px;
-      height: 50%;
-      border-left: 1px solid $tm-border;
-      border-bottom: 1px solid $tm-border;
-      border-bottom-left-radius: 7px;
-      box-sizing: border-box;
-      pointer-events: none;
-      opacity: 0.85;
-    }
-
-    // Meet the parent stub (`sub-list::before`) for a continuous spine
-    &:first-child::before {
-      top: -6px;
-      height: calc(50% + 6px);
-    }
-
-    // Spine continues below midpoint for all but the last row
-    &:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      left: -15px;
-      top: 50%;
-      bottom: 0;
-      width: 1px;
-      background: $tm-border;
-      pointer-events: none;
-      opacity: 0.85;
-    }
-
-    &:hover {
-      background: rgba(var(--om-ink-rgb), 0.04);
-      color: $tm-white;
-    }
-    &.is-active {
-      background: rgba(var(--om-ink-rgb), 0.08);
-      color: $tm-white;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-  }
-
-  // Categories
-  &__cat-list {
-    list-style: none;
-    padding: 0 8px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  &__cat-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__cat-content {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-
-  &__cat-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  &__cat-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: $tm-gray;
-    letter-spacing: -0.02em;
-  }
-
-  &__cat-count {
-    font-size: 12px;
-    font-weight: 400;
-    color: $tm-gray;
-    letter-spacing: -0.02em;
-  }
-
-  // Messages
-  &__msg-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  &__msg-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 600;
-    color: $tm-white;
-    flex-shrink: 0;
-    position: relative;
-    &::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22bd73;
-      border: 2px solid $tm-bg;
-    }
-  }
-
-  &__msg-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__msg-name {
-    font-size: 14px;
-    font-weight: 500;
-    color: $tm-gray;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__msg-role {
-    font-size: 12px;
-    font-weight: 400;
-    color: #5c5c5c;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
 // ─────────────────────────────────────────────────────────
@@ -435,6 +82,58 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 
   svg {
     flex-shrink: 0;
+  }
+}
+
+// The project's name, as a menu
+.tm-picker {
+  margin: 0;
+
+  &.tm-pills.is-quiet {
+    margin-left: -8px;
+  }
+
+  // Lines up after the breadcrumb's arrow
+  .tm-breadcrumb &.tm-pills.is-quiet {
+    margin-left: -4px;
+  }
+
+  .tm-modal__popover {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  // New project stays in reach under a long list.
+  .tm-modal__option:last-child {
+    position: sticky;
+    bottom: -4px;
+    margin: 4px -4px -4px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--om-line);
+    border-radius: 0;
+    background: var(--om-raised);
+
+    &.is-active {
+      background: color-mix(in srgb, rgb(var(--om-ink-rgb)) 7%, var(--om-raised));
+    }
+  }
+}
+
+// Instead of a board, before the first project
+.tm-none {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  font-size: 14px;
+  text-align: center;
+  color: $tm-gray;
+
+  p {
+    margin: 0;
   }
 }
 
@@ -927,21 +626,14 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
     min-height: 0;
     font-family: $tm-font;
 
-    &__project {
-      min-width: 0;
-      margin: 0 0 0 -8px;
+    .tm-picker button.tm-modal__pill {
+      height: 36px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
 
-      &.tm-pills.is-quiet button.tm-modal__pill {
-        max-width: 100%;
-        height: 36px;
-        font-size: 16px;
-        letter-spacing: -0.02em;
-      }
-
-      .tm-modal__option {
-        padding: 10px 8px;
-        font-weight: 500;
-      }
+    .tm-picker .tm-modal__option {
+      padding-block: 10px;
     }
 
     &__new {
@@ -1009,21 +701,6 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
       .tm-card__title {
         font-size: 15px;
         line-height: 21px;
-      }
-    }
-
-    &__none {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 48px 24px;
-      font-size: 14px;
-      text-align: center;
-      color: $tm-gray;
-
-      p {
-        margin: 0;
       }
     }
   }
@@ -1517,6 +1194,141 @@ $tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
 body[data-bs-theme="dark"] .tm-modal {
   --tm-field-bg: rgba(255, 255, 255, 0.03);
   --tm-line: rgba(255, 255, 255, 0.12);
+}
+
+// ── Linked repositories ───────────────────────────────────
+.tm-links {
+  .tm-modal__subtitle {
+    white-space: normal;
+  }
+
+  &__list {
+    margin-bottom: 20px !important; // over .tm-modal ul
+    border: 1px solid var(--tm-line);
+    border-radius: 8px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 8px 0 12px;
+
+    & + & {
+      border-top: 1px solid var(--tm-line);
+    }
+
+    .om-head-btn {
+      display: inline-flex;
+      color: $tm-gray;
+
+      &:hover {
+        color: $tm-white;
+      }
+    }
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Plain text until it is used
+  &__branch {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    width: 128px;
+    height: 28px;
+    margin: 0;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: $tm-gray;
+    cursor: text;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus-within {
+      background: rgba(var(--om-ink-rgb), 0.07);
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    input[type="text"] {
+      flex: 1 1 auto;
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      font-size: 13px;
+      color: inherit;
+
+      &:focus-visible {
+        box-shadow: none;
+        color: $tm-white;
+      }
+    }
+  }
+
+  &__connect {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $tm-white;
+
+    &:hover {
+      color: $tm-white;
+      text-decoration: underline;
+    }
+  }
+
+  &__search svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    color: $tm-dark-gray;
+    transform: translateY(-50%);
+  }
+
+  .tm-modal__people {
+    max-height: 176px;
+  }
+
+  button.tm-links__add {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 6px;
+
+    > svg {
+      flex-shrink: 0;
+      color: $tm-gray;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: 0;
+      background: rgba(var(--om-ink-rgb), 0.07);
+    }
+  }
 }
 
 @keyframes tm-popover-in {

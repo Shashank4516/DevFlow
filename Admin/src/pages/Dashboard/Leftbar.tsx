@@ -13,7 +13,6 @@ import Profile from "./Profile/index";
 import Chats from "./Chats/index";
 import Calls from "./Calls/index";
 import Notifications from "./Notifications/index";
-import Stack from "./Stack/index";
 import PhoneProjects from "./Stack/PhoneProjects";
 
 const DEFAULT_WIDTH = 345;
@@ -67,7 +66,7 @@ const Leftbar = () => {
   // Inside your component
   const { activeTab} = useAppSelector(errorData);
 
-  const hideSidebar = activeTab === TABS.GITHUB;
+  
 
   /*
   drag the right edge to resize the column, on the Notifications tab
@@ -86,6 +85,9 @@ const Leftbar = () => {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  // GitHub and the desktop board use the full width.
+  const hideSidebar = activeTab === TABS.GITHUB || (activeTab === TABS.STACK && isDesktop);
 
   const isResizable = activeTab === TABS.NOTIFICATIONS && isDesktop;
   // Re-checked on every render, so that a smaller window always leaves the chat room.
@@ -126,7 +128,7 @@ const Leftbar = () => {
 
   return (
     <>
-      {/* start chat-leftsidebar — hidden on GitHub tab so the code workspace uses full width */}
+      {/* start chat-leftsidebar — hidden where the page uses the full width */}
       <div
         ref={sidebarRef}
         className={classnames("chat-leftsidebar", hideSidebar && "d-none", {
@@ -192,8 +194,8 @@ const Leftbar = () => {
             tabId={TABS.STACK}
             role="tabpanel"
           >
-            {/* On a phone the board is here too, so that the tab bar stays in reach. */}
-            {isDesktop ? <Stack /> : activeTab === TABS.STACK && <PhoneProjects />}
+            {/* Phones only, so that the tab bar stays in reach. */}
+            {!isDesktop && activeTab === TABS.STACK && <PhoneProjects />}
           </TabPane>
         </TabContent>
       </div>

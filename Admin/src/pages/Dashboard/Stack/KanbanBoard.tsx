@@ -12,6 +12,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import classnames from "classnames";
+import { UserPlus } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useRedux, useProfile, useIsMobile } from "../../../hooks";
@@ -33,6 +34,7 @@ import {
 import { showErrorNotification } from "../../../helpers/notifications";
 import { Bone, SkeletonCards } from "../../../components/Skeleton";
 import { BoardModal, PersonAvatar, PersonPicker } from "./BoardModal";
+import { InviteModal } from "./InviteModal";
 import { NewTaskComposer } from "./NewTaskComposer";
 import { PhoneBoard } from "./PhoneBoard";
 import { ProgressRing, StatusIcon } from "./StatusIcon";
@@ -377,7 +379,12 @@ const KanbanColumn = ({
 };
 
 /* ─── Main KanbanBoard ────────────────────────────────────── */
-const KanbanBoard = () => {
+interface KanbanBoardProps {
+  /** Desktop: the open project's name, as a menu of projects. */
+  picker?: React.ReactNode;
+}
+
+const KanbanBoard = ({ picker }: KanbanBoardProps) => {
   const { useAppSelector } = useRedux();
   const { userProfile } = useProfile();
   const isMobile = useIsMobile();
@@ -402,6 +409,7 @@ const KanbanBoard = () => {
   const [newTaskColumn, setNewTaskColumn] = useState<ColumnKey>("todo");
   const [suggestion, setSuggestion] = useState<{ userId: number; reason: string } | null>(null);
   const [isSavingTask, setIsSavingTask] = useState(false);
+  const [inviteModal, setInviteModal] = useState(false);
   const [assignModal, setAssignModal] = useState(false);
   const [assignCard, setAssignCard] = useState<Card | null>(null);
   const [assignSelect, setAssignSelect] = useState<number | "">("");
@@ -836,17 +844,9 @@ const KanbanBoard = () => {
     );
   }
 
-  if (stackProjectId == null && !isMobile) {
-    return (
-      <div className="tm-main d-flex align-items-center justify-content-center p-4">
-        <p className="text-muted text-center mb-0">
-          {boardLoading ? "Loading…" : "Create or select a project in the Stack sidebar."}
-        </p>
-      </div>
-    );
-  }
-
   const emptyText = searchTerm || onlyMine ? "No matching tasks" : "No tasks";
+  // No project yet: the list is still on its way.
+  const isWaiting = boardLoading || stackProjectId == null;
   // The windows over the board are the same on every screen size.
   const dialogs = (
     <>
@@ -938,7 +938,6 @@ const KanbanBoard = () => {
   );
 
   if (isMobile) {
-    const isWaiting = boardLoading || stackProjectId == null;
     return (
       <>
         <PhoneBoard
@@ -967,11 +966,20 @@ const KanbanBoard = () => {
 
   return (
     <div className="tm-main">
+      {stackProjectId != null && (
+        <InviteModal
+          isOpen={inviteModal}
+          onClose={() => setInviteModal(false)}
+          projectId={stackProjectId}
+          members={members}
+          onInvited={() => window.dispatchEvent(new Event(STACK_COUNTS_REFRESH))}
+        />
+      )}
       <div className="tm-topbar">
         <nav className="tm-breadcrumb" aria-label="Breadcrumb">
           <span className="tm-breadcrumb__item tm-breadcrumb__item--muted">Projects</span>
           <ChevronRightSm />
-          <h1 className="tm-breadcrumb__item">{projectName || (boardLoading ? <Bone w={120} h={12} /> : "…")}</h1>
+          {picker || <h1 className="tm-breadcrumb__item">{projectName || <Bone w={120} h={12} />}</h1>}
         </nav>
         <div className="tm-topbar__right">
           <div className="tm-avatar-group">
@@ -1005,6 +1013,16 @@ const KanbanBoard = () => {
               </span>
             )}
           </div>
+          <button
+            type="button"
+            className="om-head-btn"
+            aria-label="Add teammate"
+            title="Add teammate"
+            disabled={stackProjectId == null}
+            onClick={() => setInviteModal(true)}
+          >
+            <UserPlus size={16} aria-hidden />
+          </button>
           <button type="button" className="tm-btn-primary" onClick={() => openNewTask()}>
             <PlusIcon size={14} />
             <span>New task</span>
@@ -1059,7 +1077,7 @@ const KanbanBoard = () => {
             <KanbanColumn
               key={col.id}
               col={col}
-              isLoading={boardLoading}
+              isLoading={isWaiting}
               emptyText={emptyText}
               onOpen={onOpenChecklist}
               onOpenAssign={onOpenAssign}

@@ -11,6 +11,7 @@ interface BoardModalProps {
   canSubmit: boolean;
   isBusy?: boolean;
   onSubmit: () => void;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export const BoardModal = ({
   canSubmit,
   isBusy,
   onSubmit,
+  className,
   children,
 }: BoardModalProps) => {
   const formRef = useRef<HTMLFormElement>(null);
@@ -37,7 +39,7 @@ export const BoardModal = ({
       onOpened={() =>
         formRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus()
       }
-      className="tm-modal"
+      className={classnames("tm-modal", className)}
       contentClassName="tm-modal__card"
     >
       <form

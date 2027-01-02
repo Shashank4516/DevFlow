@@ -13,7 +13,7 @@ import Leftbar from "./Leftbar";
 import ConversationUser from "./ConversationUser/index";
 import UserProfileDetails from "./UserProfileDetails/index";
 import Welcome from "./ConversationUser/Welcome";
-import KanbanBoard from "./Stack/KanbanBoard";
+import DesktopProjects from "./Stack/DesktopProjects";
 import Github from "./Github/index";
 import VideoCallModal from "../../components/VideoCallModal";
 import GroupVideoCallModal from "../../components/GroupVideoCallModal";
@@ -148,7 +148,7 @@ const Index = (props: IndexProps) => {
         <div className="user-chat-overlay" id="user-chat-overlay"></div>
         {isProfilePage || isPhoneBoard ? null : activeTab === TABS.STACK ? (
           <div className="tm-main-wrapper">
-            <KanbanBoard />
+            <DesktopProjects />
           </div>
         ) : activeTab === TABS.GITHUB ? (
           <Github />

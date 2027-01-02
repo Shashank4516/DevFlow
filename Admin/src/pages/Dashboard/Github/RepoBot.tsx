@@ -20,10 +20,10 @@ const kindIn = (text: string) => {
 };
 
 /** What a repository is for. Its name says it best; the description is the next best guess. */
-export const repoKind = (repo: Repo): RepoKind => kindIn(repo.name) ?? kindIn(repo.description) ?? "other";
+export const repoKind = (repo: Pick<Repo, "name" | "description">): RepoKind => kindIn(repo.name) ?? kindIn(repo.description) ?? "other";
 
 /** A repository as one of the board's bots, with lights that say what it is: code, signal bars, a terminal … */
-export const RepoBot = ({ repo }: { repo: Repo }) => (
+export const RepoBot = ({ repo }: { repo: Pick<Repo, "name" | "description"> }) => (
   <span className="gh-bot">
     <GroupBot repo={repoKind(repo)} />
   </span>

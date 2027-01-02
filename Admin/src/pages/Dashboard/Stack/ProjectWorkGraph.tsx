@@ -1,16 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Form, Input, Modal, ModalBody, ModalHeader } from "reactstrap";
 import { useSelector } from "react-redux";
 import GitHubMark from "../../../components/GitHubMark";
 import { createSelector } from "reselect";
 
 import config from "../../../config";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
-import {
-  getProjectReposConfig,
-  saveProjectReposConfig,
-  type ProjectRepoLink,
-} from "../../../api";
+import { getProjectReposConfig, type ProjectRepoLink } from "../../../api";
+import { RepoLinksModal } from "./RepoLinksModal";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL as string) || config.API_URL;
 const GITHUB_OAUTH = `${BACKEND.replace(/\/$/, "")}/auth/github/index.php`;
@@ -19,8 +15,6 @@ const githubSel = createSelector(
   (state: { Github?: { connected: boolean; username: string | null } }) => state.Github,
   (g) => ({ connected: g?.connected, username: g?.username })
 );
-
-type GhRepo = { full_name: string; default_branch: string };
 
 type Props = { projectId: number | null };
 
@@ -76,111 +70,6 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
   const githubLinked = !!githubOk || !!reduxGitHub;
 
   const [modal, setModal] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [formRepos, setFormRepos] = useState<ProjectRepoLink[]>([]);
-  const [ghPick, setGhPick] = useState("");
-  const [ghBranch, setGhBranch] = useState("main");
-  const [ghOptions, setGhOptions] = useState<GhRepo[]>([]);
-  const [manualRepo, setManualRepo] = useState("");
-  const [manualBranch, setManualBranch] = useState("main");
-
-  const openModal = useCallback(() => {
-    if (projectId == null) return;
-    setFormRepos(
-      (repos as ProjectRepoLink[]).map((r, i) => ({
-        id: r.id,
-        repo_full_name: r.repo_full_name,
-        default_branch: r.default_branch,
-        sort_order: i,
-      }))
-    );
-    setGhPick("");
-    setGhBranch("main");
-    if (githubLinked) {
-      fetch(`${BACKEND.replace(/\/$/, "")}/api/github/repos.php`, { credentials: "include" })
-        .then(r => r.json())
-        .then(j => {
-          const list = (j.repos as GhRepo[]) || [];
-          setGhOptions(Array.isArray(list) ? list : []);
-        })
-        .catch(() => setGhOptions([]));
-    }
-    setModal(true);
-  }, [githubLinked, projectId, repos]);
-
-  const saveLinks = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (projectId == null) return;
-      setSaving(true);
-      try {
-        const payload = {
-          project_id: projectId,
-          repos: formRepos.map(r => ({
-            repo_full_name: r.repo_full_name.trim(),
-            default_branch: r.default_branch || "main",
-          })),
-        };
-        const saved = await saveProjectReposConfig(payload);
-        setData(prev => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            repos: saved?.repos || prev.repos,
-          };
-        });
-        setModal(false);
-        await load();
-      } catch (e: any) {
-        setErr(e?.message || "Couldn’t save repositories.");
-      } finally {
-        setSaving(false);
-      }
-    },
-    [projectId, formRepos, load]
-  );
-
-  const addPicked = () => {
-    if (!ghPick) return;
-    if (formRepos.some(r => r.repo_full_name === ghPick)) return;
-    const g = ghOptions.find(x => x.full_name === ghPick);
-    setFormRepos([
-      ...formRepos,
-      {
-        id: -1,
-        repo_full_name: ghPick,
-        default_branch: g?.default_branch || ghBranch,
-      },
-    ]);
-    setGhPick("");
-  };
-
-  const addManual = () => {
-    const repo = manualRepo.trim();
-    if (!repo) return;
-    if (formRepos.some(r => r.repo_full_name === repo)) return;
-    setFormRepos([
-      ...formRepos,
-      {
-        id: -1,
-        repo_full_name: repo,
-        default_branch: manualBranch.trim() || "main",
-      },
-    ]);
-    setManualRepo("");
-    setManualBranch("main");
-  };
-
-  const removeAt = (idx: number) => {
-    setFormRepos(formRepos.filter((_, i) => i !== idx));
-  };
-
-  const updateRow = (idx: number, patch: Partial<ProjectRepoLink>) => {
-    setFormRepos(
-      formRepos.map((r, i) => (i === idx ? { ...r, ...patch } : r))
-    );
-  };
-
   if (projectId == null) {
     return null;
   }
@@ -203,126 +92,29 @@ const ProjectWorkGraph = ({ projectId }: Props) => {
           className="tm-tool-btn is-quiet"
           title={repos.map(r => r.repo_full_name).join("\n")}
           disabled={!canEdit}
-          onClick={openModal}
+          onClick={() => setModal(true)}
         >
           <GitHubMark />
           <span>{repos[0].repo_full_name}</span>
           {repos.length > 1 && <span className="tm-repos__more">+{repos.length - 1}</span>}
         </button>
       ) : data && canEdit ? (
-        <button type="button" className="tm-tool-btn is-quiet" onClick={openModal}>
+        <button type="button" className="tm-tool-btn is-quiet" onClick={() => setModal(true)}>
           <GitHubMark />
           <span>Link a repository</span>
         </button>
       ) : null}
 
-      <Modal isOpen={modal} toggle={() => setModal(false)} size="lg" centered>
-        <ModalHeader toggle={() => setModal(false)}>Repositories for this project</ModalHeader>
-        <ModalBody>
-          <p className="text-muted small">
-            Put a task ID such as DF-12 in a commit message or PR title and the card moves by itself.
-          </p>
-          {!githubLinked && (
-            <p className="text-muted small">
-              Connect{" "}
-              <a href={GITHUB_OAUTH} target="_blank" rel="noreferrer">
-                GitHub
-              </a>{" "}
-              to list your repositories.
-            </p>
-          )}
-
-          <Form onSubmit={saveLinks}>
-            {formRepos.map((r, idx) => (
-              <div key={idx} className="d-flex gap-2 align-items-end mb-2">
-                <div className="flex-grow-1">
-                  <div className="text-muted small mb-1">Repository</div>
-                  <Input
-                    value={r.repo_full_name}
-                    onChange={e => updateRow(idx, { repo_full_name: e.target.value })}
-                    placeholder="org/name"
-                    required
-                  />
-                </div>
-                <div style={{ minWidth: 120 }}>
-                  <div className="text-muted small mb-1">Branch</div>
-                  <Input
-                    value={r.default_branch}
-                    onChange={e => updateRow(idx, { default_branch: e.target.value })}
-                    placeholder="main"
-                  />
-                </div>
-                <Button
-                  type="button"
-                  color="link"
-                  className="text-danger text-decoration-none"
-                  onClick={() => removeAt(idx)}
-                >
-                  Remove
-                </Button>
-              </div>
-            ))}
-
-            {githubLinked && ghOptions.length > 0 && (
-              <div className="d-flex flex-wrap gap-2 align-items-end border-top border-secondary pt-3 mt-2">
-                <div className="flex-grow-1" style={{ minWidth: 200 }}>
-                  <div className="text-muted small mb-1">Add from your GitHub</div>
-                  <Input
-                    type="select"
-                    value={ghPick}
-                    onChange={e => {
-                      setGhPick(e.target.value);
-                      const g = ghOptions.find(x => x.full_name === e.target.value);
-                      if (g) setGhBranch(g.default_branch);
-                    }}
-                  >
-                    <option value="">Choose repository…</option>
-                    {ghOptions.map(g => (
-                      <option key={g.full_name} value={g.full_name}>
-                        {g.full_name}
-                      </option>
-                    ))}
-                  </Input>
-                </div>
-                <Button type="button" color="secondary" onClick={addPicked} disabled={!ghPick}>
-                  Add
-                </Button>
-              </div>
-            )}
-
-            <div className="d-flex flex-wrap gap-2 align-items-end border-top border-secondary pt-3 mt-2">
-              <div className="flex-grow-1" style={{ minWidth: 220 }}>
-                <div className="text-muted small mb-1">Add repository manually</div>
-                <Input
-                  value={manualRepo}
-                  onChange={e => setManualRepo(e.target.value)}
-                  placeholder="org/name"
-                />
-              </div>
-              <div style={{ minWidth: 140 }}>
-                <div className="text-muted small mb-1">Branch</div>
-                <Input
-                  value={manualBranch}
-                  onChange={e => setManualBranch(e.target.value)}
-                  placeholder="main"
-                />
-              </div>
-              <Button type="button" color="secondary" onClick={addManual} disabled={!manualRepo.trim()}>
-                Add manual
-              </Button>
-            </div>
-
-            <div className="d-flex justify-content-end gap-2 mt-3">
-              <Button type="button" color="light" onClick={() => setModal(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" color="primary" disabled={saving}>
-                {saving ? "Saving…" : "Save"}
-              </Button>
-            </div>
-          </Form>
-        </ModalBody>
-      </Modal>
+      <RepoLinksModal
+        isOpen={modal}
+        onClose={() => setModal(false)}
+        projectId={projectId}
+        repos={repos}
+        isGithubLinked={githubLinked}
+        backend={BACKEND.replace(/\/$/, "")}
+        connectUrl={GITHUB_OAUTH}
+        onSaved={saved => setData(prev => prev && { ...prev, repos: saved })}
+      />
     </div>
   );
 };
