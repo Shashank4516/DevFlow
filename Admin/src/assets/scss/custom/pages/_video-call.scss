@@ -786,11 +786,10 @@
     }
 
     button.is-send {
-        background-color: #ededed;
-        color: #0a0a0a;
+        color: var(--om-900);
+        transition: color 160ms ease;
 
         &:disabled {
-            background-color: #2a2a2a;
             color: var(--om-400);
             cursor: default;
         }

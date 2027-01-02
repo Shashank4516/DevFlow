@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowRight, BookMarked, ChevronRight, ExternalLink, GitBranch, Lock, Search, X } from "lucide-react";
+import { ArrowRight, ChevronRight, ExternalLink, GitBranch, GitCommitHorizontal, Lock, Search, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { createSelector } from "reselect";
 
@@ -19,8 +19,9 @@ import {
   type ContentItem,
   type Repo,
 } from "./api";
-import { SkeletonTable } from "../../../components/Skeleton";
+import { SkeletonDiff, SkeletonTable } from "../../../components/Skeleton";
 import { Empty, Failed } from "./parts";
+import { RepoBot } from "./RepoBot";
 
 const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -36,11 +37,6 @@ const githubSelector = createSelector(
   (state: any) => state.Github,
   github => ({ isConnected: github.connected as boolean, username: github.username as string | null })
 );
-
-const RepoIcon = ({ repo }: { repo: Repo }) => {
-  const Icon = repo.private ? Lock : BookMarked;
-  return <Icon size={15} strokeWidth={1.75} aria-hidden="true" />;
-};
 
 const SearchBox = ({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) => (
   <label className="tm-search">
@@ -124,6 +120,13 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
       : options;
   };
 
+  const commitPill = (sha: string) => (
+    <>
+      <GitCommitHorizontal size={14} strokeWidth={1.75} aria-hidden="true" />
+      <code>{sha.slice(0, 7)}</code>
+    </>
+  );
+
   const renderCommits = () => {
     if (history.isLoading) return <SkeletonTable />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
@@ -131,10 +134,10 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
   };
 
   const renderChanges = () => {
-    if (history.isLoading || compare.isLoading) return <SkeletonTable />;
+    if (history.isLoading || compare.isLoading) return <SkeletonDiff />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
     if (compare.error) return <Failed message={compare.error} onRetry={compare.retry} />;
-    if (compare.data) return <Changes data={compare.data} commit={singleCommit} />;
+    if (compare.data) return <Changes key={`${base}-${head}`} data={compare.data} commit={singleCommit} />;
     if (headCommit) {
       return (
         <Empty title="Nothing to compare with">
@@ -200,7 +203,7 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
               label="Repository"
               searchPlaceholder="Search repositories…"
               menuWidth={300}
-              options={repos.map(r => ({ value: r.id, label: r.name, media: <RepoIcon repo={r} /> }))}
+              options={repos.map(r => ({ value: r.id, label: r.name, media: <RepoBot repo={r} /> }))}
               value={repo.id}
               onChange={id => onSelectRepo(repos.find(r => r.id === id) ?? null)}
             />
@@ -246,17 +249,19 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
             <div className="tm-pills gh-range">
               <PillSelect<string>
                 label="Compare from"
+                trigger={commitPill(base)}
                 searchPlaceholder="Search commits…"
-                menuWidth={360}
+                menuWidth={420}
                 options={commitOptions(base)}
                 value={base}
                 onChange={next => setRange({ base: next, head })}
               />
-              <ArrowRight size={14} strokeWidth={1.75} aria-label="to" />
+              <ArrowRight size={13} strokeWidth={1.75} aria-label="to" />
               <PillSelect<string>
                 label="Compare to"
+                trigger={commitPill(head)}
                 searchPlaceholder="Search commits…"
-                menuWidth={360}
+                menuWidth={420}
                 options={commitOptions(head)}
                 value={head}
                 onChange={next => setRange({ base, head: next })}
@@ -363,7 +368,7 @@ const Github = () => {
       </div>
       <div className="gh-scroll">
         {list.isLoading ? (
-          <SkeletonTable />
+          <SkeletonTable isRepos />
         ) : list.error ? (
           <Failed message={list.error} onRetry={list.retry} />
         ) : shown.length === 0 ? (
@@ -381,12 +386,15 @@ const Github = () => {
                 </h2>
                 <ul>
                   {rows.map(r => (
-                    <li key={r.id} className="gh-row">
+                    <li key={r.id} className="gh-row gh-row--repo">
                       <button type="button" className="gh-row__main" onClick={() => setRepoId(r.id)}>
-                        <RepoIcon repo={r} />
+                        <RepoBot repo={r} />
                         <span className="gh-row__title is-name">{r.name}</span>
                         <span className="gh-row__desc">{r.description}</span>
-                        <span className="gh-row__side">{r.private ? "Private" : "Public"}</span>
+                        <span className="gh-row__side gh-row__access">
+                          {r.private && <Lock size={12} strokeWidth={1.75} aria-hidden="true" />}
+                          {r.private ? "Private" : "Public"}
+                        </span>
                         <span className="gh-row__side gh-row__branch">
                           <GitBranch size={13} strokeWidth={1.75} aria-hidden="true" />
                           <span>{r.default_branch}</span>

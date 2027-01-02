@@ -1359,36 +1359,40 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-.om-msg-voice {
+// A voice note: play, a wave of small pixels, and the time.
+.om-voice {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
-    gap: 12px;
-    width: 320px;
-    max-width: 100%;
-    height: 44px;
-    padding: 0 12px 0 8px;
-    border: 1px solid var(--om-line);
-    border-radius: 8px;
-    background-color: var(--om-card);
+    gap: 10px;
+    min-width: 0;
 
-    button {
+    &__play {
         @include om-button-reset;
         @include chat-focus;
         display: inline-flex;
-        flex: 0 0 28px;
+        flex: 0 0 32px;
         align-items: center;
         justify-content: center;
-        height: 28px;
+        height: 32px;
         border-radius: 6px;
-        background-color: var(--df-accent);
-        color: var(--df-on-accent);
+        color: var(--om-900);
+
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
+        }
+
+        @media (hover: none) {
+            flex-basis: 40px;
+            height: 40px;
+        }
     }
 
     &__wave {
         position: relative;
         flex: 1 1 auto;
         min-width: 0;
-        height: 28px;
+        height: 26px;
         border-radius: 4px;
 
         &:has(input:focus-visible) {
@@ -1396,48 +1400,52 @@ body .dropdown-menu.app-menu.account-menu {
             outline-offset: 2px;
         }
 
-        input {
+        svg {
             position: absolute;
             inset: 0;
+            fill: rgba(var(--om-ink-rgb), 0.32);
+        }
+
+        svg + svg {
+            fill: var(--om-900);
+        }
+
+        &:hover svg:first-child {
+            fill: rgba(var(--om-ink-rgb), 0.45);
+        }
+
+        input {
+            position: absolute;
+            inset: -6px 0;
             width: 100%;
-            height: 100%;
+            height: calc(100% + 12px);
             margin: 0;
             opacity: 0;
             cursor: pointer;
         }
     }
 
-    // Two copies of the wave: grey underneath, and the played part on top.
-    &__bars {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        i {
-            flex: 0 0 2px;
-            border-radius: 1px;
-            background-color: rgba(var(--om-ink-rgb), 0.28);
-            transition: height 240ms ease-out;
-        }
-
-        & + & {
-            clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
-
-            i {
-                background-color: var(--df-accent);
-            }
-        }
-    }
-
     &__time {
         flex: 0 0 auto;
+        min-width: 28px;
         font-family: $om-num;
         font-size: 12px;
         font-variant-numeric: tabular-nums;
+        text-align: right;
         color: var(--om-500);
     }
+}
+
+.om-msg-voice {
+    display: flex;
+    align-items: center;
+    width: 340px;
+    max-width: 100%;
+    height: 48px;
+    padding: 0 14px 0 8px;
+    border: 1px solid var(--om-line);
+    border-radius: 10px;
+    background-color: var(--om-card);
 }
 
 // ─── Message box ─────────────────────────────────────────────────────────────
@@ -1462,22 +1470,27 @@ body .dropdown-menu.app-menu.account-menu {
     @include om-button-reset;
     @include chat-focus;
     display: inline-flex;
-    flex: 0 0 28px;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background-color: var(--df-accent);
-    color: var(--df-on-accent);
-    transition: background-color 120ms ease, color 120ms ease;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    // No background: the plane itself lights up when there is something to send.
+    color: var(--om-900);
+    transition: color 160ms ease, transform 120ms ease;
 
-    &:hover:not(:disabled) {
-        background-color: var(--df-accent-hover);
+    &:active:not(:disabled) {
+        transform: scale(0.92);
+    }
+
+    // Easier to hit with a thumb.
+    @media (max-width: 991.98px) {
+        width: 38px;
+        height: 38px;
     }
 
     &:disabled {
-        background-color: rgba(var(--om-ink-rgb), 0.07);
         color: var(--om-400);
     }
 }
@@ -1527,6 +1540,10 @@ body .dropdown-menu.app-menu.account-menu {
         align-items: center;
         gap: 2px;
         padding: 4px 8px 8px;
+
+        .om-composer__send {
+            margin-left: auto;
+        }
     }
 
     &__tool {
@@ -1558,33 +1575,6 @@ body .dropdown-menu.app-menu.account-menu {
             opacity: 0.4;
             cursor: not-allowed;
         }
-    }
-
-    // Only while writing, so the resting box stays quiet.
-    &__hint {
-        margin: 0 10px 0 auto;
-        font-size: 11px;
-        color: var(--om-400);
-        opacity: 0;
-        transition: opacity 120ms ease;
-
-        kbd {
-            padding: 1px 5px;
-            border: 1px solid var(--om-line);
-            border-radius: 4px;
-            background: none;
-            font-family: inherit;
-            font-size: 10px;
-            color: var(--om-500);
-        }
-
-        @media (max-width: 991.98px) {
-            visibility: hidden;
-        }
-    }
-
-    &:has(.om-composer__input:focus:not(:placeholder-shown)) &__hint {
-        opacity: 1;
     }
 
     &__reply {
@@ -1739,76 +1729,58 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-// Recording or reviewing a voice message: takes the message box's place.
-.om-composer-wrap .voice-recorder {
-    gap: 8px;
-    min-height: 46px;
-    padding: 8px;
+// Recording a voice note, then listening to it: one slim row in place of the text box.
+.om-recorder {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0 8px;
+    overflow: hidden;
     border: 1px solid var(--om-field-line);
     border-radius: 10px;
     background-color: var(--om-card);
 
-    &__icon-btn {
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-        color: var(--om-500);
+    .om-head-btn {
+        width: 32px;
+        height: 32px;
 
-        &:hover:not(:disabled) {
-            background-color: rgba(var(--om-ink-rgb), 0.07);
+        &:disabled {
+            opacity: 0.4;
         }
-
-        &:active:not(:disabled) {
-            transform: none;
-        }
-    }
-
-    &__discard:hover:not(:disabled),
-    &__stop {
-        color: var(--om-red);
-    }
-
-    &__stop {
-        border: 1px solid var(--om-line);
-    }
-
-    &__track,
-    &.voice-recorder--recording .voice-recorder__track {
-        height: 28px;
-        padding: 0 4px;
-        border: 0;
-        border-radius: 0;
-        background: none;
-    }
-
-    &__dot {
-        width: 7px;
-        height: 7px;
-        background-color: var(--om-red);
-    }
-
-    &__play {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background-color: var(--df-accent);
     }
 
     &__clock {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px 0 4px;
         font-family: $om-num;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--om-800);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--om-900);
+
+        &::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--om-red);
+        }
     }
 
-    &__wave span {
-        background-color: var(--om-400);
-    }
+    &__lane {
+        flex: 1 1 auto;
+        align-self: stretch;
+        min-width: 0;
+        // The pixels thin out towards the time and the buttons.
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
 
-    &__wave span.is-played,
-    &__wave.is-live span {
-        background-color: var(--df-accent);
-        opacity: 1;
+        > div:first-of-type {
+            height: 46px;
+        }
     }
 }
 

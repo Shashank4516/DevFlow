@@ -1,0 +1,94 @@
+// The dotted paper plane on the send buttons (SendDots.tsx). The svg moves it about and the
+// group inside tilts it, so that the two never get in each other's way.
+.om-send-dots {
+    display: block;
+    overflow: visible;
+    fill: currentColor;
+    pointer-events: none;
+
+    &__plane {
+        rotate: -45deg;
+        transform-box: view-box;
+        transform-origin: center;
+    }
+
+    circle {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    &.is-sending circle {
+        animation: om-send-run 1s calc(var(--step) * 80ms) ease-in-out infinite;
+    }
+
+    // Takes off and fades away, then comes back for the next message.
+    &.is-launched {
+        animation: om-send-launch 760ms both;
+    }
+}
+
+// The plane stays where it is; only a wave of dots runs to its tip.
+@media (hover: hover) {
+    button:hover:not(:disabled) > .om-send-dots:not(.is-sending) circle {
+        animation: om-send-run 420ms calc(var(--step) * 40ms) ease-in-out;
+    }
+}
+
+@keyframes om-send-launch {
+    0% {
+        opacity: 1;
+        transform: none;
+        animation-timing-function: ease-out;
+    }
+
+    // Pulls back first.
+    22% {
+        opacity: 1;
+        transform: translate(-14%, 14%);
+        animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+
+    52% {
+        opacity: 0;
+        transform: translate(110%, -110%);
+        animation-timing-function: step-end;
+    }
+
+    53% {
+        opacity: 0;
+        transform: translate(-60%, 60%);
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// A wave of small dots runs from the tail to the tip.
+@keyframes om-send-run {
+    0%,
+    60%,
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+
+    30% {
+        opacity: 0.35;
+        transform: scale(0.45);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .om-send-dots,
+    .om-send-dots.is-launched,
+    button > .om-send-dots circle {
+        animation: none !important;
+    }
+
+    .om-send-dots.is-sending {
+        opacity: 0.5;
+    }
+}

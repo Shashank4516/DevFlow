@@ -1,22 +1,23 @@
-import React, { useEffect, useRef, useState } from "react";
-import classnames from "classnames";
+import React from "react";
+import { Square, Trash2 } from "lucide-react";
+import { VoiceBeam } from "voice-glow";
 
-import { ArrowUp, Loader2, Pause, Play, Square, Trash2 } from "lucide-react";
+import SendDots from "../../../../components/SendDots";
+import VoicePlayer, { voiceClock } from "../VoicePlayer";
 
-export const formatVoiceClock = (seconds: number) => {
-  const total = Math.max(0, Math.floor(seconds || 0));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-};
+/** White pixels, to match the app: no coloured edges on the line of light. */
+const PIXEL_LINE = { core: "#ffffff", above: "#d4d4d4", mid: "#ffffff", below: "#a1a1a1" };
 
-/** Bar heights in px for levels between 0 and 1. */
-const barHeight = (level: number) => Math.round(4 + Math.min(1, Math.max(0, level)) * 20);
+/** "MacBook Pro Microphone", without the "Default - " and "(Built-in)" some browsers add. */
+const microphoneName = (stream: MediaStream | null) =>
+  (stream?.getAudioTracks()[0]?.label || "").replace(/^Default - /, "").replace(/ \([^)]*\)$/, "");
 
 interface VoiceRecorderBarProps {
   mode: "recording" | "preview";
   /** Seconds recorded so far, or the length of the finished recording. */
   seconds: number;
-  /** Loudness samples, newest last, each between 0 and 1. */
-  levels: number[];
+  /** The microphone while it records: the pixels follow it. */
+  stream: MediaStream | null;
   previewUrl?: string;
   sending?: boolean;
   sendDisabled?: boolean;
@@ -29,7 +30,7 @@ interface VoiceRecorderBarProps {
 const VoiceRecorderBar = ({
   mode,
   seconds,
-  levels,
+  stream,
   previewUrl,
   sending,
   sendDisabled,
@@ -37,47 +38,17 @@ const VoiceRecorderBar = ({
   onStop,
   onSend,
 }: VoiceRecorderBarProps) => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [playedSeconds, setPlayedSeconds] = useState(0);
-
-  useEffect(() => {
-    setIsPlaying(false);
-    setPlayedSeconds(0);
-  }, [previewUrl]);
-
-  const onTogglePlay = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-      return;
-    }
-    try {
-      await audio.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-    }
-  };
-
   const isRecording = mode === "recording";
-  // The recorded length is known exactly; a recorded webm file often reports no duration.
-  const progress = seconds > 0 ? Math.min(1, playedSeconds / seconds) : 0;
-  const clock = isRecording
-    ? formatVoiceClock(seconds)
-    : formatVoiceClock(isPlaying || playedSeconds > 0 ? playedSeconds : seconds);
 
   return (
     <div
-      className={classnames("voice-recorder", { "voice-recorder--recording": isRecording })}
+      className="om-recorder"
       role="group"
       aria-label={isRecording ? "Recording a voice message" : "Voice message ready to send"}
     >
       <button
         type="button"
-        className="voice-recorder__icon-btn voice-recorder__discard"
+        className="om-head-btn"
         onClick={onCancel}
         disabled={sending}
         title="Delete recording"
@@ -86,61 +57,40 @@ const VoiceRecorderBar = ({
         <Trash2 size={16} />
       </button>
 
-      <div className="voice-recorder__track">
-        {isRecording ? (
-          <span className="voice-recorder__dot" aria-hidden="true" />
-        ) : (
+      {isRecording ? (
+        <>
+          <span className="om-recorder__clock" title={microphoneName(stream)}>
+            {voiceClock(seconds)}
+          </span>
+          {/* The pixels have a lane of their own, so they never run under the buttons. */}
+          <VoiceBeam
+            className="om-recorder__lane"
+            look="dither"
+            colorVariant="mono"
+            bandColors={PIXEL_LINE}
+            bandAberration={0}
+            bandTail={0}
+            pixelMagnet={0}
+            sensitivity={4.5}
+            scale={0.8}
+            stream={stream}
+            borderRadius={0}
+          >
+            <div />
+          </VoiceBeam>
           <button
             type="button"
-            className="voice-recorder__play"
-            onClick={onTogglePlay}
-            aria-label={isPlaying ? "Pause recording" : "Play recording"}
+            className="om-head-btn"
+            onClick={onStop}
+            title="Stop and listen"
+            aria-label="Stop recording and listen"
           >
-            {isPlaying ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
+            <Square size={13} fill="currentColor" />
           </button>
-        )}
-
-        <span className="voice-recorder__clock" aria-live={isRecording ? "off" : undefined}>
-          {clock}
-        </span>
-
-        <div className={classnames("voice-recorder__wave", { "is-live": isRecording })} aria-hidden="true">
-          {levels.map((level, index) => (
-            <span
-              key={index}
-              className={classnames({
-                "is-played": !isRecording && (index + 1) / levels.length <= progress,
-              })}
-              style={{ height: barHeight(level) }}
-            />
-          ))}
-        </div>
-
-        {!isRecording && previewUrl ? (
-          <audio
-            ref={audioRef}
-            src={previewUrl}
-            preload="auto"
-            onTimeUpdate={e => setPlayedSeconds(e.currentTarget.currentTime)}
-            onEnded={() => {
-              setIsPlaying(false);
-              setPlayedSeconds(0);
-            }}
-          />
-        ) : null}
-      </div>
-
-      {isRecording ? (
-        <button
-          type="button"
-          className="voice-recorder__icon-btn voice-recorder__stop"
-          onClick={onStop}
-          title="Stop and listen"
-          aria-label="Stop recording and listen"
-        >
-          <Square size={12} fill="currentColor" />
-        </button>
-      ) : null}
+        </>
+      ) : (
+        <VoicePlayer src={previewUrl} seconds={seconds} />
+      )}
 
       <button
         type="button"
@@ -150,7 +100,7 @@ const VoiceRecorderBar = ({
         title="Send voice message"
         aria-label="Send voice message"
       >
-        {sending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+        <SendDots isSending={sending} />
       </button>
     </div>
   );

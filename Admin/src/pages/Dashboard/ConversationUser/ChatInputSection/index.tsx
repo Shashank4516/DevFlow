@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
-import { ArrowUp, Image as ImageIcon, Loader2, Mic, Paperclip } from "lucide-react";
+import { Image as ImageIcon, Mic, Paperclip } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../../hooks";
+import SendDots from "../../../../components/SendDots";
 import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
 // components
@@ -17,20 +18,6 @@ import Reply from "./Reply";
 import { MessagesTypes } from "../../../../data/messages";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
-
-/** Bars in the moving waveform while recording, and in the preview afterwards. */
-const LIVE_BARS = 48;
-const PREVIEW_BARS = 48;
-
-/** Shrinks the loudness samples to `count` bars, keeping each group's peak. */
-const summariseLevels = (levels: number[], count: number) => {
-  if (levels.length === 0) return Array.from({ length: count }, () => 0.1);
-  if (levels.length <= count) return levels;
-  const size = levels.length / count;
-  return Array.from({ length: count }, (_, i) =>
-    Math.max(...levels.slice(Math.floor(i * size), Math.max(Math.floor((i + 1) * size), Math.floor(i * size) + 1))),
-  );
-};
 
 interface GithubRepoSuggestion {
   id: number;
@@ -103,19 +90,16 @@ const Index = ({
     blob: Blob;
     duration: number;
     url: string;
-    /** Loudness bars for the preview waveform. */
-    levels: number[];
   } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [liveLevels, setLiveLevels] = useState<number[]>([]);
+  // The microphone while it records, for the moving pixels.
+  const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const [sendWhenReady, setSendWhenReady] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordingStartedAtRef = useRef<number>(0);
   const recordingChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const recordingLevelsRef = useRef<number[]>([]);
   // Set before stopping the recorder when the recording should be thrown away.
   const discardRecordingRef = useRef(false);
   // Set when Send is pressed mid-recording: the message goes as soon as the file is ready.
@@ -149,11 +133,6 @@ const Index = ({
     }
   };
 
-  const closeAudioContext = () => {
-    audioContextRef.current?.close().catch(() => undefined);
-    audioContextRef.current = null;
-  };
-
   const startRecording = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       alert("Voice recording is not supported in this browser.");
@@ -167,30 +146,11 @@ const Index = ({
       );
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       recordingChunksRef.current = [];
-      recordingLevelsRef.current = [];
       discardRecordingRef.current = false;
       sendAfterStopRef.current = false;
       recordingStartedAtRef.current = Date.now();
       setRecordingSeconds(0);
-      setLiveLevels([]);
       recorderRef.current = recorder;
-
-      // Measures how loud the microphone is, for the moving waveform.
-      let analyser: AnalyserNode | null = null;
-      const AudioContextClass =
-        window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioContextClass) {
-        try {
-          const context: AudioContext = new AudioContextClass();
-          analyser = context.createAnalyser();
-          analyser.fftSize = 512;
-          context.createMediaStreamSource(stream).connect(analyser);
-          audioContextRef.current = context;
-        } catch {
-          analyser = null;
-        }
-      }
-      const samples = analyser ? new Uint8Array(analyser.fftSize) : null;
 
       recorder.ondataavailable = event => {
         if (event.data.size > 0) {
@@ -199,10 +159,9 @@ const Index = ({
       };
       recorder.onstop = () => {
         stopRecordingTimer();
-        closeAudioContext();
         stream.getTracks().forEach(track => track.stop());
         setIsRecording(false);
-        setLiveLevels([]);
+        setLiveStream(null);
         if (discardRecordingRef.current) {
           recordingChunksRef.current = [];
           return;
@@ -218,7 +177,6 @@ const Index = ({
           blob,
           duration,
           url: URL.createObjectURL(blob),
-          levels: summariseLevels(recordingLevelsRef.current, PREVIEW_BARS),
         });
         if (sendAfterStopRef.current) {
           sendAfterStopRef.current = false;
@@ -227,24 +185,12 @@ const Index = ({
       };
 
       recorder.start();
+      setLiveStream(stream);
       setIsRecording(true);
       recordingTimerRef.current = window.setInterval(() => {
         setRecordingSeconds(Math.floor((Date.now() - recordingStartedAtRef.current) / 1000));
-        let level = 0.15;
-        if (analyser && samples) {
-          analyser.getByteTimeDomainData(samples);
-          let sum = 0;
-          for (let i = 0; i < samples.length; i += 1) {
-            const value = (samples[i] - 128) / 128;
-            sum += value * value;
-          }
-          level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
-        }
-        recordingLevelsRef.current.push(level);
-        setLiveLevels(recordingLevelsRef.current.slice(-LIVE_BARS));
       }, 100);
     } catch (e: any) {
-      closeAudioContext();
       setIsRecording(false);
       alert(
         e?.name === "NotAllowedError"
@@ -280,7 +226,6 @@ const Index = ({
         discardRecordingRef.current = true;
         recorderRef.current.stop();
       }
-      closeAudioContext();
       if (voiceMessage?.url) URL.revokeObjectURL(voiceMessage.url);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -488,7 +433,7 @@ const Index = ({
           <VoiceRecorderBar
             mode={isRecording ? "recording" : "preview"}
             seconds={isRecording ? recordingSeconds : voiceMessage?.duration || 0}
-            levels={isRecording ? liveLevels : voiceMessage?.levels || []}
+            stream={liveStream}
             previewUrl={voiceMessage?.url}
             sending={isSending || sendWhenReady}
             sendDisabled={!!transportDisabled}
@@ -597,9 +542,6 @@ const Index = ({
             >
               <Mic size={16} />
             </button>
-            <span className="om-composer__hint" aria-hidden>
-              <kbd>Shift</kbd> <kbd>Enter</kbd> for a new line
-            </span>
             <button
               type="submit"
               className="om-composer__send"
@@ -607,7 +549,7 @@ const Index = ({
               aria-label="Send message"
               title="Send"
             >
-              {isSending ? <Loader2 size={16} className="om-spin" /> : <ArrowUp size={16} strokeWidth={2.25} />}
+              <SendDots isSending={isSending} />
             </button>
           </div>
         </div>

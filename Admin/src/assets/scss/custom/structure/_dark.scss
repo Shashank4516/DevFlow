@@ -84,14 +84,6 @@ body[data-bs-theme="dark"] {
         background-color: var(--om-raised);
     }
 
-    .om-segmented {
-        background-color: rgba(255, 255, 255, 0.03);
-
-        &__tab.is-active {
-            background-color: var(--om-raised);
-        }
-    }
-
     // Menus and popups float above the panels.
     .dropdown-menu.app-menu,
     .om-shell .dropdown-menu.app-menu {

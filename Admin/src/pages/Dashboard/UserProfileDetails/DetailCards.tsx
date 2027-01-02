@@ -1,134 +1,125 @@
 import React, { useMemo, useState } from "react";
 import classnames from "classnames";
+import { Check, ChevronDown, Copy, Link as LinkIcon, X } from "lucide-react";
 
-// Figma: Omega - HR Chat Dashboard, "Details" (228:4176).
-import closeIcon from "../../../assets/images/omega/close.svg";
-import chevronUp from "../../../assets/images/omega/chevron-up.svg";
-import chevronDown from "../../../assets/images/omega/chevron-down.svg";
-import copyIcon from "../../../assets/images/omega/copy.svg";
+import LightBox from "../../../components/LightBox";
+import { copyText } from "../../../helpers/copyText";
+import { fileIconFor } from "../ConversationUser/MessageMedia";
+import { messageSummary } from "../ConversationUser/RepliedMessage";
 
 /** "Details" and the close button. */
 export const DetailHeader = ({ onClose }: { onClose: () => void }) => (
-  <header className="om-panel-head om-detail-head">
+  <header className="om-panel-head">
     <h2 className="om-panel-head__title">Details</h2>
-    <button type="button" className="om-square-btn om-square-btn--outline" onClick={onClose} aria-label="Close details">
-      <img src={closeIcon} alt="" width={14} height={14} />
+    <button type="button" className="om-head-btn" onClick={onClose} aria-label="Close details" title="Close">
+      <X size={18} />
     </button>
   </header>
 );
 
-/** Photo, name and role, centred. */
+/** Who or what this chat is with: picture, name and a line about them. */
 export const DetailProfile = ({
   avatar,
   name,
   subtitle,
+  action,
 }: {
   avatar: React.ReactNode;
   name: string;
   subtitle?: React.ReactNode;
+  action?: React.ReactNode;
 }) => (
-  <div className="om-detail-profile">
-    <div className="om-detail-profile__avatar">{avatar}</div>
-    <div className="om-detail-profile__text">
-      <h3 className="om-detail-profile__name" title={name}>
-        {name}
-      </h3>
-      {subtitle && <p className="om-detail-profile__sub">{subtitle}</p>}
+  <div className="om-about">
+    <div className="om-about__avatar">{avatar}</div>
+    <div className="om-about__text">
+      <h3 title={name}>{name}</h3>
+      {subtitle && <p>{subtitle}</p>}
     </div>
+    {action}
   </div>
 );
 
-/** A section that opens and closes, as "Contact detail", "Starred message" and "Media". */
+/** A titled part of the panel. Open to begin with; the title closes it. */
 export const DetailSection = ({
   title,
   count,
-  defaultOpen = false,
   children,
 }: {
   title: string;
   count?: number;
-  defaultOpen?: boolean;
   children: React.ReactNode;
 }) => {
-  const [open, setOpen] = useState(defaultOpen);
+  const [isOpen, setIsOpen] = useState(true);
   const id = `om-sec-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section className={classnames("om-section", { "is-open": open })}>
+    <section className="om-part">
       <button
         type="button"
-        className="om-section__head"
-        aria-expanded={open}
+        className="om-part__head"
+        aria-expanded={isOpen}
         aria-controls={id}
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setIsOpen(open => !open)}
       >
-        <span className="om-section__title">
-          {title}
-          {!!count && <span className="om-count">{count > 99 ? "99+" : count}</span>}
-        </span>
-        <img src={open ? chevronUp : chevronDown} alt="" width={16} height={16} />
+        {title}
+        {!!count && <span>{count}</span>}
+        <ChevronDown size={14} aria-hidden />
       </button>
-      {open && (
-        <div className="om-section__body" id={id}>
-          {children}
-        </div>
-      )}
+      {isOpen && <div id={id}>{children}</div>}
     </section>
   );
 };
 
-/** Copies text and says so for a moment. */
 const CopyButton = ({ text, label }: { text: string; label: string }) => {
-  const [copied, setCopied] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
+  const onCopy = async () => {
+    if (!(await copyText(text))) return;
+    setIsCopied(true);
+    window.setTimeout(() => setIsCopied(false), 1400);
+  };
   return (
     <button
       type="button"
-      className={classnames("om-copy", { "is-copied": copied })}
-      aria-label={copied ? "Copied" : `Copy ${label.toLowerCase()}`}
-      title={copied ? "Copied" : "Copy"}
-      onClick={() => {
-        navigator.clipboard?.writeText(text).then(
-          () => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1400);
-          },
-          () => undefined,
-        );
-      }}
+      className="om-head-btn om-facts__copy"
+      aria-label={isCopied ? "Copied" : `Copy ${label.toLowerCase()}`}
+      title={isCopied ? "Copied" : "Copy"}
+      onClick={onCopy}
     >
-      {copied ? <i className="bx bx-check" /> : <img src={copyIcon} alt="" width={14} height={14} />}
+      {isCopied ? <Check size={14} /> : <Copy size={14} />}
     </button>
   );
 };
 
-/** One "Contact detail" row: icon box, label, value, and an optional copy button. */
-export const InfoRow = ({
-  icon,
+/** One line of facts: the label on the left, the value beside it. Goes inside `<dl className="om-facts">`. */
+export const Fact = ({
   label,
-  children,
   copy,
-  tone = "plain",
+  isMuted,
+  children,
 }: {
-  icon: React.ReactNode;
   label: string;
-  children: React.ReactNode;
+  /** Adds a button that copies this. */
   copy?: string;
-  tone?: "link" | "plain" | "muted";
+  isMuted?: boolean;
+  children: React.ReactNode;
 }) => (
-  <div className="om-info-row">
-    <span className="om-info-row__icon">{icon}</span>
-    <span className="om-info-row__text">
-      <span className="om-info-row__label">{label}</span>
-      <span className={classnames("om-info-row__value", `is-${tone}`)}>
-        <span className="om-info-row__content">{children}</span>
-        {copy && <CopyButton text={copy} label={label} />}
-      </span>
-    </span>
+  <div>
+    <dt>{label}</dt>
+    <dd className={classnames({ "is-muted": isMuted })}>
+      <span>{children}</span>
+      {copy && <CopyButton text={copy} label={label} />}
+    </dd>
   </div>
 );
 
 /** Pinned messages of this chat; a click scrolls to the message. */
-export const PinnedList = ({ messages }: { messages: any[] }) => {
-  if (!messages.length) return <p className="om-empty">Pin a message from its menu to keep it here.</p>;
+export const PinnedList = ({
+  messages,
+  nameOf,
+}: {
+  messages: any[];
+  /** Who wrote it. */
+  nameOf: (message: any) => string;
+}) => {
   const jump = (mId: string | number) => {
     const row = document.querySelector<HTMLElement>(`#chat-conversation-list [data-mid="${mId}"]`);
     if (!row) return;
@@ -138,12 +129,14 @@ export const PinnedList = ({ messages }: { messages: any[] }) => {
     window.setTimeout(() => bubble?.classList.remove("om-find-hit"), 1600);
   };
   return (
-    <ul className="om-pinned-list">
-      {messages.map((m: any) => (
-        <li key={m.mId}>
-          <button type="button" className="om-pinned-list__item" onClick={() => jump(m.mId)}>
-            <i className="bx bx-pin" aria-hidden />
-            <span>{m.text || (m.image?.length ? "Photo" : m.attachments?.length ? "Attachment" : "Message")}</span>
+    <ul className="om-rows">
+      {messages.map((message: any) => (
+        <li key={message.mId}>
+          <button type="button" className="om-rows__main is-tall" onClick={() => jump(message.mId)} title="Go to message">
+            <span className="om-rows__text">
+              <span className="om-rows__name">{nameOf(message)}</span>
+              <span className="om-rows__quote">{messageSummary(message)}</span>
+            </span>
           </button>
         </li>
       ))}
@@ -151,7 +144,7 @@ export const PinnedList = ({ messages }: { messages: any[] }) => {
   );
 };
 
-type MediaTab = "media" | "link" | "docs";
+type SharedTab = "media" | "docs" | "links";
 type SharedItem = { key: string; url: string; name: string; detail?: string };
 
 const URL_PATTERN = /https?:\/\/[^\s<>"')]+/g;
@@ -160,7 +153,7 @@ const IMAGE_FILE = /\.(jpe?g|png|gif|webp|svg|heic|avif)$/i;
 /** Sample files carry "#" instead of a link; they can be listed but not shown as photos. */
 const hasFile = (url?: string) => !!url && url !== "#";
 
-/** Newest first: what was shared in a conversation, split as the Media card's tabs. */
+/** Newest first: what was shared in a conversation, split as the Shared section's tabs. */
 export const collectShared = (messages: any[]) => {
   const media: SharedItem[] = [];
   const links: SharedItem[] = [];
@@ -197,97 +190,96 @@ export const collectShared = (messages: any[]) => {
   return { media, links, docs };
 };
 
-const TABS: { id: MediaTab; label: string }[] = [
-  { id: "media", label: "Image" },
-  { id: "docs", label: "Document" },
-  { id: "link", label: "Link" },
+const TABS: { id: SharedTab; label: string }[] = [
+  { id: "media", label: "Photos" },
+  { id: "docs", label: "Files" },
+  { id: "links", label: "Links" },
 ];
 
-const EMPTY: Record<MediaTab, string> = {
-  media: "No photos shared yet.",
-  link: "No links shared yet.",
-  docs: "No files shared yet.",
-};
+/** Shown before "Show all". */
+const LIMIT: Record<SharedTab, number> = { media: 6, docs: 4, links: 4 };
 
-const GRID_LIMIT = 4;
-
-/** Everything shared in this chat: Image / Document / Link. */
-export const MediaSection = ({ messages }: { messages: any[] }) => {
-  const [tab, setTab] = useState<MediaTab>("media");
-  const [showAll, setShowAll] = useState(false);
+/** Photos, files and links shared in this chat. Only the kinds there are get a tab, and one kind needs none. */
+export const SharedSection = ({ messages }: { messages: any[] }) => {
   const shared = useMemo(() => collectShared(messages), [messages]);
-  const items = tab === "media" ? shared.media : tab === "link" ? shared.links : shared.docs;
-  const collapsed = !showAll && items.length > GRID_LIMIT;
-  const tiles = collapsed ? items.slice(0, GRID_LIMIT) : items;
-  // The last tile is covered by "+N": it counts itself and everything after it.
-  const more = items.length - GRID_LIMIT + 1;
+  const tabs = TABS.filter(t => shared[t.id].length);
+  const [picked, setPicked] = useState<SharedTab | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [opened, setOpened] = useState<number | null>(null);
+
+  const tab = tabs.find(t => t.id === picked)?.id ?? tabs[0]?.id;
+  const items = tab ? shared[tab] : [];
+  const visible = tab && !showAll ? items.slice(0, LIMIT[tab]) : items;
 
   return (
-    <DetailSection title="Media" defaultOpen>
-      <div className="om-segmented" role="tablist" aria-label="Shared in this chat">
-        {TABS.map(t => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={classnames("om-segmented__tab", { "is-active": tab === t.id })}
-            onClick={() => {
-              setTab(t.id);
-              setShowAll(false);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      {items.length === 0 ? (
-        <p className="om-empty">{EMPTY[tab]}</p>
-      ) : tab === "media" ? (
-        <div className="om-media-grid">
-          {tiles.map((item, i) => {
-            const isMore = collapsed && i === GRID_LIMIT - 1;
-            return isMore ? (
-              <button
-                key={item.key}
-                type="button"
-                className="om-media-grid__tile is-more"
-                onClick={() => setShowAll(true)}
-                aria-label={`Show ${more} more`}
-              >
-                <img src={item.url} alt="" loading="lazy" />
-                <span>+{more}</span>
-              </button>
-            ) : (
-              <a key={item.key} href={item.url} target="_blank" rel="noreferrer" className="om-media-grid__tile">
-                <img src={item.url} alt="" loading="lazy" />
-              </a>
+    <DetailSection title="Shared">
+      {!tab && <p className="om-part__empty">Photos, files and links from this chat show up here.</p>}
+      {tabs.length > 1 && (
+        <div className="om-part__tabs" role="tablist" aria-label="Shared in this chat">
+          {tabs.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => {
+                setPicked(t.id);
+                setShowAll(false);
+              }}
+            >
+              {t.label} <span>{shared[t.id].length}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {tab === "media" && (
+        <div className="om-photos">
+          {visible.map((item, index) => (
+            <button key={item.key} type="button" onClick={() => setOpened(index)} aria-label={`Open photo ${index + 1}`}>
+              <img src={item.url} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      {tab && tab !== "media" && (
+        <ul className="om-rows">
+          {visible.map(item => {
+            const Icon = tab === "links" ? LinkIcon : fileIconFor(item.name);
+            return (
+              <li key={item.key}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="om-rows__main"
+                  download={tab === "docs" ? item.name : undefined}
+                >
+                  <Icon size={18} strokeWidth={1.75} aria-hidden />
+                  <span className="om-rows__text">
+                    <span className="om-rows__name">{item.name}</span>
+                    {item.detail && <span className="om-rows__sub">{item.detail}</span>}
+                  </span>
+                </a>
+              </li>
             );
           })}
-        </div>
-      ) : (
-        <ul className="ws-shared-list om-shared-list">
-          {items.map(item => (
-            <li key={item.key}>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="ws-shared-list__item"
-                download={tab === "docs" ? item.name : undefined}
-              >
-                <span className="ws-shared-list__icon">
-                  <i className={tab === "link" ? "bx bx-link" : "bx bx-file"} />
-                </span>
-                <span className="ws-shared-list__text">
-                  <span className="ws-shared-list__name">{item.name}</span>
-                  {item.detail && <span className="ws-shared-list__detail">{item.detail}</span>}
-                </span>
-              </a>
-            </li>
-          ))}
         </ul>
+      )}
+      {visible.length < items.length && <ShowAll count={items.length} onClick={() => setShowAll(true)} />}
+      {opened !== null && (
+        <LightBox
+          isOpen
+          images={shared.media.map(item => ({ downloadLink: item.url }))}
+          defaultIdx={opened}
+          onClose={() => setOpened(null)}
+        />
       )}
     </DetailSection>
   );
 };
+
+export const ShowAll = ({ count, onClick }: { count: number; onClick: () => void }) => (
+  <button type="button" className="om-part__more" onClick={onClick}>
+    Show all {count}
+  </button>
+);

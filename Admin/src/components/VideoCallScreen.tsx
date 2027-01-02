@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import classnames from "classnames";
 import { format } from "date-fns";
 import {
-  ArrowUp,
   FileText,
   Maximize2,
   MessageSquare,
@@ -31,6 +30,7 @@ import {
   uploadMessageAttachment,
 } from "../api/chats";
 import GroupBot from "./GroupBot";
+import SendDots from "./SendDots";
 import { SkeletonMessages } from "./Skeleton";
 
 /** Below this width the side panel covers the call instead of sitting next to it. */
@@ -520,6 +520,7 @@ const ChatPanel = ({
   title,
 }: ReturnType<typeof useCallChat> & { people: VideoCallTile[]; title: string }) => {
   const [draft, setDraft] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const count = messages?.length ?? 0;
@@ -533,11 +534,14 @@ const ChatPanel = ({
     const text = draft.trim();
     if (!text) return;
     setDraft("");
+    setIsSending(true);
     try {
       await send(text);
     } catch {
       setDraft(text);
       toast.error("Could not send your message.");
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -603,7 +607,7 @@ const ChatPanel = ({
           onChange={event => setDraft(event.target.value)}
         />
         <button type="submit" className="is-send" aria-label="Send message" disabled={!draft.trim()}>
-          <ArrowUp size={16} aria-hidden />
+          <SendDots isSending={isSending} />
         </button>
         <input ref={fileRef} type="file" hidden onChange={onAttachFile} />
       </form>

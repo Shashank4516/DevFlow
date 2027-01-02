@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-const BARS = 48;
+/** Enough for the widest wave; narrower ones average several together. */
+const BARS = 240;
 /** Shown while the sound loads, and kept if it can't be read: a flat line, not an invented wave. */
 const FLAT: number[] = Array(BARS).fill(0);
 

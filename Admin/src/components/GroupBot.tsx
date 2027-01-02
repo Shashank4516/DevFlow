@@ -67,6 +67,29 @@ const MOODS: Record<BotMood, { body: (typeof BODIES)[number]; face: Look; color:
   busy: { body: BODIES[5], face: { ...look(LIGHTS.angry), hover: LIGHTS.angry }, color: "busy" },
 };
 
+/** And one for each kind of repository: the head of the board's bots, with lights that say what it is. */
+export type RepoKind = "web" | "mobile" | "api" | "data" | "docs" | "tools" | "other";
+const REPOS: Record<RepoKind, { lights: Lights; color: number }> = {
+  /** Code brackets: < > */
+  web: { lights: [".#..#.", "#....#", ".#..#."], color: 6 },
+  /** Signal bars */
+  mobile: { lights: ["....#", "..#.#", "#.#.#"], color: 1 },
+  /** Two servers in a rack, each with its lamp */
+  api: { lights: ["#.###", ".....", "#.###"], color: 0 },
+  /** Columns of a table */
+  data: { lights: ["#.#.#", "#.#.#", "#.#.#"], color: 7 },
+  /** Lines of text */
+  docs: { lights: ["#####", "####.", "##..."], color: 2 },
+  /** A terminal's prompt: >_ */
+  tools: { lights: ["#....", ".#...", "#..##"], color: 3 },
+  other: { lights: LIGHTS.awake, color: 4 },
+};
+const lookForRepo = (kind: RepoKind) => ({
+  body: { ...BODIES[0], reach: 0.5 },
+  face: look(REPOS[kind].lights),
+  color: REPOS[kind].color,
+});
+
 /* ─── Looking around: one loop moves every bot on the page ─── */
 
 type Bot = {
@@ -176,16 +199,20 @@ interface GroupBotProps {
   id?: string | number;
   /** Shows a status instead of a group. */
   mood?: BotMood;
+  /** Shows a kind of repository instead of a group. */
+  repo?: RepoKind;
   /** Someone is typing in the group: its eyes go back and forth. */
   isBusy?: boolean;
 }
 
 /** A group's icon: a small bot with lights on its visor. It watches the pointer, blinks, and smiles when pointed at. */
-const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
+const GroupBot = ({ id = 0, mood, repo, isBusy }: GroupBotProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const headRef = useRef<SVGGElement>(null);
   const faceRef = useRef<SVGGElement>(null);
-  const { body, face, color } = mood ? MOODS[mood] : lookFor(id);
+  const { body, face, color } = mood ? MOODS[mood] : repo ? lookForRepo(repo) : lookFor(id);
+  // Shown small, so the visor and its lights are bigger.
+  const isSmall = !!(mood || repo);
   const isBlinking = useBlink(0.13, mood === "away");
 
   useEffect(() => {
@@ -204,12 +231,11 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     if (mood === "away") return undefined; // Asleep, so it does not look around.
     return join(bot);
-  }, [body, mood]);
+  }, [body.reach, mood]);
 
   const middle = MID + body.y - 1;
-  // Status bots are shown small, so their visor is bigger.
-  const width = (body.visor ?? 34) + (mood && !body.visor ? 2 : 0);
-  const height = mood ? 18 : 15;
+  const width = (body.visor ?? 34) + (isSmall && !body.visor ? 2 : 0);
+  const height = isSmall ? 18 : 15;
   return (
     <svg
       ref={svgRef}
@@ -229,7 +255,7 @@ const GroupBot = ({ id = 0, mood, isBusy }: GroupBotProps) => {
         />
         <g ref={faceRef}>
           <g className="om-bot__face">
-            <DotFace {...face} x={MID} y={middle} gap={mood ? 5.2 : 4.5} radius={mood ? 2.6 : 2} />
+            <DotFace {...face} x={MID} y={middle} gap={repo ? 4.8 : mood ? 5.2 : 4.5} radius={repo ? 2.2 : mood ? 2.6 : 2} />
           </g>
         </g>
       </g>

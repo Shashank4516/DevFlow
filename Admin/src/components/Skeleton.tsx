@@ -198,15 +198,15 @@ export const SkeletonCards = ({ count }: { count: number }) => (
 );
 
 /** GitHub's lists: repositories, commits and files. */
-export const SkeletonTable = ({ label = "Loading", rows = 9 }: { label?: string; rows?: number }) => (
+export const SkeletonTable = ({ label = "Loading", rows = 9, isRepos }: { label?: string; rows?: number; isRepos?: boolean }) => (
   <Skeleton label={label}>
     <div className="gh-group om-skeleton__group">
       <Bone w={92} />
     </div>
     {times(rows).map(i => (
-      <div key={i} className="gh-row">
+      <div key={i} className={isRepos ? "gh-row gh-row--repo" : "gh-row"}>
         <div className="gh-row__main">
-          <Bone w={20} h={20} isRound />
+          <Bone w={isRepos ? 28 : 20} h={isRepos ? 28 : 20} isRound />
           <Bone w={`${TEXTS[i % 7] / 2}%`} />
           <span className="om-skeleton__end">
             <Bone w={64} h={8} />
@@ -214,6 +214,42 @@ export const SkeletonTable = ({ label = "Loading", rows = 9 }: { label?: string;
         </div>
       </div>
     ))}
+  </Skeleton>
+);
+
+/** What a commit changed: its title, the files, and their lines. */
+export const SkeletonDiff = () => (
+  <Skeleton label="Loading changes" className="om-skeleton--diff">
+    <div className="gh-changes__head">
+      <Bone w={32} h={32} isRound />
+      <div className="gh-changes__about">
+        <Bone w={280} h={12} />
+        <Bone w={180} h={8} />
+      </div>
+    </div>
+    <div className="gh-changes__split">
+      <div className="gh-files">
+        {times(4).map(i => (
+          <Bone key={i} w={`${TEXTS[i]}%`} />
+        ))}
+      </div>
+      <div className="gh-pane">
+        <div className="gh-pane__cards">
+          {[7, 4].map(lines => (
+            <div key={lines} className="gh-diff">
+              <div className="gh-diff__head">
+                <Bone w={150} />
+              </div>
+              <div className="om-skeleton__code">
+                {times(lines).map(i => (
+                  <Bone key={i} w={`${TEXTS[i % 7] - 20}%`} h={8} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   </Skeleton>
 );
 
