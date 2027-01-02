@@ -6,29 +6,9 @@
 $mobile-max: 991.98px;
 
 @media (max-width: $mobile-max) {
-    // Bottom nav: keep clear of the iPhone home indicator.
-    .side-menu {
-        height: calc(60px + env(safe-area-inset-bottom));
-        padding-bottom: env(safe-area-inset-bottom);
-        z-index: 98;
-    }
-
-    // SVG nav icons (the bell): match the 20px icon-font size and centre vertically.
-    .side-menu-nav .nav-item .nav-link {
-        > span,
-        > .side-menu-icon-img {
-            vertical-align: middle;
-        }
-
-        .side-menu-icon-img {
-            width: 20px;
-            height: 20px;
-        }
-    }
-
     .chat-leftsidebar {
-        height: calc(100vh - 60px - env(safe-area-inset-bottom));
-        height: calc(100dvh - 60px - env(safe-area-inset-bottom));
+        height: calc(100vh - var(--om-tabbar-height));
+        height: calc(100dvh - var(--om-tabbar-height));
     }
 
     // Chat header: follow the theme (it was hard-coded light grey) and stay compact.

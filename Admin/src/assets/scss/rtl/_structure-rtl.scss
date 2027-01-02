@@ -3,31 +3,6 @@
 //
 
 
-// sidebar
-
-.side-menu{
-  border-left: 1px solid $sidebar-bg;
-  border-right: 0px ;
-}
-
-body[data-bs-theme="light"] .side-menu {
-  border-left-color: var(--#{$prefix}border-color-translucent);
-}
-
-.side-menu-nav {
-  .nav-item {
-    .nav-link{
-      &::before{
-        left: -8px;
-        right: auto;
-      }
-    }
-  }
-}
-
-
-
-
 // Chat sidebar.scss
 
 .chat-user-img {

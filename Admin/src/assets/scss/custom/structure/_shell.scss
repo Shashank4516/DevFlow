@@ -50,11 +50,6 @@ $om-gap: 16px;
         > .Toastify {
             display: contents;
         }
-
-        // Navigation lives in the rail on desktop.
-        > .side-menu {
-            display: none !important;
-        }
     }
 
     .om-body {
@@ -323,10 +318,6 @@ $om-gap: 16px;
     --om-bell-behind: color-mix(in srgb, #fff 9%, var(--om-bar));
 }
 
-.side-menu {
-    --om-bell-behind: #{$sidebar-bg};
-}
-
 .om-bell {
     position: relative;
     display: inline-flex;
@@ -411,5 +402,107 @@ $om-gap: 16px;
     .om-nav__item {
         font-size: 0;
         gap: 0;
+    }
+}
+
+// The phone's tab bar.
+.om-tabbar {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    :root {
+        --om-tabbar-height: calc(60px + env(safe-area-inset-bottom));
+    }
+
+    .om-tabbar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 98;
+        display: flex;
+        height: var(--om-tabbar-height);
+        padding: 0 4px env(safe-area-inset-bottom);
+        border-top: 1px solid var(--om-line);
+        background-color: var(--om-bar);
+        font-family: $om-font;
+
+        &__item {
+            display: flex;
+            // "Notifications" needs more room than the rest.
+            flex: 1 1 auto;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 14px;
+            color: var(--om-500);
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: color 120ms ease;
+
+            &.is-active {
+                color: var(--om-violet);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--om-violet);
+                outline-offset: -4px;
+                border-radius: 10px;
+            }
+        }
+
+        &__icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 30px;
+            border-radius: 8px;
+            transition: background-color 120ms ease;
+        }
+
+        &__item:active &__icon,
+        &__item.is-active &__icon {
+            --om-bell-behind: color-mix(in srgb, #fff 9%, var(--om-bar));
+            background-color: var(--om-violet-50);
+        }
+
+        // Some chats have unread messages. How many is next to each chat.
+        &__dot {
+            position: absolute;
+            top: 3px;
+            left: 32px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--om-900);
+            box-shadow: 0 0 0 2px var(--om-bell-behind, var(--om-bar));
+        }
+
+        &__photo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        &__item.is-active &__photo {
+            box-shadow: 0 0 0 1.5px var(--om-violet);
+        }
+    }
+
+    // Typing: the keyboard needs the room.
+    html[data-keyboard="open"] .om-tabbar {
+        display: none;
     }
 }

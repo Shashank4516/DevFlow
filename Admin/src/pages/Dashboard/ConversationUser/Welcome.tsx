@@ -1,6 +1,6 @@
 import React from "react";
 
-import { OPEN_PEOPLE_SEARCH } from "../../../layouts/Default/TopBar";
+import { OPEN_PEOPLE_SEARCH } from "../../../layouts/Default/peopleSearch";
 import Logo from "../../../components/Logo";
 
 /**

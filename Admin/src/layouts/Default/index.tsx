@@ -8,7 +8,7 @@ import { setSettingsFromAuthUser, changeTab, setGithubStatus, getDirectMessages,
 import { pingPresence } from "../../api/presence";
 
 // components
-import SideMenu from "./SideMenu";
+import MobileNav from "./MobileNav";
 import TopBar from "./TopBar";
 import { FriendRequestsProvider } from "../../contexts/FriendRequestsContext";
 import { NotificationsProvider } from "../../contexts/NotificationsContext";
@@ -157,9 +157,9 @@ const Index = (props: IndexProps) => {
     <FriendRequestsProvider>
       <NotificationsProvider>
       <div className="layout-wrapper om-shell">
-        {/* Desktop: top bar. Phones: the side menu, shown as a bottom tab bar. */}
+        {/* One of them shows: the rail on desktop, the tab bar on phones. */}
         <TopBar />
-        <SideMenu />
+        <MobileNav />
 
         <main className="om-body">
           <div className="om-card">{props.children}</div>

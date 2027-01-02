@@ -98,13 +98,6 @@ $om-num: "Inter", $om-font;
 
 // ─── Inbox ───────────────────────────────────────────────────────────────────
 
-@media (min-width: 992px) {
-    // The signed-in user is in the top bar on desktop.
-    .om-shell .chat-leftsidebar > .ws-account {
-        display: none;
-    }
-}
-
 // ─── Chat column ─────────────────────────────────────────────────────────────
 
 // Header, messages, message box: a column, at every width. The messages take what is left.
@@ -1402,4 +1395,23 @@ body .dropdown-menu.app-menu {
 // Black icon files outside the messages.
 .om-copy img {
     filter: var(--df-icon-filter);
+}
+
+@media (max-width: 991.98px) {
+    // People is a page of its own here, with the tab bar still below it.
+    .om-shell .friend-search {
+        bottom: var(--om-tabbar-height);
+        width: 100%;
+        border-left: 0;
+        box-shadow: none;
+        transition: none;
+
+        button.friend-search__close {
+            display: none;
+        }
+    }
+
+    .om-shell .friend-search-scrim {
+        display: none;
+    }
 }
