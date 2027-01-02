@@ -102,7 +102,7 @@ const TopBar = () => {
         aria-label="DevFlow home"
         title="DevFlow"
       >
-        <Logo size={27} className="om-brand__logo" />
+        <Logo size={32} className="om-brand__logo" />
       </Link>
 
       <nav className="om-nav" aria-label="Main">

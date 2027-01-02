@@ -235,7 +235,7 @@ export const AppSkeleton = ({ label = "Loading DevFlow" }: { label?: string }) =
     <span className="visually-hidden">{label}</span>
     <div className="om-rail" aria-hidden>
       <span className="om-brand">
-        <Logo size={27} className="om-brand__logo" />
+        <Logo size={32} className="om-brand__logo" />
       </span>
       <div className="om-nav">
         {times(5).map(i => (
