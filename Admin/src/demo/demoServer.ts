@@ -23,7 +23,7 @@ import {
   demoStrangers,
   newMessageId,
   newTodoId,
-  type DemoMessage,
+  type DemoMessage as SeededMessage,
   type DemoProject,
   type DemoTask,
 } from "./demoData";
@@ -131,11 +131,22 @@ const buildMessage = (
   ...attachmentsToMessageFields(attachments),
 });
 
+/** Messages sent in the demo can also answer another one. */
+type DemoMessage = SeededMessage & { replyToId?: string; replyOf?: SeededMessage };
+
+/** Adds the quoted message to replies, as the real server does. */
+const withReplies = (list: DemoMessage[]): DemoMessage[] =>
+  list.map(message => {
+    const replyOf = message.replyToId && list.find(m => m.mId === message.replyToId);
+    return replyOf ? { ...message, replyOf } : message;
+  });
+
 const withSenderData = (message: DemoMessage): DemoMessage => {
   const user = findUser(Number(message.meta.sender));
   if (!user) return message;
   return {
     ...message,
+    ...(message.replyOf ? { replyOf: withSenderData(message.replyOf) } : {}),
     meta: {
       ...message.meta,
       userData: {
@@ -480,7 +491,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
     return ok({
       conversationId: `dm_${peerId}`,
       userId: String(peerId),
-      messages: dms[peerId] || [],
+      messages: withReplies(dms[peerId] || []),
       typing: typingIn(dms[peerId]),
     });
   }
@@ -491,6 +502,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
     if (!text && !body?.attachments?.length) return fail(400, "empty_message");
     const list = dms[peerId] || (dms[peerId] = []);
     const message = buildMessage(ME, String(peerId), text, body?.attachments);
+    if (body?.reply_to_id) message.replyToId = String(body.reply_to_id);
     list.push(message);
     scheduleReply(list, String(peerId), ME);
     return ok({ conversationId: `dm_${peerId}`, userId: String(peerId), message });
@@ -583,7 +595,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
     return ok({
       conversationId: `channel_${channelId}`,
       channelId,
-      messages: (channelMessages[channelId] || []).map(withSenderData),
+      messages: withReplies(channelMessages[channelId] || []).map(withSenderData),
       typing: typingIn(channelMessages[channelId]),
     });
   }
@@ -593,6 +605,7 @@ const handleChat = (req: DemoRequest): DemoResponse | null => {
     if (!channel) return fail(404, "channel_not_found");
     const list = channelMessages[channelId] || (channelMessages[channelId] = []);
     const message = buildMessage(ME, channelId, String(body?.text || ""), body?.attachments);
+    if (body?.reply_to_id) message.replyToId = String(body.reply_to_id);
     list.push(message);
     const others = channel.memberIds.filter(id => id !== DEMO_USER_ID);
     // Someone who was mentioned is the one who answers.

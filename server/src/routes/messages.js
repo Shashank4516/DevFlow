@@ -2,12 +2,12 @@
 import { Router } from "express";
 import { one, query, tx } from "../db.js";
 import { HttpError, badRequest, idParam, notFound, text } from "../lib/http.js";
-import { areFriends, readAttachments, toMessage } from "../lib/social.js";
+import { areFriends, readAttachments, readReplyId, toMessage, withReplies } from "../lib/social.js";
 import { onDirectMessage, typingIn } from "../lib/demoTeam.js";
 
 const router = Router();
 
-const MESSAGE_COLUMNS = "id, sender_id, receiver_id, body, attachments, is_read, read_at, is_pinned, pinned_at, created_at";
+const MESSAGE_COLUMNS = "id, sender_id, receiver_id, body, attachments, is_read, read_at, is_pinned, pinned_at, created_at, reply_to_id";
 
 const pair = (a, b) => [Math.min(a, b), Math.max(a, b)];
 const conversationKey = (a, b) => {
@@ -25,6 +25,11 @@ const requireFriend = async (me, peer) => {
 };
 
 const dmMessage = row => toMessage(row, { receiver: row.receiver_id, read: row.is_read, readAt: row.read_at });
+
+const dmMessages = (rows, conversationId) =>
+  withReplies(rows, dmMessage, ids =>
+    query(`SELECT ${MESSAGE_COLUMNS} FROM messages WHERE id = ANY($1::bigint[]) AND conversation_id = $2`, [ids, conversationId]),
+  );
 
 /* ─── Read ─────────────────────────────────────────────────── */
 
@@ -54,7 +59,7 @@ router.get("/api/messages/list.php", async (req, res) => {
     conversation.id,
     me,
   ]);
-  res.json({ ...base, messages: page.map(dmMessage), hasMore });
+  res.json({ ...base, messages: await dmMessages(page, conversation.id), hasMore });
 });
 
 /* ─── Write ────────────────────────────────────────────────── */
@@ -65,12 +70,13 @@ router.post("/api/messages/send.php", async (req, res) => {
   if (peer === me) throw badRequest("invalid_recipient");
   const body = text(req.body?.text, "text", { max: 5000 });
   const attachments = readAttachments(req.body?.attachments);
+  const replyToId = readReplyId(req.body?.reply_to_id);
   if (!body && !attachments.length) throw badRequest("empty_message");
   if (!(await one("SELECT 1 FROM users WHERE id = $1", [peer]))) throw notFound("recipient_not_found");
   await requireFriend(me, peer);
 
   const [low, high] = pair(me, peer);
-  const row = await tx(async client => {
+  const { row, conversation } = await tx(async client => {
     const conversation = (
       await client.query(
         `INSERT INTO conversations (user_a_id, user_b_id) VALUES ($1, $2)
@@ -79,17 +85,20 @@ router.post("/api/messages/send.php", async (req, res) => {
         [low, high],
       )
     ).rows[0];
-    return (
+    // Only a message of this chat can be quoted. One deleted meanwhile is simply not quoted.
+    const row = (
       await client.query(
-        `INSERT INTO messages (conversation_id, sender_id, receiver_id, body, attachments)
-         VALUES ($1, $2, $3, $4, $5::jsonb)
+        `INSERT INTO messages (conversation_id, sender_id, receiver_id, body, attachments, reply_to_id)
+         VALUES ($1, $2, $3, $4, $5::jsonb, (SELECT id FROM messages WHERE id = $6 AND conversation_id = $1))
          RETURNING ${MESSAGE_COLUMNS}`,
-        [conversation.id, me, peer, body, JSON.stringify(attachments)],
+        [conversation.id, me, peer, body, JSON.stringify(attachments), replyToId],
       )
     ).rows[0];
+    return { row, conversation };
   });
   onDirectMessage(me, peer);
-  res.json({ conversationId: conversationKey(me, peer), userId: String(peer), message: dmMessage(row) });
+  const [message] = await dmMessages([row], conversation.id);
+  res.json({ conversationId: conversationKey(me, peer), userId: String(peer), message });
 });
 
 router.post("/api/messages/pin_toggle.php", async (req, res) => {
@@ -108,7 +117,8 @@ router.post("/api/messages/pin_toggle.php", async (req, res) => {
     [messageId, conversation.id],
   );
   if (!row) throw notFound("message_not_found");
-  res.json({ conversationId: conversationKey(me, peer), userId: String(peer), message: dmMessage(row) });
+  const [message] = await dmMessages([row], conversation.id);
+  res.json({ conversationId: conversationKey(me, peer), userId: String(peer), message });
 });
 
 /** Deletes the whole conversation history, for both people (as in the PHP backend). */

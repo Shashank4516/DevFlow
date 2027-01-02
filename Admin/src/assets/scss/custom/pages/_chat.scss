@@ -862,16 +862,109 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
-// Pinned messages: one quiet line under the header.
+// Pinned messages: the newest one on a quiet line under the header, and a list of them all.
+.om-pins {
+    position: relative;
+    z-index: 6;
+    flex: 0 0 auto;
+    font-family: $om-font;
+
+    &__list {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 12px;
+        width: min(380px, calc(100% - 24px));
+        max-height: min(380px, 56vh);
+        overflow-y: auto;
+        padding: 4px;
+        border: 1px solid var(--om-line);
+        border-radius: 10px;
+        background-color: var(--om-raised);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        animation: om-pins-in 140ms ease-out;
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding-right: 6px;
+            border-radius: 7px;
+
+            &:hover,
+            &:focus-within {
+                background-color: rgba(var(--om-ink-rgb), 0.05);
+            }
+        }
+
+        p {
+            margin: 0;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 20px;
+            text-align: center;
+            color: var(--om-500);
+        }
+    }
+
+    &__item {
+        @include om-button-reset;
+        @include chat-focus;
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 8px 10px;
+        border-radius: 7px;
+        text-align: left;
+    }
+
+    &__who {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 12px;
+        line-height: 18px;
+
+        strong {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        time {
+            font-size: 11px;
+            color: var(--om-400);
+        }
+    }
+
+    &__text {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 19px;
+        color: var(--om-500);
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+@keyframes om-pins-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
 .om-pinned {
     display: flex;
-    flex: 0 0 auto;
     align-items: center;
-    height: 36px;
+    height: 40px;
     padding: 0 12px 0 16px;
     border-bottom: 1px solid var(--om-line);
     background-color: var(--om-card);
-    font-family: $om-font;
 
     &__main {
         @include om-button-reset;
@@ -884,7 +977,7 @@ body .dropdown-menu.app-menu.account-menu {
         height: 100%;
         padding-left: 9px; // the pin lines up with the middle of the photos
         text-align: left;
-        color: var(--om-400);
+        color: var(--om-500);
 
         svg {
             flex: 0 0 auto;
@@ -895,11 +988,32 @@ body .dropdown-menu.app-menu.account-menu {
         }
     }
 
+    // One mark per pin; the bright one is the pin on show.
+    &__marks {
+        display: flex;
+        flex: 0 0 2px;
+        flex-direction: column;
+        gap: 2px;
+        height: 22px;
+        margin: 0 -3px 0 -9px;
+
+        i {
+            flex: 1 1 0;
+            border-radius: 1px;
+            background-color: rgba(var(--om-ink-rgb), 0.2);
+            transition: background-color 160ms ease;
+
+            &.is-on {
+                background-color: var(--om-900);
+            }
+        }
+    }
+
     &__preview {
         min-width: 0;
         margin-left: 9px;
         overflow: hidden;
-        font-size: 12px;
+        font-size: 13px;
         color: var(--om-500);
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -912,26 +1026,48 @@ body .dropdown-menu.app-menu.account-menu {
         }
     }
 
-    &__count {
-        flex: 0 0 auto;
-        font-size: 12px;
-    }
-
-    &__close {
+    &__all,
+    &__unpin {
         @include om-button-reset;
         @include chat-focus;
         display: inline-flex;
+        flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        width: 28px;
         height: 28px;
         margin-left: 8px;
         border-radius: 6px;
-        color: var(--om-400);
+        color: var(--om-500);
 
-        &:hover {
+        &:hover,
+        &[aria-expanded="true"] {
             background-color: rgba(var(--om-ink-rgb), 0.07);
             color: var(--om-900);
+        }
+    }
+
+    &__all {
+        gap: 4px;
+        padding: 0 6px 0 9px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+
+        svg {
+            transition: transform 160ms ease;
+        }
+
+        &[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__unpin {
+        width: 28px;
+
+        @media (hover: none) {
+            width: 40px;
+            height: 40px;
         }
     }
 }
@@ -1027,6 +1163,34 @@ body .dropdown-menu.app-menu.account-menu {
 
     &:hover &__gutter time {
         opacity: 1;
+    }
+
+    &__pin {
+        flex: 0 0 auto;
+        align-self: center;
+        color: var(--om-500);
+    }
+
+    // Further messages in a run show the pin where the time appears on hover.
+    &__gutter {
+        position: relative;
+    }
+
+    &__gutter &__pin {
+        position: absolute;
+        top: 5px;
+        left: 10px;
+    }
+
+    &:hover &__gutter &__pin {
+        opacity: 0;
+    }
+
+    // The message being answered stays lit until the reply is sent or cancelled.
+    &.is-replying &__row,
+    &.is-replying:hover &__row {
+        background-color: rgba(var(--om-ink-rgb), 0.06);
+        box-shadow: inset 2px 0 0 var(--om-900);
     }
 
     &__body {
@@ -1165,7 +1329,7 @@ body .dropdown-menu.app-menu.account-menu {
     // Reply, copy, pin and more: a small bar on the row's top edge.
     &__actions {
         position: absolute;
-        top: -14px;
+        top: -16px;
         right: 16px;
         z-index: 1;
         display: flex;
@@ -1173,7 +1337,7 @@ body .dropdown-menu.app-menu.account-menu {
         border: 1px solid var(--om-line);
         border-radius: 8px;
         background-color: var(--om-raised);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
         opacity: 0;
         pointer-events: none;
 
@@ -1184,10 +1348,46 @@ body .dropdown-menu.app-menu.account-menu {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 26px;
-            height: 24px;
+            position: relative;
+            width: 30px;
+            height: 28px;
             border-radius: 6px;
             color: var(--om-500);
+
+            // The name of the button, above it.
+            &::after {
+                content: attr(data-tip);
+                position: absolute;
+                bottom: calc(100% + 7px);
+                left: 50%;
+                padding: 3px 8px;
+                border: 1px solid var(--om-line);
+                border-radius: 6px;
+                background-color: var(--om-raised);
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 18px;
+                white-space: nowrap;
+                color: var(--om-900);
+                opacity: 0;
+                transform: translateX(-50%);
+                pointer-events: none;
+                transition: opacity 100ms ease;
+            }
+
+            &:hover::after,
+            &:focus-visible::after,
+            &.is-done::after {
+                opacity: 1;
+            }
+
+            &[aria-expanded="true"]::after {
+                opacity: 0;
+            }
+
+            &.is-done {
+                color: var(--om-900);
+            }
 
             &:hover,
             &[aria-expanded="true"] {
@@ -1207,6 +1407,11 @@ body .dropdown-menu.app-menu.account-menu {
     // The row's first line is close to the header's edge on the very first message.
     .om-thread__list > &:first-child &__actions {
         top: 2px;
+
+        button::after {
+            top: calc(100% + 7px);
+            bottom: auto;
+        }
     }
 
     // Touch: swipe to reply, and a plain ⋯ for the rest.
@@ -1228,6 +1433,10 @@ body .dropdown-menu.app-menu.account-menu {
 
             > .is-quick {
                 display: none;
+            }
+
+            .dropdown > button::after {
+                content: none;
             }
 
             .dropdown > button {
@@ -1276,28 +1485,58 @@ body .dropdown-menu.app-menu.account-menu {
     100% { background-color: rgba(var(--df-accent-rgb), 0); }
 }
 
-// The message being answered.
+// The message being answered: above the reply, and in the message box.
 .om-quote {
+    @include om-button-reset;
+    @include chat-focus;
     display: flex;
-    gap: 8px;
-    max-width: 100%;
-    margin: 2px 0 4px;
-    padding-left: 10px;
-    border-left: 2px solid rgba(var(--om-ink-rgb), 0.2);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: min(440px, 100%);
+    margin: 3px 0 5px;
+    padding: 6px 12px 6px 10px;
+    border-left: 2px solid rgba(var(--om-ink-rgb), 0.35);
+    border-radius: 3px 7px 7px 3px;
+    background-color: rgba(var(--om-ink-rgb), 0.05);
     font-size: 12px;
     line-height: 18px;
-    color: var(--om-400);
+    text-align: left;
+    transition: background-color 120ms ease, border-color 120ms ease;
 
-    &__name {
-        flex: 0 0 auto;
-        font-weight: 600;
-        color: var(--om-500);
+    &:hover {
+        border-left-color: var(--om-900);
+        background-color: rgba(var(--om-ink-rgb), 0.08);
     }
 
+    &__photo {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border-radius: 5px;
+        object-fit: cover;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: 600;
+        color: var(--om-900);
+    }
+
+    &__name,
     &__text {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    &__text {
+        color: var(--om-500);
     }
 }
 
@@ -1572,45 +1811,38 @@ body .dropdown-menu.app-menu.account-menu {
     &__reply {
         display: flex;
         align-items: center;
-        gap: 8px;
-        height: 34px;
-        padding: 0 8px 0 14px;
-        border-bottom: 1px solid var(--om-line);
-        font-size: 12px;
-        color: var(--om-400);
+        gap: 6px;
+        padding: 8px 8px 0;
+        animation: om-reply-in 140ms ease-out;
 
-        > svg {
-            flex: 0 0 auto;
-        }
-
-        button {
-            @include om-button-reset;
-            @include chat-focus;
-            display: inline-flex;
-            padding: 5px;
-            border-radius: 5px;
-
-            &:hover {
-                background-color: rgba(var(--om-ink-rgb), 0.07);
-                color: var(--om-900);
-            }
+        .om-quote {
+            flex: 1 1 auto;
+            max-width: none;
+            margin: 0;
+            border-left-color: var(--om-900);
         }
     }
 
-    &__reply-text {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    &__reply-close {
+        @include om-button-reset;
+        @include chat-focus;
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        color: var(--om-500);
 
-        strong {
-            font-weight: 600;
+        &:hover {
+            background-color: rgba(var(--om-ink-rgb), 0.07);
             color: var(--om-900);
         }
 
-        span {
-            margin-left: 8px;
+        @media (hover: none) {
+            width: 40px;
+            height: 40px;
         }
     }
 
@@ -1877,7 +2109,19 @@ body .dropdown-menu.app-menu.account-menu {
     }
 }
 
+@keyframes om-reply-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .om-pins__list,
+    .om-composer__reply {
+        animation: none;
+    }
+
     .om-spin {
         animation-duration: 2.4s;
     }

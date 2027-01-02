@@ -3,7 +3,7 @@ import { Router } from "express";
 import { one, query, tx } from "../db.js";
 import { HttpError, badRequest, idParam, notFound, text } from "../lib/http.js";
 import { fileUrl } from "../lib/files.js";
-import { CHOSEN_STATUS_SQL, FRIEND_IDS_SQL, lastSeenText, shownStatus, readAttachments, toLastMessage, toMessage } from "../lib/social.js";
+import { CHOSEN_STATUS_SQL, FRIEND_IDS_SQL, lastSeenText, shownStatus, readAttachments, readReplyId, toLastMessage, toMessage, withReplies } from "../lib/social.js";
 import { fullName } from "../lib/users.js";
 import { onChannelMessage, typingIn } from "../lib/demoTeam.js";
 import { notify } from "../lib/notifications.js";
@@ -12,7 +12,7 @@ import { publish } from "../lib/events.js";
 const router = Router();
 
 const MESSAGE_SELECT = `
-  m.id, m.sender_id, m.body, m.attachments, m.is_pinned, m.pinned_at, m.created_at,
+  m.id, m.sender_id, m.body, m.attachments, m.is_pinned, m.pinned_at, m.created_at, m.reply_to_id,
   u.first_name AS sender_first_name, u.last_name AS sender_last_name, u.profile_image AS sender_profile_image`;
 
 const requireMember = async (channelId, userId) => {
@@ -21,6 +21,15 @@ const requireMember = async (channelId, userId) => {
 };
 
 const channelMessage = (row, channelId) => toMessage(row, { receiver: channelId, read: true });
+
+const channelMessagesOf = (rows, channelId) =>
+  withReplies(rows, row => channelMessage(row, channelId), ids =>
+    query(
+      `SELECT ${MESSAGE_SELECT} FROM chat_channel_messages m JOIN users u ON u.id = m.sender_id
+        WHERE m.id = ANY($1::bigint[]) AND m.channel_id = $2`,
+      [ids, channelId],
+    ),
+  );
 
 router.get("/api/channels/list.php", async (req, res) => {
   const rows = await query(
@@ -141,7 +150,7 @@ router.get("/api/channels/messages_list.php", async (req, res) => {
   res.json({
     conversationId: `channel_${channelId}`,
     channelId: String(channelId),
-    messages: rows.slice(0, limit).reverse().map(r => channelMessage(r, channelId)),
+    messages: await channelMessagesOf(rows.slice(0, limit).reverse(), channelId),
     hasMore: rows.length > limit,
     typing: typingIn(`channel:${channelId}`),
   });
@@ -151,15 +160,17 @@ router.post("/api/channels/messages_send.php", async (req, res) => {
   const channelId = idParam(req.body?.channel_id, "channel_id");
   const body = text(req.body?.text, "text", { max: 5000 });
   const attachments = readAttachments(req.body?.attachments);
+  const replyToId = readReplyId(req.body?.reply_to_id);
   if (!body && !attachments.length) throw badRequest("empty_message");
   await requireMember(channelId, req.userId);
 
   const inserted = await tx(async client => {
     const row = (
       await client.query(
-        `INSERT INTO chat_channel_messages (channel_id, sender_id, body, attachments)
-         VALUES ($1, $2, $3, $4::jsonb) RETURNING id`,
-        [channelId, req.userId, body, JSON.stringify(attachments)],
+        `INSERT INTO chat_channel_messages (channel_id, sender_id, body, attachments, reply_to_id)
+         VALUES ($1, $2, $3, $4::jsonb, (SELECT id FROM chat_channel_messages WHERE id = $5 AND channel_id = $1))
+         RETURNING id`,
+        [channelId, req.userId, body, JSON.stringify(attachments), replyToId],
       )
     ).rows[0];
     await client.query("UPDATE chat_channels SET updated_at = now() WHERE id = $1", [channelId]);
@@ -191,7 +202,8 @@ router.post("/api/channels/messages_send.php", async (req, res) => {
     });
   }
   onChannelMessage(channelId, req.userId, body, fullName(await req.getUser()));
-  res.json({ conversationId: `channel_${channelId}`, channelId: String(channelId), message: channelMessage(row, channelId) });
+  const [message] = await channelMessagesOf([row], channelId);
+  res.json({ conversationId: `channel_${channelId}`, channelId: String(channelId), message });
 });
 
 router.post("/api/channels/messages_pin_toggle.php", async (req, res) => {
@@ -209,7 +221,8 @@ router.post("/api/channels/messages_pin_toggle.php", async (req, res) => {
     `SELECT ${MESSAGE_SELECT} FROM chat_channel_messages m JOIN users u ON u.id = m.sender_id WHERE m.id = $1`,
     [messageId],
   );
-  res.json({ conversationId: `channel_${channelId}`, channelId: String(channelId), message: channelMessage(row, channelId) });
+  const [message] = await channelMessagesOf([row], channelId);
+  res.json({ conversationId: `channel_${channelId}`, channelId: String(channelId), message });
 });
 
 export default router;

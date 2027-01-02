@@ -37,6 +37,8 @@ const sendMessage = (data: {
   to_user_id: string | number;
   text?: string;
   attachments?: Array<any>;
+  /** The message being answered. */
+  reply_to_id?: string | number;
 }) => {
   return api.create(url.POST_DM_MESSAGE, data);
 };
@@ -100,6 +102,7 @@ const sendChannelMessage = (data: {
   channel_id: string | number;
   text?: string;
   attachments?: Array<any>;
+  reply_to_id?: string | number;
 }) => {
   return api.create(url.POST_CHANNEL_MESSAGE, data);
 };

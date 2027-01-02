@@ -426,7 +426,10 @@ const Index = ({
   };
 
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!showMemberMenu) return;
+    if (!showMemberMenu) {
+      if (event.key === "Escape" && replyData && !event.nativeEvent.isComposing) onSetReplyData(null);
+      return;
+    }
     const count = memberSuggestions.length;
     if (event.key === "ArrowDown") {
       event.preventDefault();
