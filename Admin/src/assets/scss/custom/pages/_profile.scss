@@ -18,6 +18,41 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(var(--om-ink-rgb), 0.14) transparent;
     }
+
+    // Lines up with the rows in the cards above it.
+    &__out {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 4px 37px 32px;
+
+        > span {
+            min-width: 0;
+        }
+
+        b,
+        small {
+            display: block;
+            overflow: hidden;
+            font-size: 14px;
+            line-height: 20px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        b {
+            font-weight: 600;
+            color: var(--om-900);
+        }
+
+        small {
+            font-size: 13px;
+            color: var(--om-500);
+        }
+    }
 }
 
 .om-set-btn {
@@ -111,7 +146,7 @@ $om-inner-corner: 20px; // smaller, so it follows the card's corner around it
     gap: 12px;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 20px 20px 12px;
 
     &__dots {
         position: absolute !important;
@@ -699,7 +734,11 @@ button.om-tile {
 @media (max-width: 991.98px) {
     .om-bento {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 16px 16px 32px;
+        padding: 16px 16px 8px;
+    }
+
+    .om-me__out {
+        padding: 4px 33px 24px;
     }
 
     .om-me .om-set-btn {

@@ -244,9 +244,6 @@ const Index = () => {
     <div className="om-me">
       <header className="om-panel-head">
         <h2 className="om-panel-head__title">Profile</h2>
-        <a href="/logout" className="om-set-btn">
-          <LogOut size={14} aria-hidden /> Log out
-        </a>
       </header>
       <div className="om-me__scroll">
         {isLoading && <SkeletonProfile />}
@@ -439,6 +436,16 @@ const Index = () => {
             </section>
           )}
         </div>
+        {/* Last, so that nobody hits it by accident. */}
+        <footer className="om-me__out">
+          <span>
+            <b>Signed in as</b>
+            <small>{basicDetails.email || name}</small>
+          </span>
+          <a href="/logout" className="om-set-btn">
+            <LogOut size={14} aria-hidden /> Log out
+          </a>
+        </footer>
       </div>
 
       {editing && (
