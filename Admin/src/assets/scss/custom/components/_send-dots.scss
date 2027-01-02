@@ -5,7 +5,6 @@
     overflow: visible;
     fill: currentColor;
     pointer-events: none;
-    transition: transform 200ms ease-out;
 
     &__plane {
         rotate: -45deg;
@@ -28,14 +27,10 @@
     }
 }
 
-// Eager to go: it edges forward and a wave runs to its tip.
+// The plane stays where it is; only a wave of dots runs to its tip.
 @media (hover: hover) {
-    button:hover:not(:disabled) > .om-send-dots:not(.is-sending) {
-        transform: translate(1.5px, -1.5px);
-
-        circle {
-            animation: om-send-run 420ms calc(var(--step) * 40ms) ease-in-out;
-        }
+    button:hover:not(:disabled) > .om-send-dots:not(.is-sending) circle {
+        animation: om-send-run 420ms calc(var(--step) * 40ms) ease-in-out;
     }
 }
 
@@ -90,7 +85,6 @@
     .om-send-dots,
     .om-send-dots.is-launched,
     button > .om-send-dots circle {
-        transition: none;
         animation: none !important;
     }
 
