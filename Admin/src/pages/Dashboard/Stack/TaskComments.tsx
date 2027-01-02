@@ -3,6 +3,8 @@ import classnames from "classnames";
 import { AtSign, Ellipsis, Trash2 } from "lucide-react";
 
 import { createTaskComment, deleteTaskComment, getTaskComments, type StackTaskComment, type StackTaskEvent } from "../../../api";
+import { LargeBots, onlyBots } from "../../../components/botEmoji";
+import EmojiButton, { useInsertEmoji } from "../../../components/botEmoji/EmojiButton";
 import SendDots from "../../../components/SendDots";
 import { SkeletonLines } from "../../../components/Skeleton";
 import { showErrorNotification } from "../../../helpers/notifications";
@@ -185,6 +187,7 @@ export const TaskTimeline = ({
       previous.author.user_id === author.user_id &&
       new Date(created_at).getTime() - new Date(previous.created_at).getTime() < CLOSE_MS;
     const isConfirming = confirming === id;
+    const largeBots = onlyBots(text);
     const index = people.findIndex(p => p.id === author.user_id);
     const time = new Date(created_at).toLocaleString();
     return (
@@ -202,7 +205,7 @@ export const TaskTimeline = ({
             </div>
           )}
           <p className="tm-comment__text" title={isFollowUp ? time : undefined}>
-            {renderText(text, names)}
+            {largeBots ? <LargeBots bots={largeBots} /> : renderText(text, names)}
           </p>
         </div>
         {(canDeleteAll || author.user_id === myUserId) && (
@@ -320,6 +323,11 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
     setText(text.slice(0, start) + inserted + text.slice(caret));
   };
 
+  const insertEmoji = useInsertEmoji(inputRef, text, (next, position) => {
+    setText(next);
+    setCaret(position);
+  });
+
   /** The @ button: types the "@" for you, which opens the list of teammates. */
   const startMention = () => {
     const before = text.slice(0, caret);
@@ -428,6 +436,7 @@ export const CommentBox = ({ people, onSend }: CommentBoxProps) => {
       >
         <AtSign size={16} aria-hidden />
       </button>
+      <EmojiButton className="tm-comment-box__tool" disabled={isSending} onPick={insertEmoji} />
       <button
         type="submit"
         className="tm-comment-box__send"

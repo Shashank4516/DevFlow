@@ -11,7 +11,7 @@ $tm-gray: var(--om-500);
 $tm-dark-gray: var(--om-400);
 $tm-primary: var(--om-violet); // the accent
 $tm-input-bg: var(--om-card);
-$tm-font: "Manrope", "Plus Jakarta Sans", sans-serif;
+$tm-font: "DevFlow Bots", "Manrope", "Plus Jakarta Sans", sans-serif;
 
 // ── Main wrapper (fills the user-chat area when Stack tab active) ──
 .tm-main-wrapper {
@@ -2166,6 +2166,10 @@ body[data-bs-theme="dark"] .tm-modal {
     .is-follow-up .tm-comment__text {
       padding-right: 24px;
     }
+  }
+
+  .tm-comment {
+    --emoji-large: 40px;
   }
 
   .tm-comment-box {

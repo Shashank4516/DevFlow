@@ -7,7 +7,7 @@
 .vc-float {
     --vc-radius: 12px;
 
-    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "DevFlow Bots", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 14px;
     line-height: 20px;
     color: var(--om-900);
@@ -742,6 +742,7 @@
 }
 
 .vc-composer {
+    position: relative;
     display: flex;
     flex: 0 0 auto;
     align-items: center;

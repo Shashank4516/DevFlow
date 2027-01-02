@@ -30,6 +30,8 @@ import {
   uploadMessageAttachment,
 } from "../api/chats";
 import GroupBot from "./GroupBot";
+import { LargeBots, onlyBots } from "./botEmoji";
+import EmojiButton, { useInsertEmoji } from "./botEmoji/EmojiButton";
 import SendDots from "./SendDots";
 import { SkeletonMessages } from "./Skeleton";
 
@@ -523,6 +525,8 @@ const ChatPanel = ({
   const [isSending, setIsSending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const insertEmoji = useInsertEmoji(inputRef, draft, setDraft);
   const count = messages?.length ?? 0;
 
   useLayoutEffect(() => {
@@ -568,6 +572,7 @@ const ChatPanel = ({
           const isSame = index > 0 && String(messages![index - 1].meta.sender) === senderId;
           const person = people.find(one => String(one.id) === senderId);
           const data = message.meta.userData;
+          const largeBots = onlyBots(message.text || "");
           const name = person?.isLocal
             ? "You"
             : person?.name || (data ? `${data.firstName} ${data.lastName}`.trim() : "Member");
@@ -582,7 +587,7 @@ const ChatPanel = ({
                   </div>
                 </>
               )}
-              {message.text && <p>{message.text}</p>}
+              {message.text && <p>{largeBots ? <LargeBots bots={largeBots} /> : message.text}</p>}
               {(message.image || []).map((image: any) => (
                 <img key={image.id} className="vc-message__image" src={image.downloadLink} alt="" />
               ))}
@@ -599,7 +604,9 @@ const ChatPanel = ({
         <button type="button" aria-label="Attach a file" onClick={() => fileRef.current?.click()}>
           <Paperclip size={16} aria-hidden />
         </button>
+        <EmojiButton onPick={insertEmoji} />
         <input
+          ref={inputRef}
           type="text"
           value={draft}
           placeholder={`Message ${title}`}

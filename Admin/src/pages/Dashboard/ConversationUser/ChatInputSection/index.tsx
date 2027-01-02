@@ -4,6 +4,7 @@ import { Image as ImageIcon, Mic, Paperclip } from "lucide-react";
 import { createSelector } from "reselect";
 
 import { useProfile, useRedux } from "../../../../hooks";
+import EmojiButton, { useInsertEmoji } from "../../../../components/botEmoji/EmojiButton";
 import SendDots from "../../../../components/SendDots";
 import { TypingTarget, useTypingSender } from "../../../../hooks/useTypingSender";
 
@@ -369,6 +370,11 @@ const Index = ({
     pendingCaretRef.current = nextCaret;
   };
 
+  const insertEmoji = useInsertEmoji(inputRef, text || "", (next, position) => {
+    onChangeText(next);
+    setCaret(position);
+  });
+
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!showMemberMenu) return;
     const count = memberSuggestions.length;
@@ -532,6 +538,7 @@ const Index = ({
               />
               <ImageIcon size={16} aria-hidden />
             </label>
+            <EmojiButton className="om-composer__tool" disabled={!!transportDisabled} onPick={insertEmoji} />
             <button
               type="button"
               className="om-composer__tool"

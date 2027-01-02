@@ -44,7 +44,7 @@ body[data-bs-theme="dark"] {
     --ws-fade: #232325;
 }
 
-$ws-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$ws-font: "DevFlow Bots", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
 @mixin ws-reset-button {
     padding: 0;

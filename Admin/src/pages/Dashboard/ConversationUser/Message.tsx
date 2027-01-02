@@ -2,6 +2,7 @@ import React from "react";
 import classnames from "classnames";
 import { CornerUpLeft, Forward, Pin } from "lucide-react";
 
+import { LargeBots, onlyBots } from "../../../components/botEmoji";
 import GitHubMark from "../../../components/GitHubMark";
 import imagePlaceholder from "../../../assets/images/users/user-dummy-img.jpg";
 import { MessagesTypes } from "../../../data/messages";
@@ -100,6 +101,7 @@ const Message = ({
   };
 
   const isPinned = !!message.isPinned;
+  const largeBots = message.text ? onlyBots(message.text) : null;
   const time = formateDate(message.time, "h:mm a");
   const onReply = () => onSetReplyData(message);
   const { rowRef, iconRef } = useSwipeToReply<HTMLDivElement, HTMLSpanElement>(onReply);
@@ -145,7 +147,11 @@ const Message = ({
           {replyOf && <RepliedMessage message={replyOf} name={replyName()} />}
           {message.text && (
             <p className="om-msg__text">
-              {renderMessageText(message.text, memberNames, nameOf(userProfile))}
+              {largeBots ? (
+                <LargeBots bots={largeBots} />
+              ) : (
+                renderMessageText(message.text, memberNames, nameOf(userProfile))
+              )}
             </p>
           )}
           {!!message.image?.length && <Images images={message.image} />}

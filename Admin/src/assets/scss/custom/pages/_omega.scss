@@ -3,7 +3,7 @@
 // Loaded after _wordsnap.scss: the components keep their ws-* hooks, and these rules restyle them.
 //
 
-$om-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$om-font: "DevFlow Bots", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $om-num: "Inter", $om-font;
 
 @mixin om-button-reset {
