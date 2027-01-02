@@ -9,7 +9,8 @@ import {
   getChatUserDetails,
 } from "../../../redux/actions";
 
-import Loader from "../../../components/Loader";
+import { SkeletonDetails } from "../../../components/Skeleton";
+import { useIsSwitchingChat } from "../../../hooks";
 import GroupInfo from "./GroupInfo";
 import ContactInfo from "./ContactInfo";
 
@@ -25,13 +26,14 @@ const Index = ({ isChannel }: IndexProps) => {
     (state: any) => state.Chats,
     state => ({
       chatUserDetails: state.chatUserDetails,
-      getUserDetailsLoading: state.getUserDetailsLoading,
       isOpenUserDetails: state.isOpenUserDetails,
       isFavouriteContactToggled: state.isFavouriteContactToggled,
     }),
   );
-  const { chatUserDetails, getUserDetailsLoading, isOpenUserDetails, isFavouriteContactToggled } =
+  const { chatUserDetails, isOpenUserDetails, isFavouriteContactToggled } =
     useAppSelector(chatState);
+
+  const isSwitching = useIsSwitchingChat();
 
   useEffect(() => {
     if (isFavouriteContactToggled) {
@@ -50,11 +52,11 @@ const Index = ({ isChannel }: IndexProps) => {
         "contact-info-sidebar": !isChannel,
       })}
     >
+      {isSwitching && <SkeletonDetails />}
       {isChannel ? (
         <GroupInfo chatUserDetails={chatUserDetails} />
       ) : (
         <div className="position-relative h-100">
-          {getUserDetailsLoading && <Loader />}
           <ContactInfo
             chatUserDetails={chatUserDetails}
             onClose={onCloseUserDetails}

@@ -31,6 +31,7 @@ import {
   uploadMessageAttachment,
 } from "../api/chats";
 import GroupBot from "./GroupBot";
+import { SkeletonMessages } from "./Skeleton";
 
 /** Below this width the side panel covers the call instead of sitting next to it. */
 const PANEL_BESIDE_FROM = 992;
@@ -556,6 +557,7 @@ const ChatPanel = ({
   return (
     <>
       <div className="vc-chat" ref={listRef}>
+        {!messages && <SkeletonMessages count={4} />}
         {messages && !count && <p className="vc-chat__empty">No messages yet.</p>}
         {(messages || []).map((message, index) => {
           const senderId = String(message.meta.sender);

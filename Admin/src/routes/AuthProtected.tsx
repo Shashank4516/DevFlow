@@ -2,6 +2,7 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 
 import { useProfile } from "../hooks/index";
+import { AppSkeleton } from "../components/Skeleton";
 import { useSessionRestore } from "../contexts/SessionRestore.Context";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
@@ -11,14 +12,7 @@ const AuthProtected = (props: any) => {
   const { sessionCheckDone } = useSessionRestore();
 
   if (BACKEND_URL && !sessionCheckDone) {
-    return (
-      <div className="d-flex align-items-center justify-content-center min-vh-100">
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status" />
-          <p className="mt-2">Loading...</p>
-        </div>
-      </div>
-    );
+    return <AppSkeleton />;
   }
 
   if (!userProfile && loading) {

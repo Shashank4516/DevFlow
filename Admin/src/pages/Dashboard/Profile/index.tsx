@@ -7,7 +7,7 @@ import { Camera, Check, Copy, Download, FileText, LoaderCircle, LogOut, MapPin, 
 import { useRedux } from "../../../hooks/index";
 import GroupBot, { type BotMood } from "../../../components/GroupBot";
 import LightBox from "../../../components/LightBox";
-import Loader from "../../../components/Loader";
+import { SkeletonProfile } from "../../../components/Skeleton";
 import TwinkleGrid from "../../../components/TwinkleGrid";
 import { STATUS_TYPES, TABS } from "../../../constants";
 import { SettingsTypes } from "../../../data/settings";
@@ -248,9 +248,9 @@ const Index = () => {
           <LogOut size={14} aria-hidden /> Log out
         </a>
       </header>
-      {isLoading && <Loader />}
       <div className="om-me__scroll">
-        <div className="om-bento">
+        {isLoading && <SkeletonProfile />}
+        <div className="om-bento" hidden={isLoading}>
           <section className="om-tile om-tile--me">
             <TwinkleGrid
               className="om-bento__dots"

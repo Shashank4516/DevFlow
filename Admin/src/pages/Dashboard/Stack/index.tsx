@@ -13,6 +13,7 @@ import {
   type StackProject,
 } from "../../../api";
 import { showErrorNotification, showSuccessNotification } from "../../../helpers/notifications";
+import { SkeletonLines } from "../../../components/Skeleton";
 import { BoardModal, PersonPicker } from "./BoardModal";
 import { STACK_COUNTS_REFRESH } from "./stackEvents";
 import { BOARD_CHANGED, BoardChange } from "../../../hooks/useLiveEvents";
@@ -260,7 +261,7 @@ const Stack = () => {
         {loadErr && (
           <p className="px-3 small text-danger mb-2">{loadErr}</p>
         )}
-        {loading && <p className="px-3 small text-muted mb-0">Loading projects…</p>}
+        {loading && !projects.length && <SkeletonLines label="Loading projects" />}
         <ul className="tm-sidebar__list">
           {projects.map(p => (
             <li

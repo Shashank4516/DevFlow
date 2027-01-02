@@ -5,7 +5,8 @@
 import axios from "axios";
 import { handleDemoRequest, type DemoRequest } from "./demoServer";
 
-const LATENCY_MS = 40;
+/** Add `?slow` to the address to see the loading states. */
+const LATENCY_MS = new URLSearchParams(window.location.search).has("slow") ? 2000 : 40;
 const wait = () => new Promise(resolve => setTimeout(resolve, LATENCY_MS));
 
 const parseBody = (raw: unknown) => {

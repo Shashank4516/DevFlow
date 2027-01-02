@@ -20,7 +20,8 @@ import GroupVideoCallModal from "../../components/GroupVideoCallModal";
 import FriendSearchPanel from "../../components/FriendSearchPanel";
 import { changeTab, toggleUserDetailsTab } from "../../redux/actions";
 import { OPEN_PEOPLE_SEARCH } from "../../layouts/Default/TopBar";
-import { useProfile, useIsMobile } from "../../hooks";
+import { SkeletonChat } from "../../components/Skeleton";
+import { useProfile, useIsFirstChatsLoad, useIsMobile } from "../../hooks";
 import {
   IncomingVideoCall,
   IncomingGroupVideoCall,
@@ -57,6 +58,7 @@ const Index = (props: IndexProps) => {
   const { selectedChat, isOpenUserDetails } = useAppSelector(errorData);
   const { activeTab: storeTab } = useAppSelector(layoutData);
   const isMobile = useIsMobile();
+  const isFirstLoad = useIsFirstChatsLoad();
   // Stack (Kanban) and GitHub are desktop-only.
   const activeTab =
     isMobile && (storeTab === TABS.STACK || storeTab === TABS.GITHUB) ? TABS.CHAT : storeTab;
@@ -149,6 +151,8 @@ const Index = (props: IndexProps) => {
             </div>
             <UserProfileDetails isChannel={isChannel} />
           </div>
+        ) : isFirstLoad ? (
+          <SkeletonChat />
         ) : (
           <Welcome />
         )}

@@ -19,7 +19,8 @@ import {
   type ContentItem,
   type Repo,
 } from "./api";
-import { Empty, Failed, Skeleton } from "./parts";
+import { SkeletonTable } from "../../../components/Skeleton";
+import { Empty, Failed } from "./parts";
 
 const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -124,13 +125,13 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
   };
 
   const renderCommits = () => {
-    if (history.isLoading) return <Skeleton />;
+    if (history.isLoading) return <SkeletonTable />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
     return <CommitList commits={commits} search={search} onOpen={openCommit} />;
   };
 
   const renderChanges = () => {
-    if (history.isLoading || compare.isLoading) return <Skeleton />;
+    if (history.isLoading || compare.isLoading) return <SkeletonTable />;
     if (history.error) return <Failed message={history.error} onRetry={history.retry} />;
     if (compare.error) return <Failed message={compare.error} onRetry={compare.retry} />;
     if (compare.data) return <Changes data={compare.data} commit={singleCommit} />;
@@ -171,7 +172,7 @@ const Repository = ({ repo, repos, onSelectRepo, onDisconnected }: RepositoryPro
           </nav>
         )}
         {contents.isLoading ? (
-          <Skeleton />
+          <SkeletonTable />
         ) : contents.error ? (
           <Failed message={contents.error} onRetry={contents.retry} />
         ) : (
@@ -362,7 +363,7 @@ const Github = () => {
       </div>
       <div className="gh-scroll">
         {list.isLoading ? (
-          <Skeleton />
+          <SkeletonTable />
         ) : list.error ? (
           <Failed message={list.error} onRetry={list.retry} />
         ) : shown.length === 0 ? (

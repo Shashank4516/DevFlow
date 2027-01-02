@@ -632,39 +632,6 @@ body .dropdown-menu.app-menu.account-menu {
         white-space: nowrap;
     }
 
-    &__skeleton {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        height: 54px;
-        padding: 0 16px;
-
-        i {
-            flex: 0 0 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: var(--om-line);
-        }
-
-        span {
-            display: flex;
-            flex: 1 1 auto;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        b {
-            width: 50%;
-            height: 9px;
-            border-radius: 4px;
-            background-color: var(--om-line);
-
-            & + b {
-                width: 32%;
-            }
-        }
-    }
-
     &__empty {
         display: flex;
         flex-direction: column;

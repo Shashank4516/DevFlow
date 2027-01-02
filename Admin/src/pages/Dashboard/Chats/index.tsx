@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createSelector } from "reselect";
 // hooks
-import { useProfile, useRedux } from "../../../hooks/index";
+import { useIsFirstChatsLoad, useProfile, useRedux } from "../../../hooks/index";
 
 // actions
 import {
@@ -26,6 +26,7 @@ import { CreateChannelPostData } from "../../../redux/actions";
 // components
 import AppSimpleBar from "../../../components/AppSimpleBar";
 import AddGroupModal from "../../../components/AddGroupModal";
+import { SkeletonRows } from "../../../components/Skeleton";
 
 import ChatUser from "./ChatUser";
 import ChatChannel from "./ChatChannel";
@@ -325,6 +326,9 @@ const Index = (props: IndexProps) => {
     </ul>
   );
 
+  const isFirstLoad = useIsFirstChatsLoad();
+  const showSkeleton = isFirstLoad && !favourites?.length && !directMessages?.length && !channels?.length;
+
   return (
     <>
       <div className="om-chats">
@@ -370,7 +374,9 @@ const Index = (props: IndexProps) => {
           </button>
         </div>
         <AppSimpleBar className="om-chats__scroll">
-          {tab !== "archived" ? (
+          {showSkeleton ? (
+            <SkeletonRows label="Loading chats" rows={9} />
+          ) : tab !== "archived" ? (
             <>
               {pinned.length > 0 && (
                 <section className="om-chats__section">
